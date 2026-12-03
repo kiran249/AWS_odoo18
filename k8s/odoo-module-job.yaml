@@ -1,0 +1,64 @@
+
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: odoo-module-deploy
+  namespace: odoo18
+
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: odoo-module-install
+
+          image: IMAGE_PLACEHOLDER
+          imagePullPolicy: Always
+
+          command:
+            - odoo
+
+          args:
+            - --stop-after-init
+            - --no-http
+            - --database=$(DB_NAME)
+            - --db_host=$(DB_HOST)
+            - --db_port=$(DB_PORT)
+            - --db_user=$(DB_USER)
+            - --db_password=$(DB_PASSWORD)
+            - --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+            - $(MODULE_ACTION)
+            - $(MODULES)
+
+          env:
+            - name: DB_HOST
+              value: postgres
+
+            - name: DB_PORT
+              value: "5432"
+
+            - name: DB_NAME
+              value: test-db
+
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+
+            - name: MODULE_ACTION
+              value: "__MODULE_ACTION__"
+
+            - name: MODULES
+              value: "__MODULES__"

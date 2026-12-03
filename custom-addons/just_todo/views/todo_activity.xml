@@ -1,0 +1,205 @@
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="hn_todo_activity_search">
+            <field name="name">todo search</field>
+            <field name="model">todo.activity</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="title_display" string="标题" />
+                    <field name="send_user_id" />
+                    <field name="user_ids" />
+                    <field name="date_deadline" />
+                    <separator />
+                    <filter string="read" name="read" domain="[('read_state', '=', 'read')]" />
+                    <filter string="unread" name="unread" domain="[('read_state', '=', 'unread')]" />
+                </search>
+            </field>
+        </record>
+        <record model="ir.ui.view" id="hn_todo_activity_tree">
+            <field name="name">My Todo</field>
+            <field name="model">todo.activity</field>
+            <field name="arch" type="xml">
+                <list create="0" >
+                    <field name="title" readonly="1" />
+                    <field name="summary" readonly="1" />
+                    <field name="stage_id" readonly="1" />
+                    <field name="user_ids" widget="many2many_tags" readonly="0" />
+                    <field name="send_user_id" readonly="1" />
+                    <field name="read_state" readonly="0" />
+                    <field name="stage_id" readonly="1" />
+                    <field name="date_deadline" readonly="0" />
+                    <button string="Discuss" type="object" class="btn btn-primary" icon='fa-clock-o' name="btn_feedback" />
+                    <button string="Action" type="object" class="btn btn-primary" icon='fa-arrow-right' name="btn_view_detail" />
+                </list>
+            </field>
+        </record>
+        <record model="ir.ui.view" id="hn_todo_activity_form">
+            <field name="name">My Todo</field>
+            <field name="model">todo.activity</field>
+            <field name="arch" type="xml">
+                <form create="0">
+                    <sheet>
+                        <group>
+                            <field name="stage_id" readonly="1" invisible="1" />
+                            <field name="title" readonly="1" invisible="1" />
+                            <field name="summary" readonly="1" />
+                            <field name="date_deadline" readonly="send_user_id != uid" />
+                            <field name="send_user_id" readonly="1" />
+                            <field name="user_ids" widget="many2many_tags" readonly="send_user_id != uid"/>
+                        </group>
+                        <!-- <group string="debug" col="4" groups="base.group_no_one">
+                            <field name="title" />
+                            <field name="summary" />
+                            <field name="description" />
+                            <field name="title_display" />
+                            <field name="sequence" />
+                            <field name="stage_id" />
+                            <field name="color" />
+                            <field name="view_id" />
+                            <field name="send_user_id" />
+                            <field name="read_state" />
+                            <field name="todo_state" />
+                            <field name="menu_id" />
+                            <field name="image" />
+                            <field name="user_ids" widget="many2many_tags"/>
+                            <field name="date_deadline" />
+                            <field name="is_complete" />
+                            <field name="res_model" />
+                            <field name="res_model_id" />
+                            <field name="res_id" />
+                            <field name="source" />
+                            <field name="real_id" />
+                            <field name="real_model" />
+                        </group> -->
+                    </sheet>
+                    <chatter />
+                </form>
+            </field>
+        </record>
+        <record model="ir.ui.view" id="hn_todo_activity_kanban">
+            <field name="name">My Todo</field>
+            <field name="model">todo.activity</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="stage_id" 
+                group_create="0" 
+                create="0" 
+                group_edit="0" 
+                group_delete="0" 
+                records_draggable="0" 
+                class="o_kanban_small_column o_todo_kanban">
+                    <field name="sequence" />
+                    <field name="stage_id" />
+                    <field name="user_ids" widget="many2many_tags" />
+                    <field name="send_user_id" />
+                    <field name="color" />
+                    <field name="summary" />
+                    <field name="read_state" />
+                    <field name="todo_state" />
+                    <field name="executor" />
+                    <field name="background_color" />
+                    <field name="image" />
+                    <field name="title_display" />
+                    <field name="source" />
+                    <field name="date_deadline" />
+                    <progressbar field="read_state" 
+                        colors='{"unread": "danger", "read": "success"}' />
+                    <templates>
+                        <t t-name="card" class="flex-row align-items-center" >
+                            <div t-attf-class="oe_kanban_card oe_kanban_global_click {{!selection_mode ? 'oe_kanban_color_' + kanban_getcolor(record.color.raw_value) : ''}}"
+                         t-attf-style="
+                            {{ record.read_state.raw_value == 'unread' ? 'box-shadow: 0 2px 8px #00A09D;' : 'box-shadow: 0 2px 8px #a3acea;'}}
+                            border-radius: 8px; padding: 5px; transition: all 0.2s; width: 100%;">
+                                <div class="o_kanban_renderer flex-grow-1" >
+                                    <!-- Card Header -->
+                                    <div class="mb-2" >
+                                        <div class="d-flex align-items-start">
+                                            <div class="flex-shrink-0">
+                                                <field name="image" widget="image" 
+                                               class="oe_avatar rounded-circle" 
+                                               options='{"zoom": true, "size": [32, 32]}' />
+                                            </div>
+                                            <div class="flex-grow-1 ms-2">
+                                                <div class="fw-bold">
+                                                    <field name="title_display" />
+                                                </div>
+                                                <div class="text-muted small">
+                                                    <field name="source" nolabel="1" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Deadline -->
+                                    <div class="mb-2 small" t-if="record.date_deadline.raw_value">
+                                        <i class="fa fa-calendar-o text-muted me-1"></i>
+                                        <span class="text-muted">Deadline:</span>
+                                        <span t-esc="record.date_deadline.value" 
+                                      t-att-class="record.date_deadline.raw_value and record.date_deadline.raw_value &lt; new Date().toISOString().split('T')[0] ? 'text-danger fw-bold' : ''"/>
+                                    </div>
+                                    <!-- User Information -->
+                                    <div class="d-flex gap-3 mb-2 small">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-danger rounded-pill me-1" style="width: 20px; height: 20px; line-height: 20px; padding: 0;">S</span>
+                                            <span class="text-truncate">
+                                                <field name="send_user_id" />
+                                            </span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-success rounded-pill me-1" style="width: 20px; height: 20px; line-height: 20px; padding: 0;">D</span>
+                                            <span class="text-truncate">
+                                                <field name="user_ids" widget="many2many_tags" />
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <!-- State Badge -->
+                                    <div class="mb-2">
+                                        <t t-if="record.todo_state.raw_value == 'pending'">
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        </t>
+                                        <t t-elif="record.todo_state.raw_value == 'in_progress'">
+                                            <span class="badge bg-primary">In Progress</span>
+                                        </t>
+                                        <t t-elif="record.todo_state.raw_value == 'complete'">
+                                            <span class="badge bg-success">Complete</span>
+                                        </t>
+                                    </div>
+                                    <!-- Action Buttons -->
+                                    <div class="d-flex justify-content-between gap-2 mt-3" t-if="!selection_mode">
+                                        <button type="object" 
+                                        class="btn btn-sm btn-outline-primary flex-grow-1" 
+                                        name="btn_feedback">
+                                            <i class="fa fa-clock-o me-1"></i>Discuss
+                                        </button>
+                                        <button type="object" 
+                                        class="btn btn-primary btn-sm oe_kanban_action flex-grow-1" 
+                                        name="btn_view_detail">
+                                            <i class="fa fa-arrow-right me-1"></i>
+                                            <t t-esc="record.todo_state.raw_value == 'complete' ? 'View' : 'Action'"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+        <record model="ir.actions.act_window" id="action_hn_todo_activity_todo">
+            <field name="name">Todo Task</field>
+            <field name="res_model">todo.activity</field>
+            <field name="view_mode">kanban,list</field>
+            <field name="domain">[('todo_state', '=', 'todo'), ('user_ids', 'in', uid)]</field>
+        </record>
+        <record model="ir.actions.act_window" id="action_hn_todo_activity_send">
+            <field name="name">Send Task</field>
+            <field name="res_model">todo.activity</field>
+            <field name="view_mode">kanban,list</field>
+            <field name="domain">[('send_user_id', '=', uid)]</field>
+        </record>
+        <record model="ir.actions.act_window" id="action_hn_todo_activity_complete">
+            <field name="name">Done Task</field>
+            <field name="res_model">todo.activity</field>
+            <field name="view_mode">kanban,list</field>
+            <field name="domain">[('todo_state', '=', 'complete'), ('executor', '=', uid)]</field>
+        </record>
+    </data>
+</odoo>

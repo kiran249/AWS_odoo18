@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: odoo-config
+  namespace: odoo18
+data:
+  odoo.conf: |
+    [options]
+    admin_passwd = ChangeThisMasterPassword123!
+    data_dir = /var/lib/odoo
+    addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+    log_level = info

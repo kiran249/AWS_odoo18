@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-inherit="web.X2ManyField" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('o_x2m_control_panel')]" position="before">
+        <div t-ref="rootRef" t-if="searchState.ready and searchViewArch" class="o_o2m_searchbar_wrapper mb-3 mt-1">
+            <SearchBarWrapper
+                resModel="comodelName"
+                searchViewArch="searchViewArch"
+                searchViewId="searchViewId"
+                searchViewFields="searchViewFields"
+                irFilters="irFilters or []"
+                context="props.record.context or {}"
+                defaultGroupBy="defaultGroupBy"
+                defaultFilter="defaultFilter"
+                onSearchUpdate.bind="onSearchUpdate"
+                onSearchModelReady.bind="onSearchModelReady"
+            />
+        </div>
+    </xpath>
+</t>
+    <t t-name="tbip_one2many_searchable.SearchBarWrapper">
+        <div class="o_o2m_search_bar d-flex align-items-center flex-grow-1 px-3 py-2 rounded bg-view mt-2 mb-3">
+            <SearchBar autofocus="false"/>
+        </div>
+    </t>
+
+</templates>

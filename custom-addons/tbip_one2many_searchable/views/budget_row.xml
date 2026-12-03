@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data>
+        <record id="view_budget_row_item_search" model="ir.ui.view">
+            <field name="name">budget.row.item.search</field>
+            <field name="model">budget.row.item</field>
+            <field name="arch" type="xml">
+                <search string="Budget Row Item">
+                    <!-- Searchable fields (appear in text search autocomplete) -->
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="parent_id"/>
+
+                    <!-- Pre-defined Filters -->
+                    <filter name="auto_sum" string="Auto Sum" domain="[('auto_sum', '=', True)]"/>
+                    <filter name="level_zero" string="Top Level" domain="[('level', '=', 0)]"/>
+                    <filter name="level_one" string="Level 1" domain="[('level', '=', 1)]"/>
+                    <filter name="has_formula" string="Has Formula" domain="[('formula', '!=', False)]"/>
+
+                    <separator/>
+
+                    <!-- Pre-defined Group By -->
+                    <group expand="0" string="Group By">
+                        <filter name="group_parent" string="Parent Row" context="{'group_by': 'parent_id'}"/>
+                        <filter name="group_level" string="Level" context="{'group_by': 'level'}"/>
+                        <filter name="group_text_style" string="Text Style" context="{'group_by': 'text_style'}"/>
+                        <filter name="group_create_date" string="Created" context="{'group_by': 'create_date:month'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+
+    </data>
+
+
+</odoo>

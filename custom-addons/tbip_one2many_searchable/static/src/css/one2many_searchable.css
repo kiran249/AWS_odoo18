@@ -1,0 +1,19 @@
+/*
+ * Hide the O2M list rows while the initial default filter/groupBy is being applied.
+ * This prevents the "flash of unfiltered content" where all rows appear briefly
+ * before the filter kicks in.
+ *
+ * Uses opacity + pointer-events instead of display:none so that:
+ * 1. The rows still exist in the DOM (needed for our row-detection polling)
+ * 2. The layout doesn't jump (the table keeps its height)
+ */
+.o2m_search_loading .o_list_table tbody {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Smooth reveal after filter is applied */
+.o_field_one2many_searchable .o_list_table tbody,
+.o_field_x2many .o_list_table tbody {
+    transition: opacity 0.15s ease-in;
+}
