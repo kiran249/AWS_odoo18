@@ -28,7 +28,7 @@ pipeline {
         GITHUB_BRANCH = 'main'
 
         DOCKER_IMAGE = 'rkiranreddy0296/odoo18-custom-addons'
-        DOCKER_EXE = 'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe'
+        DOCKER_EXE = 'C:/Program Files/Docker/Docker/resources/bin/docker.exe'
 
         K8S_NAMESPACE = 'odoo18'
         K8S_DEPLOYMENT = 'odoo'
@@ -67,6 +67,7 @@ pipeline {
                         throw "docker/Dockerfile not found."
                     }
 
+                    Write-Host "Available custom modules:"
                     Get-ChildItem "custom-addons" -Directory |
                         Select-Object -ExpandProperty Name
                 '''
@@ -126,16 +127,19 @@ pipeline {
                     }
 
                     & $docker version
+
                     if ($LASTEXITCODE -ne 0) {
                         throw "Docker is not available."
                     }
 
                     kubectl version --client
+
                     if ($LASTEXITCODE -ne 0) {
                         throw "kubectl is not available."
                     }
 
                     git --version
+
                     if ($LASTEXITCODE -ne 0) {
                         throw "Git is not available."
                     }
@@ -147,10 +151,11 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building custom-addons Docker image'
+                echo 'Building Odoo custom-addons Docker image'
 
                 powershell '''
                     $docker = $env:DOCKER_EXE
+
                     $imageTag = "$env:DOCKER_IMAGE`:$env:BUILD_NUMBER"
                     $latestTag = "$env:DOCKER_IMAGE`:latest"
 
@@ -165,6 +170,7 @@ pipeline {
 
                     Write-Host "Image built: $imageTag"
 
+                    # Verify every selected module inside the image.
                     $modules = $env:MODULES -split ','
 
                     foreach ($module in $modules) {
@@ -178,7 +184,7 @@ pipeline {
                             -c $checkCommand
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Module $module is missing from the Docker image. Check .dockerignore and build context."
+                            throw "Module $module is missing from the Docker image. Check Dockerfile and .dockerignore."
                         }
 
                         Write-Host "Verified module in image: $module"
@@ -249,7 +255,7 @@ pipeline {
 
         stage('Kubernetes Module Deployment') {
             steps {
-                echo 'Taking database backup and installing Odoo modules'
+                echo 'Taking PostgreSQL backup and installing Odoo modules'
 
                 withCredentials([
                     file(
@@ -279,7 +285,7 @@ pipeline {
                             $moduleFlag = "-u"
                         }
 
-                        # Check Kubernetes connectivity.
+                        # Check Kubernetes connection.
                         kubectl cluster-info
 
                         if ($LASTEXITCODE -ne 0) {
@@ -290,7 +296,7 @@ pipeline {
                         kubectl get namespace $namespace
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Namespace not found."
+                            throw "Kubernetes namespace not found."
                         }
 
                         # Check PostgreSQL Service.
@@ -316,7 +322,7 @@ pipeline {
                             throw "Database Secret not found."
                         }
 
-                        # Check required Secret keys without displaying values.
+                        # Verify required Secret keys without displaying their values.
                         $userEncoded = kubectl get secret $secret `
                             -n $namespace `
                             -o jsonpath='{.data.POSTGRES_USER}'
@@ -340,9 +346,10 @@ pipeline {
                             -o jsonpath='{.items[*].metadata.name}'
 
                         if ($LASTEXITCODE -ne 0 -or !$postgresPods) {
-                            throw "PostgreSQL pod not found with label app=postgres."
+                            throw "PostgreSQL pod not found."
                         }
 
+                        # Select the first PostgreSQL pod without regex backslashes.
                         $postgresPod = ($postgresPods.Trim() -split ' +')[0]
 
                         Write-Host "Selected PostgreSQL pod: $postgresPod"
@@ -369,7 +376,7 @@ pipeline {
 
                         Write-Host "Starting PostgreSQL backup..."
 
-                        # Use the PostgreSQL container environment credentials.
+                        # Run pg_dump inside PostgreSQL container.
                         $dumpCommand = 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "' + $dbName + '" -Fc -f "/tmp/' + $backupName + '"'
 
                         kubectl exec $postgresPod `
@@ -377,19 +384,48 @@ pipeline {
                             -- sh -c $dumpCommand
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "PostgreSQL backup failed."
+                            throw "PostgreSQL backup creation failed."
                         }
 
-                        # Copy backup into Jenkins workspace.
-                        kubectl cp `
-                            "$namespace/$($postgresPod):/tmp/$backupName" `
-                            $backupPath
+                        # Confirm backup exists in PostgreSQL pod.
+                        kubectl exec $postgresPod `
+                            -n $namespace `
+                            -- sh -c "test -s '/tmp/$backupName'"
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Failed to copy PostgreSQL backup."
+                            throw "Backup file was not created inside PostgreSQL pod."
                         }
 
-                        Write-Host "Database backup saved: $backupPath"
+                        Write-Host "PostgreSQL backup created successfully."
+
+                        # Copy backup from Kubernetes pod to Windows Jenkins workspace.
+                        Write-Host "Copying PostgreSQL backup to Jenkins workspace..."
+
+                        $remoteBackup = "${postgresPod}:/tmp/$backupName"
+
+                        kubectl cp `
+                            -n $namespace `
+                            $remoteBackup `
+                            "$backupPath"
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Failed to copy PostgreSQL backup to Jenkins workspace."
+                        }
+
+                        # Verify local backup file.
+                        if (!(Test-Path $backupPath -PathType Leaf)) {
+                            throw "Backup file not found in Jenkins workspace."
+                        }
+
+                        $backupInfo = Get-Item $backupPath
+
+                        if ($backupInfo.Length -eq 0) {
+                            throw "Backup file is empty."
+                        }
+
+                        Write-Host "PostgreSQL backup copied successfully."
+                        Write-Host "Backup location: $backupPath"
+                        Write-Host "Backup size: $($backupInfo.Length) bytes"
 
                         # Delete previous Job.
                         kubectl delete job $jobName `
@@ -401,8 +437,7 @@ pipeline {
                             throw "Could not delete previous module Job."
                         }
 
-                        # Generate Job manifest using PowerShell string array.
-                        # This avoids here-string delimiter and Groovy escaping problems.
+                        # Generate Kubernetes Job YAML.
                         $jobLines = @(
                             'apiVersion: batch/v1'
                             'kind: Job'
@@ -453,7 +488,7 @@ pipeline {
 
                         $jobYaml = $jobLines -join "`n"
 
-                        # Validate generated Job manifest.
+                        # Validate generated Job YAML.
                         if (!$jobYaml.Contains('--db_host=postgres')) {
                             throw "Incorrect database hostname in generated Job."
                         }
@@ -468,7 +503,8 @@ pipeline {
 
                         $jobFile = Join-Path $env:WORKSPACE "odoo-module-job-generated.yaml"
 
-                        Set-Content -Path $jobFile `
+                        Set-Content `
+                            -Path $jobFile `
                             -Value $jobYaml `
                             -Encoding UTF8
 
@@ -486,7 +522,7 @@ pipeline {
                             throw "Failed to create module installation Job."
                         }
 
-                        # Wait for module installation.
+                        # Wait for Job completion.
                         Write-Host "Waiting for Odoo module installation..."
 
                         kubectl wait `
@@ -497,7 +533,7 @@ pipeline {
 
                         $waitExitCode = $LASTEXITCODE
 
-                        # Display Job logs.
+                        # Retrieve Job logs.
                         kubectl logs `
                             "job/$jobName" `
                             -n $namespace `
@@ -507,7 +543,7 @@ pipeline {
                             throw "Odoo module installation failed. Review Job logs."
                         }
 
-                        Write-Host "Module installation completed successfully."
+                        Write-Host "Odoo module installation completed successfully."
                     '''
                 }
             }
@@ -572,9 +608,13 @@ pipeline {
                             throw "Odoo rollout failed."
                         }
 
+                        Write-Host "Deployment status:"
                         kubectl get deployment $deployment -n $namespace
+
+                        Write-Host "Odoo pods:"
                         kubectl get pods -n $namespace -o wide
 
+                        Write-Host "Deployed image:"
                         kubectl get deployment $deployment `
                             -n $namespace `
                             -o jsonpath='{.spec.template.spec.containers[?(@.name=="odoo")].image}'
