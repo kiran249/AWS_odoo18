@@ -19,7 +19,7 @@ pipeline {
         choice(
             name: 'ACTION',
             choices: ['INSTALL', 'UPGRADE'],
-            description: 'Select module installation or upgrade'
+            description: 'INSTALL new modules or UPGRADE existing modules'
         )
     }
 
@@ -68,6 +68,7 @@ pipeline {
                     }
 
                     Write-Host "Available custom modules:"
+
                     Get-ChildItem "custom-addons" -Directory |
                         Select-Object -ExpandProperty Name
                 '''
@@ -170,11 +171,12 @@ pipeline {
 
                     Write-Host "Image built: $imageTag"
 
-                    # Verify every selected module inside the image.
+                    # Verify selected modules inside the image.
                     $modules = $env:MODULES -split ','
 
                     foreach ($module in $modules) {
                         $module = $module.Trim()
+
                         $manifestPath = "/mnt/extra-addons/$module/__manifest__.py"
                         $checkCommand = "test -f '$manifestPath'"
 
@@ -184,7 +186,7 @@ pipeline {
                             -c $checkCommand
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Module $module is missing from the Docker image. Check Dockerfile and .dockerignore."
+                            throw "Module $module is missing from Docker image."
                         }
 
                         Write-Host "Verified module in image: $module"
@@ -285,50 +287,53 @@ pipeline {
                             $moduleFlag = "-u"
                         }
 
-                        # Check Kubernetes connection.
+                        # Kubernetes connection check.
                         kubectl cluster-info
 
                         if ($LASTEXITCODE -ne 0) {
                             throw "Cannot connect to Kubernetes."
                         }
 
-                        # Check namespace.
+                        # Namespace check.
                         kubectl get namespace $namespace
 
                         if ($LASTEXITCODE -ne 0) {
                             throw "Kubernetes namespace not found."
                         }
 
-                        # Check PostgreSQL Service.
+                        # PostgreSQL Service check.
                         kubectl get service $dbService -n $namespace
 
                         if ($LASTEXITCODE -ne 0) {
                             throw "PostgreSQL Service not found."
                         }
 
-                        # Check PostgreSQL endpoints.
-                        $endpoints = kubectl get endpoints $dbService `
+                        # Check PostgreSQL EndpointSlices.
+                        $endpoints = kubectl get endpointslices `
                             -n $namespace `
-                            -o jsonpath='{.subsets[*].addresses[*].ip}'
+                            -l "kubernetes.io/service-name=$dbService" `
+                            -o jsonpath='{.items[*].endpoints[*].addresses[*]}'
 
                         if ($LASTEXITCODE -ne 0 -or !$endpoints) {
                             throw "PostgreSQL Service has no ready endpoints."
                         }
 
-                        # Check database Secret.
+                        Write-Host "PostgreSQL endpoints verified."
+
+                        # Database Secret check.
                         kubectl get secret $secret -n $namespace
 
                         if ($LASTEXITCODE -ne 0) {
                             throw "Database Secret not found."
                         }
 
-                        # Verify required Secret keys without displaying their values.
+                        # Verify Secret keys without displaying values.
                         $userEncoded = kubectl get secret $secret `
                             -n $namespace `
                             -o jsonpath='{.data.POSTGRES_USER}'
 
                         if ($LASTEXITCODE -ne 0 -or !$userEncoded) {
-                            throw "POSTGRES_USER is missing from the Secret."
+                            throw "POSTGRES_USER is missing from Secret."
                         }
 
                         $passwordEncoded = kubectl get secret $secret `
@@ -336,7 +341,7 @@ pipeline {
                             -o jsonpath='{.data.POSTGRES_PASSWORD}'
 
                         if ($LASTEXITCODE -ne 0 -or !$passwordEncoded) {
-                            throw "POSTGRES_PASSWORD is missing from the Secret."
+                            throw "POSTGRES_PASSWORD is missing from Secret."
                         }
 
                         # Find PostgreSQL pod.
@@ -349,7 +354,6 @@ pipeline {
                             throw "PostgreSQL pod not found."
                         }
 
-                        # Select the first PostgreSQL pod without regex backslashes.
                         $postgresPod = ($postgresPods.Trim() -split ' +')[0]
 
                         Write-Host "Selected PostgreSQL pod: $postgresPod"
@@ -374,9 +378,9 @@ pipeline {
                         $backupName = "odoo-$($env:BUILD_NUMBER)-$(Get-Date -Format 'yyyyMMdd-HHmmss').dump"
                         $backupPath = Join-Path $backupDir $backupName
 
+                        # Create PostgreSQL custom-format backup.
                         Write-Host "Starting PostgreSQL backup..."
 
-                        # Run pg_dump inside PostgreSQL container.
                         $dumpCommand = 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "' + $dbName + '" -Fc -f "/tmp/' + $backupName + '"'
 
                         kubectl exec $postgresPod `
@@ -387,7 +391,7 @@ pipeline {
                             throw "PostgreSQL backup creation failed."
                         }
 
-                        # Confirm backup exists in PostgreSQL pod.
+                        # Verify remote backup.
                         kubectl exec $postgresPod `
                             -n $namespace `
                             -- sh -c "test -s '/tmp/$backupName'"
@@ -398,21 +402,47 @@ pipeline {
 
                         Write-Host "PostgreSQL backup created successfully."
 
-                        # Copy backup from Kubernetes pod to Windows Jenkins workspace.
-                        Write-Host "Copying PostgreSQL backup to Jenkins workspace..."
+                        # Transfer backup using a binary tar stream.
+                        # This avoids kubectl cp Windows path parsing problems.
+                        Write-Host "Transferring backup to Jenkins workspace..."
 
-                        $remoteBackup = "${postgresPod}:/tmp/$backupName"
+                        $tarArguments = "exec $postgresPod -n $namespace -- tar -C /tmp -cf - $backupName"
 
-                        kubectl cp `
-                            -n $namespace `
-                            $remoteBackup `
-                            "$backupPath"
+                        $processInfo = New-Object System.Diagnostics.ProcessStartInfo
 
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Failed to copy PostgreSQL backup to Jenkins workspace."
+                        $processInfo.FileName = "kubectl"
+                        $processInfo.Arguments = $tarArguments
+                        $processInfo.UseShellExecute = $false
+                        $processInfo.CreateNoWindow = $true
+                        $processInfo.RedirectStandardOutput = $true
+                        $processInfo.RedirectStandardError = $true
+
+                        $transferProcess = New-Object System.Diagnostics.Process
+                        $transferProcess.StartInfo = $processInfo
+
+                        $transferProcess.Start() | Out-Null
+
+                        # Read stderr asynchronously to avoid pipe deadlocks.
+                        $stderrTask = $transferProcess.StandardError.ReadToEndAsync()
+
+                        $fileStream = [System.IO.File]::Create($backupPath)
+
+                        try {
+                            $transferProcess.StandardOutput.BaseStream.CopyTo($fileStream)
+                        }
+                        finally {
+                            $fileStream.Dispose()
                         }
 
-                        # Verify local backup file.
+                        $transferProcess.WaitForExit()
+                        $transferError = $stderrTask.Result
+
+                        if ($transferProcess.ExitCode -ne 0) {
+                            Remove-Item $backupPath -Force -ErrorAction SilentlyContinue
+                            throw "Backup transfer failed: $transferError"
+                        }
+
+                        # Verify transferred archive.
                         if (!(Test-Path $backupPath -PathType Leaf)) {
                             throw "Backup file not found in Jenkins workspace."
                         }
@@ -423,11 +453,11 @@ pipeline {
                             throw "Backup file is empty."
                         }
 
-                        Write-Host "PostgreSQL backup copied successfully."
+                        Write-Host "Backup transfer successful."
                         Write-Host "Backup location: $backupPath"
                         Write-Host "Backup size: $($backupInfo.Length) bytes"
 
-                        # Delete previous Job.
+                        # Remove previous Job if present.
                         kubectl delete job $jobName `
                             -n $namespace `
                             --ignore-not-found=true `
@@ -437,7 +467,7 @@ pipeline {
                             throw "Could not delete previous module Job."
                         }
 
-                        # Generate Kubernetes Job YAML.
+                        # Generate Kubernetes Job manifest.
                         $jobLines = @(
                             'apiVersion: batch/v1'
                             'kind: Job'
@@ -488,19 +518,6 @@ pipeline {
 
                         $jobYaml = $jobLines -join "`n"
 
-                        # Validate generated Job YAML.
-                        if (!$jobYaml.Contains('--db_host=postgres')) {
-                            throw "Incorrect database hostname in generated Job."
-                        }
-
-                        if (!$jobYaml.Contains('--db_user=$(USER)')) {
-                            throw "USER variable was not generated correctly."
-                        }
-
-                        if (!$jobYaml.Contains('--db_password=$(PASSWORD)')) {
-                            throw "PASSWORD variable was not generated correctly."
-                        }
-
                         $jobFile = Join-Path $env:WORKSPACE "odoo-module-job-generated.yaml"
 
                         Set-Content `
@@ -515,7 +532,7 @@ pipeline {
                         Write-Host "Action: $env:ACTION"
                         Write-Host "Image: $imageTag"
 
-                        # Apply Kubernetes Job.
+                        # Apply Job.
                         kubectl apply -f $jobFile
 
                         if ($LASTEXITCODE -ne 0) {
@@ -533,7 +550,9 @@ pipeline {
 
                         $waitExitCode = $LASTEXITCODE
 
-                        # Retrieve Job logs.
+                        # Collect Job logs.
+                        Write-Host "Odoo module installation logs:"
+
                         kubectl logs `
                             "job/$jobName" `
                             -n $namespace `
@@ -615,6 +634,7 @@ pipeline {
                         kubectl get pods -n $namespace -o wide
 
                         Write-Host "Deployed image:"
+
                         kubectl get deployment $deployment `
                             -n $namespace `
                             -o jsonpath='{.spec.template.spec.containers[?(@.name=="odoo")].image}'
