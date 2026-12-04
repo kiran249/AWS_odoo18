@@ -1,64 +1,71 @@
-
+# Template rendered by ci/run-module-job.sh: the __PLACEHOLDERS__ are replaced
+# before `kubectl apply`. Do not apply this file directly.
+#
+# The container uses the image's own entrypoint: args that start with "-" are
+# passed to `odoo`, and the entrypoint adds --db_host/--db_port/--db_user/
+# --db_password from the HOST/PORT/USER/PASSWORD variables, so the password
+# never appears on the command line.
 apiVersion: batch/v1
 kind: Job
-
 metadata:
-  name: odoo-module-deploy
-  namespace: odoo18
-
+  name: __JOB_NAME__
+  namespace: __NAMESPACE__
 spec:
   backoffLimit: 0
+  activeDeadlineSeconds: __TIMEOUT__
   ttlSecondsAfterFinished: 86400
-
   template:
+    metadata:
+      labels:
+        app: odoo-module-install
     spec:
       restartPolicy: Never
-
+      initContainers:
+        # hostPath volumes are created root-owned; Odoo runs as uid 101.
+        - name: fix-filestore-permissions
+          image: busybox:1.36
+          command: ["sh", "-c", "chown -R 101:101 /var/lib/odoo"]
+          volumeMounts:
+            - name: odoo-storage
+              mountPath: /var/lib/odoo
       containers:
         - name: odoo-module-install
-
-          image: IMAGE_PLACEHOLDER
+          image: __IMAGE__
           imagePullPolicy: Always
-
-          command:
-            - odoo
-
           args:
-            - --stop-after-init
-            - --no-http
-            - --database=$(DB_NAME)
-            - --db_host=$(DB_HOST)
-            - --db_port=$(DB_PORT)
-            - --db_user=$(DB_USER)
-            - --db_password=$(DB_PASSWORD)
-            - --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
-            - $(MODULE_ACTION)
-            - $(MODULES)
-
+            - "-d"
+            - "__DB_NAME__"
+            - "__MODULE_FLAG__"
+            - "__MODULES__"
+            - "--stop-after-init"
+            - "--no-http"
           env:
-            - name: DB_HOST
-              value: postgres
-
-            - name: DB_PORT
+            - name: HOST
+              value: "__DB_SERVICE__"
+            - name: PORT
               value: "5432"
-
-            - name: DB_NAME
-              value: test-db
-
-            - name: DB_USER
+            - name: USER
               valueFrom:
                 secretKeyRef:
-                  name: odoo-db-secret
+                  name: __DB_SECRET__
                   key: POSTGRES_USER
-
-            - name: DB_PASSWORD
+            - name: PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: odoo-db-secret
+                  name: __DB_SECRET__
                   key: POSTGRES_PASSWORD
-
-            - name: MODULE_ACTION
-              value: "__MODULE_ACTION__"
-
-            - name: MODULES
-              value: "__MODULES__"
+          # Same filestore and config as the running Odoo, so attachments
+          # created during install/upgrade land where the server can read them.
+          volumeMounts:
+            - name: odoo-storage
+              mountPath: /var/lib/odoo
+            - name: odoo-config
+              mountPath: /etc/odoo/odoo.conf
+              subPath: odoo.conf
+      volumes:
+        - name: odoo-storage
+          persistentVolumeClaim:
+            claimName: odoo-pvc
+        - name: odoo-config
+          configMap:
+            name: odoo-config

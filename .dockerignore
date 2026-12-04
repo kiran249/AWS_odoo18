@@ -1,0 +1,6 @@
+.git
+backups
+**/__pycache__
+**/*.pyc
+*.dump
+odoo-module-job-generated.yaml
