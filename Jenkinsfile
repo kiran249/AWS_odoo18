@@ -11,7 +11,7 @@ pipeline {
     parameters {
         string(
             name: 'MODULES',
-            defaultValue: 'just_todo,tbip_one2many_searchable',
+            defaultValue: '',
             description: 'Comma-separated Odoo module names'
         )
 
