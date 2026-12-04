@@ -42,10 +42,9 @@ pipeline {
 
     stages {
 
-        // -----------------------------------------
-        // 1. Checkout
-        // -----------------------------------------
-
+        // ----------------------------------------
+        // 1. Checkout Source Code
+        // ----------------------------------------
         stage('Checkout') {
             steps {
                 checkout([
@@ -61,10 +60,9 @@ pipeline {
             }
         }
 
-        // -----------------------------------------
-        // 2. Validate Modules
-        // -----------------------------------------
-
+        // ----------------------------------------
+        // 2. Validate Selected Modules
+        // ----------------------------------------
         stage('Validate Modules') {
             steps {
                 script {
@@ -72,11 +70,15 @@ pipeline {
                     env.ACTION = params.ACTION
 
                     if (!env.MODULES) {
-                        error('MODULES parameter is empty. Please provide module names.')
+                        error(
+                            'MODULES parameter is empty. Please provide module names.'
+                        )
                     }
 
                     if (!(env.ACTION in ['INSTALL', 'UPGRADE'])) {
-                        error("Invalid deployment action: ${env.ACTION}")
+                        error(
+                            "Invalid deployment action: ${env.ACTION}"
+                        )
                     }
 
                     echo "Modules selected: ${env.MODULES}"
@@ -87,54 +89,54 @@ pipeline {
             }
         }
 
-        // -----------------------------------------
+        // ----------------------------------------
         // 3. Docker Access Check
-        // -----------------------------------------
-
+        // ----------------------------------------
         stage('Docker Access Check') {
             steps {
                 sh '''
                     echo "Checking Docker daemon access..."
 
                     if ! docker info >/dev/null 2>&1; then
+                        echo ""
                         echo "ERROR: Jenkins cannot access Docker daemon."
-                        echo "Run the following commands on Ubuntu:"
+                        echo ""
+                        echo "Run these commands on Ubuntu:"
                         echo "sudo usermod -aG docker jenkins"
                         echo "sudo systemctl restart jenkins"
+                        echo ""
+                        echo "Verify using:"
+                        echo "sudo -u jenkins docker ps"
                         exit 1
                     fi
 
-                    docker version
-
                     echo "Docker daemon connection successful."
+                    docker version
                 '''
             }
         }
 
-        // -----------------------------------------
+        // ----------------------------------------
         // 4. Environment Check
-        // -----------------------------------------
-
+        // ----------------------------------------
         stage('Environment Check') {
             steps {
                 sh './ci/check-env.sh'
             }
         }
 
-        // -----------------------------------------
+        // ----------------------------------------
         // 5. Build Docker Image
-        // -----------------------------------------
-
+        // ----------------------------------------
         stage('Build Docker Image') {
             steps {
                 sh './ci/build-image.sh'
             }
         }
 
-        // -----------------------------------------
+        // ----------------------------------------
         // 6. Push Docker Image
-        // -----------------------------------------
-
+        // ----------------------------------------
         stage('Push Docker Image') {
             steps {
                 withCredentials([
@@ -149,10 +151,9 @@ pipeline {
             }
         }
 
-        // -----------------------------------------
+        // ----------------------------------------
         // 7. Backup Database
-        // -----------------------------------------
-
+        // ----------------------------------------
         stage('Backup Database') {
             steps {
                 withCredentials([
@@ -166,10 +167,9 @@ pipeline {
             }
         }
 
-        // -----------------------------------------
+        // ----------------------------------------
         // 8. Install / Upgrade Modules
-        // -----------------------------------------
-
+        // ----------------------------------------
         stage('Install / Upgrade Modules') {
             steps {
                 withCredentials([
@@ -178,15 +178,19 @@ pipeline {
                         variable: 'KUBECONFIG'
                     )
                 ]) {
-                    sh './ci/run-module-job.sh'
+                    withEnv([
+                        "MODULES=${params.MODULES}",
+                        "ACTION=${params.ACTION}"
+                    ]) {
+                        sh './ci/run-module-job.sh'
+                    }
                 }
             }
         }
 
-        // -----------------------------------------
-        // 9. Update and Verify Odoo Deployment
-        // -----------------------------------------
-
+        // ----------------------------------------
+        // 9. Update and Verify Deployment
+        // ----------------------------------------
         stage('Update and Verify Odoo Deployment') {
             steps {
                 withCredentials([
@@ -201,28 +205,37 @@ pipeline {
         }
     }
 
-    // -----------------------------------------
+    // ----------------------------------------
     // Post Build Actions
-    // -----------------------------------------
-
+    // ----------------------------------------
     post {
 
         success {
-            echo 'Odoo custom-addons deployment completed successfully.'
+            echo '''
+            ==========================================
+            ODOO DEPLOYMENT COMPLETED SUCCESSFULLY
+            ==========================================
+            '''
         }
 
         failure {
-            echo 'Odoo custom-addons deployment failed. Review the failed stage logs.'
+            echo '''
+            ==========================================
+            ODOO DEPLOYMENT FAILED
+            Please check the failed stage logs.
+            ==========================================
+            '''
         }
 
         always {
-
             archiveArtifacts(
                 artifacts: 'backups/*,odoo-module-job-generated.yaml',
                 allowEmptyArchive: true
             )
 
             sh '''
+                echo "Cleaning Docker resources..."
+
                 docker logout >/dev/null 2>&1 || true
 
                 docker image prune -f >/dev/null 2>&1 || true
