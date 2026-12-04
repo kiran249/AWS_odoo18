@@ -1,4 +1,3 @@
-```groovy
 pipeline {
     agent any
 
@@ -43,6 +42,10 @@ pipeline {
 
     stages {
 
+        // -----------------------------------------
+        // 1. Checkout
+        // -----------------------------------------
+
         stage('Checkout') {
             steps {
                 checkout([
@@ -58,42 +61,59 @@ pipeline {
             }
         }
 
+        // -----------------------------------------
+        // 2. Validate Modules
+        // -----------------------------------------
+
         stage('Validate Modules') {
             steps {
                 script {
                     env.MODULES = params.MODULES?.trim()
+                    env.ACTION = params.ACTION
 
                     if (!env.MODULES) {
-                        error('MODULES parameter is empty.')
+                        error('MODULES parameter is empty. Please provide module names.')
+                    }
+
+                    if (!(env.ACTION in ['INSTALL', 'UPGRADE'])) {
+                        error("Invalid deployment action: ${env.ACTION}")
                     }
 
                     echo "Modules selected: ${env.MODULES}"
-                    echo "Deployment action: ${params.ACTION}"
+                    echo "Deployment action: ${env.ACTION}"
                 }
 
                 sh './ci/validate-modules.sh'
             }
         }
 
+        // -----------------------------------------
+        // 3. Docker Access Check
+        // -----------------------------------------
+
         stage('Docker Access Check') {
             steps {
                 sh '''
-                    echo "Checking Docker access..."
+                    echo "Checking Docker daemon access..."
 
                     if ! docker info >/dev/null 2>&1; then
-                        echo "ERROR: Jenkins cannot access the Docker daemon."
-                        echo "Check Jenkins user membership in the docker group."
-                        echo "Run on the Ubuntu host:"
+                        echo "ERROR: Jenkins cannot access Docker daemon."
+                        echo "Run the following commands on Ubuntu:"
                         echo "sudo usermod -aG docker jenkins"
                         echo "sudo systemctl restart jenkins"
                         exit 1
                     fi
 
                     docker version
-                    echo "Docker access successful."
+
+                    echo "Docker daemon connection successful."
                 '''
             }
         }
+
+        // -----------------------------------------
+        // 4. Environment Check
+        // -----------------------------------------
 
         stage('Environment Check') {
             steps {
@@ -101,11 +121,19 @@ pipeline {
             }
         }
 
+        // -----------------------------------------
+        // 5. Build Docker Image
+        // -----------------------------------------
+
         stage('Build Docker Image') {
             steps {
                 sh './ci/build-image.sh'
             }
         }
+
+        // -----------------------------------------
+        // 6. Push Docker Image
+        // -----------------------------------------
 
         stage('Push Docker Image') {
             steps {
@@ -121,6 +149,10 @@ pipeline {
             }
         }
 
+        // -----------------------------------------
+        // 7. Backup Database
+        // -----------------------------------------
+
         stage('Backup Database') {
             steps {
                 withCredentials([
@@ -134,6 +166,10 @@ pipeline {
             }
         }
 
+        // -----------------------------------------
+        // 8. Install / Upgrade Modules
+        // -----------------------------------------
+
         stage('Install / Upgrade Modules') {
             steps {
                 withCredentials([
@@ -142,12 +178,14 @@ pipeline {
                         variable: 'KUBECONFIG'
                     )
                 ]) {
-                    withEnv(["ACTION=${params.ACTION}"]) {
-                        sh './ci/run-module-job.sh'
-                    }
+                    sh './ci/run-module-job.sh'
                 }
             }
         }
+
+        // -----------------------------------------
+        // 9. Update and Verify Odoo Deployment
+        // -----------------------------------------
 
         stage('Update and Verify Odoo Deployment') {
             steps {
@@ -163,7 +201,12 @@ pipeline {
         }
     }
 
+    // -----------------------------------------
+    // Post Build Actions
+    // -----------------------------------------
+
     post {
+
         success {
             echo 'Odoo custom-addons deployment completed successfully.'
         }
@@ -173,6 +216,7 @@ pipeline {
         }
 
         always {
+
             archiveArtifacts(
                 artifacts: 'backups/*,odoo-module-job-generated.yaml',
                 allowEmptyArchive: true
@@ -180,9 +224,9 @@ pipeline {
 
             sh '''
                 docker logout >/dev/null 2>&1 || true
+
                 docker image prune -f >/dev/null 2>&1 || true
             '''
         }
     }
 }
-```
