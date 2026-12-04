@@ -1,16 +1,4 @@
-// Odoo 18 custom-addons pipeline for a Linux (Ubuntu) Jenkins agent.
-//
-// Agent requirements:
-//   git, docker (jenkins user in the "docker" group), kubectl, python3.
-//
-// Jenkins credentials:
-//   github-credentials         Username/password or token for the repository
-//   dockerhub-credentials-new  Username/password (Docker Hub access token)
-//   kubeconfig-odoo            Secret file: kubeconfig for the cluster
-//
-// Jenkins plugins:
-//   Pipeline, Git, Credentials Binding, Timestamper.
-
+```groovy
 pipeline {
     agent any
 
@@ -73,11 +61,10 @@ pipeline {
         stage('Validate Modules') {
             steps {
                 script {
-                    // Pass the Jenkins parameter to shell scripts.
                     env.MODULES = params.MODULES?.trim()
 
                     if (!env.MODULES) {
-                        error('MODULES parameter is empty. Please provide Odoo module names.')
+                        error('MODULES parameter is empty.')
                     }
 
                     echo "Modules selected: ${env.MODULES}"
@@ -85,6 +72,26 @@ pipeline {
                 }
 
                 sh './ci/validate-modules.sh'
+            }
+        }
+
+        stage('Docker Access Check') {
+            steps {
+                sh '''
+                    echo "Checking Docker access..."
+
+                    if ! docker info >/dev/null 2>&1; then
+                        echo "ERROR: Jenkins cannot access the Docker daemon."
+                        echo "Check Jenkins user membership in the docker group."
+                        echo "Run on the Ubuntu host:"
+                        echo "sudo usermod -aG docker jenkins"
+                        echo "sudo systemctl restart jenkins"
+                        exit 1
+                    fi
+
+                    docker version
+                    echo "Docker access successful."
+                '''
             }
         }
 
@@ -135,7 +142,9 @@ pipeline {
                         variable: 'KUBECONFIG'
                     )
                 ]) {
-                    sh './ci/run-module-job.sh'
+                    withEnv(["ACTION=${params.ACTION}"]) {
+                        sh './ci/run-module-job.sh'
+                    }
                 }
             }
         }
@@ -176,3 +185,4 @@ pipeline {
         }
     }
 }
+```
