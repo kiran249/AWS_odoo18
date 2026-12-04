@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dummy_test_list" model="ir.ui.view">
+        <field name="name">dummy.test.list</field>
+        <field name="model">dummy.test</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dummy_test_form" model="ir.ui.view">
+        <field name="name">dummy.test.form</field>
+        <field name="model">dummy.test</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="active"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dummy_test" model="ir.actions.act_window">
+        <field name="name">Dummy Test Records</field>
+        <field name="res_model">dummy.test</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_dummy_test_root" name="Dummy Test" sequence="90"/>
+    <menuitem id="menu_dummy_test_records"
+              name="Test Records"
+              parent="menu_dummy_test_root"
+              action="action_dummy_test"
+              sequence="10"/>
+</odoo>
