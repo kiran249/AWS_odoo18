@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+backups/
+*.dump
+odoo-module-job-generated.yaml
