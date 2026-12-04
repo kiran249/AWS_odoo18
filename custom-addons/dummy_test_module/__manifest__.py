@@ -1,6 +1,6 @@
 {
     'name': 'Dummy Test Module',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.8',
     'summary': 'A simple module for testing Odoo installation',
     'category': 'Tools',
     'author': 'Test',
