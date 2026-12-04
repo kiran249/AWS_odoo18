@@ -1,12 +1,15 @@
 // Odoo 18 custom-addons pipeline for a Linux (Ubuntu) Jenkins agent.
 //
-// Agent requirements (scripts/setup-ubuntu-server.sh installs them):
+// Agent requirements:
 //   git, docker (jenkins user in the "docker" group), kubectl, python3.
+//
 // Jenkins credentials:
 //   github-credentials         Username/password or token for the repository
 //   dockerhub-credentials-new  Username/password (Docker Hub access token)
 //   kubeconfig-odoo            Secret file: kubeconfig for the cluster
-// Jenkins plugins: Pipeline, Git, Credentials Binding, Timestamper.
+//
+// Jenkins plugins:
+//   Pipeline, Git, Credentials Binding, Timestamper.
 
 pipeline {
     agent any
@@ -24,6 +27,7 @@ pipeline {
             defaultValue: 'just_todo,tbip_one2many_searchable',
             description: 'Comma-separated Odoo module names'
         )
+
         choice(
             name: 'ACTION',
             choices: ['INSTALL', 'UPGRADE'],
@@ -50,6 +54,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout([
@@ -60,12 +65,25 @@ pipeline {
                         credentialsId: 'github-credentials'
                     ]]
                 ])
+
                 sh 'chmod +x ci/*.sh'
             }
         }
 
         stage('Validate Modules') {
             steps {
+                script {
+                    // Pass the Jenkins parameter to shell scripts.
+                    env.MODULES = params.MODULES?.trim()
+
+                    if (!env.MODULES) {
+                        error('MODULES parameter is empty. Please provide Odoo module names.')
+                    }
+
+                    echo "Modules selected: ${env.MODULES}"
+                    echo "Deployment action: ${params.ACTION}"
+                }
+
                 sh './ci/validate-modules.sh'
             }
         }
@@ -98,7 +116,12 @@ pipeline {
 
         stage('Backup Database') {
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig-odoo', variable: 'KUBECONFIG')]) {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig-odoo',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
                     sh './ci/backup-db.sh'
                 }
             }
@@ -106,7 +129,12 @@ pipeline {
 
         stage('Install / Upgrade Modules') {
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig-odoo', variable: 'KUBECONFIG')]) {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig-odoo',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
                     sh './ci/run-module-job.sh'
                 }
             }
@@ -114,7 +142,12 @@ pipeline {
 
         stage('Update and Verify Odoo Deployment') {
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig-odoo', variable: 'KUBECONFIG')]) {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig-odoo',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
                     sh './ci/rollout.sh'
                 }
             }
@@ -125,17 +158,19 @@ pipeline {
         success {
             echo 'Odoo custom-addons deployment completed successfully.'
         }
+
         failure {
             echo 'Odoo custom-addons deployment failed. Review the failed stage logs.'
         }
+
         always {
             archiveArtifacts(
                 artifacts: 'backups/*,odoo-module-job-generated.yaml',
                 allowEmptyArchive: true
             )
+
             sh '''
                 docker logout >/dev/null 2>&1 || true
-                # Keep the agent disk from filling up with old build images.
                 docker image prune -f >/dev/null 2>&1 || true
             '''
         }
