@@ -18,8 +18,20 @@ pipeline {
 
         choice(
             name: 'ACTION',
-            choices: ['INSTALL', 'UPGRADE'],
-            description: 'Choose whether to install or upgrade modules'
+            choices: ['INSTALL', 'UPGRADE', 'RESTORE'],
+            description: 'INSTALL or UPGRADE modules, or RESTORE the state saved by an earlier build'
+        )
+
+        string(
+            name: 'RESTORE_BUILD',
+            defaultValue: '',
+            description: 'RESTORE only: number of the build to undo. Its backups (taken just before it changed anything) are restored: database, filestore and the image that was running.'
+        )
+
+        string(
+            name: 'RESTORE_IMAGE',
+            defaultValue: '',
+            description: 'RESTORE only, optional: image to run instead of the recorded one, e.g. rkiranreddy0296/odoo18-custom-addons:41'
         )
     }
 
@@ -59,6 +71,9 @@ pipeline {
         }
 
         stage('Validate Modules') {
+            when {
+                expression { params.ACTION != 'RESTORE' }
+            }
             steps {
                 withEnv([
                     "MODULES=${params.MODULES.trim()}",
@@ -66,6 +81,41 @@ pipeline {
                 ]) {
                     sh './ci/validate-modules.sh'
                 }
+            }
+        }
+
+        stage('Prepare Restore') {
+            when {
+                expression { params.ACTION == 'RESTORE' }
+            }
+            steps {
+                script {
+                    def restoreBuild = params.RESTORE_BUILD.trim()
+                    if (!(restoreBuild ==~ /\d+/)) {
+                        error "RESTORE_BUILD must be a build number, got '${params.RESTORE_BUILD}'."
+                    }
+                    if (restoreBuild.toInteger() >= env.BUILD_NUMBER.toInteger()) {
+                        error "RESTORE_BUILD must be an earlier build than this one."
+                    }
+                    // Archived artifacts live under JENKINS_HOME on the controller
+                    // (this setup runs builds on the controller itself).
+                    def jobPath = env.JOB_NAME.replace('/', '/jobs/')
+                    env.RESTORE_SOURCE = "${env.JENKINS_HOME}/jobs/${jobPath}/builds/${restoreBuild}/archive/backups"
+                    env.RESTORE_PREFIX = "odoo-${restoreBuild}-"
+                }
+
+                sh '''
+                    set -eu
+                    [ -d "$RESTORE_SOURCE" ] || {
+                        echo "ERROR: no archived backups for build $RESTORE_BUILD at $RESTORE_SOURCE"
+                        exit 1
+                    }
+                    rm -rf restore && mkdir -p restore
+                    # Only that build's own files (older archives may hold more).
+                    find "$RESTORE_SOURCE" -maxdepth 1 -type f -name "${RESTORE_PREFIX}*" -exec cp {} restore/ \\;
+                    echo "Backups to restore:"
+                    ls -lh restore/
+                '''
             }
         }
 
@@ -92,12 +142,18 @@ pipeline {
         }
 
         stage('Build Docker Image') {
+            when {
+                expression { params.ACTION != 'RESTORE' }
+            }
             steps {
                 sh './ci/build-image.sh'
             }
         }
 
         stage('Push Docker Image') {
+            when {
+                expression { params.ACTION != 'RESTORE' }
+            }
             steps {
                 withCredentials([
                     usernamePassword(
@@ -136,6 +192,10 @@ pipeline {
                         echo "Build Number: ${BUILD_NUMBER}"
                         echo "Backup Timestamp: ${BACKUP_TIMESTAMP}"
 
+                        # The workspace is reused between builds: start empty so this
+                        # build archives only its own backups.
+                        rm -rf backups && mkdir -p backups
+
                         chmod +x ci/backup-db.sh
                         chmod +x ci/backup-filestore.sh
                         chmod +x ci/backup-addons.sh
@@ -149,7 +209,7 @@ pipeline {
                         ./ci/backup-filestore.sh
 
                         echo ""
-                        echo "Step 3: Custom Addons Backup"
+                        echo "Step 3: Deployed Image and Custom Addons Backup"
                         ./ci/backup-addons.sh
 
                         echo ""
@@ -166,7 +226,33 @@ pipeline {
             }
         }
 
+        stage('Restore') {
+            when {
+                expression { params.ACTION == 'RESTORE' }
+            }
+            steps {
+                withCredentials([
+                    file(credentialsId: 'kubeconfig-odoo', variable: 'KUBECONFIG'),
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials-new',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
+                    withEnv([
+                        "RESTORE_DIR=${env.WORKSPACE}/restore",
+                        "RESTORE_IMAGE=${params.RESTORE_IMAGE.trim()}"
+                    ]) {
+                        sh './ci/restore.sh'
+                    }
+                }
+            }
+        }
+
         stage('Install / Upgrade Modules') {
+            when {
+                expression { params.ACTION != 'RESTORE' }
+            }
             steps {
                 withCredentials([
                     file(
@@ -185,6 +271,9 @@ pipeline {
         }
 
         stage('Update and Verify Odoo Deployment') {
+            when {
+                expression { params.ACTION != 'RESTORE' }
+            }
             steps {
                 withCredentials([
                     file(
