@@ -21,6 +21,24 @@ spec:
         - name: postgres
           image: postgres:16
           imagePullPolicy: IfNotPresent
+          # Primary: accepts streaming replication from postgres-replica.
+          # max_slot_wal_keep_size stops a long-offline replica from filling
+          # the disk with retained WAL (the replica then needs re-seeding).
+          args:
+            - -c
+            - listen_addresses=*
+            - -c
+            - wal_level=replica
+            - -c
+            - max_wal_senders=10
+            - -c
+            - max_replication_slots=10
+            - -c
+            - max_slot_wal_keep_size=2GB
+            - -c
+            - max_connections=300
+            - -c
+            - hba_file=/etc/postgresql/pg_hba.conf
           ports:
             - containerPort: 5432
           env:
@@ -44,6 +62,9 @@ spec:
           volumeMounts:
             - name: postgres-storage
               mountPath: /var/lib/postgresql/data
+            - name: postgres-config
+              mountPath: /etc/postgresql/pg_hba.conf
+              subPath: pg_hba.conf
           readinessProbe:
             exec:
               command:
@@ -56,6 +77,9 @@ spec:
         - name: postgres-storage
           persistentVolumeClaim:
             claimName: postgres-pvc
+        - name: postgres-config
+          configMap:
+            name: postgres-config
 ---
 apiVersion: v1
 kind: Service

@@ -71,6 +71,7 @@ fi
 log "Creating hostPath folders under ${DATA_ROOT}"
 install -d -m 0755 "${DATA_ROOT}"
 install -d -m 0700 "${DATA_ROOT}/postgres"
+install -d -m 0700 "${DATA_ROOT}/postgres-replica"
 install -d -m 0755 "${DATA_ROOT}/filestore"   # ownership is set by the Odoo pod's init container
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
