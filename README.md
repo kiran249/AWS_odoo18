@@ -10,12 +10,14 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 |---------|-----|
 | Odoo | `http://<server-ip>:30080` |
 | Metabase | `http://<server-ip>:30300` |
+| Grafana (monitoring) | `http://<server-ip>:30030` |
 | Jenkins | `http://<server-ip>:8080` |
 
 ```
 custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api)
 docker/          Dockerfile for the custom image
 k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + replica, Odoo, Metabase, module Job
+k8s/monitoring/  Prometheus, Grafana, node-exporter, kube-state-metrics, blackbox; dashboards/
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
 scripts/         Ubuntu server setup and first-time Kubernetes deployment
 Jenkinsfile      Linux pipeline
@@ -23,7 +25,7 @@ Jenkinsfile      Linux pipeline
 
 ## 1. Prepare the server (Ubuntu 22.04 or 24.04)
 
-Minimum: 2 vCPU, 8 GB RAM, 30 GB disk (Metabase alone needs about 1.5 GB).
+Minimum: 2 vCPU, 8 GB RAM, 40 GB disk (Metabase needs about 1.5 GB RAM, monitoring about 0.6 GB RAM and up to 8 GB disk).
 
 ```bash
 git clone https://github.com/kiran249/odoo18-custom-addons.git
@@ -247,6 +249,73 @@ installs (`python3-jwt`).
 
 Users then open **Metabase Dashboards → My Dashboards**. Limit a dashboard to
 some users with **Allowed Groups** under Configuration → Manage Dashboards.
+
+## Monitoring (Prometheus and Grafana)
+
+Deployed by `scripts/deploy-k8s.sh` into the namespace `monitoring` (skip with
+`DEPLOY_MONITORING=0`).
+
+| Component | What it measures |
+|-----------|------------------|
+| Prometheus | Stores all metrics (15 days, at most 8 GB, in `/var/lib/odoo18/prometheus`) and evaluates the alert rules |
+| node-exporter | The server: CPU, memory, disk, network |
+| cAdvisor (built into k3s) | CPU and memory of every container |
+| kube-state-metrics | Pod status, restarts, deployments |
+| postgres-exporter (primary and replica, namespace `odoo18`) | Connections, database sizes, transactions, replication state and lag |
+| blackbox-exporter | Whether Odoo (`/web/health`, including its database), Metabase and Grafana answer, and how fast |
+| Grafana | Dashboards, at `http://<server-ip>:30030` |
+
+The PostgreSQL exporters log in as a dedicated `monitoring` role with the
+built-in `pg_monitor` role: it can read statistics but not Odoo's data.
+
+**Grafana login:** user `admin`, password from:
+
+```bash
+kubectl -n monitoring get secret grafana-secret -o jsonpath='{.data.GF_SECURITY_ADMIN_PASSWORD}' | base64 -d; echo
+```
+
+The **Odoo stack overview** dashboard opens as the home page. Its sections:
+
+- **Services:** Odoo, Metabase and PostgreSQL up/down, whether the replica is
+  streaming, and its lag.
+- **PostgreSQL:** connections, database sizes and transactions.
+- **Server:** CPU, memory, disk and network.
+- **Pods:** CPU and memory per pod, plus restarts.
+
+It's provisioned from
+`k8s/monitoring/dashboards/odoo-stack.json`, so edit that file (Grafana shows
+it read-only) and re-run `deploy-k8s.sh`. For more detail you can also import
+community dashboards in Grafana (**Dashboards → New → Import**), for example
+ID `1860` (Node Exporter Full) and `9628` (PostgreSQL), choosing the
+`Prometheus` data source.
+
+**Alerts** (`alerts.yml` in `k8s/monitoring/prometheus-config.yaml`):
+
+| Alert | Fires when |
+|-------|------------|
+| `OdooDown` | Odoo's `/web/health` check fails for 2 minutes |
+| `MetabaseDown` | Metabase doesn't answer for 5 minutes |
+| `PostgresDown` | The primary or replica is unreachable |
+| `ReplicaNotStreaming` | The replica isn't connected |
+| `ReplicaLagging` | The replica is more than 5 minutes behind |
+| `ReplicationSlotWalNearLimit` | The replica's slot is close to its 2 GB WAL limit |
+| `DiskAlmostFull` | Under 15% disk free |
+| `MemoryAlmostFull` | Under 10% memory available |
+| `PodRestarting` | A pod restarted more than twice in 30 minutes |
+| `ScrapeTargetDown` | Prometheus can't scrape a target |
+
+Firing alerts show in the dashboard's *Active alerts* panel and in Grafana
+under **Alerting → Alert rules**. No notifications are sent yet; add a contact
+point (email, Slack, Telegram, …) in Grafana, or an Alertmanager, to receive them.
+
+Prometheus has no login, so it is only reachable inside the cluster. To open
+its own UI:
+
+```bash
+kubectl -n monitoring port-forward svc/prometheus 9090:9090
+```
+
+Then browse to `http://localhost:9090`, and check **Status → Targets**: every target should be `UP`.
 
 ## Notes
 
