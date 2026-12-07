@@ -154,7 +154,7 @@ pipeline {
         // ----------------------------------------
         // 7. Backup Database
         // ----------------------------------------
-        stage('Backup Database') {
+        stage('Backup Database+ filestore') {
             steps {
                 withCredentials([
                     file(
@@ -163,6 +163,7 @@ pipeline {
                     )
                 ]) {
                     sh './ci/backup-db.sh'
+                    sh './ci/backup-filestore.sh'
                 }
             }
         }
