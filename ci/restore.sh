@@ -82,7 +82,21 @@ pg_pod="$(kubectl get pods -n "${ns}" -l app=postgres \
 pg_pod="${pg_pod%% *}"
 [[ -n "${pg_pod}" ]] || die "No running PostgreSQL pod found."
 
-kubectl exec -i -n "${ns}" "${pg_pod}" -- pg_restore --list < "${dump}" >/dev/null \
+# Copy files into pods with `cat > file`, which reads stdin to the end.
+# Streaming straight into pg_restore or tar can hang `kubectl exec -i` when
+# the program exits before it has read all of its input.
+copy_into_pod() {   # copy_into_pod <pod> <local file> <path in pod>
+    kubectl exec -i -n "${ns}" "$1" -- sh -c 'cat > "$1"' sh "$3" < "$2"
+    local remote local_size
+    remote="$(kubectl exec -n "${ns}" "$1" -- sh -c 'wc -c < "$1"' sh "$3" | tr -d '[:space:]')"
+    local_size="$(stat -c %s "$2")"
+    [[ "${remote}" == "${local_size}" ]] || die "Copy of $2 into $1 is incomplete (${remote} of ${local_size} bytes)."
+}
+
+pod_dump="/tmp/odoo-restore.dump"
+log "Copying the database dump into ${pg_pod}"
+copy_into_pod "${pg_pod}" "${dump}" "${pod_dump}"
+kubectl exec -n "${ns}" "${pg_pod}" -- pg_restore --list "${pod_dump}" >/dev/null \
     || die "The database dump is not readable by pg_restore."
 if [[ -n "${filestore}" ]]; then
     tar -tzf "${filestore}" >/dev/null || die "The filestore archive is corrupt."
@@ -95,6 +109,7 @@ replicas="$(kubectl get deployment "${deployment}" -n "${ns}" -o 'jsonpath={.spe
 stage="stopping"
 on_exit() {
     local rc=$?
+    kubectl exec -n "${ns}" "${pg_pod}" -- rm -f "${pod_dump}" >/dev/null 2>&1 || true
     kubectl delete pod "${helper}" -n "${ns}" --ignore-not-found=true --wait=false >/dev/null 2>&1 || true
     [[ ${rc} -eq 0 ]] && return
     if [[ "${stage}" == "stopping" ]]; then
@@ -121,10 +136,9 @@ kubectl exec -n "${ns}" "${pg_pod}" -- sh -c '
     dropdb   -U "$POSTGRES_USER" --if-exists --force "$1"
     createdb -U "$POSTGRES_USER" -O "$POSTGRES_USER" "$1"' sh "${db}"
 
-kubectl exec -i -n "${ns}" "${pg_pod}" -- sh -c '
+kubectl exec -n "${ns}" "${pg_pod}" -- sh -c '
     PGPASSWORD="$POSTGRES_PASSWORD" exec pg_restore -U "$POSTGRES_USER" -d "$1" \
-        --no-owner --no-privileges --single-transaction --exit-on-error' sh "${db}" \
-    < "${dump}"
+        --no-owner --no-privileges --single-transaction --exit-on-error "$2"' sh "${db}" "${pod_dump}"
 log "Database restored."
 
 # ----------------------------------------------------------- filestore ---
@@ -158,7 +172,8 @@ EOF
     kubectl wait --for=condition=Ready "pod/${helper}" -n "${ns}" --timeout=300s
     kubectl exec -n "${ns}" "${helper}" -- sh -c \
         'rm -rf "/var/lib/odoo/filestore/$1" && mkdir -p /var/lib/odoo/filestore' sh "${db}"
-    kubectl exec -i -n "${ns}" "${helper}" -- tar -xzf - -C /var/lib/odoo/filestore < "${filestore}"
+    copy_into_pod "${helper}" "${filestore}" /tmp/filestore.tar.gz
+    kubectl exec -n "${ns}" "${helper}" -- tar -xzf /tmp/filestore.tar.gz -C /var/lib/odoo/filestore
     kubectl exec -n "${ns}" "${helper}" -- chown -R odoo:odoo /var/lib/odoo
     kubectl delete pod "${helper}" -n "${ns}" --wait=true
     log "Filestore restored."
