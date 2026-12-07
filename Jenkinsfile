@@ -111,7 +111,7 @@ pipeline {
             }
         }
 
-        stage('Backup Database and Filestore') {
+        stage('Backup Database, Filestore and Addons') {
             steps {
                 withCredentials([
                     file(
@@ -127,26 +127,40 @@ pipeline {
                     }
 
                     sh '''
+                        set -e
+
                         echo "======================================"
-                        echo "Starting Odoo Backup"
+                        echo "Starting Complete Odoo Backup"
                         echo "======================================"
+
+                        echo "Build Number: ${BUILD_NUMBER}"
+                        echo "Backup Timestamp: ${BACKUP_TIMESTAMP}"
 
                         chmod +x ci/backup-db.sh
                         chmod +x ci/backup-filestore.sh
+                        chmod +x ci/backup-addons.sh
 
-                        echo "Backup timestamp: ${BACKUP_TIMESTAMP}"
-
+                        echo ""
                         echo "Step 1: PostgreSQL Database Backup"
                         ./ci/backup-db.sh
 
+                        echo ""
                         echo "Step 2: Odoo Filestore Backup"
                         ./ci/backup-filestore.sh
 
+                        echo ""
+                        echo "Step 3: Custom Addons Backup"
+                        ./ci/backup-addons.sh
+
+                        echo ""
                         echo "======================================"
-                        echo "Database and Filestore Backup Completed"
+                        echo "Complete Odoo Backup Successful"
                         echo "======================================"
 
+                        echo "Generated Backup Files:"
                         ls -lh backups/
+
+                        echo "======================================"
                     '''
                 }
             }
