@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -18,40 +19,37 @@ pipeline {
         choice(
             name: 'ACTION',
             choices: ['INSTALL', 'UPGRADE'],
-            description: 'INSTALL new modules or UPGRADE existing modules'
+            description: 'Choose whether to install or upgrade modules'
         )
     }
 
     environment {
-        GITHUB_REPO   = 'https://github.com/kiran249/odoo18-custom-addons.git'
+        GITHUB_REPO = 'https://github.com/kiran249/odoo18-custom-addons.git'
         GITHUB_BRANCH = 'main'
 
-        DOCKER_IMAGE  = 'rkiranreddy0296/odoo18-custom-addons'
+        DOCKER_IMAGE = 'rkiranreddy0296/odoo18-custom-addons'
 
-        K8S_NAMESPACE  = 'odoo18'
+        K8S_NAMESPACE = 'odoo18'
         K8S_DEPLOYMENT = 'odoo'
-        K8S_CONTAINER  = 'odoo'
-        K8S_JOB        = 'odoo-module-install'
+        K8S_CONTAINER = 'odoo'
+        K8S_JOB = 'odoo-module-install'
 
         DB_SERVICE = 'postgres'
-        DB_NAME    = 'test-db'
-        DB_SECRET  = 'odoo-db-secret'
+        DB_NAME = 'test-db'
+        DB_SECRET = 'odoo-db-secret'
 
         JOB_TIMEOUT_SECONDS = '1800'
     }
 
     stages {
 
-        // ----------------------------------------
-        // 1. Checkout Source Code
-        // ----------------------------------------
         stage('Checkout') {
             steps {
                 checkout([
                     $class: 'GitSCM',
                     branches: [[name: "*/${GITHUB_BRANCH}"]],
                     userRemoteConfigs: [[
-                        url: "${GITHUB_REPO}",
+                        url: GITHUB_REPO,
                         credentialsId: 'github-credentials'
                     ]]
                 ])
@@ -60,90 +58,52 @@ pipeline {
             }
         }
 
-        // ----------------------------------------
-        // 2. Validate Selected Modules
-        // ----------------------------------------
         stage('Validate Modules') {
             steps {
-                script {
-                    env.MODULES = params.MODULES?.trim()
-                    env.ACTION = params.ACTION
-
-                    if (!env.MODULES) {
-                        error(
-                            'MODULES parameter is empty. Please provide module names.'
-                        )
-                    }
-
-                    if (!(env.ACTION in ['INSTALL', 'UPGRADE'])) {
-                        error(
-                            "Invalid deployment action: ${env.ACTION}"
-                        )
-                    }
-
-                    echo "Modules selected: ${env.MODULES}"
-                    echo "Deployment action: ${env.ACTION}"
+                withEnv([
+                    "MODULES=${params.MODULES.trim()}",
+                    "ACTION=${params.ACTION}"
+                ]) {
+                    sh './ci/validate-modules.sh'
                 }
-
-                sh './ci/validate-modules.sh'
             }
         }
 
-        // ----------------------------------------
-        // 3. Docker Access Check
-        // ----------------------------------------
         stage('Docker Access Check') {
             steps {
                 sh '''
-                    echo "Checking Docker daemon access..."
+                    echo "Checking Docker access..."
 
-                    if ! docker info >/dev/null 2>&1; then
-                        echo ""
-                        echo "ERROR: Jenkins cannot access Docker daemon."
-                        echo ""
-                        echo "Run these commands on Ubuntu:"
-                        echo "sudo usermod -aG docker jenkins"
-                        echo "sudo systemctl restart jenkins"
-                        echo ""
-                        echo "Verify using:"
-                        echo "sudo -u jenkins docker ps"
+                    docker info >/dev/null 2>&1 || {
+                        echo "ERROR: Jenkins cannot access Docker."
+                        echo "Add Jenkins user to the Docker group."
                         exit 1
-                    fi
+                    }
 
-                    echo "Docker daemon connection successful."
-                    docker version
+                    echo "Docker access verified."
                 '''
             }
         }
 
-        // ----------------------------------------
-        // 4. Environment Check
-        // ----------------------------------------
         stage('Environment Check') {
             steps {
                 sh './ci/check-env.sh'
             }
         }
 
-        // ----------------------------------------
-        // 5. Build Docker Image
-        // ----------------------------------------
         stage('Build Docker Image') {
             steps {
                 sh './ci/build-image.sh'
             }
         }
 
-        // ----------------------------------------
-        // 6. Push Docker Image
-        // ----------------------------------------
         stage('Push Docker Image') {
             steps {
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-credentials-new',
                         usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_TOKEN'
+                        passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
                     sh './ci/push-image.sh'
@@ -151,10 +111,7 @@ pipeline {
             }
         }
 
-        // ----------------------------------------
-        // 7. Backup Database
-        // ----------------------------------------
-        stage('Backup Database+ filestore') {
+        stage('Backup Database and Filestore') {
             steps {
                 withCredentials([
                     file(
@@ -162,15 +119,39 @@ pipeline {
                         variable: 'KUBECONFIG'
                     )
                 ]) {
-                    sh './ci/backup-db.sh'
-                    sh './ci/backup-filestore.sh'
+                    script {
+                        env.BACKUP_TIMESTAMP = sh(
+                            script: 'date +%Y%m%d-%H%M%S',
+                            returnStdout: true
+                        ).trim()
+                    }
+
+                    sh '''
+                        echo "======================================"
+                        echo "Starting Odoo Backup"
+                        echo "======================================"
+
+                        chmod +x ci/backup-db.sh
+                        chmod +x ci/backup-filestore.sh
+
+                        echo "Backup timestamp: ${BACKUP_TIMESTAMP}"
+
+                        echo "Step 1: PostgreSQL Database Backup"
+                        ./ci/backup-db.sh
+
+                        echo "Step 2: Odoo Filestore Backup"
+                        ./ci/backup-filestore.sh
+
+                        echo "======================================"
+                        echo "Database and Filestore Backup Completed"
+                        echo "======================================"
+
+                        ls -lh backups/
+                    '''
                 }
             }
         }
 
-        // ----------------------------------------
-        // 8. Install / Upgrade Modules
-        // ----------------------------------------
         stage('Install / Upgrade Modules') {
             steps {
                 withCredentials([
@@ -180,7 +161,7 @@ pipeline {
                     )
                 ]) {
                     withEnv([
-                        "MODULES=${params.MODULES}",
+                        "MODULES=${params.MODULES.trim()}",
                         "ACTION=${params.ACTION}"
                     ]) {
                         sh './ci/run-module-job.sh'
@@ -189,9 +170,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------
-        // 9. Update and Verify Deployment
-        // ----------------------------------------
         stage('Update and Verify Odoo Deployment') {
             steps {
                 withCredentials([
@@ -206,26 +184,32 @@ pipeline {
         }
     }
 
-    // ----------------------------------------
-    // Post Build Actions
-    // ----------------------------------------
     post {
 
         success {
-            echo '''
-            ==========================================
-            ODOO DEPLOYMENT COMPLETED SUCCESSFULLY
-            ==========================================
-            '''
+            echo """
+            ======================================
+            ODOO DEPLOYMENT SUCCESSFUL
+            ======================================
+            Action  : ${params.ACTION}
+            Modules : ${params.MODULES}
+            Build   : ${BUILD_NUMBER}
+            ======================================
+            """
         }
 
         failure {
-            echo '''
-            ==========================================
+            echo """
+            ======================================
             ODOO DEPLOYMENT FAILED
-            Please check the failed stage logs.
-            ==========================================
-            '''
+            ======================================
+            Build   : ${BUILD_NUMBER}
+            Action  : ${params.ACTION}
+            Modules : ${params.MODULES}
+
+            Check Jenkins console output.
+            ======================================
+            """
         }
 
         always {
@@ -237,9 +221,8 @@ pipeline {
             sh '''
                 echo "Cleaning Docker resources..."
 
-                docker logout >/dev/null 2>&1 || true
-
-                docker image prune -f >/dev/null 2>&1 || true
+                docker logout || true
+                docker image prune -f || true
             '''
         }
     }
