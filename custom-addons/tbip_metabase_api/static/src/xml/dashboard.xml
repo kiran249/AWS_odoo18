@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_metabase_api.DashboardViewer">
+        <div class="o_action d-flex flex-column" style="height: 100%;">
+
+            <!-- Loading -->
+            <div t-if="state.loading" class="text-center p-5">
+                <i class="fa fa-spinner fa-spin fa-3x"/>
+                <p class="mt-3">Loading Dashboards...</p>
+            </div>
+
+            <!-- No dashboards found -->
+            <div t-if="!state.loading and state.dashboards.length === 0"
+                 class="text-center p-5">
+                <i class="fa fa-tachometer fa-3x text-muted"/>
+                <p class="mt-3 text-muted">No dashboards available for you.</p>
+                <p class="text-muted">Contact your administrator to get access.</p>
+            </div>
+
+            <!-- Dashboard tabs + iframe -->
+            <div t-if="!state.loading and state.dashboards.length > 0"
+                 class="d-flex flex-column" style="height: 100%;">
+
+                <!-- Tab buttons -->
+                <div class="d-flex gap-2 p-2 bg-light border-bottom flex-wrap">
+                    <t t-foreach="state.dashboards" t-as="dash" t-key="dash.id">
+                        <button
+                            t-att-class="'btn btn-sm ' + (state.activeDashboardId === dash.id ? 'btn-primary' : 'btn-outline-secondary')"
+                            t-on-click="() => this.selectDashboard(dash.id)">
+                            <i class="fa fa-tachometer me-1"/>
+                            <t t-esc="dash.name"/>
+                        </button>
+                    </t>
+                </div>
+
+                <!-- Active dashboard iframe -->
+                <div class="flex-grow-1">
+                    <iframe
+                        t-if="state.activeUrl"
+                        t-att-src="state.activeUrl"
+                        style="width:100%; height:100%; border:none; min-height: 85vh;"
+                        frameborder="0"
+                        allowfullscreen="true"
+                    />
+                    <!-- Error state when URL is empty -->
+                    <div t-if="!state.activeUrl" class="text-center p-5">
+                        <i class="fa fa-exclamation-triangle fa-3x text-warning"/>
+                        <p class="mt-3 text-muted">
+                            Failed to load dashboard embed URL.
+                            Please check Metabase settings in Configuration.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

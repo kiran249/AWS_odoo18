@@ -3,7 +3,8 @@
 # - Gets its own label and Service (postgres-replica) so nothing that targets
 #   app=postgres (the postgres Service, backups, restore) ever reaches it.
 # - First start: copies the primary with pg_basebackup through the physical
-#   replication slot "odoo_replica", then streams changes continuously.
+#   replication slot "replica1", then streams changes continuously. Shows up
+#   in pg_stat_replication on the primary as application_name "pg_replica1".
 # - Read-only. Odoo keeps using the primary; use this for reports (Metabase
 #   data source) and ad-hoc queries. There is no automatic failover.
 #
@@ -42,8 +43,16 @@ spec:
               SELECT 'CREATE ROLE replicator WITH REPLICATION LOGIN'
                 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'replicator')\gexec
               ALTER ROLE replicator WITH REPLICATION LOGIN PASSWORD :'pw';
-              SELECT pg_create_physical_replication_slot('odoo_replica')
-                WHERE NOT EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = 'odoo_replica');
+              -- An earlier version used the slot "odoo_replica": copy it, so the
+              -- new slot keeps its position and no WAL the replica needs is lost.
+              SELECT pg_copy_physical_replication_slot('odoo_replica', 'replica1')
+                WHERE NOT EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = 'replica1')
+                  AND EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = 'odoo_replica');
+              -- Otherwise create it, reserving WAL from now on (true).
+              SELECT pg_create_physical_replication_slot('replica1', true)
+                WHERE NOT EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = 'replica1');
+              SELECT pg_drop_replication_slot('odoo_replica')
+                FROM pg_replication_slots WHERE slot_name = 'odoo_replica' AND NOT active;
               SQL
               echo "Replication role and slot are ready on the primary."
           env:
@@ -62,7 +71,8 @@ spec:
                 secretKeyRef:
                   name: postgres-replication-secret
                   key: REPL_PASSWORD
-        # First start only: copy the primary into the empty data folder.
+        # First start: copy the primary into the empty data folder.
+        # Every start: (re)write the connection settings to the primary.
         - name: base-backup
           image: postgres:16
           command:
@@ -75,15 +85,32 @@ spec:
               chmod 700 "$PGDATA"
               if [ -s "$PGDATA/PG_VERSION" ]; then
                 echo "Replica data folder exists; resuming streaming."
-                exit 0
+              else
+                # Remove leftovers of an interrupted copy before starting again.
+                find "$PGDATA" -mindepth 1 -delete
+                echo "Copying the primary (pg_basebackup)..."
+                gosu postgres pg_basebackup -h postgres -p 5432 -U replicator \
+                  -D "$PGDATA" -Fp -X stream -S replica1 -R --checkpoint=fast
+                echo "Base backup complete."
               fi
-              # Remove leftovers of an interrupted copy before starting again.
-              find "$PGDATA" -mindepth 1 -delete
-              echo "Copying the primary (pg_basebackup)..."
-              # -R writes standby.signal, primary_conninfo and primary_slot_name.
-              gosu postgres pg_basebackup -h postgres -p 5432 -U replicator \
-                -D "$PGDATA" -X stream -S odoo_replica -R --checkpoint=fast
-              echo "Base backup complete."
+              # Connection settings, rewritten on every start so a changed
+              # password or slot name is picked up. Escaped twice: \ and ' for
+              # the conninfo value, then \ and ' again for the config file.
+              pw="${PGPASSWORD//\\/\\\\}"
+              pw="${pw//\'/\\\'}"
+              conninfo="host=postgres port=5432 user=replicator password='${pw}' application_name=pg_replica1"
+              conf="$PGDATA/postgresql.auto.conf"
+              touch "$conf"
+              sed -i -e '/^primary_conninfo[[:space:]]*=/d' -e '/^primary_slot_name[[:space:]]*=/d' "$conf"
+              {
+                val="${conninfo//\\/\\\\}"
+                val="${val//\'/\'\'}"
+                echo "primary_conninfo = '${val}'"
+                echo "primary_slot_name = 'replica1'"
+              } >> "$conf"
+              touch "$PGDATA/standby.signal"
+              chown postgres:postgres "$conf" "$PGDATA/standby.signal"
+              echo "Standby settings written (slot replica1, application_name pg_replica1)."
           env:
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata

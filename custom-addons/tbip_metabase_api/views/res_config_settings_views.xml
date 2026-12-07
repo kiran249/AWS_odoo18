@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Inherit res.config.settings form to add Metabase API section -->
+    <record id="res_config_settings_view_form_metabase_api" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.metabase.api</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Metabase Dashboard (API)" name="tbip_metabase_api" groups="base.group_system">
+
+                    <block title="Metabase Connection"
+                           help="Configure the connection to your Metabase instance. Both API Key and Embedding Secret Key are required.">
+                        <setting
+                            string="Metabase Site URL"
+                            help="Base URL of your Metabase instance (without trailing slash). Must be reachable from the Odoo server.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="metabase_site_url" class="col-lg-3 o_light_label"/>
+                                    <field name="metabase_site_url"
+                                           placeholder="http://localhost:4000"
+                                           class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting
+                            string="API Key"
+                            help="Found in Metabase Admin > Settings > Authentication > API Keys. Used for discovering dashboards and checking embedding status.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="metabase_api_key" class="col-lg-3 o_light_label"/>
+                                    <field name="metabase_api_key"
+                                           placeholder="mb_xxxxxxxxxxxxxxxxxxxxxxxx"
+                                           password="True"
+                                           class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting
+                            string="Embedding Secret Key"
+                            help="Found in Metabase Admin > Embedding > Static embedding. Used to sign JWT tokens for secure iframe embedding.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="metabase_secret_key" class="col-lg-3 o_light_label"/>
+                                    <field name="metabase_secret_key"
+                                           placeholder="Your Metabase embedding secret key"
+                                           password="True"
+                                           class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting
+                            string="Token Expiry"
+                            help="How long each signed JWT token is valid. Shorter = more secure.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="metabase_token_expiry" class="col-lg-3 o_light_label"/>
+                                    <field name="metabase_token_expiry" class="col-lg-2"/>
+                                    <span class="ms-2">minutes</span>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Actions">
+                        <setting string="Test &amp; Sync">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <button name="action_test_metabase_connection"
+                                            type="object"
+                                            string="Test Connection"
+                                            class="btn-primary me-2"
+                                            icon="fa-plug"
+                                            confirm="This will test the connection to Metabase using the saved API Key. Continue?"/>
+                                    <button name="action_sync_dashboards"
+                                            type="object"
+                                            string="Sync Dashboards from Metabase"
+                                            class="btn-secondary"
+                                            icon="fa-refresh"
+                                            confirm="This will fetch all dashboards from Metabase and create/update records in Odoo. Continue?"/>
+                                </div>
+                                <div class="mt8 text-muted">
+                                    <strong>Test Connection:</strong> Verifies API Key works.
+                                    <strong>Sync Dashboards:</strong> Auto-imports all dashboards from Metabase.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Setup Instructions">
+                        <setting string="How to set up Metabase for API + Signed Embedding">
+                            <div class="content-group">
+                                <div class="mt16 text-muted">
+                                    <ol>
+                                        <li>Open your Metabase Admin panel</li>
+                                        <li>Go to <strong>Settings > Authentication > API Keys</strong> and create an API Key</li>
+                                        <li>Go to <strong>Settings > Embedding > Static embedding</strong> and enable it</li>
+                                        <li>Copy the <strong>Embedding Secret Key</strong></li>
+                                        <li>Paste both keys above and click <strong>Save</strong></li>
+                                        <li>Click <strong>Test Connection</strong> to verify</li>
+                                        <li>Click <strong>Sync Dashboards</strong> to auto-import dashboards</li>
+                                        <li>For each dashboard in Metabase: click <strong>Share > Embed > Static > Publish</strong></li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

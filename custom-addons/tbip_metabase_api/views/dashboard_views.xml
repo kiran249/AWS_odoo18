@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================ -->
+    <!--         Dashboard Configuration Views         -->
+    <!-- ============================================ -->
+
+    <!-- Tree View -->
+    <record id="view_metabase_dashboard_tree" model="ir.ui.view">
+        <field name="name">metabase.dashboard.tree</field>
+        <field name="model">metabase.dashboard</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="metabase_dashboard_id"/>
+                <field name="enable_embedding" widget="boolean"/>
+                <field name="group_ids" widget="many2many_tags"/>
+                <field name="active" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_metabase_dashboard_form" model="ir.ui.view">
+        <field name="name">metabase.dashboard.form</field>
+        <field name="model">metabase.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Metabase Dashboard">
+                <header>
+                    <button name="action_check_embedding_status"
+                            type="object"
+                            string="Check Embedding Status"
+                            class="btn-secondary"
+                            icon="fa-check-circle"/>
+                    <button name="action_open_in_metabase"
+                            type="object"
+                            string="Open in Metabase"
+                            class="btn-secondary"
+                            icon="fa-external-link"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <widget name="web_ribbon" title="Embedding Not Enabled" bg_color="text-bg-warning"
+                            invisible="enable_embedding"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="metabase_dashboard_id"
+                                   placeholder="e.g. 42 (from /dashboard/42)"/>
+                            <field name="sequence"/>
+                            <field name="enable_embedding" readonly="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="group_ids" widget="many2many_tags"
+                                   placeholder="Leave empty = visible to all users"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Optional notes..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action to manage dashboards (Settings) -->
+    <record id="action_metabase_dashboard_config" model="ir.actions.act_window">
+        <field name="name">Metabase Dashboards</field>
+        <field name="res_model">metabase.dashboard</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Metabase Dashboard
+            </p>
+            <p>
+                Add dashboards manually by entering the Metabase Dashboard ID,
+                or go to <strong>Settings > Metabase Dashboard (API)</strong>
+                and click <strong>Sync Dashboards</strong> to auto-import from Metabase.
+            </p>
+            <p>
+                <strong>Tip:</strong> Find the Dashboard ID in the Metabase URL.
+                e.g. <code>/dashboard/42</code> means ID = 42.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action to view dashboards (main app) -->
+    <record id="action_metabase_dashboard_viewer" model="ir.actions.client">
+        <field name="name">Dashboards</field>
+        <field name="tag">metabase_dashboard_viewer</field>
+    </record>
+
+    <!-- ============================================ -->
+    <!--                  Menus                        -->
+    <!-- ============================================ -->
+
+    <!-- Top-level app menu -->
+    <menuitem id="menu_dashboards_root" name="Metabase Dashboards"
+              web_icon="tbip_metabase_api,static/description/icon.png"
+              sequence="5"/>
+
+    <!-- View Dashboards -->
+    <menuitem id="menu_dashboard_viewer" name="My Dashboards"
+              action="action_metabase_dashboard_viewer"
+              parent="menu_dashboards_root" sequence="10"/>
+
+    <!-- Configure Dashboards (admin only) -->
+    <menuitem id="menu_dashboard_config" name="Configuration"
+              parent="menu_dashboards_root" sequence="100"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_dashboard_config_list" name="Manage Dashboards"
+              action="action_metabase_dashboard_config"
+              parent="menu_dashboard_config" sequence="10"/>
+
+</odoo>

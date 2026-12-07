@@ -13,7 +13,7 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 | Jenkins | `http://<server-ip>:8080` |
 
 ```
-custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module)
+custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api)
 docker/          Dockerfile for the custom image
 k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + replica, Odoo, Metabase, module Job
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
@@ -139,12 +139,16 @@ How it is set up:
   `max_replication_slots=10`, `max_connections=300`, and
   `max_slot_wal_keep_size=2GB`.
 - On every start, the replica's first init container creates or updates the
-  `replicator` role and the physical replication slot `odoo_replica` on the
+  `replicator` role and the physical replication slot `replica1` on the
   primary. The password is in the Secret `postgres-replication-secret`, which
-  `scripts/deploy-k8s.sh` creates with a random value.
+  `scripts/deploy-k8s.sh` creates with a random value. A slot named
+  `odoo_replica` from an earlier version is copied to `replica1` (keeping its
+  position, so no WAL is lost) and then dropped.
 - On its first start, the second init container copies the primary with
-  `pg_basebackup -R` into `/var/lib/odoo18/postgres-replica`. After that the
-  replica streams changes continuously, and restarts resume where it left off.
+  `pg_basebackup` into `/var/lib/odoo18/postgres-replica`. On every start it
+  rewrites `primary_conninfo` (with `application_name=pg_replica1`) and
+  `primary_slot_name`, so a changed password is picked up. After that the
+  replica streams changes continuously.
 - The replica runs with `hot_standby_feedback=on`, so long report queries are
   not cancelled by cleanup on the primary, and the same `max_connections`
   (a standby must allow at least as many connections as its primary).
@@ -155,7 +159,7 @@ Check replication:
 kubectl -n odoo18 exec deploy/postgres -- sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT application_name, state, sync_state, replay_lag FROM pg_stat_replication"'
 ```
 
-`state` should be `streaming`.
+Expect one row: `pg_replica1` with `state` = `streaming`.
 
 Things to know:
 
@@ -218,6 +222,31 @@ To back up Metabase's own content:
 ```bash
 kubectl -n odoo18 exec deploy/postgres -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d metabase -Fc' > metabase.dump
 ```
+
+## Metabase dashboards inside Odoo (`tbip_metabase_api`)
+
+This module adds a **Metabase Dashboards** app to Odoo: dashboards from
+Metabase are shown in Odoo through signed (JWT) embedding, with per-dashboard
+group access. It needs the Python library PyJWT, which `docker/Dockerfile`
+installs (`python3-jwt`).
+
+1. Install it with the pipeline: **MODULES** = `tbip_metabase_api`,
+   **ACTION** = `INSTALL`.
+2. In Metabase (Admin settings):
+   - **Authentication → API keys**: create an API key.
+   - **Embedding → Static embedding**: enable it and copy the embedding secret key.
+3. In Odoo, **Settings → Metabase Dashboard (API)**:
+   - **Metabase Site URL**: `http://<server-ip>:30300`. The same URL is used
+     by the browser to show dashboards and by the Odoo server for API calls;
+     the node's IP and NodePort work for both.
+   - Paste the API key and the embedding secret key, then **Save**.
+   - Click **Test Connection**, then **Sync Dashboards from Metabase**.
+4. In Metabase, publish each dashboard for embedding: open the dashboard,
+   **Share → Embed → Static embedding → Publish**. In Odoo, **Check Embedding
+   Status** on the dashboard confirms it.
+
+Users then open **Metabase Dashboards → My Dashboards**. Limit a dashboard to
+some users with **Allowed Groups** under Configuration → Manage Dashboards.
 
 ## Notes
 
