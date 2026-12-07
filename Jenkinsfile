@@ -103,7 +103,7 @@ pipeline {
                     usernamePassword(
                         credentialsId: 'dockerhub-credentials-new',
                         usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASSWORD'
+                        passwordVariable: 'DOCKER_TOKEN'
                     )
                 ]) {
                     sh './ci/push-image.sh'
