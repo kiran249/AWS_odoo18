@@ -5,6 +5,10 @@ metadata:
   namespace: odoo18
 spec:
   replicas: 1
+  # Never run two PostgreSQL servers on the same data folder: stop the old
+  # pod before starting a new one (a rolling update could corrupt the data).
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: postgres

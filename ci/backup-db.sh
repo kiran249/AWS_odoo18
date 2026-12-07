@@ -24,14 +24,15 @@ endpoints="$(kubectl get endpointslices -n "${ns}" \
 log "PostgreSQL endpoints verified."
 
 pod="$(kubectl get pods -n "${ns}" -l app=postgres \
-    --field-selector=status.phase=Running -o 'jsonpath={.items[0].metadata.name}')"
+    --field-selector=status.phase=Running -o 'jsonpath={.items[*].metadata.name}')"
+pod="${pod%% *}"
 [[ -n "${pod}" ]] || die "No running PostgreSQL pod found."
 kubectl wait --for=condition=Ready "pod/${pod}" -n "${ns}" --timeout=180s \
     || die "PostgreSQL pod is not ready."
 log "Selected PostgreSQL pod: ${pod}"
 
 mkdir -p backups
-backup="backups/odoo-${BUILD_NUMBER}-$(date '+%Y%m%d-%H%M%S').dump"
+backup="backups/odoo-${BUILD_NUMBER}-${BACKUP_TIMESTAMP:-$(date '+%Y%m%d-%H%M%S')}-db.dump"
 
 # Skip the backup on a first INSTALL into a database that does not exist yet.
 exists="$(kubectl exec "${pod}" -n "${ns}" -- sh -c \

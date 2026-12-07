@@ -3,11 +3,18 @@
 Custom modules (`custom-addons/`) are built into an image on top of `odoo:18.0`,
 pushed to Docker Hub, and installed or upgraded on a single-node Kubernetes
 cluster (k3s) by a Jenkins pipeline running on the same Ubuntu server.
+Metabase runs alongside for reporting, using the same PostgreSQL pod.
+
+| Service | URL |
+|---------|-----|
+| Odoo | `http://<server-ip>:30080` |
+| Metabase | `http://<server-ip>:30300` |
+| Jenkins | `http://<server-ip>:8080` |
 
 ```
-custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable)
+custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module)
 docker/          Dockerfile for the custom image
-k8s/             Namespace, Secret, ConfigMap, volumes, PostgreSQL, Odoo, module Job template
+k8s/             Namespace, Secret, ConfigMap, volumes, PostgreSQL, Odoo, Metabase, module Job template
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
 scripts/         Ubuntu server setup and first-time Kubernetes deployment
 Jenkinsfile      Linux pipeline
@@ -15,7 +22,7 @@ Jenkinsfile      Linux pipeline
 
 ## 1. Prepare the server (Ubuntu 22.04 or 24.04)
 
-Minimum: 2 vCPU, 4 GB RAM, 30 GB disk.
+Minimum: 2 vCPU, 8 GB RAM, 30 GB disk (Metabase alone needs about 1.5 GB).
 
 ```bash
 git clone https://github.com/kiran249/odoo18-custom-addons.git
@@ -27,11 +34,11 @@ cd odoo18-custom-addons && sudo ./scripts/setup-ubuntu-server.sh
 
 This installs Docker Engine, k3s (which provides `kubectl`), Jenkins LTS with
 Java 21, adds the `jenkins` user to the `docker` group, creates
-`/var/lib/odoo18/{postgres,filestore}` and opens ports 8080 and 30080 if `ufw`
+`/var/lib/odoo18/{postgres,filestore}` and opens ports 8080, 30080 and 30300 if `ufw`
 is active. Skip a part with `INSTALL_DOCKER=0`, `INSTALL_K3S=0` or
 `INSTALL_JENKINS=0` (for example if you already have a cluster).
 
-## 2. Create PostgreSQL and Odoo in Kubernetes (once)
+## 2. Create PostgreSQL, Odoo and Metabase in Kubernetes (once)
 
 ```bash
 sudo POSTGRES_PASSWORD='choose-a-strong-password' ODOO_ADMIN_PASSWD='choose-a-master-password' ./scripts/deploy-k8s.sh
@@ -66,14 +73,56 @@ branch `main`, script path `Jenkinsfile`. Run it once so Jenkins picks up the
 3. **Environment Check**: git, docker, kubectl and python3 on the agent.
 4. **Build Docker Image** `rkiranreddy0296/odoo18-custom-addons:<build>` and `:latest`, and check each module is inside.
 5. **Push Docker Image** to Docker Hub.
-6. **Backup Database**: `pg_dump -Fc` of `test-db` into `backups/` (archived with the build). Skipped if the database does not exist yet.
+6. **Backup Database, Filestore and Addons** into `backups/` (archived with the build): `pg_dump -Fc` of `test-db`, a tarball of its filestore, and a tarball of `custom-addons/`. The database and filestore parts are skipped when the database does not exist yet.
 7. **Install / Upgrade Modules**: a Kubernetes Job (`k8s/odoo-module-job.yaml`) runs `odoo -i|-u <modules> --stop-after-init` with the new image and the Odoo filestore mounted; its logs are printed and the stage fails as soon as the Job fails.
 8. **Update and Verify Odoo Deployment**: `kubectl set image` and wait for the rollout.
 
 ## Restore a backup
 
 ```bash
-kubectl -n odoo18 exec -i deploy/postgres -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore -U "$POSTGRES_USER" -d test-db --clean --if-exists' < backups/odoo-<build>-<date>.dump
+kubectl -n odoo18 exec -i deploy/postgres -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore -U "$POSTGRES_USER" -d test-db --clean --if-exists' < backups/odoo-<build>-<date>-db.dump
+```
+
+```bash
+kubectl -n odoo18 exec -i deploy/odoo -- tar -xzf - -C /var/lib/odoo/filestore < backups/odoo-<build>-<date>-filestore.tar.gz
+```
+
+## Metabase
+
+Metabase (`k8s/metabase.yaml`) connects to the same PostgreSQL pod as Odoo,
+through the `postgres` Service:
+
+- Its own settings, questions and dashboards are stored in a separate database
+  `metabase`, owned by a dedicated role `metabase`. An init container creates
+  both on every start (safe to re-run). Odoo only lists databases owned by its
+  own user, so `metabase` does not appear in Odoo's database selector.
+- The `metabase` role is a member of `pg_read_all_data`: it can read every
+  Odoo table (including ones added by later module installs) but cannot change
+  them.
+- Its password and encryption key are in the Secret `metabase-secret`, created
+  by `scripts/deploy-k8s.sh` with random values. Do not change
+  `MB_ENCRYPTION_SECRET_KEY` later: Metabase uses it to encrypt saved
+  connection passwords.
+
+To report on Odoo data, open Metabase, finish the setup wizard, then
+**Admin → Databases → Add database → PostgreSQL**:
+
+| Field | Value |
+|-------|-------|
+| Host | `postgres` |
+| Port | `5432` |
+| Database name | `test-db` |
+| Username | `metabase` |
+| Password | output of the command below |
+
+```bash
+kubectl -n odoo18 get secret metabase-secret -o jsonpath='{.data.MB_DB_PASS}' | base64 -d; echo
+```
+
+To back up Metabase's own content:
+
+```bash
+kubectl -n odoo18 exec deploy/postgres -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d metabase -Fc' > metabase.dump
 ```
 
 ## Notes
