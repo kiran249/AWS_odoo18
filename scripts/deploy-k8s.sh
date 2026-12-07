@@ -7,6 +7,8 @@
 # k8s/secret.yaml and k8s/odoo-config.yaml are used (fine for a test box only).
 # Metabase is deployed too (set DEPLOY_METABASE=0 to skip); its Secret gets
 # random values unless METABASE_DB_PASSWORD is given.
+# A read-only streaming replica of PostgreSQL is deployed too (set
+# DEPLOY_REPLICA=0 to skip); its replication password is random.
 # An existing Secret is never overwritten, because PostgreSQL only reads the
 # password when it first initialises its data folder.
 set -Eeuo pipefail
@@ -47,6 +49,9 @@ else
     kubectl apply -f k8s/odoo-config.yaml
 fi
 
+log "PostgreSQL client authentication (pg_hba.conf)"
+kubectl apply -f k8s/postgres-config.yaml
+
 log "Persistent volumes"
 kubectl apply -f k8s/postgres-pv.yaml
 kubectl apply -f k8s/odoo-pv.yaml
@@ -54,6 +59,18 @@ kubectl apply -f k8s/odoo-pv.yaml
 log "PostgreSQL"
 kubectl apply -f k8s/postgres.yaml
 kubectl rollout status deployment/postgres -n "${NS}" --timeout=300s
+
+if [[ "${DEPLOY_REPLICA:-1}" == "1" ]]; then
+    log "PostgreSQL read replica"
+    if ! kubectl get secret postgres-replication-secret -n "${NS}" >/dev/null 2>&1; then
+        kubectl create secret generic postgres-replication-secret -n "${NS}" \
+            --from-literal=REPL_PASSWORD="$(openssl rand -hex 24)"
+    fi
+    kubectl apply -f k8s/postgres-replica-pv.yaml
+    kubectl apply -f k8s/postgres-replica.yaml
+    # The first start copies the whole primary; allow time for that.
+    kubectl rollout status deployment/postgres-replica -n "${NS}" --timeout=1800s
+fi
 
 if [[ "${DEPLOY_METABASE:-1}" == "1" ]]; then
     log "Metabase Secret"

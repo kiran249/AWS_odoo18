@@ -3,7 +3,8 @@
 Custom modules (`custom-addons/`) are built into an image on top of `odoo:18.0`,
 pushed to Docker Hub, and installed or upgraded on a single-node Kubernetes
 cluster (k3s) by a Jenkins pipeline running on the same Ubuntu server.
-Metabase runs alongside for reporting, using the same PostgreSQL pod.
+PostgreSQL runs as a primary (used by Odoo) plus a read-only streaming replica
+for reporting. Metabase runs alongside and reads Odoo data from the replica.
 
 | Service | URL |
 |---------|-----|
@@ -14,7 +15,7 @@ Metabase runs alongside for reporting, using the same PostgreSQL pod.
 ```
 custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module)
 docker/          Dockerfile for the custom image
-k8s/             Namespace, Secret, ConfigMap, volumes, PostgreSQL, Odoo, Metabase, module Job template
+k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + replica, Odoo, Metabase, module Job
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
 scripts/         Ubuntu server setup and first-time Kubernetes deployment
 Jenkinsfile      Linux pipeline
@@ -38,7 +39,7 @@ Java 21, adds the `jenkins` user to the `docker` group, creates
 is active. Skip a part with `INSTALL_DOCKER=0`, `INSTALL_K3S=0` or
 `INSTALL_JENKINS=0` (for example if you already have a cluster).
 
-## 2. Create PostgreSQL, Odoo and Metabase in Kubernetes (once)
+## 2. Create PostgreSQL (primary + replica), Odoo and Metabase in Kubernetes (once)
 
 ```bash
 sudo POSTGRES_PASSWORD='choose-a-strong-password' ODOO_ADMIN_PASSWD='choose-a-master-password' ./scripts/deploy-k8s.sh
@@ -122,6 +123,64 @@ Without Jenkins, put one build's backup files in a folder and run on the server:
 sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml RESTORE_DIR=/path/to/folder DOCKER_IMAGE=rkiranreddy0296/odoo18-custom-addons ./ci/restore.sh
 ```
 
+## PostgreSQL primary and read replica
+
+| Pod / Service | Role | Used by |
+|---------------|------|---------|
+| `postgres` | Primary: read/write | Odoo, the module Job, Metabase's own database, backups and restore |
+| `postgres-replica` | Hot standby: read-only, streams every change from the primary | Reports and ad-hoc queries (Metabase data source) |
+
+How it is set up:
+
+- `k8s/postgres-config.yaml` holds `pg_hba.conf` for both servers: network
+  logins and replication need a password (scram-sha-256). It is passed with
+  `-c hba_file=...`, so it also applies to an existing data folder.
+- The primary runs with `wal_level=replica`, `max_wal_senders=10`,
+  `max_replication_slots=10`, `max_connections=300`, and
+  `max_slot_wal_keep_size=2GB`.
+- On every start, the replica's first init container creates or updates the
+  `replicator` role and the physical replication slot `odoo_replica` on the
+  primary. The password is in the Secret `postgres-replication-secret`, which
+  `scripts/deploy-k8s.sh` creates with a random value.
+- On its first start, the second init container copies the primary with
+  `pg_basebackup -R` into `/var/lib/odoo18/postgres-replica`. After that the
+  replica streams changes continuously, and restarts resume where it left off.
+- The replica runs with `hot_standby_feedback=on`, so long report queries are
+  not cancelled by cleanup on the primary, and the same `max_connections`
+  (a standby must allow at least as many connections as its primary).
+
+Check replication:
+
+```bash
+kubectl -n odoo18 exec deploy/postgres -- sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT application_name, state, sync_state, replay_lag FROM pg_stat_replication"'
+```
+
+`state` should be `streaming`.
+
+Things to know:
+
+- **No automatic failover.** If the primary is lost, Odoo is down until the
+  primary is back. The replica holds an up-to-date copy that can be promoted
+  by hand (`pg_ctl promote`).
+- **Disk:** the replica is a second full copy of the database. The slot keeps
+  WAL on the primary while the replica is offline, capped at 2 GB.
+- **Re-seed the replica** if it has been offline longer than that cap allowed
+  (its log then says the slot or WAL is missing). Empty its data folder and
+  start it again; the init container copies the primary afresh:
+
+  ```bash
+  kubectl -n odoo18 scale deployment/postgres-replica --replicas=0
+  ```
+  ```bash
+  sudo find /var/lib/odoo18/postgres-replica -mindepth 1 -delete
+  ```
+  ```bash
+  kubectl -n odoo18 scale deployment/postgres-replica --replicas=1
+  ```
+- Backups and RESTORE work on the primary only. A restore's database drop and
+  re-create replicates to the replica automatically.
+- To skip the replica, run `scripts/deploy-k8s.sh` with `DEPLOY_REPLICA=0`.
+
 ## Metabase
 
 Metabase (`k8s/metabase.yaml`) connects to the same PostgreSQL pod as Odoo,
@@ -144,7 +203,7 @@ To report on Odoo data, open Metabase, finish the setup wizard, then
 
 | Field | Value |
 |-------|-------|
-| Host | `postgres` |
+| Host | `postgres-replica` (read replica, keeps report load off Odoo's database), or `postgres` |
 | Port | `5432` |
 | Database name | `test-db` |
 | Username | `metabase` |

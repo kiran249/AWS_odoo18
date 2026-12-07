@@ -1,0 +1,154 @@
+# Read-only streaming replica of the "postgres" primary.
+#
+# - Gets its own label and Service (postgres-replica) so nothing that targets
+#   app=postgres (the postgres Service, backups, restore) ever reaches it.
+# - First start: copies the primary with pg_basebackup through the physical
+#   replication slot "odoo_replica", then streams changes continuously.
+# - Read-only. Odoo keeps using the primary; use this for reports (Metabase
+#   data source) and ad-hoc queries. There is no automatic failover.
+#
+# Needs the Secret "postgres-replication-secret" (REPL_PASSWORD);
+# scripts/deploy-k8s.sh creates it with a random value.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-replica
+  namespace: odoo18
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres-replica
+  template:
+    metadata:
+      labels:
+        app: postgres-replica
+    spec:
+      initContainers:
+        # On the primary: create/update the replication role and the slot.
+        # Safe to re-run on every start.
+        - name: prepare-primary
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do sleep 2; done
+              psql -h postgres -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -v pw="$REPL_PASSWORD" <<'SQL'
+              SELECT 'CREATE ROLE replicator WITH REPLICATION LOGIN'
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'replicator')\gexec
+              ALTER ROLE replicator WITH REPLICATION LOGIN PASSWORD :'pw';
+              SELECT pg_create_physical_replication_slot('odoo_replica')
+                WHERE NOT EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = 'odoo_replica');
+              SQL
+              echo "Replication role and slot are ready on the primary."
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: REPL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-replication-secret
+                  key: REPL_PASSWORD
+        # First start only: copy the primary into the empty data folder.
+        - name: base-backup
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              mkdir -p "$PGDATA"
+              chown -R postgres:postgres /var/lib/postgresql/data
+              chmod 700 "$PGDATA"
+              if [ -s "$PGDATA/PG_VERSION" ]; then
+                echo "Replica data folder exists; resuming streaming."
+                exit 0
+              fi
+              # Remove leftovers of an interrupted copy before starting again.
+              find "$PGDATA" -mindepth 1 -delete
+              echo "Copying the primary (pg_basebackup)..."
+              # -R writes standby.signal, primary_conninfo and primary_slot_name.
+              gosu postgres pg_basebackup -h postgres -p 5432 -U replicator \
+                -D "$PGDATA" -X stream -S odoo_replica -R --checkpoint=fast
+              echo "Base backup complete."
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-replication-secret
+                  key: REPL_PASSWORD
+          volumeMounts:
+            - name: replica-storage
+              mountPath: /var/lib/postgresql/data
+      containers:
+        - name: postgres
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          # A hot standby needs max_connections (and the other limits) at
+          # least as high as on the primary.
+          args:
+            - -c
+            - listen_addresses=*
+            - -c
+            - hot_standby=on
+            - -c
+            - hot_standby_feedback=on
+            - -c
+            - max_wal_senders=10
+            - -c
+            - max_replication_slots=10
+            - -c
+            - max_connections=300
+            - -c
+            - hba_file=/etc/postgresql/pg_hba.conf
+          ports:
+            - containerPort: 5432
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: replica-storage
+              mountPath: /var/lib/postgresql/data
+            - name: postgres-config
+              mountPath: /etc/postgresql/pg_hba.conf
+              subPath: pg_hba.conf
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+      volumes:
+        - name: replica-storage
+          persistentVolumeClaim:
+            claimName: postgres-replica-pvc
+        - name: postgres-config
+          configMap:
+            name: postgres-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-replica
+  namespace: odoo18
+spec:
+  selector:
+    app: postgres-replica
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP
