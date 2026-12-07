@@ -24,7 +24,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 log "Installing base packages"
 apt-get update -y
-apt-get install -y ca-certificates curl gnupg git python3 jq
+apt-get install -y ca-certificates curl gnupg git python3 jq openssl
 install -m 0755 -d /etc/apt/keyrings
 
 if [[ "${INSTALL_DOCKER}" == "1" ]]; then
@@ -71,12 +71,13 @@ fi
 log "Creating hostPath folders under ${DATA_ROOT}"
 install -d -m 0755 "${DATA_ROOT}"
 install -d -m 0700 "${DATA_ROOT}/postgres"
-install -d -m 0755 -o 101 -g 101 "${DATA_ROOT}/filestore"   # uid/gid 101 = odoo in the image
+install -d -m 0755 "${DATA_ROOT}/filestore"   # ownership is set by the Odoo pod's init container
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
-    log "Opening firewall ports 8080 (Jenkins) and 30080 (Odoo)"
+    log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo) and 30300 (Metabase)"
     ufw allow 8080/tcp
     ufw allow 30080/tcp
+    ufw allow 30300/tcp
 fi
 
 log "Done"
@@ -93,5 +94,5 @@ Next steps
        dockerhub-credentials-new  Docker Hub username + access token
        kubeconfig-odoo            Secret file: ${KUBECONFIG_EXPORT}
   4. Create a Pipeline job from SCM pointing at this repository (script path: Jenkinsfile).
-  5. Odoo is served at http://<server-ip>:30080
+  5. Odoo is served at http://<server-ip>:30080, Metabase at http://<server-ip>:30300
 MSG

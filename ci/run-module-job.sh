@@ -41,10 +41,14 @@ log "Waiting for Odoo module ${ACTION,,}..."
 deadline=$(( SECONDS + timeout_seconds + 60 ))
 result=""
 while (( SECONDS < deadline )); do
-    succeeded="$(kubectl get job "${K8S_JOB}" -n "${ns}" -o 'jsonpath={.status.succeeded}')"
-    failed="$(kubectl get job "${K8S_JOB}" -n "${ns}" -o 'jsonpath={.status.failed}')"
-    if [[ "${succeeded:-0}" -ge 1 ]]; then result="success"; break; fi
-    if [[ "${failed:-0}"    -ge 1 ]]; then result="failed";  break; fi
+    # The Failed condition also covers activeDeadlineSeconds being exceeded.
+    # "|| true": a transient API error should not end the wait early.
+    complete="$(kubectl get job "${K8S_JOB}" -n "${ns}" \
+        -o 'jsonpath={.status.conditions[?(@.type=="Complete")].status}' 2>/dev/null || true)"
+    failed="$(kubectl get job "${K8S_JOB}" -n "${ns}" \
+        -o 'jsonpath={.status.conditions[?(@.type=="Failed")].status}' 2>/dev/null || true)"
+    if [[ "${complete}" == "True" ]]; then result="success"; break; fi
+    if [[ "${failed}"   == "True" ]]; then result="failed";  break; fi
     sleep 10
 done
 

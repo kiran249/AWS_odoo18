@@ -5,6 +5,8 @@
 #   POSTGRES_PASSWORD='...' ODOO_ADMIN_PASSWD='...' ./scripts/deploy-k8s.sh
 # Without POSTGRES_PASSWORD / ODOO_ADMIN_PASSWD the placeholder values in
 # k8s/secret.yaml and k8s/odoo-config.yaml are used (fine for a test box only).
+# Metabase is deployed too (set DEPLOY_METABASE=0 to skip); its Secret gets
+# random values unless METABASE_DB_PASSWORD is given.
 # An existing Secret is never overwritten, because PostgreSQL only reads the
 # password when it first initialises its data folder.
 set -Eeuo pipefail
@@ -53,10 +55,29 @@ log "PostgreSQL"
 kubectl apply -f k8s/postgres.yaml
 kubectl rollout status deployment/postgres -n "${NS}" --timeout=300s
 
+if [[ "${DEPLOY_METABASE:-1}" == "1" ]]; then
+    log "Metabase Secret"
+    if kubectl get secret metabase-secret -n "${NS}" >/dev/null 2>&1; then
+        echo "Secret metabase-secret already exists; leaving it unchanged."
+    else
+        kubectl create secret generic metabase-secret -n "${NS}" \
+            --from-literal=MB_DB_PASS="${METABASE_DB_PASSWORD:-$(openssl rand -hex 24)}" \
+            --from-literal=MB_ENCRYPTION_SECRET_KEY="$(openssl rand -base64 32)"
+    fi
+fi
+
 log "Odoo"
 kubectl apply -f k8s/odoo.yaml
 kubectl apply -f k8s/odoo-service.yaml
 kubectl rollout status deployment/odoo -n "${NS}" --timeout=600s
 
+if [[ "${DEPLOY_METABASE:-1}" == "1" ]]; then
+    log "Metabase (the first start runs migrations and can take several minutes)"
+    kubectl apply -f k8s/metabase.yaml
+    kubectl rollout status deployment/metabase -n "${NS}" --timeout=900s
+fi
+
 kubectl get pods,svc,pvc -n "${NS}"
 log "Odoo is available at http://<server-ip>:30080"
+[[ "${DEPLOY_METABASE:-1}" == "1" ]] && log "Metabase is available at http://<server-ip>:30300"
+exit 0

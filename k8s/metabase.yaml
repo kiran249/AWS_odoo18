@@ -1,0 +1,133 @@
+# Metabase, using the same PostgreSQL pod as Odoo (Service "postgres").
+#
+# - Metabase keeps its own settings in a separate database "metabase", owned
+#   by a dedicated role "metabase". Odoo only lists databases its own user
+#   owns, so this database does not appear in Odoo's database selector.
+# - The "metabase" role is also a member of pg_read_all_data, so the Odoo
+#   database (test-db) can be added in Metabase as a read-only data source:
+#   host "postgres", port 5432, user "metabase", the same password.
+#
+# Needs the Secret "metabase-secret" (MB_DB_PASS, MB_ENCRYPTION_SECRET_KEY);
+# scripts/deploy-k8s.sh creates it with random values.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metabase
+  namespace: odoo18
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: metabase
+  template:
+    metadata:
+      labels:
+        app: metabase
+    spec:
+      initContainers:
+        # Create (or update) the metabase role and database. Safe to re-run.
+        - name: prepare-database
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do sleep 2; done
+              psql -h postgres -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -v pw="$MB_DB_PASS" <<'SQL'
+              SELECT 'CREATE ROLE metabase LOGIN'
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'metabase')\gexec
+              ALTER ROLE metabase WITH LOGIN PASSWORD :'pw';
+              GRANT pg_read_all_data TO metabase;
+              SELECT 'CREATE DATABASE metabase OWNER metabase'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'metabase')\gexec
+              SQL
+              echo "Metabase role and database are ready."
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: MB_DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: metabase-secret
+                  key: MB_DB_PASS
+      containers:
+        - name: metabase
+          image: metabase/metabase:v0.65.8
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MB_DB_TYPE
+              value: postgres
+            - name: MB_DB_HOST
+              value: postgres
+            - name: MB_DB_PORT
+              value: "5432"
+            - name: MB_DB_DBNAME
+              value: metabase
+            - name: MB_DB_USER
+              value: metabase
+            - name: MB_DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: metabase-secret
+                  key: MB_DB_PASS
+            # Encrypts the data-source passwords Metabase stores. Keep it:
+            # changing it later makes the saved connections unreadable.
+            - name: MB_ENCRYPTION_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: metabase-secret
+                  key: MB_ENCRYPTION_SECRET_KEY
+            - name: JAVA_OPTS
+              value: "-Xmx1g"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+          # First start runs database migrations and can take several minutes.
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            periodSeconds: 20
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: metabase
+  namespace: odoo18
+spec:
+  type: NodePort
+  selector:
+    app: metabase
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      nodePort: 30300
+      protocol: TCP
