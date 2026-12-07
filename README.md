@@ -73,18 +73,53 @@ branch `main`, script path `Jenkinsfile`. Run it once so Jenkins picks up the
 3. **Environment Check**: git, docker, kubectl and python3 on the agent.
 4. **Build Docker Image** `rkiranreddy0296/odoo18-custom-addons:<build>` and `:latest`, and check each module is inside.
 5. **Push Docker Image** to Docker Hub.
-6. **Backup Database, Filestore and Addons** into `backups/` (archived with the build): `pg_dump -Fc` of `test-db`, a tarball of its filestore, and a tarball of `custom-addons/`. The database and filestore parts are skipped when the database does not exist yet.
+6. **Backup Database, Filestore and Addons** into `backups/` (archived with the build): `pg_dump -Fc` of `test-db`, a tarball of its filestore, the image Odoo is running and the addons inside it. The database and filestore parts are skipped when the database does not exist yet. See *Restore an earlier build*.
 7. **Install / Upgrade Modules**: a Kubernetes Job (`k8s/odoo-module-job.yaml`) runs `odoo -i|-u <modules> --stop-after-init` with the new image and the Odoo filestore mounted; its logs are printed and the stage fails as soon as the Job fails.
 8. **Update and Verify Odoo Deployment**: `kubectl set image` and wait for the rollout.
 
-## Restore a backup
+## Restore an earlier build (rollback)
+
+Every pipeline run first saves the state **as it was before that run changed
+anything**, into `backups/` (archived with the build):
+
+| File | Content |
+|------|---------|
+| `odoo-<build>-<ts>-db.dump` | `pg_dump -Fc` of `test-db` |
+| `odoo-<build>-<ts>-filestore.tar.gz` | filestore of `test-db` |
+| `odoo-<build>-<ts>-image.txt` | image the Odoo Deployment was running |
+| `odoo-<build>-<ts>-addons.tar.gz` | custom addons inside that image |
+
+To undo build **N**, run the pipeline with **ACTION = RESTORE** and
+**RESTORE_BUILD = N**. Example: build 12 upgraded a module and broke something,
+so restore build 12 to get back the database, filestore and addons from just
+before it ran.
+
+The RESTORE run:
+
+1. Copies build N's archived backups and checks them, and that the recorded
+   image can still be pulled. If the image was deleted from Docker Hub, it
+   rebuilds it from the addons archive as `...:restore-<this build>`.
+2. Takes a fresh safety backup of the current state (archived with this run),
+   so the restore itself can be undone by restoring this run's number.
+3. Stops Odoo, drops and re-creates `test-db` from the dump, replaces the
+   filestore, then starts Odoo on the recorded image and waits for it.
+
+Nothing is changed if a check in step 1 fails. If something fails after the
+database was dropped, Odoo is left stopped rather than running on half-restored
+data. Fix the cause and run the restore again.
+
+Metabase keeps working: its access to Odoo data is a role membership, not
+per-table grants, so it survives the database being re-created.
+
+Builds made before image recording was added have no `image.txt`, and their
+addons archive holds that build's new code. For those, also set
+**RESTORE_IMAGE** to the image that ran before, usually
+`rkiranreddy0296/odoo18-custom-addons:<N-1>`.
+
+Without Jenkins, put one build's backup files in a folder and run on the server:
 
 ```bash
-kubectl -n odoo18 exec -i deploy/postgres -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore -U "$POSTGRES_USER" -d test-db --clean --if-exists' < backups/odoo-<build>-<date>-db.dump
-```
-
-```bash
-kubectl -n odoo18 exec -i deploy/odoo -- tar -xzf - -C /var/lib/odoo/filestore < backups/odoo-<build>-<date>-filestore.tar.gz
+sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml RESTORE_DIR=/path/to/folder DOCKER_IMAGE=rkiranreddy0296/odoo18-custom-addons ./ci/restore.sh
 ```
 
 ## Metabase
@@ -126,6 +161,10 @@ kubectl -n odoo18 exec deploy/postgres -- sh -c 'PGPASSWORD="$POSTGRES_PASSWORD"
 ```
 
 ## Notes
+
+- Archived backups are kept for every build. Delete old builds in Jenkins (or
+  add a build discarder) when disk space runs low, but keep the ones you may
+  want to roll back to.
 
 - `k8s/secret.yaml` and `k8s/odoo-config.yaml` contain placeholder passwords.
   Pass real ones to `scripts/deploy-k8s.sh` instead of editing and committing them.
