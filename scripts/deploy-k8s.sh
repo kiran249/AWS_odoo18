@@ -9,6 +9,8 @@
 # random values unless METABASE_DB_PASSWORD is given.
 # A read-only streaming replica of PostgreSQL is deployed too (set
 # DEPLOY_REPLICA=0 to skip); its replication password is random.
+# Monitoring (Prometheus, Grafana, exporters) is deployed too (set
+# DEPLOY_MONITORING=0 to skip); Grafana's admin password is random.
 # An existing Secret is never overwritten, because PostgreSQL only reads the
 # password when it first initialises its data folder.
 set -Eeuo pipefail
@@ -94,7 +96,52 @@ if [[ "${DEPLOY_METABASE:-1}" == "1" ]]; then
     kubectl rollout status deployment/metabase -n "${NS}" --timeout=900s
 fi
 
+if [[ "${DEPLOY_MONITORING:-1}" == "1" ]]; then
+    MON="monitoring"
+    log "Monitoring: namespace and secrets"
+    kubectl apply -f k8s/monitoring/namespace.yaml
+    if ! kubectl get secret monitoring-secret -n "${NS}" >/dev/null 2>&1; then
+        kubectl create secret generic monitoring-secret -n "${NS}" \
+            --from-literal=PG_MONITOR_PASSWORD="$(openssl rand -hex 24)"
+    fi
+    if ! kubectl get secret grafana-secret -n "${MON}" >/dev/null 2>&1; then
+        kubectl create secret generic grafana-secret -n "${MON}" \
+            --from-literal=GF_SECURITY_ADMIN_PASSWORD="$(openssl rand -hex 12)"
+    fi
+
+    log "Monitoring: PostgreSQL exporters"
+    kubectl apply -f k8s/postgres-exporter.yaml
+
+    log "Monitoring: Prometheus, node-exporter, kube-state-metrics, blackbox"
+    kubectl apply -f k8s/monitoring/storage.yaml
+    kubectl apply -f k8s/monitoring/prometheus-rbac.yaml
+    kubectl apply -f k8s/monitoring/prometheus-config.yaml
+    kubectl apply -f k8s/monitoring/node-exporter.yaml
+    kubectl apply -f k8s/monitoring/kube-state-metrics.yaml
+    kubectl apply -f k8s/monitoring/blackbox-exporter.yaml
+    # The hash in the pod template restarts Prometheus only when its config changed.
+    config_hash="$(sha256sum k8s/monitoring/prometheus-config.yaml | cut -c1-16)"
+    sed "s/config-hash: \"initial\"/config-hash: \"${config_hash}\"/" k8s/monitoring/prometheus.yaml | kubectl apply -f -
+
+    log "Monitoring: Grafana"
+    kubectl create configmap grafana-dashboards -n "${MON}" \
+        --from-file=k8s/monitoring/dashboards --dry-run=client -o yaml | kubectl apply -f -
+    dashboards_hash="$(cat k8s/monitoring/dashboards/* k8s/monitoring/grafana.yaml | sha256sum | cut -c1-16)"
+    sed "s/dashboards-hash: \"initial\"/dashboards-hash: \"${dashboards_hash}\"/" k8s/monitoring/grafana.yaml | kubectl apply -f -
+
+    for d in prometheus kube-state-metrics blackbox-exporter grafana; do
+        kubectl rollout status "deployment/${d}" -n "${MON}" --timeout=600s
+    done
+    kubectl rollout status daemonset/node-exporter -n "${MON}" --timeout=300s
+    kubectl rollout status deployment/postgres-exporter -n "${NS}" --timeout=300s
+    kubectl get pods -n "${MON}"
+fi
+
 kubectl get pods,svc,pvc -n "${NS}"
 log "Odoo is available at http://<server-ip>:30080"
 [[ "${DEPLOY_METABASE:-1}" == "1" ]] && log "Metabase is available at http://<server-ip>:30300"
+if [[ "${DEPLOY_MONITORING:-1}" == "1" ]]; then
+    log "Grafana is available at http://<server-ip>:30030 (user admin; password:"
+    log "  kubectl -n monitoring get secret grafana-secret -o jsonpath='{.data.GF_SECURITY_ADMIN_PASSWORD}' | base64 -d)"
+fi
 exit 0

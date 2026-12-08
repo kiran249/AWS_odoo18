@@ -72,13 +72,15 @@ log "Creating hostPath folders under ${DATA_ROOT}"
 install -d -m 0755 "${DATA_ROOT}"
 install -d -m 0700 "${DATA_ROOT}/postgres"
 install -d -m 0700 "${DATA_ROOT}/postgres-replica"
+install -d -m 0755 "${DATA_ROOT}/prometheus" "${DATA_ROOT}/grafana"   # owners set by init containers
 install -d -m 0755 "${DATA_ROOT}/filestore"   # ownership is set by the Odoo pod's init container
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
-    log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo) and 30300 (Metabase)"
+    log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo), 30300 (Metabase) and 30030 (Grafana)"
     ufw allow 8080/tcp
     ufw allow 30080/tcp
     ufw allow 30300/tcp
+    ufw allow 30030/tcp
 fi
 
 log "Done"
@@ -95,5 +97,6 @@ Next steps
        dockerhub-credentials-new  Docker Hub username + access token
        kubeconfig-odoo            Secret file: ${KUBECONFIG_EXPORT}
   4. Create a Pipeline job from SCM pointing at this repository (script path: Jenkinsfile).
-  5. Odoo is served at http://<server-ip>:30080, Metabase at http://<server-ip>:30300
+  5. Odoo is served at http://<server-ip>:30080, Metabase at http://<server-ip>:30300,
+     Grafana at http://<server-ip>:30030
 MSG
