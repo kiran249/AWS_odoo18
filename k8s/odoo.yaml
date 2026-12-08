@@ -30,6 +30,11 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8069
+          envFrom:
+            # Keycloak URLs for the tbip_keycloak_sso module (optional).
+            - configMapRef:
+                name: sso-config
+                optional: true
           env:
             - name: HOST
               value: postgres

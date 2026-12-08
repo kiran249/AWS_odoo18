@@ -42,6 +42,11 @@ spec:
             - "__MODULES__"
             - "--stop-after-init"
             - "--no-http"
+          envFrom:
+            # Keycloak URLs for the tbip_keycloak_sso module (optional).
+            - configMapRef:
+                name: sso-config
+                optional: true
           env:
             - name: HOST
               value: "__DB_SERVICE__"

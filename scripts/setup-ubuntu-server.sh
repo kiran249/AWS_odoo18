@@ -76,11 +76,16 @@ install -d -m 0755 "${DATA_ROOT}/prometheus" "${DATA_ROOT}/grafana"   # owners s
 install -d -m 0755 "${DATA_ROOT}/filestore"   # ownership is set by the Odoo pod's init container
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
-    log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo), 30300 (Metabase) and 30030 (Grafana)"
+    log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo), 30300 (Metabase), 30030 (Grafana),"
+    log "  30180 (Keycloak), 30943 (WSO2 portals), 30243 and 30280 (WSO2 API gateway)"
     ufw allow 8080/tcp
     ufw allow 30080/tcp
     ufw allow 30300/tcp
     ufw allow 30030/tcp
+    ufw allow 30180/tcp
+    ufw allow 30943/tcp
+    ufw allow 30243/tcp
+    ufw allow 30280/tcp
 fi
 
 log "Done"
@@ -98,5 +103,6 @@ Next steps
        kubeconfig-odoo            Secret file: ${KUBECONFIG_EXPORT}
   4. Create a Pipeline job from SCM pointing at this repository (script path: Jenkinsfile).
   5. Odoo is served at http://<server-ip>:30080, Metabase at http://<server-ip>:30300,
-     Grafana at http://<server-ip>:30030
+     Grafana at http://<server-ip>:30030, Keycloak at http://<server-ip>:30180,
+     WSO2 API Manager at https://<server-ip>:30943/publisher
 MSG

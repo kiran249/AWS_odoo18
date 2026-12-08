@@ -1,0 +1,347 @@
+# WSO2 API Manager 4.7.0 (all-in-one: Publisher, Developer Portal, Admin
+# portal, Key Manager and API Gateway), using the same PostgreSQL pod as Odoo.
+#
+# - Two databases, wso2am_db (APIs, applications, subscriptions, tokens) and
+#   wso2shared_db (users, registry), owned by a dedicated role "wso2am". The
+#   init containers create them and load WSO2's own schema scripts (taken from
+#   the image) the first time only.
+# - PostgreSQL's JDBC driver is not part of the image; an init container
+#   downloads it from Maven Central and checks its SHA-1.
+# - deployment.toml comes from the ConfigMap wso2-apim-config. __PUBLIC_HOST__
+#   in it is replaced with the server's address by scripts/deploy-k8s.sh.
+#
+# Ports (NodePort):
+#   30943 -> 9443  https://<server-ip>:30943/publisher, /devportal, /admin, /carbon
+#   30243 -> 8243  API Gateway, HTTPS
+#   30280 -> 8280  API Gateway, HTTP
+#
+# Needs about 2 GB of RAM and takes a few minutes to start, longer the first
+# time. Needs the Secret wso2-secret (WSO2_DB_PASSWORD, WSO2_ADMIN_PASSWORD);
+# scripts/deploy-k8s.sh creates it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wso2-apim-config
+  namespace: odoo18
+data:
+  deployment.toml: |
+    [server]
+    hostname = "__PUBLIC_HOST__"
+    base_path = "${carbon.protocol}://${carbon.host}:${carbon.management.port}"
+    server_role = "default"
+
+    # Used only when the admin account is first created in wso2shared_db;
+    # change it later in the Carbon console (/carbon), not here.
+    [super_admin]
+    username = "admin"
+    password = "$env{WSO2_ADMIN_PASSWORD}"
+    create_admin_account = true
+
+    [user_store]
+    type = "database_unique_id"
+
+    [database.apim_db]
+    type = "postgre"
+    url = "jdbc:postgresql://postgres:5432/wso2am_db"
+    username = "wso2am"
+    password = "$env{WSO2_DB_PASSWORD}"
+    driver = "org.postgresql.Driver"
+    validationQuery = "SELECT 1"
+
+    [database.shared_db]
+    type = "postgre"
+    url = "jdbc:postgresql://postgres:5432/wso2shared_db"
+    username = "wso2am"
+    password = "$env{WSO2_DB_PASSWORD}"
+    driver = "org.postgresql.Driver"
+    validationQuery = "SELECT 1"
+
+    [keystore.tls]
+    file_name = "wso2carbon.jks"
+    type = "JKS"
+    password = "wso2carbon"
+    alias = "wso2carbon"
+    key_password = "wso2carbon"
+
+    # The portals are reached through NodePort 30943, not 9443.
+    [transport.https.properties]
+    proxyPort = 30943
+
+    [apim]
+    gateway_type = "Regular"
+
+    [[apim.gateway.environment]]
+    name = "Default"
+    type = "hybrid"
+    gateway_type = "Regular"
+    provider = "wso2"
+    display_in_api_console = true
+    description = "This is a hybrid gateway that handles both production and sandbox token traffic."
+    show_as_token_endpoint_url = true
+    service_url = "https://localhost:${mgt.transport.https.port}/services/"
+    username = "${admin.username}"
+    password = "${admin.password}"
+    ws_endpoint = "ws://localhost:9099"
+    wss_endpoint = "wss://localhost:8099"
+    # Shown to API consumers in the Developer Portal: the NodePorts.
+    http_endpoint = "http://__PUBLIC_HOST__:30280"
+    https_endpoint = "https://__PUBLIC_HOST__:30243"
+    websub_event_receiver_http_endpoint = "http://localhost:9021"
+    websub_event_receiver_https_endpoint = "https://localhost:8021"
+
+    [apim.sync_runtime_artifacts.gateway]
+    gateway_labels = ["Default"]
+
+    [apim.devportal]
+    url = "https://__PUBLIC_HOST__:30943/devportal"
+
+    [[oauth.extensions.token_types]]
+    name = "JWT"
+    issuer = "org.wso2.is.key.manager.tokenpersistence.issuer.ExtendedJWTTokenIssuer"
+
+    [apim.analytics]
+    enable = false
+    type = "moesif"
+
+    [apim.ai]
+    enable = false
+
+    [apim.key_manager]
+    enable_lightweight_apikey_generation = true
+
+    [apim.cors]
+    allow_origins = "*"
+    allow_methods = ["GET","PUT","POST","DELETE","PATCH","OPTIONS"]
+    allow_headers = ["authorization","Access-Control-Allow-Origin","Content-Type","SOAPAction","apikey","Internal-Key"]
+    allow_credentials = false
+
+    [[event_handler]]
+    name = "userPostSelfRegistration"
+    subscriptions = ["POST_ADD_USER"]
+
+    [service_provider]
+    sp_name_regex = "^[\\sa-zA-Z0-9._-]*$"
+
+    [database.local]
+    url = "jdbc:h2:./repository/database/WSO2CARBON_DB;DB_CLOSE_ON_EXIT=FALSE;DB_CLOSE_DELAY=-1"
+
+    [[event_listener]]
+    id = "token_revocation"
+    type = "org.wso2.carbon.identity.core.handler.AbstractIdentityHandler"
+    name = "org.wso2.is.notification.ApimOauthEventInterceptor"
+    order = 1
+    [event_listener.properties]
+    notification_endpoint = "https://localhost:${mgt.transport.https.port}/internal/data/v1/notify"
+    username = "${admin.username}"
+    password = "${admin.password}"
+    'header.X-WSO2-KEY-MANAGER' = "default"
+
+    [oauth.grant_type.token_exchange]
+    enable = true
+    allow_refresh_tokens = true
+    iat_validity_period = "1h"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wso2-apim
+  namespace: odoo18
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wso2-apim
+  template:
+    metadata:
+      labels:
+        app: wso2-apim
+      annotations:
+        # Restart when deployment.toml changes (deploy-k8s.sh sets this to its hash).
+        config-hash: "initial"
+    spec:
+      initContainers:
+        # 1. Role and databases. Safe to re-run.
+        - name: prepare-database
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do sleep 2; done
+              psql -h postgres -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -v pw="$WSO2_DB_PASSWORD" <<'SQL'
+              SELECT 'CREATE ROLE wso2am LOGIN'
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'wso2am')\gexec
+              ALTER ROLE wso2am WITH LOGIN PASSWORD :'pw';
+              SELECT 'CREATE DATABASE wso2am_db OWNER wso2am'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'wso2am_db')\gexec
+              SELECT 'CREATE DATABASE wso2shared_db OWNER wso2am'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'wso2shared_db')\gexec
+              SQL
+              echo "WSO2 role and databases are ready."
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: WSO2_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_DB_PASSWORD
+        # 2. The schema scripts that ship with this exact WSO2 version.
+        - name: copy-dbscripts
+          image: wso2/wso2am:4.7.0
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              cp "$WSO2_SERVER_HOME/dbscripts/apimgt/postgresql.sql" /dbscripts/apim.sql
+              cp "$WSO2_SERVER_HOME/dbscripts/postgresql.sql" /dbscripts/shared.sql
+              ls -l /dbscripts
+          volumeMounts:
+            - name: dbscripts
+              mountPath: /dbscripts
+        # 3. Load them, only into empty databases: the scripts drop and
+        #    re-create tables, so they must never run twice.
+        - name: load-schemas
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$WSO2_DB_PASSWORD"
+              q() { psql -h postgres -U wso2am -d "$1" -v ON_ERROR_STOP=1 -qtAX -c "$2"; }
+              if [[ "$(q wso2shared_db "SELECT to_regclass('um_tenant') IS NOT NULL")" == "t" ]]; then
+                echo "wso2shared_db already has its tables."
+              else
+                echo "Loading the shared (user store and registry) schema into wso2shared_db..."
+                psql -h postgres -U wso2am -d wso2shared_db -v ON_ERROR_STOP=1 -q --single-transaction -f /dbscripts/shared.sql
+              fi
+              if [[ "$(q wso2am_db "SELECT to_regclass('am_api') IS NOT NULL")" == "t" ]]; then
+                echo "wso2am_db already has its tables."
+              else
+                echo "Loading the API Manager schema into wso2am_db..."
+                # The script runs in its own transaction (BEGIN ... COMMIT).
+                psql -h postgres -U wso2am -d wso2am_db -v ON_ERROR_STOP=1 -q -f /dbscripts/apim.sql
+              fi
+          env:
+            - name: WSO2_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_DB_PASSWORD
+          volumeMounts:
+            - name: dbscripts
+              mountPath: /dbscripts
+              readOnly: true
+        # 4. PostgreSQL JDBC driver, copied into repository/components/lib by
+        #    the image's entrypoint (everything under wso2-artifact-volume is).
+        - name: jdbc-driver
+          image: curlimages/curl:8.23.0
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              v=42.7.15
+              url="https://repo1.maven.org/maven2/org/postgresql/postgresql/$v/postgresql-$v.jar"
+              dir=/artifacts/repository/components/lib
+              mkdir -p "$dir"
+              curl -fsSL --retry 5 -o "$dir/postgresql-$v.jar" "$url"
+              expected="$(curl -fsSL --retry 5 "$url.sha1" | cut -c1-40)"
+              echo "$expected  $dir/postgresql-$v.jar" | sha1sum -c -
+          volumeMounts:
+            - name: artifacts
+              mountPath: /artifacts
+      containers:
+        - name: wso2-apim
+          image: wso2/wso2am:4.7.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: https
+              containerPort: 9443
+            - name: gateway-https
+              containerPort: 8243
+            - name: gateway-http
+              containerPort: 8280
+          env:
+            - name: WSO2_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_DB_PASSWORD
+            - name: WSO2_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_ADMIN_PASSWORD
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              memory: 3Gi
+          volumeMounts:
+            - name: config
+              mountPath: /home/wso2carbon/wso2-config-volume/repository/conf/deployment.toml
+              subPath: deployment.toml
+            - name: artifacts
+              mountPath: /home/wso2carbon/wso2-artifact-volume
+          startupProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            tcpSocket:
+              port: gateway-https
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 30
+            failureThreshold: 5
+      volumes:
+        - name: config
+          configMap:
+            name: wso2-apim-config
+        - name: dbscripts
+          emptyDir: {}
+        - name: artifacts
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wso2-apim
+  namespace: odoo18
+spec:
+  type: NodePort
+  selector:
+    app: wso2-apim
+  ports:
+    - name: https
+      port: 9443
+      targetPort: https
+      nodePort: 30943
+    - name: gateway-https
+      port: 8243
+      targetPort: gateway-https
+      nodePort: 30243
+    - name: gateway-http
+      port: 8280
+      targetPort: gateway-http
+      nodePort: 30280

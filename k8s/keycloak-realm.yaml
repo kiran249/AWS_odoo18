@@ -1,0 +1,126 @@
+# Realm "odoo", imported by Keycloak on its first start (--import-realm).
+#
+# Keycloak skips the import when the realm already exists, so later changes to
+# this file are NOT applied to a running Keycloak: change them in the admin
+# console, or delete the realm there and restart the pod to import it again.
+#
+# ${...} placeholders are filled in by Keycloak from the pod's environment:
+#   ODOO_PUBLIC_URL, GRAFANA_PUBLIC_URL, WSO2_PUBLIC_URL   (ConfigMap sso-config)
+#   GRAFANA_CLIENT_SECRET, WSO2_CLIENT_SECRET              (Secret keycloak-secret)
+#
+# Clients:
+#   odoo       public client, implicit flow (what Odoo's auth_oauth uses)
+#   grafana    confidential client; client roles admin / editor / viewer are
+#              sent in the "grafana_roles" claim and mapped to Grafana roles
+#   wso2-apim  confidential client with a service account allowed to manage
+#              clients, for WSO2 API Manager's Keycloak key manager
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-realm
+  namespace: odoo18
+data:
+  odoo-realm.json: |
+    {
+      "realm": "odoo",
+      "displayName": "Odoo",
+      "enabled": true,
+      "sslRequired": "external",
+      "registrationAllowed": false,
+      "loginWithEmailAllowed": true,
+      "duplicateEmailsAllowed": false,
+      "resetPasswordAllowed": true,
+      "rememberMe": true,
+      "bruteForceProtected": true,
+      "accessTokenLifespan": 900,
+      "clients": [
+        {
+          "clientId": "odoo",
+          "name": "Odoo",
+          "enabled": true,
+          "protocol": "openid-connect",
+          "publicClient": true,
+          "standardFlowEnabled": false,
+          "implicitFlowEnabled": true,
+          "directAccessGrantsEnabled": false,
+          "rootUrl": "${ODOO_PUBLIC_URL}",
+          "baseUrl": "/web",
+          "redirectUris": ["${ODOO_PUBLIC_URL}/auth_oauth/signin"],
+          "webOrigins": ["${ODOO_PUBLIC_URL}"],
+          "attributes": {
+            "post.logout.redirect.uris": "${ODOO_PUBLIC_URL}/*"
+          }
+        },
+        {
+          "clientId": "grafana",
+          "name": "Grafana",
+          "enabled": true,
+          "protocol": "openid-connect",
+          "publicClient": false,
+          "clientAuthenticatorType": "client-secret",
+          "secret": "${GRAFANA_CLIENT_SECRET}",
+          "standardFlowEnabled": true,
+          "implicitFlowEnabled": false,
+          "directAccessGrantsEnabled": false,
+          "rootUrl": "${GRAFANA_PUBLIC_URL}",
+          "baseUrl": "/",
+          "redirectUris": ["${GRAFANA_PUBLIC_URL}/login/generic_oauth"],
+          "webOrigins": ["${GRAFANA_PUBLIC_URL}"],
+          "attributes": {
+            "post.logout.redirect.uris": "${GRAFANA_PUBLIC_URL}/*"
+          },
+          "protocolMappers": [
+            {
+              "name": "grafana roles",
+              "protocol": "openid-connect",
+              "protocolMapper": "oidc-usermodel-client-role-mapper",
+              "consentRequired": false,
+              "config": {
+                "usermodel.clientRoleMapping.clientId": "grafana",
+                "claim.name": "grafana_roles",
+                "multivalued": "true",
+                "jsonType.label": "String",
+                "id.token.claim": "true",
+                "access.token.claim": "true",
+                "userinfo.token.claim": "true"
+              }
+            }
+          ]
+        },
+        {
+          "clientId": "wso2-apim",
+          "name": "WSO2 API Manager",
+          "enabled": true,
+          "protocol": "openid-connect",
+          "publicClient": false,
+          "clientAuthenticatorType": "client-secret",
+          "secret": "${WSO2_CLIENT_SECRET}",
+          "standardFlowEnabled": true,
+          "implicitFlowEnabled": false,
+          "directAccessGrantsEnabled": false,
+          "serviceAccountsEnabled": true,
+          "rootUrl": "${WSO2_PUBLIC_URL}",
+          "redirectUris": ["${WSO2_PUBLIC_URL}/*"],
+          "webOrigins": ["${WSO2_PUBLIC_URL}"]
+        }
+      ],
+      "roles": {
+        "client": {
+          "grafana": [
+            {"name": "admin", "description": "Grafana Admin"},
+            {"name": "editor", "description": "Grafana Editor"},
+            {"name": "viewer", "description": "Grafana Viewer"}
+          ]
+        }
+      },
+      "users": [
+        {
+          "username": "service-account-wso2-apim",
+          "enabled": true,
+          "serviceAccountClientId": "wso2-apim",
+          "clientRoles": {
+            "realm-management": ["manage-clients", "view-clients", "query-clients"]
+          }
+        }
+      ]
+    }
