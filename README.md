@@ -11,12 +11,16 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 | Odoo | `http://<server-ip>:30080` |
 | Metabase | `http://<server-ip>:30300` |
 | Grafana (monitoring) | `http://<server-ip>:30030` |
+| Keycloak (single sign-on) | `http://<server-ip>:30180/admin` |
+| WSO2 API Manager | `https://<server-ip>:30943/publisher`, `/devportal`, `/admin` |
+| WSO2 API Gateway | `https://<server-ip>:30243`, `http://<server-ip>:30280` |
 | Jenkins | `http://<server-ip>:8080` |
 
 ```
-custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api)
+custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api, tbip_keycloak_sso)
 docker/          Dockerfile for the custom image
-k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + replica, Odoo, Metabase, module Job
+k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + replica, Odoo, Metabase,
+                 Keycloak (+ realm), WSO2 API Manager, module Job
 k8s/monitoring/  Prometheus, Grafana, node-exporter, kube-state-metrics, blackbox; dashboards/
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
 scripts/         Ubuntu server setup and first-time Kubernetes deployment
@@ -26,6 +30,8 @@ Jenkinsfile      Linux pipeline
 ## 1. Prepare the server (Ubuntu 22.04 or 24.04)
 
 Minimum: 2 vCPU, 8 GB RAM, 40 GB disk (Metabase needs about 1.5 GB RAM, monitoring about 0.6 GB RAM and up to 8 GB disk).
+With Keycloak (about 1 GB RAM) and WSO2 API Manager (2 to 3 GB RAM), plan for
+4 vCPU and 16 GB RAM, or skip WSO2 with `DEPLOY_WSO2=0`.
 
 ```bash
 git clone https://github.com/kiran249/odoo18-custom-addons.git
@@ -37,7 +43,7 @@ cd odoo18-custom-addons && sudo ./scripts/setup-ubuntu-server.sh
 
 This installs Docker Engine, k3s (which provides `kubectl`), Jenkins LTS with
 Java 21, adds the `jenkins` user to the `docker` group, creates
-`/var/lib/odoo18/{postgres,filestore}` and opens ports 8080, 30080 and 30300 if `ufw`
+`/var/lib/odoo18/{postgres,filestore}` and opens ports 8080, 30080, 30300, 30030, 30180, 30943, 30243 and 30280 if `ufw`
 is active. Skip a part with `INSTALL_DOCKER=0`, `INSTALL_K3S=0` or
 `INSTALL_JENKINS=0` (for example if you already have a cluster).
 
@@ -316,6 +322,127 @@ kubectl -n monitoring port-forward svc/prometheus 9090:9090
 ```
 
 Then browse to `http://localhost:9090`, and check **Status → Targets**: every target should be `UP`.
+
+## Single sign-on (Keycloak)
+
+`scripts/deploy-k8s.sh` deploys Keycloak 26 (skip with `DEPLOY_KEYCLOAK=0`) on
+the same PostgreSQL pod, in its own database `keycloak` owned by the role
+`keycloak`. On its first start it imports the realm **odoo** from
+`k8s/keycloak-realm.yaml`, with three clients:
+
+| Client | Used by | Notes |
+|--------|---------|-------|
+| `odoo` | Odoo (`tbip_keycloak_sso`) | Public client, implicit flow, redirect `http://<server-ip>:30080/auth_oauth/signin` |
+| `grafana` | Grafana | Confidential; client roles `admin`, `editor`, `viewer` become Grafana roles |
+| `wso2-apim` | WSO2 API Manager key manager | Confidential; its service account may manage clients |
+
+The redirect URLs are built from `PUBLIC_HOST` (default: the server's first IP
+address). Browsers must use that same address, so set it if you reach the
+server by a host name:
+
+```bash
+sudo PUBLIC_HOST=odoo.example.lan ./scripts/deploy-k8s.sh
+```
+
+Keycloak imports the realm only once. If `PUBLIC_HOST` changes later, edit
+the clients' URLs in the admin console (**Clients → … → Settings**) as well.
+
+Admin console: `http://<server-ip>:30180/admin`, user `admin`:
+
+```bash
+kubectl -n odoo18 get secret keycloak-secret -o jsonpath='{.data.KC_BOOTSTRAP_ADMIN_PASSWORD}' | base64 -d
+```
+
+This bootstrap admin is meant to be temporary: create your own administrator in
+the **master** realm, then delete `admin`. Self-registration in the **odoo**
+realm is off; create users under **odoo → Users**, give each an e-mail address
+and tick **Email verified**.
+
+### Odoo
+
+Install the module `tbip_keycloak_sso` (Jenkins: `ACTION=INSTALL`,
+`MODULES=tbip_keycloak_sso`). It depends on Odoo's `auth_oauth`, creates the
+provider **Keycloak** from the `sso-config` ConfigMap, and the login page
+gets a **Log in with Keycloak** button.
+
+- On the first Keycloak login, the account is linked to the Odoo user whose
+  login or e-mail equals the Keycloak user's **verified** e-mail (exactly one
+  match). Afterwards the link is by Keycloak user id, so a later e-mail change
+  does not matter.
+- Without a matching Odoo user the login is refused, unless Odoo's
+  **Settings → Permissions → Customer Account: Free sign up** is on (then a
+  portal user is created).
+- Only tokens issued to the `odoo` client are accepted.
+- The provider is refreshed from `sso-config` each time the module is
+  upgraded; it can also be edited under **Settings → Users & Companies →
+  OAuth Providers** (developer mode).
+
+### Grafana
+
+Grafana gets a **Sign in with Keycloak** button. Grafana users are created on
+the first login. Give users the `grafana` client role `admin` or `editor`
+in Keycloak (**Users → … → Role mapping → Assign role → Filter by clients**);
+everyone else is a Viewer. The local `admin` login keeps working.
+
+## WSO2 API Manager
+
+`scripts/deploy-k8s.sh` deploys WSO2 API Manager 4.7.0 (all-in-one; skip with
+`DEPLOY_WSO2=0`). It stores its data in two databases on the same PostgreSQL
+pod, `wso2am_db` and `wso2shared_db`, owned by the role `wso2am`. The first
+start loads WSO2's schema scripts from the image and takes several minutes;
+watch it with `kubectl -n odoo18 logs -f deploy/wso2-apim`.
+
+| URL | What |
+|-----|------|
+| `https://<server-ip>:30943/publisher` | Create and publish APIs |
+| `https://<server-ip>:30943/devportal` | Subscribe to APIs and get keys |
+| `https://<server-ip>:30943/admin` | Key managers, throttling, settings |
+| `https://<server-ip>:30943/carbon` | Users, roles, identity providers |
+| `https://<server-ip>:30243`, `http://<server-ip>:30280` | API Gateway |
+
+The certificate is WSO2's self-signed default, so browsers warn once. User
+`admin`:
+
+```bash
+kubectl -n odoo18 get secret wso2-secret -o jsonpath='{.data.WSO2_ADMIN_PASSWORD}' | base64 -d
+```
+
+That password is set only when the admin account is first created; change it
+later in the Carbon console, not in the Secret.
+
+### Keycloak as key manager
+
+So that applications get their OAuth tokens from Keycloak:
+
+1. Get the client secret of `wso2-apim`:
+   ```bash
+   kubectl -n odoo18 get secret keycloak-secret -o jsonpath='{.data.WSO2_CLIENT_SECRET}' | base64 -d
+   ```
+2. In `https://<server-ip>:30943/admin`: **Key Managers → Add New Key Manager**,
+   type **Keycloak**, name `Keycloak`.
+3. **Well-known URL**:
+   `http://keycloak.odoo18.svc.cluster.local:8080/realms/odoo/.well-known/openid-configuration`,
+   then **Import**. Check that the issuer is `http://<server-ip>:30180/realms/odoo`.
+4. Under **Connector configurations**: client ID `wso2-apim` and the secret from step 1.
+5. Save. In the Developer Portal, an application's **Production Keys** tab
+   now lets you choose Keycloak.
+
+### Portal login through Keycloak (optional)
+
+WSO2 configures external login in its Carbon console:
+
+1. `https://<server-ip>:30943/carbon` → **Identity Providers → Add**, name
+   `Keycloak`, **Federated Authenticators → OAuth2/OpenID Connect**: enable,
+   client ID `wso2-apim`, the secret above, authorize URL
+   `http://<server-ip>:30180/realms/odoo/protocol/openid-connect/auth`,
+   token URL `http://keycloak.odoo18.svc.cluster.local:8080/realms/odoo/protocol/openid-connect/token`,
+   callback URL `https://<server-ip>:30943/commonauth`.
+2. Log in to the Publisher and the Developer Portal once, so their service
+   providers exist. Then **Service Providers → apim_publisher** (and
+   **apim_devportal**) → **Local & Outbound Authentication** → **Federated
+   Authentication** → `Keycloak`.
+3. Give the Keycloak users a matching role in WSO2 (for example via a role
+   claim mapping in the identity provider), or they can log in but not publish.
 
 ## Notes
 

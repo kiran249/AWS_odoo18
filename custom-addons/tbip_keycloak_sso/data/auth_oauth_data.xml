@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Placeholder values; _tbip_keycloak_sync fills them in from the pod's
+         environment and enables the provider. noupdate: an upgrade does not
+         reset the record to these placeholders. -->
+    <data noupdate="1">
+    <record id="provider_keycloak" model="auth.oauth.provider" forcecreate="True">
+        <field name="name">Keycloak</field>
+        <field name="client_id">odoo</field>
+        <field name="enabled" eval="False"/>
+        <field name="auth_endpoint">http://keycloak:8080/realms/odoo/protocol/openid-connect/auth</field>
+        <field name="validation_endpoint">http://keycloak:8080/realms/odoo/protocol/openid-connect/userinfo</field>
+        <field name="scope">openid profile email</field>
+        <field name="body">Log in with Keycloak</field>
+        <field name="css_class">fa fa-fw fa-key text-primary</field>
+        <field name="sequence">5</field>
+    </record>
+    </data>
+
+    <!-- Runs on every install and upgrade of this module. -->
+    <function model="auth.oauth.provider" name="_tbip_keycloak_sync"/>
+</odoo>

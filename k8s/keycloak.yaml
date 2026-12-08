@@ -1,0 +1,180 @@
+# Keycloak (single sign-on for Odoo, Grafana and WSO2 API Manager), using the
+# same PostgreSQL pod as Odoo (Service "postgres").
+#
+# - Keycloak keeps its data in a separate database "keycloak", owned by a
+#   dedicated role "keycloak" (created by the init container below). Odoo only
+#   lists databases its own user owns, so it does not show up in Odoo.
+# - The realm "odoo" is imported from the ConfigMap keycloak-realm on the
+#   first start.
+# - Admin console: http://<server-ip>:30180/admin  (user admin; the password is
+#   KC_BOOTSTRAP_ADMIN_PASSWORD in the Secret keycloak-secret).
+#
+# Needs the Secret keycloak-secret (KC_DB_PASSWORD, KC_BOOTSTRAP_ADMIN_PASSWORD,
+# GRAFANA_CLIENT_SECRET, WSO2_CLIENT_SECRET) and the ConfigMap sso-config
+# (KEYCLOAK_URL, ODOO_PUBLIC_URL, GRAFANA_PUBLIC_URL, WSO2_PUBLIC_URL);
+# scripts/deploy-k8s.sh creates both.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: odoo18
+spec:
+  replicas: 1
+  strategy:
+    # Two Keycloak pods must not run database migrations at the same time.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      initContainers:
+        # Create (or update) the keycloak role and database. Safe to re-run.
+        - name: prepare-database
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do sleep 2; done
+              psql -h postgres -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -v pw="$KC_DB_PASSWORD" <<'SQL'
+              SELECT 'CREATE ROLE keycloak LOGIN'
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'keycloak')\gexec
+              ALTER ROLE keycloak WITH LOGIN PASSWORD :'pw';
+              SELECT 'CREATE DATABASE keycloak OWNER keycloak'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'keycloak')\gexec
+              SQL
+              echo "Keycloak role and database are ready."
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_DB_PASSWORD
+      containers:
+        - name: keycloak
+          image: keycloak/keycloak:26.8.2
+          imagePullPolicy: IfNotPresent
+          args: ["start", "--import-realm"]
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9000
+          envFrom:
+            # KEYCLOAK_URL and the public URLs the realm import refers to.
+            - configMapRef:
+                name: sso-config
+          env:
+            - name: KC_HOSTNAME
+              value: "$(KEYCLOAK_URL)"
+            - name: KC_HTTP_ENABLED
+              value: "true"
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_METRICS_ENABLED
+              value: "true"
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://postgres:5432/keycloak
+            - name: KC_DB_USERNAME
+              value: keycloak
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_DB_PASSWORD
+            # Only used on the first start, while the master realm has no admin.
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: admin
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+            - name: GRAFANA_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: GRAFANA_CLIENT_SECRET
+            - name: WSO2_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: WSO2_CLIENT_SECRET
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi
+          volumeMounts:
+            - name: realm
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            periodSeconds: 20
+            failureThreshold: 5
+      volumes:
+        - name: realm
+          configMap:
+            name: keycloak-realm
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: odoo18
+spec:
+  type: NodePort
+  selector:
+    app: keycloak
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30180
+---
+# Health and metrics, inside the cluster only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak-management
+  namespace: odoo18
+spec:
+  selector:
+    app: keycloak
+  ports:
+    - name: management
+      port: 9000
+      targetPort: management

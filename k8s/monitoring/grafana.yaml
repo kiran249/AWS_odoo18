@@ -62,6 +62,16 @@ spec:
           image: grafana/grafana:13.3.2
           ports:
             - containerPort: 3000
+          envFrom:
+            # Login through Keycloak. Both exist only when Keycloak is deployed
+            # (scripts/deploy-k8s.sh creates them); without them Grafana keeps
+            # its own login only.
+            - configMapRef:
+                name: grafana-sso
+                optional: true
+            - secretRef:
+                name: grafana-oauth-secret
+                optional: true
           env:
             - name: GF_SECURITY_ADMIN_USER
               value: admin
