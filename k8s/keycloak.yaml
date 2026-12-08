@@ -132,17 +132,20 @@ spec:
             httpGet:
               path: /health/started
               port: management
+            timeoutSeconds: 10
             periodSeconds: 10
-            failureThreshold: 60
+            failureThreshold: 120  # up to 20 minutes on a busy node
           readinessProbe:
             httpGet:
               path: /health/ready
               port: management
+            timeoutSeconds: 10
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /health/live
               port: management
+            timeoutSeconds: 10
             periodSeconds: 20
             failureThreshold: 5
       volumes:

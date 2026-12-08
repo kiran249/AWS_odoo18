@@ -102,17 +102,20 @@ spec:
             httpGet:
               path: /api/health
               port: 3000
+            timeoutSeconds: 10
             periodSeconds: 10
             failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /api/health
               port: 3000
+            timeoutSeconds: 10
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /api/health
               port: 3000
+            timeoutSeconds: 10
             periodSeconds: 20
             failureThreshold: 6
 ---

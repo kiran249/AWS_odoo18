@@ -56,18 +56,29 @@ spec:
             - name: odoo-config
               mountPath: /etc/odoo/odoo.conf
               subPath: odoo.conf
+          # /web/health answers without touching the database, so a slow
+          # registry load (first request, busy node) does not get Odoo killed.
+          startupProbe:
+            httpGet:
+              path: /web/health
+              port: 8069
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /web/login
               port: 8069
-            initialDelaySeconds: 40
-            periodSeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 20
+            failureThreshold: 4
           livenessProbe:
             httpGet:
-              path: /web/login
+              path: /web/health
               port: 8069
-            initialDelaySeconds: 90
-            periodSeconds: 20
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
       volumes:
         - name: odoo-storage
           persistentVolumeClaim:
