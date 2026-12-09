@@ -7,8 +7,19 @@
 #   the image) the first time only.
 # - PostgreSQL's JDBC driver is not part of the image; an init container
 #   downloads it from Maven Central and checks its SHA-1.
-# - deployment.toml comes from the ConfigMap wso2-apim-config. __PUBLIC_HOST__
-#   in it is replaced with the server's address by scripts/deploy-k8s.sh.
+# - deployment.toml comes from the ConfigMap wso2-apim-config. Its
+#   placeholders are filled in by scripts/deploy-k8s.sh:
+#     __PUBLIC_HOST__          host name browsers use for the portals
+#     __PORTAL_PORT__          port browsers use for the portals: 30943
+#                              (NodePort), or 443 behind the NGINX Ingress
+#                              Controller with HTTPS (k8s/ingress/wso2-*.yaml)
+#     __PORTAL_URL__           https://host[:port] of the portals
+#     __GATEWAY_HTTPS_URL__    HTTPS API Gateway address shown in the Developer
+#                              Portal: https://host:30243, or the gateway's own
+#                              name behind the ingress
+#   In the Deployment, __HOST_ALIASES__ maps the public names to the ingress
+#   controller's in-cluster address when WSO2 is behind the ingress, so WSO2's
+#   calls to its own public URL do not depend on the router; otherwise [].
 #
 # Ports (NodePort):
 #   30943 -> 9443  https://<server-ip>:30943/publisher, /devportal, /admin, /carbon
@@ -63,9 +74,9 @@ data:
     alias = "wso2carbon"
     key_password = "wso2carbon"
 
-    # The portals are reached through NodePort 30943, not 9443.
+    # The portals are reached through NodePort 30943 or the ingress (443), not 9443.
     [transport.https.properties]
-    proxyPort = 30943
+    proxyPort = __PORTAL_PORT__
 
     [apim]
     gateway_type = "Regular"
@@ -83,9 +94,9 @@ data:
     password = "${admin.password}"
     ws_endpoint = "ws://localhost:9099"
     wss_endpoint = "wss://localhost:8099"
-    # Shown to API consumers in the Developer Portal: the NodePorts.
+    # Shown to API consumers in the Developer Portal.
     http_endpoint = "http://__PUBLIC_HOST__:30280"
-    https_endpoint = "https://__PUBLIC_HOST__:30243"
+    https_endpoint = "__GATEWAY_HTTPS_URL__"
     websub_event_receiver_http_endpoint = "http://localhost:9021"
     websub_event_receiver_https_endpoint = "https://localhost:8021"
 
@@ -93,7 +104,7 @@ data:
     gateway_labels = ["Default"]
 
     [apim.devportal]
-    url = "https://__PUBLIC_HOST__:30943/devportal"
+    url = "__PORTAL_URL__/devportal"
 
     [[oauth.extensions.token_types]]
     name = "JWT"
@@ -161,6 +172,7 @@ spec:
         # Restart when deployment.toml changes (deploy-k8s.sh sets this to its hash).
         config-hash: "initial"
     spec:
+      hostAliases: __HOST_ALIASES__
       initContainers:
         # 1. Role and databases. Safe to re-run.
         - name: prepare-database

@@ -1,0 +1,25 @@
+# https://__GATEWAY_HOST__ -> Service wso2-apim:8243 (the API Gateway: the
+# address API consumers call). Applied by scripts/deploy-k8s.sh only with
+# DOMAIN and a TLS certificate. nginx connects to the gateway over HTTPS.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wso2-gateway
+  namespace: odoo18
+  annotations:
+    nginx.org/ssl-services: "wso2-apim"
+    nginx.org/client-max-body-size: "100m"
+    nginx.org/proxy-read-timeout: "300s"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "__GATEWAY_HOST__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wso2-apim
+                port:
+                  number: 8243

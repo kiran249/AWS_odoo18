@@ -18,8 +18,8 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 
 With your own domain (see [Domain names](#domain-names-nginx-ingress-and-dreamhost-dns)),
 Odoo, Metabase, Grafana and Keycloak are also served as `odoo.<domain>`,
-`metabase.<domain>`, `grafana.<domain>` and `auth.<domain>`, over HTTPS with
-your own certificate (see [HTTPS](#https-with-your-own-certificate)).
+`metabase.<domain>`, `grafana.<domain>` and `auth.<domain>`, and WSO2 as
+`apim.<domain>` and `gateway.<domain>`, over HTTPS with your own certificate (see [HTTPS](#https-with-your-own-certificate)).
 
 ```
 custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api, tbip_keycloak_sso)
@@ -106,7 +106,8 @@ server shows it):
 | `metabase` | A | `<server public IP>` | Metabase |
 | `grafana` | A | `<server public IP>` | Grafana |
 | `auth` | A | `<server public IP>` | Keycloak |
-| `apim` | A | `<server public IP>` | WSO2 API Manager (still on its port, `https://apim.<domain>:30943`) |
+| `apim` | A | `<server public IP>` | WSO2 portals: `https://apim.<domain>` with HTTPS, otherwise `https://apim.<domain>:30943` |
+| `gateway` | A | `<server public IP>` | WSO2 API Gateway, `https://gateway.<domain>` (only with HTTPS) |
 
 The domain must use DreamHost's name servers for these records to take
 effect. New records usually work within minutes; DreamHost says to allow up
@@ -127,12 +128,12 @@ This creates the Ingress rules, sets the public URLs that Odoo, Keycloak,
 Grafana and WSO2 use for single sign-on to the new names, restarts the pods
 whose settings changed, and updates the existing Keycloak clients' redirect
 URLs. To use other names, set `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`,
-`KEYCLOAK_HOST` or `WSO2_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
+`KEYCLOAK_HOST`, `WSO2_HOST` or `GATEWAY_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
 `ODOO_HOST=example.com` for the bare domain; then the DNS record's name is
 empty or `@`). For an environment suffix on every name, set
 `HOST_SUFFIX=-uat`: `odoo-uat.example.com`, `metabase-uat.example.com`,
-`grafana-uat.example.com`, `auth-uat.example.com`, `apim-uat.example.com`
-(DNS records `odoo-uat`, `metabase-uat`, and so on). If `tbip_keycloak_sso` is installed, run the pipeline with
+`grafana-uat.example.com`, `auth-uat.example.com`, `apim-uat.example.com`,
+`gateway-uat.example.com` (DNS records `odoo-uat`, `metabase-uat`, and so on). If `tbip_keycloak_sso` is installed, run the pipeline with
 **MODULES** = `tbip_keycloak_sso`, **ACTION** = `UPGRADE` so Odoo's Keycloak
 login button uses the new address.
 
@@ -175,6 +176,12 @@ expired, then:
 - stores it in the Secret `site-tls` (namespaces `odoo18` and `monitoring`);
 - adds it to every Ingress: `https://odoo.example.com` and so on, with
   `http://` redirected to `https://`;
+- moves WSO2 behind the ingress with the same certificate: portals at
+  `https://apim.example.com/publisher`, `/devportal`, `/admin`, `/carbon`,
+  API Gateway at `https://gateway.example.com` (nginx talks to WSO2 over
+  HTTPS inside the cluster). WSO2 is restarted with `proxyPort = 443`, so
+  from then on use these names, not port 30943. The plain-HTTP gateway stays
+  on `http://apim.example.com:30280`;
 - switches the public and single sign-on URLs to `https://`, restarts Odoo,
   Keycloak and Grafana, updates the Keycloak clients, and has Keycloak read
   the original scheme and client address from nginx (`KC_PROXY_HEADERS`,
@@ -186,8 +193,11 @@ Afterwards, run the pipeline with **MODULES** = `tbip_keycloak_sso`,
 
 Later runs of `deploy-k8s.sh` keep HTTPS as long as the Secret exists. To
 **renew**, run the same command with the new files: nginx picks up the new
-certificate without a restart. `TLS=0` goes back to plain HTTP. WSO2 keeps
-its own self-signed certificate on port 30943.
+certificate without a restart. `TLS=0` goes back to plain HTTP (and WSO2 back
+to its NodePorts and self-signed certificate).
+
+With `DEPLOY_WSO2=1` (the default) the certificate must also cover the
+`apim` and `gateway` names; a wildcard does.
 
 Converting other formats to PEM:
 
@@ -551,16 +561,20 @@ pod, `wso2am_db` and `wso2shared_db`, owned by the role `wso2am`. The first
 start loads WSO2's schema scripts from the image and takes several minutes;
 watch it with `kubectl -n odoo18 logs -f deploy/wso2-apim`.
 
+Below, `<wso2>` is the portals' address: `https://apim.<domain>` with your
+own certificate ([HTTPS](#https-with-your-own-certificate)), otherwise
+`https://<server-ip>:30943`.
+
 | URL | What |
 |-----|------|
-| `https://<server-ip>:30943/publisher` | Create and publish APIs |
-| `https://<server-ip>:30943/devportal` | Subscribe to APIs and get keys |
-| `https://<server-ip>:30943/admin` | Key managers, throttling, settings |
-| `https://<server-ip>:30943/carbon` | Users, roles, identity providers |
-| `https://<server-ip>:30243`, `http://<server-ip>:30280` | API Gateway |
+| `<wso2>/publisher` | Create and publish APIs |
+| `<wso2>/devportal` | Subscribe to APIs and get keys |
+| `<wso2>/admin` | Key managers, throttling, settings |
+| `<wso2>/carbon` | Users, roles, identity providers |
+| `https://gateway.<domain>` (HTTPS) or `https://<server-ip>:30243`; `http://<server-ip>:30280` | API Gateway |
 
-The certificate is WSO2's self-signed default, so browsers warn once. User
-`admin`:
+Without your own certificate, WSO2 uses its self-signed default, so browsers
+warn once. User `admin`:
 
 ```bash
 kubectl -n odoo18 get secret wso2-secret -o jsonpath='{.data.WSO2_ADMIN_PASSWORD}' | base64 -d
@@ -577,11 +591,12 @@ So that applications get their OAuth tokens from Keycloak:
    ```bash
    kubectl -n odoo18 get secret keycloak-secret -o jsonpath='{.data.WSO2_CLIENT_SECRET}' | base64 -d
    ```
-2. In `https://<server-ip>:30943/admin`: **Key Managers → Add New Key Manager**,
+2. In `<wso2>/admin`: **Key Managers → Add New Key Manager**,
    type **Keycloak**, name `Keycloak`.
 3. **Well-known URL**:
    `http://keycloak.odoo18.svc.cluster.local:8080/realms/odoo/.well-known/openid-configuration`,
-   then **Import**. Check that the issuer is `http://<server-ip>:30180/realms/odoo`.
+   then **Import**. Check that the issuer is Keycloak's public address, e.g.
+   `https://auth.<domain>/realms/odoo` (or `http://<server-ip>:30180/realms/odoo`).
 4. Under **Connector configurations**: client ID `wso2-apim` and the secret from step 1.
 5. Save. In the Developer Portal, an application's **Production Keys** tab
    now lets you choose Keycloak.
@@ -590,12 +605,13 @@ So that applications get their OAuth tokens from Keycloak:
 
 WSO2 configures external login in its Carbon console:
 
-1. `https://<server-ip>:30943/carbon` → **Identity Providers → Add**, name
+1. `<wso2>/carbon` → **Identity Providers → Add**, name
    `Keycloak`, **Federated Authenticators → OAuth2/OpenID Connect**: enable,
    client ID `wso2-apim`, the secret above, authorize URL
-   `http://<server-ip>:30180/realms/odoo/protocol/openid-connect/auth`,
+   `<keycloak>/realms/odoo/protocol/openid-connect/auth` (`<keycloak>` =
+   `https://auth.<domain>` or `http://<server-ip>:30180`),
    token URL `http://keycloak.odoo18.svc.cluster.local:8080/realms/odoo/protocol/openid-connect/token`,
-   callback URL `https://<server-ip>:30943/commonauth`.
+   callback URL `<wso2>/commonauth`.
 2. Log in to the Publisher and the Developer Portal once, so their service
    providers exist. Then **Service Providers → apim_publisher** (and
    **apim_devportal**) → **Local & Outbound Authentication** → **Federated

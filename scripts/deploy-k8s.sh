@@ -19,9 +19,11 @@
 # DOMAIN (e.g. example.com) serves the apps by name through the NGINX Ingress
 # Controller (install it first with scripts/install-nginx-ingress.sh):
 #   http(s)://odoo.DOMAIN, metabase.DOMAIN, grafana.DOMAIN,
-#   auth.DOMAIN (Keycloak), and WSO2 on https://apim.DOMAIN:30943.
+#   auth.DOMAIN (Keycloak), and WSO2 on apim.DOMAIN (portals) and
+#   gateway.DOMAIN (API Gateway); WSO2 moves to those names on port 443 only
+#   with HTTPS (below), otherwise it stays on https://apim.DOMAIN:30943.
 # Override one name with ODOO_HOST, METABASE_HOST, GRAFANA_HOST,
-# KEYCLOAK_HOST or WSO2_HOST; HOST_SUFFIX=-uat turns every default name into
+# KEYCLOAK_HOST, WSO2_HOST or GATEWAY_HOST; HOST_SUFFIX=-uat turns every default name into
 # odoo-uat.DOMAIN, metabase-uat.DOMAIN, and so on. Each name needs a DNS A record pointing at this
 # server's public IP. Without DOMAIN, the NodePort URLs on PUBLIC_HOST are used.
 # HTTPS with your own certificate: also give TLS_CERT and TLS_KEY (PEM files;
@@ -69,6 +71,7 @@ if [[ -n "${DOMAIN}" ]]; then
     GRAFANA_HOST="${GRAFANA_HOST:-grafana${HOST_SUFFIX}.${DOMAIN}}"
     KEYCLOAK_HOST="${KEYCLOAK_HOST:-auth${HOST_SUFFIX}.${DOMAIN}}"
     WSO2_HOST="${WSO2_HOST:-apim${HOST_SUFFIX}.${DOMAIN}}"
+    GATEWAY_HOST="${GATEWAY_HOST:-gateway${HOST_SUFFIX}.${DOMAIN}}"
     if ! kubectl get ingressclass nginx >/dev/null 2>&1; then
         echo "DOMAIN is set but there is no IngressClass 'nginx'; run scripts/install-nginx-ingress.sh first." >&2
         exit 1
@@ -94,8 +97,19 @@ else
     METABASE_PUBLIC_URL="http://${PUBLIC_HOST}:30300"
     GRAFANA_PUBLIC_URL="http://${PUBLIC_HOST}:30030"
 fi
-# WSO2's portals stay on their HTTPS NodePorts (they need HTTPS end to end).
-WSO2_PUBLIC_URL="https://${WSO2_HOST}:30943"
+# WSO2 builds https:// URLs itself, so it goes behind the ingress only with
+# HTTPS; otherwise its portals and gateway stay on their NodePorts.
+if [[ -n "${DOMAIN}" && "${TLS_ENABLED}" == "1" ]]; then
+    WSO2_VIA_INGRESS=1
+    WSO2_PUBLIC_URL="https://${WSO2_HOST}"
+    WSO2_PORTAL_PORT=443
+    WSO2_GATEWAY_HTTPS_URL="https://${GATEWAY_HOST}"
+else
+    WSO2_VIA_INGRESS=0
+    WSO2_PUBLIC_URL="https://${WSO2_HOST}:30943"
+    WSO2_PORTAL_PORT=30943
+    WSO2_GATEWAY_HTTPS_URL="https://${WSO2_HOST}:30243"
+fi
 # Server-to-server calls (Odoo, Grafana) go to the Service, not the NodePort.
 KEYCLOAK_INTERNAL_URL="http://keycloak.${NS}.svc.cluster.local:8080"
 KEYCLOAK_REALM="odoo"
@@ -206,7 +220,9 @@ prepare_tls_files() {
         echo "TLS_KEY does not belong to the certificate in TLS_CERT." >&2
         exit 1
     fi
-    for host in "${ODOO_HOST}" "${METABASE_HOST}" "${GRAFANA_HOST}" "${KEYCLOAK_HOST}"; do
+    local hosts=("${ODOO_HOST}" "${METABASE_HOST}" "${GRAFANA_HOST}" "${KEYCLOAK_HOST}")
+    [[ "${DEPLOY_WSO2}" == "1" ]] && hosts+=("${WSO2_HOST}" "${GATEWAY_HOST}")
+    for host in "${hosts[@]}"; do
         if ! openssl x509 -in "${LEAF}" -noout -checkhost "${host}" | grep -q 'does match'; then
             echo "The certificate does not cover ${host}. It covers:" >&2
             openssl x509 -in "${LEAF}" -noout -ext subjectAltName >&2 || true
@@ -394,11 +410,29 @@ if [[ "${DEPLOY_WSO2}" == "1" ]]; then
             --from-literal=WSO2_DB_PASSWORD="$(openssl rand -hex 24)" \
             --from-literal=WSO2_ADMIN_PASSWORD="${WSO2_ADMIN_PASSWORD:-$(openssl rand -hex 12)}"
     fi
-    wso2_manifest="$(sed "s/__PUBLIC_HOST__/${WSO2_HOST}/g" k8s/wso2-apim.yaml)"
+    host_aliases="[]"
+    if [[ "${WSO2_VIA_INGRESS}" == "1" ]]; then
+        ingress_ip="$(kubectl get svc -n nginx-ingress \
+            -o 'jsonpath={.items[?(@.spec.type=="LoadBalancer")].spec.clusterIP}' 2>/dev/null | awk '{print $1}')"
+        if [[ -n "${ingress_ip}" ]]; then
+            host_aliases="[{ip: \"${ingress_ip}\", hostnames: [\"${WSO2_HOST}\", \"${GATEWAY_HOST}\", \"${KEYCLOAK_HOST}\"]}]"
+        fi
+    fi
+    wso2_manifest="$(sed -e "s|__PUBLIC_HOST__|${WSO2_HOST}|g" \
+        -e "s|__HOST_ALIASES__|${host_aliases}|g" \
+        -e "s|__PORTAL_PORT__|${WSO2_PORTAL_PORT}|g" \
+        -e "s|__PORTAL_URL__|${WSO2_PUBLIC_URL}|g" \
+        -e "s|__GATEWAY_HTTPS_URL__|${WSO2_GATEWAY_HTTPS_URL}|g" k8s/wso2-apim.yaml)"
     wso2_hash="$(printf '%s' "${wso2_manifest}" | sha256sum | cut -c1-16)"
     printf '%s\n' "${wso2_manifest}" \
         | sed "s/config-hash: \"initial\"/config-hash: \"${wso2_hash}\"/" \
         | kubectl apply -f -
+    if [[ "${WSO2_VIA_INGRESS}" == "1" ]]; then
+        apply_ingress WSO2_HOST "${WSO2_HOST}" wso2-portal-ingress.yaml
+        apply_ingress GATEWAY_HOST "${GATEWAY_HOST}" wso2-gateway-ingress.yaml
+    else
+        kubectl delete ingress wso2-portal wso2-gateway -n "${NS}" --ignore-not-found
+    fi
     kubectl rollout status deployment/wso2-apim -n "${NS}" --timeout=1800s
 fi
 
