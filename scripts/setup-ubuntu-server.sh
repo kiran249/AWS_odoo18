@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prepare a fresh Ubuntu 22.04 / 24.04 server to run this project:
 #   Docker Engine, single-node Kubernetes (k3s, includes kubectl),
-#   Jenkins LTS (Java 21), and the hostPath folders the k8s volumes use.
+#   Jenkins LTS (Java 21), the NGINX Ingress Controller (ports 80/443, for
+#   serving the apps by domain name), and the hostPath folders the k8s volumes use.
 #
 # Usage:  sudo ./scripts/setup-ubuntu-server.sh
 # Skip a part with e.g.  sudo INSTALL_JENKINS=0 ./scripts/setup-ubuntu-server.sh
@@ -10,6 +11,7 @@ set -Eeuo pipefail
 INSTALL_DOCKER="${INSTALL_DOCKER:-1}"
 INSTALL_K3S="${INSTALL_K3S:-1}"
 INSTALL_JENKINS="${INSTALL_JENKINS:-1}"
+INSTALL_INGRESS="${INSTALL_INGRESS:-1}"
 DATA_ROOT="${DATA_ROOT:-/var/lib/odoo18}"
 KUBECONFIG_EXPORT="${KUBECONFIG_EXPORT:-/root/kubeconfig-odoo.yaml}"
 
@@ -41,7 +43,11 @@ fi
 if [[ "${INSTALL_K3S}" == "1" ]]; then
     log "Installing k3s (single-node Kubernetes)"
     if ! command -v k3s >/dev/null 2>&1; then
-        curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--write-kubeconfig-mode 600" sh -
+        k3s_exec="--write-kubeconfig-mode 600"
+        # Traefik (k3s's default ingress) would hold ports 80/443, which the
+        # NGINX Ingress Controller needs.
+        [[ "${INSTALL_INGRESS}" == "1" ]] && k3s_exec+=" --disable traefik"
+        curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="${k3s_exec}" sh -
     fi
     systemctl enable --now k3s
     # k3s installs kubectl as /usr/local/bin/kubectl.
@@ -51,6 +57,11 @@ if [[ "${INSTALL_K3S}" == "1" ]]; then
     done
     kubectl wait --for=condition=Ready node --all --timeout=300s
     install -m 600 /etc/rancher/k3s/k3s.yaml "${KUBECONFIG_EXPORT}"
+fi
+
+if [[ "${INSTALL_INGRESS}" == "1" ]]; then
+    log "Installing the NGINX Ingress Controller"
+    "$(dirname "$0")/install-nginx-ingress.sh"
 fi
 
 if [[ "${INSTALL_JENKINS}" == "1" ]]; then
@@ -79,6 +90,8 @@ if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
     log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo), 30300 (Metabase), 30030 (Grafana),"
     log "  30180 (Keycloak), 30943 (WSO2 portals), 30243 and 30280 (WSO2 API gateway)"
     ufw allow 8080/tcp
+    ufw allow 80/tcp
+    ufw allow 443/tcp
     ufw allow 30080/tcp
     ufw allow 30300/tcp
     ufw allow 30030/tcp
@@ -105,4 +118,7 @@ Next steps
   5. Odoo is served at http://<server-ip>:30080, Metabase at http://<server-ip>:30300,
      Grafana at http://<server-ip>:30030, Keycloak at http://<server-ip>:30180,
      WSO2 API Manager at https://<server-ip>:30943/publisher
+  6. To use your own domain: add DNS A records (odoo., metabase., grafana., auth.,
+     apim.<your-domain>) pointing at this server's public IP, then run
+       sudo DOMAIN=<your-domain> ./scripts/deploy-k8s.sh
 MSG

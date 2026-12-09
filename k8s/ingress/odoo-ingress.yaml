@@ -1,0 +1,27 @@
+# http://__ODOO_HOST__ -> Service odoo-service:8069.
+# __ODOO_HOST__ is replaced by scripts/deploy-k8s.sh (DOMAIN / ODOO_HOST).
+# Odoo needs proxy_mode = True (k8s/odoo-config.yaml) to trust the
+# X-Forwarded-* headers nginx adds, and a websocket for live updates (/websocket).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: odoo
+  namespace: odoo18
+  annotations:
+    nginx.org/websocket-services: "odoo-service"
+    nginx.org/client-max-body-size: "200m"
+    nginx.org/proxy-read-timeout: "720s"
+    nginx.org/proxy-send-timeout: "720s"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "__ODOO_HOST__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: odoo-service
+                port:
+                  number: 8069

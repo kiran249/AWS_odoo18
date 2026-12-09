@@ -16,11 +16,17 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 | WSO2 API Gateway | `https://<server-ip>:30243`, `http://<server-ip>:30280` |
 | Jenkins | `http://<server-ip>:8080` |
 
+With your own domain (see [Domain names](#domain-names-nginx-ingress-and-dreamhost-dns)),
+Odoo, Metabase, Grafana and Keycloak are also served on port 80 as
+`http://odoo.<domain>`, `http://metabase.<domain>`, `http://grafana.<domain>`
+and `http://auth.<domain>`.
+
 ```
 custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api, tbip_keycloak_sso)
 docker/          Dockerfile for the custom image
 k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + replica, Odoo, Metabase,
                  Keycloak (+ realm), WSO2 API Manager, module Job
+k8s/ingress/     NGINX Ingress Controller values and the Ingress rules (one per app)
 k8s/monitoring/  Prometheus, Grafana, node-exporter, kube-state-metrics, blackbox; dashboards/
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
 scripts/         Ubuntu server setup and first-time Kubernetes deployment
@@ -41,11 +47,12 @@ git clone https://github.com/kiran249/odoo18-custom-addons.git
 cd odoo18-custom-addons && sudo ./scripts/setup-ubuntu-server.sh
 ```
 
-This installs Docker Engine, k3s (which provides `kubectl`), Jenkins LTS with
+This installs Docker Engine, k3s (which provides `kubectl`, installed without
+its default Traefik ingress), the NGINX Ingress Controller, Jenkins LTS with
 Java 21, adds the `jenkins` user to the `docker` group, creates
-`/var/lib/odoo18/{postgres,filestore}` and opens ports 8080, 30080, 30300, 30030, 30180, 30943, 30243 and 30280 if `ufw`
-is active. Skip a part with `INSTALL_DOCKER=0`, `INSTALL_K3S=0` or
-`INSTALL_JENKINS=0` (for example if you already have a cluster).
+`/var/lib/odoo18/{postgres,filestore}` and opens ports 8080, 30080, 30300, 30030, 30180, 30943, 30243 and 30280, plus 80 and 443, if `ufw`
+is active. Skip a part with `INSTALL_DOCKER=0`, `INSTALL_K3S=0`,
+`INSTALL_INGRESS=0` or `INSTALL_JENKINS=0` (for example if you already have a cluster).
 
 ## 2. Create PostgreSQL (primary + replica), Odoo and Metabase in Kubernetes (once)
 
@@ -56,6 +63,87 @@ sudo POSTGRES_PASSWORD='choose-a-strong-password' ODOO_ADMIN_PASSWD='choose-a-ma
 Odoo is then at `http://<server-ip>:30080`. Create the database named
 `test-db` (or change `DB_NAME` in the Jenkinsfile), or let the first `INSTALL`
 run create it.
+
+## Domain names (NGINX Ingress and DreamHost DNS)
+
+To reach the apps as `http://odoo.example.com` instead of
+`http://<server-ip>:30080`, the server runs the **NGINX Ingress Controller**
+(the NGINX team's `nginx/kubernetes-ingress`, Helm chart
+`oci://ghcr.io/nginx/charts/nginx-ingress`). k3s publishes it on ports 80 and
+443 of the server's own IP address; it sends each request to the right app by
+its host name, using the Ingress rules in `k8s/ingress/`.
+
+The community `kubernetes/ingress-nginx` controller found in many tutorials was
+retired in March 2026 and gets no more security fixes, so it is not used here.
+
+**1. Install the controller** (done by `setup-ubuntu-server.sh` on new
+servers; on an existing one, run it once):
+
+```bash
+sudo ./scripts/install-nginx-ingress.sh
+```
+
+It turns off k3s's built-in Traefik (it would hold ports 80 and 443), installs
+Helm if missing, installs the controller into the namespace `nginx-ingress`
+and opens ports 80 and 443 in `ufw`. Check that it holds the server's IP:
+
+```bash
+kubectl -n nginx-ingress get svc
+```
+
+The `EXTERNAL-IP` column shows the server's address. If the server is behind a
+cloud firewall or a home router, also allow (or forward) TCP 80 and 443 to it.
+
+**2. Add DNS records in DreamHost.** In the DreamHost panel open
+**Websites → Manage Websites**, choose your domain, then **DNS settings** (or
+**Domains → DNS** in older panels), and **Add Record** for each name, type
+**A**, value = the server's public IP address (`curl -4 ifconfig.me` on the
+server shows it):
+
+| Name | Type | Value | Serves |
+|------|------|-------|--------|
+| `odoo` | A | `<server public IP>` | Odoo |
+| `metabase` | A | `<server public IP>` | Metabase |
+| `grafana` | A | `<server public IP>` | Grafana |
+| `auth` | A | `<server public IP>` | Keycloak |
+| `apim` | A | `<server public IP>` | WSO2 API Manager (still on its port, `https://apim.<domain>:30943`) |
+
+The domain must use DreamHost's name servers for these records to take
+effect. New records usually work within minutes; DreamHost says to allow up
+to a few hours. Check with:
+
+```bash
+dig +short odoo.example.com
+```
+
+**3. Switch the apps to the names.** Run the deploy script again with your
+domain (it keeps existing passwords and data):
+
+```bash
+sudo DOMAIN=example.com ./scripts/deploy-k8s.sh
+```
+
+This creates the Ingress rules, sets the public URLs that Odoo, Keycloak,
+Grafana and WSO2 use for single sign-on to the new names, restarts the pods
+whose settings changed, and updates the existing Keycloak clients' redirect
+URLs. To use other names, set `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`,
+`KEYCLOAK_HOST` or `WSO2_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
+`ODOO_HOST=example.com` for the bare domain; then the DNS record's name is
+empty or `@`). If `tbip_keycloak_sso` is installed, run the pipeline with
+**MODULES** = `tbip_keycloak_sso`, **ACTION** = `UPGRADE` so Odoo's Keycloak
+login button uses the new address.
+
+In **Metabase → Admin settings → General**, set **Site URL** to
+`http://metabase.example.com`. Odoo's **Settings → Metabase Dashboard (API)**
+can also use that URL, but the Odoo server then calls Metabase through the
+public IP; if the server sits behind a router that does not loop such traffic
+back, keep `http://<server-ip>:30300` there.
+
+The NodePort addresses (`http://<server-ip>:30080` and so on) keep working.
+
+The sites are plain HTTP for now: passwords travel unencrypted. Add HTTPS
+(for example with cert-manager and Let's Encrypt) before using them over the
+internet; when you do, Keycloak also needs `KC_PROXY_HEADERS=xforwarded`.
 
 ## 3. Configure Jenkins
 
@@ -344,8 +432,10 @@ server by a host name:
 sudo PUBLIC_HOST=odoo.example.lan ./scripts/deploy-k8s.sh
 ```
 
-Keycloak imports the realm only once. If `PUBLIC_HOST` changes later, edit
-the clients' URLs in the admin console (**Clients → … → Settings**) as well.
+Keycloak imports the realm only once. When `PUBLIC_HOST` or `DOMAIN` changes
+later, `deploy-k8s.sh` updates the clients' URLs with `kcadm.sh`, logging in as
+the bootstrap `admin`. If that account is gone, it prints a warning; then edit
+the URLs in the admin console (**Clients → … → Settings**).
 
 Admin console: `http://<server-ip>:30180/admin`, user `admin`:
 

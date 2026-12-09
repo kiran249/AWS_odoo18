@@ -16,6 +16,13 @@
 # it needs about 2 GB of RAM). Their passwords and client secrets are random.
 # PUBLIC_HOST is the address browsers use to reach this server (default: its
 # first IP address); it goes into the SSO redirect URLs and WSO2's config.
+# DOMAIN (e.g. example.com) serves the apps by name through the NGINX Ingress
+# Controller (install it first with scripts/install-nginx-ingress.sh):
+#   http://odoo.DOMAIN, http://metabase.DOMAIN, http://grafana.DOMAIN,
+#   http://auth.DOMAIN (Keycloak), and WSO2 on https://apim.DOMAIN:30943.
+# Override one name with ODOO_HOST, METABASE_HOST, GRAFANA_HOST,
+# KEYCLOAK_HOST or WSO2_HOST. Each name needs a DNS A record pointing at this
+# server's public IP. Without DOMAIN, the NodePort URLs on PUBLIC_HOST are used.
 # An existing Secret is never overwritten, because PostgreSQL only reads the
 # password when it first initialises its data folder.
 set -Eeuo pipefail
@@ -38,17 +45,97 @@ if [[ -z "${PUBLIC_HOST}" ]]; then
     echo "Could not work out this server's address; set PUBLIC_HOST." >&2
     exit 1
 fi
-KEYCLOAK_URL="http://${PUBLIC_HOST}:30180"
+DOMAIN="${DOMAIN:-}"
+if [[ -n "${DOMAIN}" ]]; then
+    ODOO_HOST="${ODOO_HOST:-odoo.${DOMAIN}}"
+    METABASE_HOST="${METABASE_HOST:-metabase.${DOMAIN}}"
+    GRAFANA_HOST="${GRAFANA_HOST:-grafana.${DOMAIN}}"
+    KEYCLOAK_HOST="${KEYCLOAK_HOST:-auth.${DOMAIN}}"
+    WSO2_HOST="${WSO2_HOST:-apim.${DOMAIN}}"
+    if ! kubectl get ingressclass nginx >/dev/null 2>&1; then
+        echo "DOMAIN is set but there is no IngressClass 'nginx'; run scripts/install-nginx-ingress.sh first." >&2
+        exit 1
+    fi
+    KEYCLOAK_URL="http://${KEYCLOAK_HOST}"
+    ODOO_PUBLIC_URL="http://${ODOO_HOST}"
+    METABASE_PUBLIC_URL="http://${METABASE_HOST}"
+    GRAFANA_PUBLIC_URL="http://${GRAFANA_HOST}"
+else
+    WSO2_HOST="${PUBLIC_HOST}"
+    KEYCLOAK_URL="http://${PUBLIC_HOST}:30180"
+    ODOO_PUBLIC_URL="http://${PUBLIC_HOST}:30080"
+    METABASE_PUBLIC_URL="http://${PUBLIC_HOST}:30300"
+    GRAFANA_PUBLIC_URL="http://${PUBLIC_HOST}:30030"
+fi
+# WSO2's portals stay on their HTTPS NodePorts (they need HTTPS end to end).
+WSO2_PUBLIC_URL="https://${WSO2_HOST}:30943"
 # Server-to-server calls (Odoo, Grafana) go to the Service, not the NodePort.
 KEYCLOAK_INTERNAL_URL="http://keycloak.${NS}.svc.cluster.local:8080"
 KEYCLOAK_REALM="odoo"
-ODOO_PUBLIC_URL="http://${PUBLIC_HOST}:30080"
-GRAFANA_PUBLIC_URL="http://${PUBLIC_HOST}:30030"
-WSO2_PUBLIC_URL="https://${PUBLIC_HOST}:30943"
 
 # Print a Secret value (empty if it does not exist).
 secret_value() {
     kubectl get secret "$2" -n "$1" -o "jsonpath={.data.$3}" 2>/dev/null | base64 -d
+}
+
+# The ConfigMaps' data before this run (empty on the first run): when it
+# changes, the pods that read it are restarted.
+configmap_data() {
+    kubectl get configmap "$2" -n "$1" -o 'jsonpath={.data}' 2>/dev/null || true
+}
+OLD_SSO_CONFIG="$(configmap_data "${NS}" sso-config)"
+OLD_ODOO_CONFIG="$(configmap_data "${NS}" odoo-config)"
+
+# Restart a Deployment that already existed when its configuration changed.
+restart_if_changed() {
+    local old="$1" new="$2" deploy="$3"
+    if [[ -n "${old}" && "${old}" != "${new}" ]] && kubectl get deployment "${deploy}" -n "${NS}" >/dev/null 2>&1; then
+        echo "Configuration changed; restarting ${deploy}."
+        kubectl rollout restart deployment "${deploy}" -n "${NS}"
+    fi
+}
+
+# Keycloak imports the realm only on its first start. When the public URLs
+# change later, point the existing clients at the new URLs with kcadm.
+update_keycloak_clients() {
+    local admin_pw
+    admin_pw="$(secret_value "${NS}" keycloak-secret KC_BOOTSTRAP_ADMIN_PASSWORD)"
+    # The password goes in on stdin, not on the command line.
+    if ! printf '%s\n' "${admin_pw}" | kubectl exec -i -n "${NS}" deploy/keycloak -c keycloak -- env \
+        ODOO_URL="${ODOO_PUBLIC_URL}" \
+        GRAFANA_URL="${GRAFANA_PUBLIC_URL}" WSO2_URL="${WSO2_PUBLIC_URL}" \
+        REALM="${KEYCLOAK_REALM}" sh -ec '
+            IFS= read -r ADMIN_PW
+            kc=/opt/keycloak/bin/kcadm.sh
+            export HOME=/tmp
+            $kc config credentials --server http://localhost:8080 --realm master \
+                --user admin --password "$ADMIN_PW" >/dev/null
+            id_of() { $kc get clients -r "$REALM" -q clientId="$1" --fields id --format csv --noquotes; }
+            $kc update "clients/$(id_of odoo)" -r "$REALM" \
+                -s "rootUrl=$ODOO_URL" \
+                -s "redirectUris=[\"$ODOO_URL/auth_oauth/signin\"]" \
+                -s "webOrigins=[\"$ODOO_URL\"]" \
+                -s "attributes.\"post.logout.redirect.uris\"=$ODOO_URL/*"
+            $kc update "clients/$(id_of grafana)" -r "$REALM" \
+                -s "rootUrl=$GRAFANA_URL" \
+                -s "redirectUris=[\"$GRAFANA_URL/login/generic_oauth\"]" \
+                -s "webOrigins=[\"$GRAFANA_URL\"]" \
+                -s "attributes.\"post.logout.redirect.uris\"=$GRAFANA_URL/*"
+            $kc update "clients/$(id_of wso2-apim)" -r "$REALM" \
+                -s "rootUrl=$WSO2_URL" \
+                -s "redirectUris=[\"$WSO2_URL/*\"]" \
+                -s "webOrigins=[\"$WSO2_URL\"]"
+        '; then
+        echo "WARNING: could not update the Keycloak clients (was the admin password changed?)." >&2
+        echo "  In the Keycloak admin console, realm ${KEYCLOAK_REALM}, set the URLs of the clients" >&2
+        echo "  odoo (${ODOO_PUBLIC_URL}), grafana (${GRAFANA_PUBLIC_URL}) and wso2-apim (${WSO2_PUBLIC_URL})." >&2
+    fi
+}
+
+# Apply an Ingress from k8s/ingress/, with its host placeholder filled in.
+apply_ingress() {
+    [[ -n "${DOMAIN}" ]] || return 0
+    sed "s/__$1__/$2/g" "k8s/ingress/$3" | kubectl apply -f -
 }
 
 log "Namespace"
@@ -96,6 +183,9 @@ fi
 kubectl create configmap sso-config -n "${NS}" "${sso_args[@]}" \
     --dry-run=client -o yaml | kubectl apply -f -
 
+NEW_SSO_CONFIG="$(configmap_data "${NS}" sso-config)"
+NEW_ODOO_CONFIG="$(configmap_data "${NS}" odoo-config)"
+
 log "PostgreSQL client authentication (pg_hba.conf)"
 kubectl apply -f k8s/postgres-config.yaml
 
@@ -133,11 +223,14 @@ fi
 log "Odoo"
 kubectl apply -f k8s/odoo.yaml
 kubectl apply -f k8s/odoo-service.yaml
+apply_ingress ODOO_HOST "${ODOO_HOST:-}" odoo-ingress.yaml
+restart_if_changed "${OLD_SSO_CONFIG}${OLD_ODOO_CONFIG}" "${NEW_SSO_CONFIG}${NEW_ODOO_CONFIG}" odoo
 kubectl rollout status deployment/odoo -n "${NS}" --timeout=600s
 
 if [[ "${DEPLOY_METABASE:-1}" == "1" ]]; then
     log "Metabase (the first start runs migrations and can take several minutes)"
     kubectl apply -f k8s/metabase.yaml
+    apply_ingress METABASE_HOST "${METABASE_HOST:-}" metabase-ingress.yaml
     kubectl rollout status deployment/metabase -n "${NS}" --timeout=900s
 fi
 
@@ -152,7 +245,13 @@ if [[ "${DEPLOY_KEYCLOAK}" == "1" ]]; then
     fi
     kubectl apply -f k8s/keycloak-realm.yaml
     kubectl apply -f k8s/keycloak.yaml
+    apply_ingress KEYCLOAK_HOST "${KEYCLOAK_HOST:-}" keycloak-ingress.yaml
+    restart_if_changed "${OLD_SSO_CONFIG}" "${NEW_SSO_CONFIG}" keycloak
     kubectl rollout status deployment/keycloak -n "${NS}" --timeout=900s
+    if [[ -n "${OLD_SSO_CONFIG}" && "${OLD_SSO_CONFIG}" != "${NEW_SSO_CONFIG}" ]]; then
+        log "Keycloak: pointing the existing clients at the new URLs"
+        update_keycloak_clients
+    fi
 fi
 
 if [[ "${DEPLOY_WSO2}" == "1" ]]; then
@@ -162,7 +261,7 @@ if [[ "${DEPLOY_WSO2}" == "1" ]]; then
             --from-literal=WSO2_DB_PASSWORD="$(openssl rand -hex 24)" \
             --from-literal=WSO2_ADMIN_PASSWORD="${WSO2_ADMIN_PASSWORD:-$(openssl rand -hex 12)}"
     fi
-    wso2_manifest="$(sed "s/__PUBLIC_HOST__/${PUBLIC_HOST}/g" k8s/wso2-apim.yaml)"
+    wso2_manifest="$(sed "s/__PUBLIC_HOST__/${WSO2_HOST}/g" k8s/wso2-apim.yaml)"
     wso2_hash="$(printf '%s' "${wso2_manifest}" | sha256sum | cut -c1-16)"
     printf '%s\n' "${wso2_manifest}" \
         | sed "s/config-hash: \"initial\"/config-hash: \"${wso2_hash}\"/" \
@@ -233,6 +332,7 @@ if [[ "${DEPLOY_MONITORING}" == "1" ]]; then
         secret_value "${MON}" grafana-oauth-secret GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET || true
     } | sha256sum | cut -c1-16)"
     sed "s/dashboards-hash: \"initial\"/dashboards-hash: \"${dashboards_hash}\"/" k8s/monitoring/grafana.yaml | kubectl apply -f -
+    apply_ingress GRAFANA_HOST "${GRAFANA_HOST:-}" grafana-ingress.yaml
 
     for d in prometheus kube-state-metrics blackbox-exporter grafana; do
         kubectl rollout status "deployment/${d}" -n "${MON}" --timeout=600s
@@ -244,7 +344,7 @@ fi
 
 kubectl get pods,svc,pvc -n "${NS}"
 log "Odoo is available at ${ODOO_PUBLIC_URL}"
-[[ "${DEPLOY_METABASE:-1}" == "1" ]] && log "Metabase is available at http://${PUBLIC_HOST}:30300"
+[[ "${DEPLOY_METABASE:-1}" == "1" ]] && log "Metabase is available at ${METABASE_PUBLIC_URL}"
 if [[ "${DEPLOY_MONITORING}" == "1" ]]; then
     log "Grafana is available at ${GRAFANA_PUBLIC_URL} (user admin; password:"
     log "  kubectl -n monitoring get secret grafana-secret -o jsonpath='{.data.GF_SECURITY_ADMIN_PASSWORD}' | base64 -d)"

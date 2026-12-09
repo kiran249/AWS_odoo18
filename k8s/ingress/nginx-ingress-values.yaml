@@ -1,0 +1,53 @@
+# Helm values for the NGINX Ingress Controller (nginx/kubernetes-ingress, by
+# the NGINX team), installed by scripts/install-nginx-ingress.sh:
+#   chart oci://ghcr.io/nginx/charts/nginx-ingress, namespace nginx-ingress.
+#
+# The Service is a LoadBalancer: k3s's built-in ServiceLB publishes it on
+# ports 80 and 443 of the server's own IP address, which is the address the
+# DNS records (e.g. in DreamHost) point to. k3s's Traefik must be disabled,
+# because it wants the same ports; the install script does that.
+controller:
+  kind: deployment
+  replicaCount: 1
+
+  ingressClass:
+    name: nginx
+    create: true
+    # Ingresses without ingressClassName are handled by this controller too.
+    setAsDefaultIngress: true
+
+  # Only standard Kubernetes Ingress objects are used (k8s/ingress/*.yaml).
+  enableCustomResources: false
+  enableSnippets: false
+
+  # Do not send usage data to F5.
+  telemetryReporting:
+    enable: false
+
+  config:
+    entries:
+      # Odoo attachments and database restores can be large (default is 1m).
+      client-max-body-size: "200m"
+      server-tokens: "False"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+  service:
+    create: true
+    type: LoadBalancer
+    # Keeps the visitor's real IP address in X-Forwarded-For / X-Real-IP.
+    externalTrafficPolicy: Local
+    httpPort:
+      enable: true
+      port: 80
+    httpsPort:
+      enable: true
+      port: 443
+
+prometheus:
+  create: true
