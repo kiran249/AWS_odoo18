@@ -129,7 +129,10 @@ whose settings changed, and updates the existing Keycloak clients' redirect
 URLs. To use other names, set `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`,
 `KEYCLOAK_HOST` or `WSO2_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
 `ODOO_HOST=example.com` for the bare domain; then the DNS record's name is
-empty or `@`). If `tbip_keycloak_sso` is installed, run the pipeline with
+empty or `@`). For an environment suffix on every name, set
+`HOST_SUFFIX=-uat`: `odoo-uat.example.com`, `metabase-uat.example.com`,
+`grafana-uat.example.com`, `auth-uat.example.com`, `apim-uat.example.com`
+(DNS records `odoo-uat`, `metabase-uat`, and so on). If `tbip_keycloak_sso` is installed, run the pipeline with
 **MODULES** = `tbip_keycloak_sso`, **ACTION** = `UPGRADE` so Odoo's Keycloak
 login button uses the new address.
 

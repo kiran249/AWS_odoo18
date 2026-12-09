@@ -21,7 +21,8 @@
 #   http(s)://odoo.DOMAIN, metabase.DOMAIN, grafana.DOMAIN,
 #   auth.DOMAIN (Keycloak), and WSO2 on https://apim.DOMAIN:30943.
 # Override one name with ODOO_HOST, METABASE_HOST, GRAFANA_HOST,
-# KEYCLOAK_HOST or WSO2_HOST. Each name needs a DNS A record pointing at this
+# KEYCLOAK_HOST or WSO2_HOST; HOST_SUFFIX=-uat turns every default name into
+# odoo-uat.DOMAIN, metabase-uat.DOMAIN, and so on. Each name needs a DNS A record pointing at this
 # server's public IP. Without DOMAIN, the NodePort URLs on PUBLIC_HOST are used.
 # HTTPS with your own certificate: also give TLS_CERT and TLS_KEY (PEM files;
 # TLS_CHAIN for a separate intermediate/CA bundle). The certificate must cover
@@ -61,11 +62,13 @@ if [[ -n "${TLS_CERT:-}" && -z "${DOMAIN}" ]]; then
     exit 1
 fi
 if [[ -n "${DOMAIN}" ]]; then
-    ODOO_HOST="${ODOO_HOST:-odoo.${DOMAIN}}"
-    METABASE_HOST="${METABASE_HOST:-metabase.${DOMAIN}}"
-    GRAFANA_HOST="${GRAFANA_HOST:-grafana.${DOMAIN}}"
-    KEYCLOAK_HOST="${KEYCLOAK_HOST:-auth.${DOMAIN}}"
-    WSO2_HOST="${WSO2_HOST:-apim.${DOMAIN}}"
+    # HOST_SUFFIX=-uat gives odoo-uat.DOMAIN, metabase-uat.DOMAIN, ...
+    HOST_SUFFIX="${HOST_SUFFIX:-}"
+    ODOO_HOST="${ODOO_HOST:-odoo${HOST_SUFFIX}.${DOMAIN}}"
+    METABASE_HOST="${METABASE_HOST:-metabase${HOST_SUFFIX}.${DOMAIN}}"
+    GRAFANA_HOST="${GRAFANA_HOST:-grafana${HOST_SUFFIX}.${DOMAIN}}"
+    KEYCLOAK_HOST="${KEYCLOAK_HOST:-auth${HOST_SUFFIX}.${DOMAIN}}"
+    WSO2_HOST="${WSO2_HOST:-apim${HOST_SUFFIX}.${DOMAIN}}"
     if ! kubectl get ingressclass nginx >/dev/null 2>&1; then
         echo "DOMAIN is set but there is no IngressClass 'nginx'; run scripts/install-nginx-ingress.sh first." >&2
         exit 1
