@@ -1,0 +1,22 @@
+# http://__METABASE_HOST__ -> Service metabase:3000.
+# __METABASE_HOST__ is replaced by scripts/deploy-k8s.sh (DOMAIN / METABASE_HOST).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: metabase
+  namespace: odoo18
+  annotations:
+    nginx.org/proxy-read-timeout: "300s"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "__METABASE_HOST__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: metabase
+                port:
+                  number: 3000

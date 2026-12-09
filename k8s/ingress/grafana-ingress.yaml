@@ -1,0 +1,22 @@
+# http://__GRAFANA_HOST__ -> Service grafana:3000 (namespace monitoring).
+# __GRAFANA_HOST__ is replaced by scripts/deploy-k8s.sh (DOMAIN / GRAFANA_HOST).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  namespace: monitoring
+  annotations:
+    nginx.org/websocket-services: "grafana"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "__GRAFANA_HOST__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana
+                port:
+                  number: 3000

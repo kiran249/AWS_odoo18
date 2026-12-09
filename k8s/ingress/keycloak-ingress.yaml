@@ -1,0 +1,25 @@
+# http://__KEYCLOAK_HOST__ -> Service keycloak:8080.
+# __KEYCLOAK_HOST__ is replaced by scripts/deploy-k8s.sh (DOMAIN / KEYCLOAK_HOST).
+# Keycloak's cookies and redirects carry large headers: bigger proxy buffers.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keycloak
+  namespace: odoo18
+  annotations:
+    nginx.org/proxy-buffer-size: "128k"
+    nginx.org/proxy-buffers: "4 256k"
+    nginx.org/proxy-busy-buffers-size: "256k"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "__KEYCLOAK_HOST__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
