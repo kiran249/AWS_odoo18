@@ -146,9 +146,14 @@ unencrypted: add HTTPS (next section) before using them over the internet.
 
 ### HTTPS with your own certificate
 
-nginx needs two PEM files: the **certificate** and its **private key** (not
-protected by a passphrase), plus the **intermediate (CA bundle)** certificates
-if your provider gave them separately. The certificate must cover every name
+nginx needs the **certificate**, its **private key** (PEM, not protected by a
+passphrase) and the **intermediate** certificate(s). Certificate files may be
+PEM or binary DER (`.cer` from Windows); the script converts them. The
+certificate authority's download (e.g. Sectigo: `yourdomain.cer`,
+`OV intermediate.crt`, `OV CA Bundle.crt`, `Root R46.cer`) does **not**
+contain the private key: it was created together with the CSR, on the machine
+or tool that generated the CSR. Use the intermediate file as `TLS_CHAIN`; the
+root certificate is not needed. The certificate must cover every name
 used: a wildcard `*.example.com` covers `odoo.`, `metabase.`, `grafana.` and
 `auth.example.com`; otherwise all four names must be in it.
 
@@ -188,8 +193,6 @@ Converting other formats to PEM:
 openssl pkcs12 -in site.pfx -clcerts -nokeys -out certificate.crt
 openssl pkcs12 -in site.pfx -nocerts -nodes -out private.key
 openssl pkcs12 -in site.pfx -cacerts -nokeys -out ca_bundle.crt
-# DER/binary .cer or .crt
-openssl x509 -inform der -in site.cer -out certificate.crt
 # private key with a passphrase
 openssl pkey -in encrypted.key -out private.key
 ```

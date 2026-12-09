@@ -158,46 +158,65 @@ update_keycloak_clients() {
 
 # Check TLS_CERT / TLS_KEY (/ TLS_CHAIN) and build the PEM bundle nginx serves:
 # the certificate first, then the intermediates.
+# Write certificate file $1 to $2 as PEM; accepts PEM (one or more
+# certificates, e.g. a CA bundle) or a single binary DER certificate (.cer).
+cert_to_pem() {
+    if grep -q -- '-----BEGIN CERTIFICATE-----' "$1" 2>/dev/null; then
+        openssl x509 -in "$1" -noout 2>/dev/null || return 1
+        tr -d '\r' < "$1" > "$2"
+    else
+        openssl x509 -inform der -in "$1" -out "$2" 2>/dev/null
+    fi
+}
+
 prepare_tls_files() {
     local host days
     TLS_DIR="$(mktemp -d)"
     trap 'rm -rf "${TLS_DIR}"' EXIT
     [[ -r "${TLS_CERT}" ]] || { echo "Cannot read TLS_CERT=${TLS_CERT}" >&2; exit 1; }
     [[ -r "${TLS_KEY:-}" ]] || { echo "Cannot read TLS_KEY=${TLS_KEY:-} (the private key file)" >&2; exit 1; }
-    if ! openssl x509 -in "${TLS_CERT}" -noout 2>/dev/null; then
-        echo "TLS_CERT is not a PEM certificate (-----BEGIN CERTIFICATE-----). Convert it first; see README." >&2
+    if ! cert_to_pem "${TLS_CERT}" "${TLS_DIR}/leaf.pem"; then
+        echo "TLS_CERT=${TLS_CERT} is not a certificate (PEM or DER)." >&2
         exit 1
     fi
+    LEAF="${TLS_DIR}/leaf.pem"
     if ! openssl pkey -in "${TLS_KEY}" -passin pass: -out "${TLS_DIR}/tls.key" 2>/dev/null; then
         echo "TLS_KEY is not a PEM private key, or it is protected by a passphrase. Remove it with:" >&2
         echo "  openssl pkey -in ${TLS_KEY} -out key-nopass.pem" >&2
         exit 1
     fi
-    cat "${TLS_CERT}" > "${TLS_DIR}/tls.crt"
+    cat "${LEAF}" > "${TLS_DIR}/tls.crt"
     if [[ -n "${TLS_CHAIN:-}" ]]; then
         [[ -r "${TLS_CHAIN}" ]] || { echo "Cannot read TLS_CHAIN=${TLS_CHAIN}" >&2; exit 1; }
+        if ! cert_to_pem "${TLS_CHAIN}" "${TLS_DIR}/chain.pem"; then
+            echo "TLS_CHAIN=${TLS_CHAIN} is not a certificate (PEM or DER)." >&2
+            exit 1
+        fi
         printf '\n' >> "${TLS_DIR}/tls.crt"
-        cat "${TLS_CHAIN}" >> "${TLS_DIR}/tls.crt"
+        cat "${TLS_DIR}/chain.pem" >> "${TLS_DIR}/tls.crt"
+        if ! openssl verify -partial_chain -CAfile "${TLS_DIR}/chain.pem" "${LEAF}" >/dev/null 2>&1; then
+            echo "WARNING: the certificate was not issued by any certificate in TLS_CHAIN; check the intermediate file." >&2
+        fi
     fi
-    if [[ "$(openssl x509 -in "${TLS_CERT}" -noout -pubkey | sha256sum)" != \
+    if [[ "$(openssl x509 -in "${LEAF}" -noout -pubkey | sha256sum)" != \
           "$(openssl pkey -in "${TLS_DIR}/tls.key" -pubout | sha256sum)" ]]; then
         echo "TLS_KEY does not belong to the certificate in TLS_CERT." >&2
         exit 1
     fi
     for host in "${ODOO_HOST}" "${METABASE_HOST}" "${GRAFANA_HOST}" "${KEYCLOAK_HOST}"; do
-        if ! openssl x509 -in "${TLS_CERT}" -noout -checkhost "${host}" | grep -q 'does match'; then
+        if ! openssl x509 -in "${LEAF}" -noout -checkhost "${host}" | grep -q 'does match'; then
             echo "The certificate does not cover ${host}. It covers:" >&2
-            openssl x509 -in "${TLS_CERT}" -noout -ext subjectAltName >&2 || true
+            openssl x509 -in "${LEAF}" -noout -ext subjectAltName >&2 || true
             exit 1
         fi
     done
-    if ! openssl x509 -in "${TLS_CERT}" -noout -checkend 0 >/dev/null; then
+    if ! openssl x509 -in "${LEAF}" -noout -checkend 0 >/dev/null; then
         echo "The certificate in TLS_CERT has expired." >&2
         exit 1
     fi
     days=30
-    if ! openssl x509 -in "${TLS_CERT}" -noout -checkend $((days * 86400)) >/dev/null; then
-        echo "WARNING: the certificate expires within ${days} days: $(openssl x509 -in "${TLS_CERT}" -noout -enddate)" >&2
+    if ! openssl x509 -in "${LEAF}" -noout -checkend $((days * 86400)) >/dev/null; then
+        echo "WARNING: the certificate expires within ${days} days: $(openssl x509 -in "${LEAF}" -noout -enddate)" >&2
     fi
 }
 
@@ -237,7 +256,7 @@ if [[ "${TLS_ENABLED}" == "1" ]]; then
     log "TLS certificate (Secret ${TLS_SECRET})"
     if [[ -n "${TLS_CERT:-}" ]]; then
         prepare_tls_files
-        openssl x509 -in "${TLS_CERT}" -noout -subject -enddate
+        openssl x509 -in "${LEAF}" -noout -subject -enddate
     else
         echo "Using the existing Secret ${TLS_SECRET}."
     fi
