@@ -18,12 +18,18 @@
 # first IP address); it goes into the SSO redirect URLs and WSO2's config.
 # DOMAIN (e.g. example.com) serves the apps by name through the NGINX Ingress
 # Controller (install it first with scripts/install-nginx-ingress.sh):
-#   http://odoo.DOMAIN, http://metabase.DOMAIN, http://grafana.DOMAIN,
-#   http://auth.DOMAIN (Keycloak), and WSO2 on https://apim.DOMAIN:30943.
+#   http(s)://odoo.DOMAIN, metabase.DOMAIN, grafana.DOMAIN,
+#   auth.DOMAIN (Keycloak), and WSO2 on https://apim.DOMAIN:30943.
 # Override one name with ODOO_HOST, METABASE_HOST, GRAFANA_HOST,
 # KEYCLOAK_HOST or WSO2_HOST. Each name needs a DNS A record pointing at this
 # server's public IP. Without DOMAIN, the NodePort URLs on PUBLIC_HOST are used.
-# An existing Secret is never overwritten, because PostgreSQL only reads the
+# HTTPS with your own certificate: also give TLS_CERT and TLS_KEY (PEM files;
+# TLS_CHAIN for a separate intermediate/CA bundle). The certificate must cover
+# every host name above (a wildcard *.DOMAIN does). It is stored in the Secret
+# TLS_SECRET (default site-tls), HTTP then redirects to HTTPS and all public
+# URLs become https://. Later runs keep HTTPS while that Secret exists; run
+# again with new files to replace the certificate, or with TLS=0 to go back to HTTP.
+# Other existing Secrets are never overwritten, because PostgreSQL only reads the
 # password when it first initialises its data folder.
 set -Eeuo pipefail
 
@@ -46,6 +52,14 @@ if [[ -z "${PUBLIC_HOST}" ]]; then
     exit 1
 fi
 DOMAIN="${DOMAIN:-}"
+TLS_SECRET="${TLS_SECRET:-site-tls}"
+TLS_ENABLED=0
+# k3s's default pod network: Keycloak trusts X-Forwarded-* only from there.
+POD_CIDR="${POD_CIDR:-10.42.0.0/16}"
+if [[ -n "${TLS_CERT:-}" && -z "${DOMAIN}" ]]; then
+    echo "TLS_CERT needs DOMAIN (the certificate is used by the Ingress rules)." >&2
+    exit 1
+fi
 if [[ -n "${DOMAIN}" ]]; then
     ODOO_HOST="${ODOO_HOST:-odoo.${DOMAIN}}"
     METABASE_HOST="${METABASE_HOST:-metabase.${DOMAIN}}"
@@ -56,10 +70,20 @@ if [[ -n "${DOMAIN}" ]]; then
         echo "DOMAIN is set but there is no IngressClass 'nginx'; run scripts/install-nginx-ingress.sh first." >&2
         exit 1
     fi
-    KEYCLOAK_URL="http://${KEYCLOAK_HOST}"
-    ODOO_PUBLIC_URL="http://${ODOO_HOST}"
-    METABASE_PUBLIC_URL="http://${METABASE_HOST}"
-    GRAFANA_PUBLIC_URL="http://${GRAFANA_HOST}"
+    if [[ "${TLS:-auto}" == "0" ]]; then
+        TLS_ENABLED=0
+    elif [[ -n "${TLS_CERT:-}" ]] || kubectl get secret "${TLS_SECRET}" -n "${NS}" >/dev/null 2>&1; then
+        TLS_ENABLED=1
+    fi
+    if [[ "${TLS_ENABLED}" == "1" ]]; then
+        SCHEME=https
+    else
+        SCHEME=http
+    fi
+    KEYCLOAK_URL="${SCHEME}://${KEYCLOAK_HOST}"
+    ODOO_PUBLIC_URL="${SCHEME}://${ODOO_HOST}"
+    METABASE_PUBLIC_URL="${SCHEME}://${METABASE_HOST}"
+    GRAFANA_PUBLIC_URL="${SCHEME}://${GRAFANA_HOST}"
 else
     WSO2_HOST="${PUBLIC_HOST}"
     KEYCLOAK_URL="http://${PUBLIC_HOST}:30180"
@@ -132,14 +156,93 @@ update_keycloak_clients() {
     fi
 }
 
+# Check TLS_CERT / TLS_KEY (/ TLS_CHAIN) and build the PEM bundle nginx serves:
+# the certificate first, then the intermediates.
+prepare_tls_files() {
+    local host days
+    TLS_DIR="$(mktemp -d)"
+    trap 'rm -rf "${TLS_DIR}"' EXIT
+    [[ -r "${TLS_CERT}" ]] || { echo "Cannot read TLS_CERT=${TLS_CERT}" >&2; exit 1; }
+    [[ -r "${TLS_KEY:-}" ]] || { echo "Cannot read TLS_KEY=${TLS_KEY:-} (the private key file)" >&2; exit 1; }
+    if ! openssl x509 -in "${TLS_CERT}" -noout 2>/dev/null; then
+        echo "TLS_CERT is not a PEM certificate (-----BEGIN CERTIFICATE-----). Convert it first; see README." >&2
+        exit 1
+    fi
+    if ! openssl pkey -in "${TLS_KEY}" -passin pass: -out "${TLS_DIR}/tls.key" 2>/dev/null; then
+        echo "TLS_KEY is not a PEM private key, or it is protected by a passphrase. Remove it with:" >&2
+        echo "  openssl pkey -in ${TLS_KEY} -out key-nopass.pem" >&2
+        exit 1
+    fi
+    cat "${TLS_CERT}" > "${TLS_DIR}/tls.crt"
+    if [[ -n "${TLS_CHAIN:-}" ]]; then
+        [[ -r "${TLS_CHAIN}" ]] || { echo "Cannot read TLS_CHAIN=${TLS_CHAIN}" >&2; exit 1; }
+        printf '\n' >> "${TLS_DIR}/tls.crt"
+        cat "${TLS_CHAIN}" >> "${TLS_DIR}/tls.crt"
+    fi
+    if [[ "$(openssl x509 -in "${TLS_CERT}" -noout -pubkey | sha256sum)" != \
+          "$(openssl pkey -in "${TLS_DIR}/tls.key" -pubout | sha256sum)" ]]; then
+        echo "TLS_KEY does not belong to the certificate in TLS_CERT." >&2
+        exit 1
+    fi
+    for host in "${ODOO_HOST}" "${METABASE_HOST}" "${GRAFANA_HOST}" "${KEYCLOAK_HOST}"; do
+        if ! openssl x509 -in "${TLS_CERT}" -noout -checkhost "${host}" | grep -q 'does match'; then
+            echo "The certificate does not cover ${host}. It covers:" >&2
+            openssl x509 -in "${TLS_CERT}" -noout -ext subjectAltName >&2 || true
+            exit 1
+        fi
+    done
+    if ! openssl x509 -in "${TLS_CERT}" -noout -checkend 0 >/dev/null; then
+        echo "The certificate in TLS_CERT has expired." >&2
+        exit 1
+    fi
+    days=30
+    if ! openssl x509 -in "${TLS_CERT}" -noout -checkend $((days * 86400)) >/dev/null; then
+        echo "WARNING: the certificate expires within ${days} days: $(openssl x509 -in "${TLS_CERT}" -noout -enddate)" >&2
+    fi
+}
+
+# Create or update the TLS Secret in a namespace (Secrets are per namespace).
+# Without TLS_CERT the Secret in ${NS} is copied, so later runs keep HTTPS.
+ensure_tls_secret() {
+    local ns="$1"
+    [[ "${TLS_ENABLED}" == "1" ]] || return 0
+    if [[ -n "${TLS_CERT:-}" ]]; then
+        kubectl create secret tls "${TLS_SECRET}" -n "${ns}" \
+            --cert="${TLS_DIR}/tls.crt" --key="${TLS_DIR}/tls.key" \
+            --dry-run=client -o yaml | kubectl apply -f -
+    elif [[ "${ns}" != "${NS}" ]]; then
+        kubectl get secret "${TLS_SECRET}" -n "${NS}" -o json \
+            | jq --arg ns "${ns}" '{apiVersion, kind, type, data, metadata: {name: .metadata.name, namespace: $ns}}' \
+            | kubectl apply -f -
+    fi
+}
+
 # Apply an Ingress from k8s/ingress/, with its host placeholder filled in.
+# With TLS, a tls section is added (spec is the last key in those files), and
+# the controller then redirects HTTP to HTTPS for that host.
 apply_ingress() {
     [[ -n "${DOMAIN}" ]] || return 0
-    sed "s/__$1__/$2/g" "k8s/ingress/$3" | kubectl apply -f -
+    {
+        sed "s/__$1__/$2/g" "k8s/ingress/$3"
+        if [[ "${TLS_ENABLED}" == "1" ]]; then
+            printf '  tls:\n    - hosts:\n        - "%s"\n      secretName: %s\n' "$2" "${TLS_SECRET}"
+        fi
+    } | kubectl apply -f -
 }
 
 log "Namespace"
 kubectl apply -f k8s/namespace.yaml
+
+if [[ "${TLS_ENABLED}" == "1" ]]; then
+    log "TLS certificate (Secret ${TLS_SECRET})"
+    if [[ -n "${TLS_CERT:-}" ]]; then
+        prepare_tls_files
+        openssl x509 -in "${TLS_CERT}" -noout -subject -enddate
+    else
+        echo "Using the existing Secret ${TLS_SECRET}."
+    fi
+    ensure_tls_secret "${NS}"
+fi
 
 log "Database Secret"
 if kubectl get secret odoo-db-secret -n "${NS}" >/dev/null 2>&1; then
@@ -179,6 +282,14 @@ if [[ "${DEPLOY_KEYCLOAK}" == "1" ]]; then
         --from-literal=KEYCLOAK_REALM="${KEYCLOAK_REALM}"
         --from-literal=KEYCLOAK_ODOO_CLIENT_ID=odoo
     )
+    if [[ "${TLS_ENABLED}" == "1" ]]; then
+        # HTTPS ends at nginx: Keycloak must read the original scheme and
+        # client address from X-Forwarded-*, but only from pods (nginx).
+        sso_args+=(
+            --from-literal=KC_PROXY_HEADERS=xforwarded
+            --from-literal=KC_PROXY_TRUSTED_ADDRESSES="${POD_CIDR}"
+        )
+    fi
 fi
 kubectl create configmap sso-config -n "${NS}" "${sso_args[@]}" \
     --dry-run=client -o yaml | kubectl apply -f -
@@ -273,6 +384,7 @@ if [[ "${DEPLOY_MONITORING}" == "1" ]]; then
     MON="monitoring"
     log "Monitoring: namespace and secrets"
     kubectl apply -f k8s/monitoring/namespace.yaml
+    ensure_tls_secret "${MON}"
     if ! kubectl get secret monitoring-secret -n "${NS}" >/dev/null 2>&1; then
         kubectl create secret generic monitoring-secret -n "${NS}" \
             --from-literal=PG_MONITOR_PASSWORD="$(openssl rand -hex 24)"

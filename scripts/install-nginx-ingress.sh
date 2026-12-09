@@ -102,4 +102,6 @@ The controller answers on port 80 of this server. Next:
        auth.<your-domain> (Keycloak) and apim.<your-domain> (WSO2).
   2. Create the Ingress rules and switch the apps to those names:
        sudo DOMAIN=<your-domain> ./scripts/deploy-k8s.sh
+     With your own certificate (HTTPS, HTTP redirects to it):
+       sudo DOMAIN=<your-domain> TLS_CERT=<cert.pem> TLS_KEY=<key.pem> [TLS_CHAIN=<ca-bundle.pem>] ./scripts/deploy-k8s.sh
 MSG
