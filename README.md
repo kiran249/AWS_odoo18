@@ -17,9 +17,9 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 | Jenkins | `http://<server-ip>:8080` |
 
 With your own domain (see [Domain names](#domain-names-nginx-ingress-and-dreamhost-dns)),
-Odoo, Metabase, Grafana and Keycloak are also served on port 80 as
-`http://odoo.<domain>`, `http://metabase.<domain>`, `http://grafana.<domain>`
-and `http://auth.<domain>`.
+Odoo, Metabase, Grafana and Keycloak are also served as `odoo.<domain>`,
+`metabase.<domain>`, `grafana.<domain>` and `auth.<domain>`, over HTTPS with
+your own certificate (see [HTTPS](#https-with-your-own-certificate)).
 
 ```
 custom-addons/   Odoo modules (just_todo, tbip_one2many_searchable, dummy_test_module, tbip_metabase_api, tbip_keycloak_sso)
@@ -129,7 +129,10 @@ whose settings changed, and updates the existing Keycloak clients' redirect
 URLs. To use other names, set `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`,
 `KEYCLOAK_HOST` or `WSO2_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
 `ODOO_HOST=example.com` for the bare domain; then the DNS record's name is
-empty or `@`). If `tbip_keycloak_sso` is installed, run the pipeline with
+empty or `@`). For an environment suffix on every name, set
+`HOST_SUFFIX=-uat`: `odoo-uat.example.com`, `metabase-uat.example.com`,
+`grafana-uat.example.com`, `auth-uat.example.com`, `apim-uat.example.com`
+(DNS records `odoo-uat`, `metabase-uat`, and so on). If `tbip_keycloak_sso` is installed, run the pipeline with
 **MODULES** = `tbip_keycloak_sso`, **ACTION** = `UPGRADE` so Odoo's Keycloak
 login button uses the new address.
 
@@ -141,9 +144,75 @@ back, keep `http://<server-ip>:30300` there.
 
 The NodePort addresses (`http://<server-ip>:30080` and so on) keep working.
 
-The sites are plain HTTP for now: passwords travel unencrypted. Add HTTPS
-(for example with cert-manager and Let's Encrypt) before using them over the
-internet; when you do, Keycloak also needs `KC_PROXY_HEADERS=xforwarded`.
+Without a certificate the sites are plain HTTP and passwords travel
+unencrypted: add HTTPS (next section) before using them over the internet.
+
+### HTTPS with your own certificate
+
+nginx needs the **certificate**, its **private key** (PEM, not protected by a
+passphrase) and the **intermediate** certificate(s). Certificate files may be
+PEM or binary DER (`.cer` from Windows); the script converts them. The
+certificate authority's download (e.g. Sectigo: `yourdomain.cer`,
+`OV intermediate.crt`, `OV CA Bundle.crt`, `Root R46.cer`) does **not**
+contain the private key: it was created together with the CSR, on the machine
+or tool that generated the CSR. Use the intermediate file as `TLS_CHAIN`; the
+root certificate is not needed. The certificate must cover every name
+used: a wildcard `*.example.com` covers `odoo.`, `metabase.`, `grafana.` and
+`auth.example.com`; otherwise all four names must be in it.
+
+Copy the files to the server (e.g. `/root/certs/`, readable by root only),
+then:
+
+```bash
+sudo DOMAIN=example.com TLS_CERT=/root/certs/certificate.crt TLS_KEY=/root/certs/private.key TLS_CHAIN=/root/certs/ca_bundle.crt ./scripts/deploy-k8s.sh
+```
+
+Leave out `TLS_CHAIN` if `certificate.crt` already contains the whole chain
+(several `-----BEGIN CERTIFICATE-----` blocks). The script checks that the key
+belongs to the certificate, that the certificate covers each name and has not
+expired, then:
+
+- stores it in the Secret `site-tls` (namespaces `odoo18` and `monitoring`);
+- adds it to every Ingress: `https://odoo.example.com` and so on, with
+  `http://` redirected to `https://`;
+- switches the public and single sign-on URLs to `https://`, restarts Odoo,
+  Keycloak and Grafana, updates the Keycloak clients, and has Keycloak read
+  the original scheme and client address from nginx (`KC_PROXY_HEADERS`,
+  trusted from the pod network `10.42.0.0/16` only; set `POD_CIDR` if yours
+  differs).
+
+Afterwards, run the pipeline with **MODULES** = `tbip_keycloak_sso`,
+**ACTION** = `UPGRADE`, and set Metabase's **Site URL** to `https://…`.
+
+Later runs of `deploy-k8s.sh` keep HTTPS as long as the Secret exists. To
+**renew**, run the same command with the new files: nginx picks up the new
+certificate without a restart. `TLS=0` goes back to plain HTTP. WSO2 keeps
+its own self-signed certificate on port 30943.
+
+Converting other formats to PEM:
+
+```bash
+# .pfx / .p12 (certificate + key in one file); prompts for its password
+openssl pkcs12 -in site.pfx -clcerts -nokeys -out certificate.crt
+openssl pkcs12 -in site.pfx -nocerts -nodes -out private.key
+openssl pkcs12 -in site.pfx -cacerts -nokeys -out ca_bundle.crt
+# private key with a passphrase
+openssl pkey -in encrypted.key -out private.key
+```
+
+If the certificate was bought through DreamHost, the panel shows the
+certificate, private key and intermediate certificate under the domain's
+**SSL/TLS certificate** settings; paste each into its own file.
+
+Check it from any computer:
+
+```bash
+curl -I https://odoo.example.com
+```
+
+```bash
+openssl s_client -connect odoo.example.com:443 -servername odoo.example.com </dev/null | openssl x509 -noout -subject -issuer -enddate
+```
 
 ## 3. Configure Jenkins
 
