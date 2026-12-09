@@ -99,7 +99,7 @@ The controller answers on port 80 of this server. Next:
   1. In DreamHost (Websites -> Manage Websites -> DNS, or Domains -> DNS),
      add A records pointing at this server's public IP, e.g.
        odoo.<your-domain>, metabase.<your-domain>, grafana.<your-domain>,
-       auth.<your-domain> (Keycloak) and apim.<your-domain> (WSO2).
+       auth.<your-domain> (Keycloak), apim.<your-domain> and gateway.<your-domain> (WSO2).
   2. Create the Ingress rules and switch the apps to those names:
        sudo DOMAIN=<your-domain> ./scripts/deploy-k8s.sh
      With your own certificate (HTTPS, HTTP redirects to it):
