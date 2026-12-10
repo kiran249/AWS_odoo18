@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_credit_control" model="ir.ui.view">
+        <field name="name">sale.order.form.credit.control</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_credit_request_approval" type="object"
+                        string="Request Credit Approval" class="btn-warning"
+                        invisible="credit_check_state != 'blocked' or credit_approval_requested"/>
+                <button name="action_credit_approve" type="object"
+                        string="Approve Credit" class="btn-primary"
+                        groups="sale_credit_control.group_credit_manager"
+                        invisible="credit_check_state != 'blocked'"
+                        confirm="Approve this order despite the customer's credit situation?"/>
+            </xpath>
+
+            <xpath expr="//header" position="after">
+                <field name="credit_check_state" invisible="1"/>
+                <field name="credit_approval_requested" invisible="1"/>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="credit_check_state != 'blocked'">
+                    <strong>Credit check failed</strong>
+                    <span invisible="not credit_approval_requested"> (approval requested)</span>
+                    <field name="credit_check_message" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="credit_check_state != 'warning'">
+                    <strong>Credit warning: </strong>
+                    <field name="credit_check_message" readonly="1" nolabel="1" class="oe_inline"/>
+                </div>
+                <div class="alert alert-success mb-0" role="alert"
+                     invisible="credit_check_state != 'approved'">
+                    <field name="credit_check_message" readonly="1" nolabel="1" class="oe_inline"/>
+                </div>
+            </xpath>
+
+            <xpath expr="//page[@name='other_information']" position="inside">
+                <group string="Credit Approval" name="credit_approval"
+                       invisible="not credit_approved_by_id">
+                    <field name="credit_approved_by_id"/>
+                    <field name="credit_approved_date"/>
+                    <field name="credit_approved_amount"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

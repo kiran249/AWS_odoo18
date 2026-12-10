@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_credit_control" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.credit.control</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='sale_management']" position="inside">
+                <block title="Credit Control" name="credit_control_setting_container">
+                    <setting id="credit_block_overdue" string="Block Overdue Customers"
+                             help="Quotations cannot be confirmed for customers with overdue invoices.">
+                        <field name="credit_block_overdue"/>
+                        <div class="mt8" invisible="not credit_block_overdue">
+                            <label for="credit_overdue_grace_days" string="Grace days" class="o_light_label"/>
+                            <field name="credit_overdue_grace_days" class="oe_inline ms-2"/>
+                        </div>
+                    </setting>
+                    <setting id="credit_include_open_orders" string="Count Uninvoiced Orders"
+                             help="Add confirmed, not yet invoiced orders to the customer's exposure.">
+                        <field name="credit_include_open_orders"/>
+                    </setting>
+                    <setting id="credit_warning_threshold" string="Warning Threshold"
+                             help="Warn on quotations once the customer reaches this % of their credit limit. Credit limits themselves are enabled in Invoicing settings (Sales Credit Limit).">
+                        <field name="credit_warning_threshold" class="oe_inline"/> %
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

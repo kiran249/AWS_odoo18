@@ -830,6 +830,7 @@ job) to delete the remaining `cattle-*` resources.
 | `tbip_one2many_searchable` | `web` | Adds a search bar (filters, group by, favorites) to One2many fields |
 | `tbip_metabase_api` | `base` | Metabase dashboards inside Odoo ([details](#metabase-dashboards-inside-odoo-tbip_metabase_api)) |
 | `tbip_keycloak_sso` | `auth_oauth` | Log in to Odoo with Keycloak ([details](#log-in-to-odoo-with-keycloak)) |
+| `sale_credit_control` | `sale`, `account` | Blocks confirming sales orders for customers over their credit limit, with overdue invoices or on credit hold; manager approval workflow (see its `README.md`) |
 
 To add a module: put its folder in `custom-addons/`, add any Python library it
 needs to `docker/Dockerfile`, push, and run the pipeline with `ACTION` =
