@@ -151,6 +151,20 @@ rancher_args=(
 if ! helm status rancher -n "${RANCHER_NS}" >/dev/null 2>&1; then
     rancher_args+=(--set-string bootstrapPassword="${RANCHER_BOOTSTRAP_PASSWORD:-$(openssl rand -hex 12)}")
 fi
+# Switching an existing Rancher between its own CA and the site certificate:
+# Rancher stores its CA in the setting cacerts, which the webhook makes read
+# only, so the new pod would crash with "failed to setup TLS listener ...
+# setting is read only". Stop Rancher and delete that setting first; Rancher
+# recreates it for the new certificate when it starts.
+if helm status rancher -n "${RANCHER_NS}" >/dev/null 2>&1; then
+    old_source="$(helm get values rancher -n "${RANCHER_NS}" -o json | jq -r '.ingress.tls.source // "rancher"')"
+    if [[ "${old_source}" != "${TLS_SOURCE}" ]]; then
+        log "Certificate source changes (${old_source} -> ${TLS_SOURCE}): resetting Rancher's cacerts setting"
+        kubectl -n "${RANCHER_NS}" scale deploy/rancher --replicas=0
+        kubectl -n "${RANCHER_NS}" wait --for=delete pod -l app=rancher --timeout=300s || true
+        kubectl delete settings.management.cattle.io cacerts --ignore-not-found
+    fi
+fi
 if ! helm upgrade --install rancher rancher-stable/rancher "${rancher_args[@]}" \
         --wait --timeout 15m; then
     k8s_version="$(kubectl version -o json 2>/dev/null | jq -r '.serverVersion.gitVersion' || true)"
