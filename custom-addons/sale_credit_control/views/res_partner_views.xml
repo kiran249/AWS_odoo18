@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Credit Control tab on the customer form -->
+    <record id="view_partner_form_credit_control" model="ir.ui.view">
+        <field name="name">res.partner.form.credit.control</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Credit Control" name="credit_control"
+                      groups="sales_team.group_sale_salesman"
+                      invisible="parent_id and not is_company">
+                    <field name="credit_currency_id" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not credit_hold">
+                        <strong>Credit hold: </strong>
+                        <field name="credit_hold_reason" readonly="1" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group string="Status">
+                            <field name="credit_status" widget="badge"
+                                   decoration-success="credit_status == 'ok'"
+                                   decoration-warning="credit_status == 'warning'"
+                                   decoration-danger="credit_status in ('exceeded', 'overdue', 'hold')"/>
+                            <field name="credit_limit_effective"/>
+                            <field name="credit_usage_pct" widget="progressbar"
+                                   invisible="not credit_limit_effective"/>
+                            <field name="credit_hold"
+                                   groups="sale_credit_control.group_credit_manager"/>
+                            <field name="credit_hold_reason"
+                                   groups="sale_credit_control.group_credit_manager"
+                                   invisible="not credit_hold"/>
+                        </group>
+                        <group string="Exposure">
+                            <field name="credit_receivable"/>
+                            <field name="credit_open_orders"/>
+                            <field name="credit_exposure" class="fw-bold"/>
+                            <field name="credit_available" invisible="not credit_limit_effective"/>
+                            <field name="credit_overdue_amount"/>
+                            <field name="credit_overdue_days" invisible="not credit_overdue_amount"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        The credit limit is set in the Invoicing tab once
+                        "Sales Credit Limit" is enabled in Invoicing settings.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Credit Overview list -->
+    <record id="view_partner_list_credit_control" model="ir.ui.view">
+        <field name="name">res.partner.list.credit.control</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Credit Overview" create="0">
+                <field name="credit_currency_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="credit_limit_effective" sum="Total"/>
+                <field name="credit_receivable" optional="hide"/>
+                <field name="credit_open_orders" optional="hide"/>
+                <field name="credit_exposure"/>
+                <field name="credit_available"/>
+                <field name="credit_usage_pct" widget="progressbar"/>
+                <field name="credit_overdue_amount"/>
+                <field name="credit_overdue_days" optional="show"/>
+                <field name="credit_hold" optional="show"/>
+                <field name="credit_status" widget="badge"
+                       decoration-success="credit_status == 'ok'"
+                       decoration-warning="credit_status == 'warning'"
+                       decoration-danger="credit_status in ('exceeded', 'overdue', 'hold')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_search_credit_control" model="ir.ui.view">
+        <field name="name">res.partner.search.credit.control</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="on_hold" string="On Credit Hold" domain="[('credit_hold', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_salesperson" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_partner_credit_overview" model="ir.actions.act_window">
+        <field name="name">Credit Overview</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_partner_list_credit_control"/>
+        <field name="search_view_id" ref="view_partner_search_credit_control"/>
+        <field name="domain">[('parent_id', '=', False), ('customer_rank', '>', 0)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No customers yet</p>
+            <p>Customers appear here once they have a sales order or invoice.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_partner_credit_overview"
+              name="Credit Overview"
+              parent="sale.sale_order_menu"
+              action="action_partner_credit_overview"
+              groups="sales_team.group_sale_salesman"
+              sequence="40"/>
+</odoo>
