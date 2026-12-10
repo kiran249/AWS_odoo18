@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="customer_health_snapshot_view_list" model="ir.ui.view">
+        <field name="name">customer.health.snapshot.list</field>
+        <field name="model">customer.health.snapshot</field>
+        <field name="arch" type="xml">
+            <list string="Health History" create="0" edit="0">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="score"/>
+                <field name="segment" widget="badge"
+                       decoration-success="segment in ('champion', 'loyal')"
+                       decoration-info="segment in ('promising', 'new')"
+                       decoration-warning="segment in ('needs_attention', 'at_risk', 'hibernating')"
+                       decoration-danger="segment == 'lost'"/>
+                <field name="order_count" optional="show"/>
+                <field name="revenue" optional="show"/>
+                <field name="payment_delay" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="customer_health_snapshot_view_graph" model="ir.ui.view">
+        <field name="name">customer.health.snapshot.graph</field>
+        <field name="model">customer.health.snapshot</field>
+        <field name="arch" type="xml">
+            <graph string="Health Score" type="line" sample="1">
+                <field name="date" interval="week"/>
+                <field name="score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="customer_health_snapshot_view_pivot" model="ir.ui.view">
+        <field name="name">customer.health.snapshot.pivot</field>
+        <field name="model">customer.health.snapshot</field>
+        <field name="arch" type="xml">
+            <pivot string="Health History" sample="1">
+                <field name="segment" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="customer_health_snapshot_view_search" model="ir.ui.view">
+        <field name="name">customer.health.snapshot.search</field>
+        <field name="model">customer.health.snapshot</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <filter name="my_customers" string="My Customers" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="good" string="Champion / Loyal" domain="[('segment', 'in', ('champion', 'loyal'))]"/>
+                <filter name="bad" string="At Risk / Hibernating / Lost"
+                        domain="[('segment', 'in', ('at_risk', 'hibernating', 'lost'))]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_segment" string="Segment" context="{'group_by': 'segment'}"/>
+                    <filter name="group_by_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_date" string="Date" context="{'group_by': 'date:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_customer_health_snapshot" model="ir.actions.act_window">
+        <field name="name">Customer Health History</field>
+        <field name="res_model">customer.health.snapshot</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="customer_health_snapshot_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No health history yet</p>
+            <p>A snapshot of every customer's health score is taken each night.</p>
+        </field>
+    </record>
+</odoo>

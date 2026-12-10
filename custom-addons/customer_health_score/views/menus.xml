@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_customer_health"
+              name="Customer Health"
+              parent="sale.sale_order_menu"
+              action="action_customer_health"
+              groups="sales_team.group_sale_salesman"
+              sequence="45"/>
+
+    <menuitem id="menu_customer_health_history"
+              name="Customer Health"
+              parent="sale.menu_sale_report"
+              action="action_customer_health_snapshot"
+              groups="sales_team.group_sale_salesman"
+              sequence="50"/>
+</odoo>

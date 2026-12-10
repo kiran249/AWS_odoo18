@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_customer_health" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.customer.health</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='sale_management']" position="inside">
+                <block title="Customer Health" name="customer_health_setting_container">
+                    <setting id="customer_health_weights" string="Score Weights"
+                             help="How much each factor counts in the 0-100 health score (relative weights).">
+                        <div class="content-group mt-2">
+                            <div class="row">
+                                <label for="health_weight_recency" class="col-lg-5 o_light_label"/>
+                                <field name="health_weight_recency" class="col-lg-2"/>
+                            </div>
+                            <div class="row">
+                                <label for="health_weight_frequency" class="col-lg-5 o_light_label"/>
+                                <field name="health_weight_frequency" class="col-lg-2"/>
+                            </div>
+                            <div class="row">
+                                <label for="health_weight_monetary" class="col-lg-5 o_light_label"/>
+                                <field name="health_weight_monetary" class="col-lg-2"/>
+                            </div>
+                            <div class="row">
+                                <label for="health_weight_payment" class="col-lg-5 o_light_label"/>
+                                <field name="health_weight_payment" class="col-lg-2"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="customer_health_alert" string="Alert on Drop"
+                             help="Notify the salesperson when a Champion or Loyal customer becomes At Risk, Hibernating or Lost.">
+                        <field name="health_alert_on_drop"/>
+                        <div class="mt8">
+                            <button name="action_compute_customer_health" type="object"
+                                    string="Compute Scores Now" icon="oi-arrow-right" class="btn-link"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
