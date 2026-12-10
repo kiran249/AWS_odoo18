@@ -15,6 +15,7 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 | WSO2 API Manager | `https://<server-ip>:30943/publisher`, `/devportal`, `/admin` |
 | WSO2 API Gateway | `https://<server-ip>:30243`, `http://<server-ip>:30280` |
 | Jenkins | `http://<server-ip>:8080` |
+| Rancher (Kubernetes GUI, optional) | `https://rancher.<domain>` or `https://rancher.<server-ip>.sslip.io` (see [Rancher](#rancher-kubernetes-gui)) |
 
 With your own domain (see [Domain names](#domain-names-nginx-ingress-and-dreamhost-dns)),
 Odoo, Metabase, Grafana and Keycloak are also served as `odoo.<domain>`,
@@ -29,7 +30,7 @@ k8s/             Namespace, Secrets, ConfigMaps, volumes, PostgreSQL primary + r
 k8s/ingress/     NGINX Ingress Controller values and the Ingress rules (one per app)
 k8s/monitoring/  Prometheus, Grafana, node-exporter, kube-state-metrics, blackbox; dashboards/
 ci/              Bash steps the Jenkinsfile runs (also runnable by hand)
-scripts/         Ubuntu server setup and first-time Kubernetes deployment
+scripts/         Ubuntu server setup, first-time Kubernetes deployment, NGINX Ingress and Rancher installers
 Jenkinsfile      Linux pipeline
 ```
 
@@ -618,6 +619,64 @@ WSO2 configures external login in its Carbon console:
    Authentication** → `Keycloak`.
 3. Give the Keycloak users a matching role in WSO2 (for example via a role
    claim mapping in the identity provider), or they can log in but not publish.
+
+## Rancher (Kubernetes GUI)
+
+[Rancher](https://www.rancher.com/) gives the k3s cluster a web console:
+browse namespaces, pods, logs and events, open a shell in a pod or a
+`kubectl` shell in the browser, edit Deployments, ConfigMaps and Secrets, and
+scale or restart workloads. It is optional and installed separately, after the
+NGINX Ingress Controller:
+
+```bash
+sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh
+```
+
+- **Address:** `https://rancher.<domain>` (`HOST_SUFFIX=-uat` gives
+  `rancher-uat.<domain>`; `RANCHER_HOST` sets any name). Add a DNS A record for
+  it in DreamHost, as for the other apps. Without `DOMAIN` it uses
+  `https://rancher.<server-ip>.sslip.io`, which resolves to the server's IP by
+  itself (set `PUBLIC_HOST` if the first IP is not the public one).
+- **Certificate:** if `deploy-k8s.sh` was run with `TLS_CERT` and that
+  certificate covers the Rancher name (a wildcard `*.<domain>` does), it is
+  reused; run `install-rancher.sh` again after renewing the certificate.
+  Otherwise the script installs cert-manager and Rancher uses a self-signed
+  certificate (the browser warns once). Force one with `RANCHER_TLS=site` or
+  `RANCHER_TLS=self-signed`.
+- **First login:** user `admin`, with the bootstrap password from the command
+  below; Rancher then asks for a new password and the server URL (keep the
+  suggested one). This cluster is listed as **local**.
+
+```bash
+kubectl -n cattle-system get secret bootstrap-secret -o go-template='{{.data.bootstrapPassword|base64decode}}{{"\n"}}'
+```
+
+Rancher runs in namespace `cattle-system` (plus its own `cattle-*` and
+`fleet-*` namespaces) and needs about 1-2 GB of RAM more, so watch memory on a
+server that also runs WSO2. The script installs the latest stable charts; each
+Rancher release supports a range of Kubernetes versions, so if Helm reports a
+`kubeVersion` mismatch, pick a release from the Rancher support matrix that
+covers your k3s version:
+
+```bash
+sudo DOMAIN=<your-domain> RANCHER_CHART_VERSION=<version> ./scripts/install-rancher.sh
+```
+
+Re-running the script upgrades Rancher in place. Anyone with Rancher's admin
+login can change everything in the cluster, including reading every Secret, so
+use a strong password and add other users with limited roles (**Users &
+Authentication**). Keycloak can be added as a login provider there too
+(**Auth Provider → Keycloak (OIDC)**, with a new client in the `odoo` realm).
+
+To remove Rancher, use **Rancher's cleanup** rather than only deleting the Helm
+release, because it leaves custom resources and namespaces behind:
+
+```bash
+helm uninstall rancher -n cattle-system
+```
+
+Then follow Rancher's "Removing Rancher" documentation (the
+`rancher-cleanup` job) to delete the remaining `cattle-*` resources.
 
 ## Notes
 

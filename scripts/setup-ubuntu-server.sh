@@ -121,4 +121,6 @@ Next steps
   6. To use your own domain: add DNS A records (odoo., metabase., grafana., auth.,
      apim.<your-domain>) pointing at this server's public IP, then run
        sudo DOMAIN=<your-domain> ./scripts/deploy-k8s.sh
+  7. Optional web GUI for Kubernetes (Rancher, on https://rancher.<your-domain>):
+       sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh
 MSG
