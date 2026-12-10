@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Customer form: smart button and Customer Health tab -->
+    <record id="view_partner_form_customer_health" model="ir.ui.view">
+        <field name="name">res.partner.form.customer.health</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_health_history" type="object" class="oe_stat_button"
+                        icon="fa-heartbeat" groups="sales_team.group_sale_salesman"
+                        invisible="not health_segment">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="health_score"/> / 100</span>
+                        <span class="o_stat_text"><field name="health_segment" readonly="1"/></span>
+                    </div>
+                </button>
+            </div>
+            <xpath expr="//notebook" position="inside">
+                <page string="Customer Health" name="customer_health"
+                      groups="sales_team.group_sale_salesman"
+                      invisible="parent_id and not is_company">
+                    <field name="health_currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="health_segment">
+                        No health score yet: it is computed every night for customers
+                        with at least one confirmed sales order.
+                    </div>
+                    <group invisible="not health_segment">
+                        <group string="Health">
+                            <field name="health_segment" widget="badge"
+                                   decoration-success="health_segment in ('champion', 'loyal')"
+                                   decoration-info="health_segment in ('promising', 'new')"
+                                   decoration-warning="health_segment in ('needs_attention', 'at_risk', 'hibernating')"
+                                   decoration-danger="health_segment == 'lost'"/>
+                            <field name="health_score" widget="progressbar"/>
+                            <field name="health_recency_score"/>
+                            <field name="health_frequency_score"/>
+                            <field name="health_monetary_score"/>
+                            <field name="health_payment_score"/>
+                        </group>
+                        <group string="Behaviour">
+                            <field name="health_last_order_date"/>
+                            <field name="health_recency_days"/>
+                            <field name="health_order_count"/>
+                            <field name="health_revenue"/>
+                            <field name="health_revenue_previous"/>
+                            <field name="health_trend_pct" widget="float" digits="[16, 0]"/>
+                            <field name="health_payment_delay"/>
+                            <field name="health_computed_on"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Customer Health board -->
+    <record id="view_partner_kanban_customer_health" model="ir.ui.view">
+        <field name="name">res.partner.kanban.customer.health</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="health_segment" create="0" group_create="0" group_delete="0"
+                    group_edit="0" records_draggable="0" quick_create="0" default_order="health_score desc">
+                <field name="health_currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-center">
+                            <field name="name" class="fw-bold fs-5 me-auto"/>
+                            <span class="badge rounded-pill text-bg-light fs-6"><field name="health_score"/></span>
+                        </div>
+                        <field name="health_score" widget="progressbar"/>
+                        <div class="text-muted small">
+                            Last order <field name="health_last_order_date"/>,
+                            <field name="health_order_count"/> orders in 12 months
+                        </div>
+                        <footer>
+                            <field name="health_revenue" widget="monetary"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_partner_list_customer_health" model="ir.ui.view">
+        <field name="name">res.partner.list.customer.health</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Customer Health" create="0" default_order="health_score desc">
+                <field name="health_currency_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="health_score" widget="progressbar"/>
+                <field name="health_segment" widget="badge"
+                       decoration-success="health_segment in ('champion', 'loyal')"
+                       decoration-info="health_segment in ('promising', 'new')"
+                       decoration-warning="health_segment in ('needs_attention', 'at_risk', 'hibernating')"
+                       decoration-danger="health_segment == 'lost'"/>
+                <field name="health_last_order_date" optional="show"/>
+                <field name="health_order_count" optional="show"/>
+                <field name="health_revenue" sum="Total" optional="show"/>
+                <field name="health_trend_pct" optional="hide"/>
+                <field name="health_payment_delay" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_search_customer_health" model="ir.ui.view">
+        <field name="name">res.partner.search.customer.health</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="my_customers" string="My Customers" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="good" string="Champion / Loyal" domain="[('health_segment', 'in', ('champion', 'loyal'))]"/>
+                <filter name="bad" string="At Risk / Hibernating / Lost"
+                        domain="[('health_segment', 'in', ('at_risk', 'hibernating', 'lost'))]"/>
+                <filter name="slow_payers" string="Pays Late (> 15 days)" domain="[('health_payment_delay', '>', 15)]"/>
+                <filter name="declining" string="Declining Revenue" domain="[('health_trend_pct', '&lt;', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_segment" string="Segment" context="{'group_by': 'health_segment'}"/>
+                    <filter name="group_by_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_customer_health" model="ir.actions.act_window">
+        <field name="name">Customer Health</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('health_segment', '!=', False)]</field>
+        <field name="search_view_id" ref="view_partner_search_customer_health"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No customer health scores yet</p>
+            <p>Scores are computed every night for customers with confirmed sales orders.
+               To compute them now, use Sales ▸ Configuration ▸ Settings ▸ Customer Health.</p>
+        </field>
+    </record>
+
+    <record id="action_customer_health_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_partner_kanban_customer_health"/>
+        <field name="act_window_id" ref="action_customer_health"/>
+    </record>
+
+    <record id="action_customer_health_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_partner_list_customer_health"/>
+        <field name="act_window_id" ref="action_customer_health"/>
+    </record>
+</odoo>
