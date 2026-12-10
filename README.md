@@ -637,6 +637,8 @@ sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh
   it in DreamHost, as for the other apps. Without `DOMAIN` it uses
   `https://rancher.<server-ip>.sslip.io`, which resolves to the server's IP by
   itself (set `PUBLIC_HOST` if the first IP is not the public one).
+  To move to your domain later, add the DNS record and run the script again
+  with `DOMAIN`; it changes Rancher's name and its server URL.
 - **Certificate:** if `deploy-k8s.sh` was run with `TLS_CERT` and that
   certificate covers the Rancher name (a wildcard `*.<domain>` does), it is
   reused; run `install-rancher.sh` again after renewing the certificate.

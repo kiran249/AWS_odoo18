@@ -8,6 +8,7 @@
 #     Without DOMAIN it uses https://rancher.<PUBLIC_HOST>.sslip.io, a public
 #     wildcard DNS name that points at PUBLIC_HOST (default: the server's
 #     first IP address), so no DNS record is needed.
+#     Run the script again with DOMAIN later to move Rancher to that name.
 #   - Certificate (RANCHER_TLS):
 #       auto       (default) the site certificate (Secret site-tls in namespace
 #                  odoo18, created by deploy-k8s.sh with TLS_CERT) when it
@@ -152,6 +153,15 @@ if ! helm upgrade --install rancher rancher-stable/rancher "${rancher_args[@]}" 
   Pod status: kubectl -n ${RANCHER_NS} get pods"
 fi
 kubectl -n "${RANCHER_NS}" rollout status deploy/rancher --timeout=900s
+
+# Rancher keeps the URL from its first login (setting server-url); point it at
+# the new name when the host changes, e.g. from the sslip.io name to DOMAIN.
+server_url="$(kubectl get settings.management.cattle.io server-url -o 'jsonpath={.value}' 2>/dev/null || true)"
+if [[ -n "${server_url}" && "${server_url}" != "https://${RANCHER_HOST}" ]]; then
+    log "Changing Rancher's server URL from ${server_url} to https://${RANCHER_HOST}"
+    kubectl patch settings.management.cattle.io server-url --type=merge \
+        -p "{\"value\":\"https://${RANCHER_HOST}\"}"
+fi
 
 kubectl -n "${RANCHER_NS}" get pods,ingress
 
