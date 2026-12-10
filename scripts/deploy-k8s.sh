@@ -5,6 +5,8 @@
 #   POSTGRES_PASSWORD='...' ODOO_ADMIN_PASSWD='...' ./scripts/deploy-k8s.sh
 # Without POSTGRES_PASSWORD / ODOO_ADMIN_PASSWD the placeholder values in
 # k8s/secret.yaml and k8s/odoo-config.yaml are used (fine for a test box only).
+# Later runs keep both: the Secret is never overwritten, and without
+# ODOO_ADMIN_PASSWD the master password already in odoo-config is kept.
 # Metabase is deployed too (set DEPLOY_METABASE=0 to skip); its Secret gets
 # random values unless METABASE_DB_PASSWORD is given.
 # A read-only streaming replica of PostgreSQL is deployed too (set
@@ -296,6 +298,15 @@ else
 fi
 
 log "Odoo ConfigMap"
+if [[ -z "${ODOO_ADMIN_PASSWD:-}" ]]; then
+    # On later runs keep the master password set by the first run, instead of
+    # falling back to the placeholder.
+    ODOO_ADMIN_PASSWD="$(kubectl get configmap odoo-config -n "${NS}" -o 'jsonpath={.data.odoo\.conf}' 2>/dev/null \
+        | sed -n 's/^admin_passwd = //p' | head -n 1)"
+    if [[ -n "${ODOO_ADMIN_PASSWD}" ]]; then
+        echo "ODOO_ADMIN_PASSWD not set; keeping the master password already in ConfigMap odoo-config."
+    fi
+fi
 if [[ -n "${ODOO_ADMIN_PASSWD:-}" ]]; then
     # Escape characters that are special in a sed replacement.
     escaped="$(printf '%s' "${ODOO_ADMIN_PASSWD}" | sed -e 's/[\/&|]/\\&/g')"

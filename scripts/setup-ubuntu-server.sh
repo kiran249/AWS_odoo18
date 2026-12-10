@@ -87,7 +87,7 @@ install -d -m 0755 "${DATA_ROOT}/prometheus" "${DATA_ROOT}/grafana"   # owners s
 install -d -m 0755 "${DATA_ROOT}/filestore"   # ownership is set by the Odoo pod's init container
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
-    log "Opening firewall ports 8080 (Jenkins), 30080 (Odoo), 30300 (Metabase), 30030 (Grafana),"
+    log "Opening firewall ports 80 and 443 (NGINX Ingress), 8080 (Jenkins), 30080 (Odoo), 30300 (Metabase), 30030 (Grafana),"
     log "  30180 (Keycloak), 30943 (WSO2 portals), 30243 and 30280 (WSO2 API gateway)"
     ufw allow 8080/tcp
     ufw allow 80/tcp
@@ -119,7 +119,7 @@ Next steps
      Grafana at http://<server-ip>:30030, Keycloak at http://<server-ip>:30180,
      WSO2 API Manager at https://<server-ip>:30943/publisher
   6. To use your own domain: add DNS A records (odoo., metabase., grafana., auth.,
-     apim.<your-domain>) pointing at this server's public IP, then run
+     apim., gateway.<your-domain>) pointing at this server's public IP, then run
        sudo DOMAIN=<your-domain> ./scripts/deploy-k8s.sh
   7. Optional web GUI for Kubernetes (Rancher, on https://rancher.<your-domain>):
        sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh
