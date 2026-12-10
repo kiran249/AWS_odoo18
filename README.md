@@ -15,7 +15,7 @@ for reporting. Metabase runs alongside and reads Odoo data from the replica.
 | WSO2 API Manager | `https://<server-ip>:30943/publisher`, `/devportal`, `/admin` |
 | WSO2 API Gateway | `https://<server-ip>:30243`, `http://<server-ip>:30280` |
 | Jenkins | `http://<server-ip>:8080` |
-| Rancher (Kubernetes GUI, optional) | `https://rancher.<domain>` or `https://rancher.<server-ip>.sslip.io` (see [Rancher](#rancher-kubernetes-gui)) |
+| Rancher (Kubernetes GUI, optional) | `https://<server-ip>:30443` (see [Rancher](#rancher-kubernetes-gui)) |
 
 With your own domain (see [Domain names](#domain-names-nginx-ingress-and-dreamhost-dns)),
 Odoo, Metabase, Grafana and Keycloak are also served as `odoo.<domain>`,
@@ -629,14 +629,18 @@ scale or restart workloads. It is optional and installed separately, after the
 NGINX Ingress Controller:
 
 ```bash
-sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh
+sudo ./scripts/install-rancher.sh                       # by IP: https://<server-ip>:30443
+sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh  # also https://rancher.<your-domain>
 ```
 
-- **Address:** `https://rancher.<domain>` (`HOST_SUFFIX=-uat` gives
-  `rancher-uat.<domain>`; `RANCHER_HOST` sets any name). Add a DNS A record for
-  it in DreamHost, as for the other apps. Without `DOMAIN` it uses
-  `https://rancher.<server-ip>.sslip.io`, which resolves to the server's IP by
-  itself (set `PUBLIC_HOST` if the first IP is not the public one).
+- **Address:** `https://<server-ip>:30443` (a NodePort, like the other
+  services; `RANCHER_NODEPORT` changes it), with Rancher's own self-signed
+  certificate, so the browser warns once. Set `PUBLIC_HOST` if the server's
+  first IP is not the one you browse to. With `DOMAIN` it is also served as
+  `https://rancher.<domain>` (`HOST_SUFFIX=-uat` gives `rancher-uat.<domain>`;
+  `RANCHER_HOST` sets any name; add a DNS A record for it in DreamHost, as for
+  the other apps). Without `DOMAIN` that name is
+  `https://rancher.<server-ip>.sslip.io`, which resolves to the IP by itself.
   To move to your domain later, add the DNS record and run the script again
   with `DOMAIN`; it changes Rancher's name and its server URL.
 - **Certificate:** if `deploy-k8s.sh` was run with `TLS_CERT` and that
@@ -646,8 +650,8 @@ sudo DOMAIN=<your-domain> ./scripts/install-rancher.sh
   certificate (the browser warns once). Force one with `RANCHER_TLS=site` or
   `RANCHER_TLS=self-signed`.
 - **First login:** user `admin`, with the bootstrap password from the command
-  below; Rancher then asks for a new password and the server URL (keep the
-  suggested one). This cluster is listed as **local**.
+  below; Rancher then asks for a new password and the server URL (the one
+  the script printed: `https://<server-ip>:30443`, or `https://rancher.<domain>`). This cluster is listed as **local**.
 
 ```bash
 kubectl -n cattle-system get secret bootstrap-secret -o go-template='{{.data.bootstrapPassword|base64decode}}{{"\n"}}'

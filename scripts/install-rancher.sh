@@ -9,6 +9,9 @@
 #     wildcard DNS name that points at PUBLIC_HOST (default: the server's
 #     first IP address), so no DNS record is needed.
 #     Run the script again with DOMAIN later to move Rancher to that name.
+#   - Like the other services, Rancher is also reachable on a NodePort:
+#     https://<PUBLIC_HOST>:30443 (RANCHER_NODEPORT; Rancher's own
+#     self-signed certificate). Without DOMAIN that is Rancher's server URL.
 #   - Certificate (RANCHER_TLS):
 #       auto       (default) the site certificate (Secret site-tls in namespace
 #                  odoo18, created by deploy-k8s.sh with TLS_CERT) when it
@@ -41,6 +44,7 @@ RANCHER_TLS="${RANCHER_TLS:-auto}"
 APP_NS="odoo18"
 TLS_SECRET="${TLS_SECRET:-site-tls}"
 RANCHER_TLS_SECRET="tls-rancher-ingress"
+RANCHER_NODEPORT="${RANCHER_NODEPORT:-30443}"
 
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -59,12 +63,15 @@ kubectl get ingressclass nginx >/dev/null 2>&1 \
     || die "There is no IngressClass 'nginx'; run scripts/install-nginx-ingress.sh first."
 
 DOMAIN="${DOMAIN:-}"
+PUBLIC_HOST="${PUBLIC_HOST:-$(hostname -I | awk '{print $1}')}"
+[[ -n "${PUBLIC_HOST}" ]] || die "Could not work out this server's address; set PUBLIC_HOST."
+NODEPORT_URL="https://${PUBLIC_HOST}:${RANCHER_NODEPORT}"
 if [[ -n "${DOMAIN}" ]]; then
     RANCHER_HOST="${RANCHER_HOST:-rancher${HOST_SUFFIX:-}.${DOMAIN}}"
+    RANCHER_URL="https://${RANCHER_HOST}"
 else
-    PUBLIC_HOST="${PUBLIC_HOST:-$(hostname -I | awk '{print $1}')}"
-    [[ -n "${PUBLIC_HOST}" ]] || die "Could not work out this server's address; set PUBLIC_HOST or DOMAIN."
     RANCHER_HOST="${RANCHER_HOST:-rancher.${PUBLIC_HOST}.sslip.io}"
+    RANCHER_URL="${NODEPORT_URL}"
 fi
 
 if ! command -v helm >/dev/null 2>&1; then
@@ -154,24 +161,49 @@ if ! helm upgrade --install rancher rancher-stable/rancher "${rancher_args[@]}" 
 fi
 kubectl -n "${RANCHER_NS}" rollout status deploy/rancher --timeout=900s
 
-# Rancher keeps the URL from its first login (setting server-url); point it at
-# the new name when the host changes, e.g. from the sslip.io name to DOMAIN.
-server_url="$(kubectl get settings.management.cattle.io server-url -o 'jsonpath={.value}' 2>/dev/null || true)"
-if [[ -n "${server_url}" && "${server_url}" != "https://${RANCHER_HOST}" ]]; then
-    log "Changing Rancher's server URL from ${server_url} to https://${RANCHER_HOST}"
-    kubectl patch settings.management.cattle.io server-url --type=merge \
-        -p "{\"value\":\"https://${RANCHER_HOST}\"}"
+# NodePort, like the other services: Rancher's HTTPS port (444 in the pod,
+# Rancher's own self-signed certificate), for access by IP address.
+log "NodePort ${RANCHER_NODEPORT} (${NODEPORT_URL})"
+kubectl apply -f - <<YAML
+apiVersion: v1
+kind: Service
+metadata:
+  name: rancher-nodeport
+  namespace: ${RANCHER_NS}
+spec:
+  type: NodePort
+  selector:
+    app: rancher
+  ports:
+    - name: https
+      port: 443
+      targetPort: 444
+      nodePort: ${RANCHER_NODEPORT}
+YAML
+if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
+    ufw allow "${RANCHER_NODEPORT}/tcp"
 fi
 
-kubectl -n "${RANCHER_NS}" get pods,ingress
+# Rancher keeps the URL from its first login (setting server-url); point it at
+# the current address when that changes, e.g. from the IP to DOMAIN.
+server_url="$(kubectl get settings.management.cattle.io server-url -o 'jsonpath={.value}' 2>/dev/null || true)"
+if [[ -n "${server_url}" && "${server_url}" != "${RANCHER_URL}" ]]; then
+    log "Changing Rancher's server URL from ${server_url} to ${RANCHER_URL}"
+    kubectl patch settings.management.cattle.io server-url --type=merge \
+        -p "{\"value\":\"${RANCHER_URL}\"}"
+fi
+
+kubectl -n "${RANCHER_NS}" get pods,svc,ingress
 
 log "Done"
 cat <<MSG
 
-Rancher: https://${RANCHER_HOST}
-$( [[ "${TLS_SOURCE}" == "rancher" ]] && echo "  (self-signed certificate: accept the browser warning once)" )
+Rancher: ${RANCHER_URL}
+  Also: ${NODEPORT_URL} and https://${RANCHER_HOST}
+  (with a self-signed certificate the browser warns; accept it once)
 $( [[ -n "${DOMAIN}" ]] && echo "  Needs a DNS A record ${RANCHER_HOST} -> this server's public IP." )
 First login: user admin, bootstrap password:
   kubectl -n ${RANCHER_NS} get secret bootstrap-secret -o go-template='{{.data.bootstrapPassword|base64decode}}{{"\\n"}}'
-Rancher then asks for a new admin password. The cluster appears as "local".
+Rancher then asks for a new admin password and its server URL: use ${RANCHER_URL}.
+The cluster appears as "local".
 MSG
