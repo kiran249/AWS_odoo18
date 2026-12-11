@@ -4,7 +4,7 @@
 #   by a dedicated role "metabase". Odoo only lists databases its own user
 #   owns, so this database does not appear in Odoo's database selector.
 # - The "metabase" role is also a member of pg_read_all_data, so the Odoo
-#   database (test-db) can be added in Metabase as a read-only data source:
+#   database (ifmis-demo-test) can be added in Metabase as a read-only data source:
 #   host "postgres", port 5432, user "metabase", the same password.
 #
 # Needs the Secret "metabase-secret" (MB_DB_PASS, MB_ENCRYPTION_SECRET_KEY);

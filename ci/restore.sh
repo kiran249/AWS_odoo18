@@ -19,7 +19,7 @@ require_env KUBECONFIG RESTORE_DIR DOCKER_IMAGE
 ns="${K8S_NAMESPACE:-odoo18}"
 deployment="${K8S_DEPLOYMENT:-odoo}"
 container="${K8S_CONTAINER:-odoo}"
-db="${DB_NAME:-test-db}"
+db="${DB_NAME:-ifmis-demo-test}"
 job="${K8S_JOB:-odoo-module-install}"
 build="${BUILD_NUMBER:-manual}"
 helper="odoo-restore-helper"
