@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_tbip_name_autocomplete" model="ir.ui.view">
+        <field name="name">res.partner.form.tbip.name.autocomplete</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Company name field -->
+            <xpath expr="(//sheet//h1/field[@name='name'])[1]" position="attributes">
+                <attribute name="widget">duplicate_name_autocomplete</attribute>
+            </xpath>
+
+            <!-- Individual name field -->
+            <xpath expr="(//sheet//h1/field[@name='name'])[2]" position="attributes">
+                <attribute name="widget">duplicate_name_autocomplete</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

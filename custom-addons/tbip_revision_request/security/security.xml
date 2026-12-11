@@ -1,0 +1,47 @@
+<odoo>
+    <data>
+        <record id="group_revision_request_manager" model="res.groups">
+            <field name="name">Revision Request Manager</field>
+        </record>
+
+        <!-- Any internal user can READ revision requests (so reviewers and
+             approvers of the source record can see RRs against it). -->
+        <record id="rule_revision_request_user_read" model="ir.rule">
+            <field name="name">Revision Request: Internal User Read</field>
+            <field name="model_id" ref="model_revision_request"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Only the requestor or the requested-to user can WRITE/CREATE/UNLINK. -->
+        <record id="rule_revision_request_user" model="ir.rule">
+            <field name="name">Revision Request: Requestor/Requested-To Write</field>
+            <field name="model_id" ref="model_revision_request"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[
+                '|',
+                    ('requestor_id', '=', user.id),
+                    ('requested_to_id', '=', user.id)
+            ]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="rule_revision_request_manager" model="ir.rule">
+            <field name="name">Revision Request: Manager Full Access</field>
+            <field name="model_id" ref="model_revision_request"/>
+            <field name="groups" eval="[(4, ref('tbip_revision_request.group_revision_request_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+    </data>
+</odoo>

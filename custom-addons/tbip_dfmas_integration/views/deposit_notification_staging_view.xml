@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_deposit_notification_list" model="ir.ui.view">
+        <field name="name">deposit.notification.staging.list</field>
+        <field name="model">deposit.notification.staging</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="source_reference_number"/>
+                <field name="disbursement_ref_number"/>
+                <field name="deposit_amount"/>
+                <field name="deposit_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_deposit_notification_staging_form" model="ir.ui.view">
+        <field name="name">deposit.notification.staging.form</field>
+        <field name="model">deposit.notification.staging</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+
+                    <field name="state"
+                        widget="statusbar"/>
+
+                </header>
+
+                <sheet>
+
+                    <group>
+
+                       <group>
+                            <field name="disbursement_source"/>
+                            <field name="source_reference_number"/>
+                            <field name="disbursement_ref_number"/>
+                            <field name="disbursement_seq"/>
+                        </group>
+
+                        <group>
+                            <field name="deposit_bank_account"/>
+                            <field name="bank_deposit_reference"/>
+                            <field name="deposit_date"/>
+                            <field name="deposit_amount"/>
+                        </group>
+
+                    </group>
+
+                    <notebook>
+
+                        <page string="Errors">
+                            <field name="error_message"/>
+                        </page>
+                        
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+     <record id="action_deposit_notification_staging" model="ir.actions.act_window">
+        <field name="name">Deposit Notification</field>
+        <field name="res_model">deposit.notification.staging</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

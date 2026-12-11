@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_asset_form_inherit_monetisation_sale" model="ir.ui.view">
+        <field name="name">asset.asset.form.inherit.monetisation.sale</field>
+        <field name="model">asset.asset</field>
+        <field name="inherit_id" ref="tbip_account_assets.view_eh_asset_form"/>
+        <field name="arch" type="xml">
+            <!-- Monetize button in the header -->
+            <xpath expr="//header" position="inside">
+                <field name="can_start_monetisation" invisible="1"/>
+                <button name="action_open_monetise_wizard" type="object"
+                        string="Monetize" class="btn-primary"
+                        invisible="not can_start_monetisation"/>
+            </xpath>
+
+            <div name="button_box" position="inside">
+                <button name="action_view_sale_orders" type="object"
+                        class="oe_stat_button" icon="fa-money"
+                        invisible="not sale_order_count">
+                    <field name="sale_order_count" widget="statinfo"
+                           string="Sales"/>
+                </button>
+                <button name="action_view_rental_orders" type="object"
+                        class="oe_stat_button" icon="fa-clock-o"
+                        invisible="not rental_order_count">
+                    <field name="rental_order_count" widget="statinfo"
+                           string="Rentals"/>
+                </button>
+                <button name="action_view_lease_orders" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not lease_order_count">
+                    <field name="lease_order_count" widget="statinfo"
+                           string="Leases"/>
+                </button>
+            </div>
+            <field name="classification_id" position="after">
+                <field name="encumbrance" invisible="1"/>
+                <field name="monetisation_order_id"
+                       invisible="1"
+                       readonly="1" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                <field name="latest_monetisation_ref"
+                       invisible="not latest_monetisation_ref"
+                       readonly="1"/>
+            </field>
+            <div class="oe_title" position="before">
+                <widget name="web_ribbon" title="Sold" bg_color="text-bg-danger"
+                        invisible="encumbrance != 'sold'"/>
+                <widget name="web_ribbon" title="Sale in Progress" bg_color="text-bg-primary"
+                        invisible="encumbrance != 'sale_in_progress'"/>
+                <widget name="web_ribbon" title="Rented" bg_color="text-bg-info"
+                        invisible="encumbrance != 'rented'"/>
+                <widget name="web_ribbon" title="Leased" bg_color="text-bg-warning"
+                        invisible="encumbrance != 'leased'"/>
+            </div>
+        </field>
+    </record>
+
+    <record id="view_asset_list_inherit_monetisation" model="ir.ui.view">
+        <field name="name">asset.asset.list.inherit.monetisation</field>
+        <field name="model">asset.asset</field>
+        <field name="inherit_id" ref="tbip_account_assets.view_eh_asset_tree"/>
+        <field name="arch" type="xml">
+            <field name="net_book_value" position="after">
+                <field name="encumbrance" optional="show"/>
+                <field name="latest_monetisation_ref" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+<odoo>
+    <data>
+        <record id="paperformat_national_consolidated_cash_plan_landscape" model="report.paperformat">
+            <field name="name">National Consolidated Cash Plan Landscape</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">45</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">40</field>
+            <field name="dpi">90</field>
+        </record>
+        <record id="action_national_consolidated_cash_plan_pdf_report" model="ir.actions.report">
+            <field name="name">National Consolidated Cash Plan Report</field>
+            <field name="model">national.consolidated.cash.plan</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_national_consolidated_cash_plan_pdf_report.national_consolidated_cash_plan_pdf_report</field>
+            <field name="report_file">tbip_national_consolidated_cash_plan_pdf_report.national_consolidated_cash_plan_pdf_report</field>
+            <field name="print_report_name">'%s - %s' % (object._get_report_title(), object.name)</field>
+            <field name="binding_model_id" ref="model_national_consolidated_cash_plan"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="paperformat_national_consolidated_cash_plan_landscape"/>
+        </record>
+    </data>
+</odoo>

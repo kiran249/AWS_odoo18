@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_debt_commitment_lender_granter_list" model="ir.ui.view">
+        <field name="name">debt.commitment.lender.granter.list</field>
+        <field name="model">debt.commitment.lender.granter</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="entity_reference_id"/>
+                <field name="legal_name"/>
+                <field name="partnership_type"/>
+                <field name="country_code"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Form View -->
+    <record id="view_debt_commitment_lender_granter_form" model="ir.ui.view">
+        <field name="name">debt.commitment.lender.granter.form</field>
+        <field name="model">debt.commitment.lender.granter</field>
+        <field name="arch" type="xml">
+            <form>
+            <header>
+
+                <field name="state" widget="statusbar"/>
+
+            </header>
+            
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="entity_reference_id" readonly="state not in ['draft', 'error']"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="legal_name" readonly="state not in ['draft', 'error']"/>
+                            <field name="partnership_type" readonly="state not in ['draft', 'error']"/>
+                            <field name="relationship_nature" readonly="state not in ['draft', 'error']"/>
+                            <field name="valid_from" readonly="state not in ['draft', 'error']"/>
+                        </group>
+
+                        <group>
+                            <field name="state" invisible="1"/>
+                            <field name="timestamp"/>
+                            <field name="correlation_id" invisible="1"/>
+                            <field name="partner_id" readonly="1" invisible="not partner_id"/>
+                            <field name="country_code" invisible="1" readonly="state not in ['draft', 'error']"/>
+                            <field name="country_id" readonly="1"/>
+                            <field name="valid_to" readonly="state not in ['draft', 'error']"/>
+                        </group>
+                    </group>
+
+                     <group>
+                        <group>
+                            <field name="segment1" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment2" options="{'no_create': True, 'no_create_edit':True}" readonly="0"/>
+                            <field name="segment3" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="segment4" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment5" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment6" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment7" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment8" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment9" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment10" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                        </group>
+                    </group>
+
+
+                    <notebook>
+
+                        <page string="Address">
+                            <group>
+                                <field name="address_line1" readonly="state not in ['draft', 'error']"/>
+                                <field name="address_line2" readonly="state not in ['draft', 'error']"/>
+                                <field name="city" readonly="state not in ['draft', 'error']"/>
+                                <field name="postal_code" readonly="state not in ['draft', 'error']"/>
+                                <field name="tin" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Contact">
+                            <group>
+                                <field name="email" readonly="state not in ['draft', 'error']"/>
+                                <field name="mobile_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="telephone" readonly="state not in ['draft', 'error']"/>
+                                <field name="fax_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="website" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Bank Details">
+                            <group>
+                                <field name="payment_method" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_name" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_country" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_swift_code" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_account_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_iban_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="account_currency" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Intermediary Bank">
+                            <group>
+                                <field name="intermediate_bank_country" readonly="state not in ['draft', 'error']"/>
+                                <field name="intermediate_bank" readonly="state not in ['draft', 'error']"/>
+                                <field name="intermediate_bank_swift_code" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Summary Log">
+                            <field name="summary_log_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="change_date"/>
+                                    <field name="user_id"/>
+                                    <field name="change_type"/>
+                                    <field name="field_label"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="summary"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Error">
+                            <field name="error_message"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+
+                 
+            </form>
+        </field>
+    </record>
+
+    <record id="action_debt_commitment_lender_granter" model="ir.actions.act_window">
+	    <field name="name">Lender / Granter</field>
+	    <field name="res_model">debt.commitment.lender.granter</field>
+	    <field name="view_mode">list,form</field>
+	    <field name="domain"></field>
+	    <field name="context"></field>
+	    <field name="help" type="html">
+	        <p class="o_view_nocontent_smiling_face">
+	        </p>
+	    </field>
+	</record>
+
+</odoo>

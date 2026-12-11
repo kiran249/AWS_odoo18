@@ -1,0 +1,62 @@
+/* Plan lines over the approved budget: colour the whole row red, including
+   read-only (approved / archived) plans where cell styles would win. */
+.o_plan_lines_list tr.o_data_row.text-danger > td:not(.o_list_button),
+.o_plan_lines_list tr.o_data_row.text-danger > td:not(.o_list_button) * {
+    color: var(--bs-danger, #dc3545) !important;
+}
+
+/* Fetch Pending from Previous Year: one tick per line. Hide the list's own
+   record selector (client-side only, the wizard can't read it); the
+   "selected" checkbox in the first column is the tick that counts. */
+.o_carry_forward_list .o_list_record_selector {
+    display: none !important;
+}
+.o_carry_forward_list td[name="selected"],
+.o_carry_forward_list th[data-name="selected"] {
+    width: 40px !important;
+    text-align: center;
+}
+
+/* Plan lines: column widths are measured from content, which made the
+   segment columns (e.g. Source of Fund) very wide and Description tiny.
+   Fixed sensible widths; long values are cut with "..." (full on hover). */
+.o_plan_lines_list th[data-name^="segment"] {
+    width: 150px !important;
+}
+.o_plan_lines_list th[data-name="project_ref_id"],
+.o_plan_lines_list th[data-name="budget_code_id"],
+.o_plan_lines_list th[data-name="categ_id"] {
+    width: 160px !important;
+}
+.o_plan_lines_list th[data-name="description"] {
+    width: 240px !important;
+}
+.o_plan_lines_list td[name^="segment"],
+.o_plan_lines_list td[name="project_ref_id"],
+.o_plan_lines_list td[name="budget_code_id"],
+.o_plan_lines_list td[name="categ_id"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.o_plan_lines_list th[data-name="is_carried_forward"] {
+    width: 90px !important;
+}
+.o_plan_lines_list th[data-name="estimated_amounts"],
+.o_plan_lines_list th[data-name="available_budget_amount"] {
+    width: 160px !important;
+}
+
+/* Plan Lines tab buttons (Refresh Lines / Fetch Budget / Select All): they sat
+   glued together and Select All (print selection, from the PDF report module)
+   was blue. Even spacing and one consistent secondary style. */
+.o_form_view .tab-pane > button[name="action_refresh_project_lines"],
+.o_form_view .tab-pane > button[name="action_fetch_available_budget"],
+.o_form_view .tab-pane > button[name="action_select_all_lines"] {
+    margin: 0 8px 10px 0 !important;
+}
+.o_form_view .tab-pane > button[name="action_select_all_lines"] {
+    background-color: var(--bs-gray-300, #dee2e6) !important;
+    border-color: var(--bs-gray-300, #dee2e6) !important;
+    color: var(--bs-gray-800, #343a40) !important;
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="budget_budget_view_form_savings_amount" model="ir.ui.view">
+        <field name="name">budget.budget.view.form.savings.amount</field>
+        <field name="model">budget.budget</field>
+        <field name="inherit_id" ref="tbip_budget_control.budget_budget_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='budget_line_ids']//field[@name='balance']" position="before">
+                <field name="savings_amount" sum="total"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data>
+    
+    <record id="invoice_match_wiz_form" model="ir.ui.view">
+        <field name="name">match.invoices.wiz.form</field>
+        <field name="model">match.invoices.wiz</field>
+        <field name="arch" type="xml">
+            <form>
+            	<div class="pull-right" style="margin:5px;">
+            		<button name="unallocate_all" string="Unallocate All" type="object"/>
+                </div>
+                <field name="line_ids">
+                    <list create="0" editable="bottom" delete="0">
+                    	<field name="move_id" readonly="1" force_save="1" invisible='1'/>
+                        <field name="move_line_id" readonly="1" force_save="1"/>
+                        <field name="account_id" readonly="1" force_save="1"/>
+                        <field name="label" readonly="1" force_save="1"/>
+                        <field name="date" readonly="1" force_save="1"/>
+                        <field name="due_date" readonly="1" force_save="1"/>
+                        <field name="org_amount" readonly="1" force_save="1" sum="Original Amount"/>
+                        <field name="balance_amount" readonly="1" force_save="1" sum="Balance Amount"/>
+                        <field name="full_rec"/>
+                        <field name="all_amount" sum="Allocated Amount"/>
+                    </list>
+                </field>
+                
+                <field name="due_cr_line_ids">
+                    <list create="0" editable="bottom" delete="0">
+                    	<field name="move_id" readonly="1" force_save="1" invisible='1'/>
+                        <field name="move_line_id" readonly="1" force_save="1"/>
+                        <field name="account_id" readonly="1" force_save="1"/>
+                        <field name="label" readonly="1" force_save="1"/>
+                        <field name="date" readonly="1" force_save="1"/>
+                        <field name="due_date" readonly="1" force_save="1"/>
+                        <field name="org_amount" readonly="1" force_save="1" sum="Original Amount"/>
+                        <field name="balance_amount" readonly="1" force_save="1" sum="Balance Amount"/>
+                        <field name="full_rec"/>
+                        <field name="all_amount" readonly = "not context.get('partner',False)" force_save="1" sum="Allocated Amount"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Reconcile" name="action_reconcile" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_invoice_matching_cn" model="ir.actions.act_window">
+        <field name="name">Match Invoices</field>
+        <field name="res_model">match.invoices.wiz</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</data>
+</odoo>

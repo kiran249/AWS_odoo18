@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_analytic_plan_form_view_inherit_segment" model="ir.ui.view">
+        <field name="name">account.analytic.plan.form.inherit.segment</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Segment Structure" name="segment_configuration">                 
+                    <button name="action_load_segment_struct" type="object"
+                            string="Load Segment Structure" class="btn-primary"
+                            invisible="not segments"
+                            />
+                    <field name="segment_level_struct_ids">
+                        <list editable="bottom">
+                            <field name="sequence" string="Sno"/>
+                            <field name="name"/>
+                            <field name="digits" sum="Total"/>
+                            <field name="segment_struct_id" optional="hide" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_server_load_segment_struct" model="ir.actions.server">
+        <field name="name">Load Segment Struct</field>
+        <field name="model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="binding_model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_manager'))]"/>      
+        <field name="code">records.filtered("segments").action_load_segment_struct()</field>
+    </record>
+</odoo>

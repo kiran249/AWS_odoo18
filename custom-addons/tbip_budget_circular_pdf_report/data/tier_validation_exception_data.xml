@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="tier_val_exc_circular_print_flag" model="tier.validation.exception">
+            <field name="name">Budget Circular — allow toggling Print? flag under/after validation</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_circular"/>
+            <field name="field_ids"
+                   eval="[(6, 0, [
+                       ref('tbip_budget_control.field_budget_circular__revenue_detail_ids'),
+                       ref('tbip_budget_control.field_budget_circular__expenditure_detail_ids'),
+                       ref('tbip_budget_control.field_budget_circular__document_record_ids'),
+                   ])]"/>
+            <field name="allowed_to_write_under_validation" eval="True"/>
+            <field name="allowed_to_write_after_validation" eval="True"/>
+        </record>
+    </data>
+</odoo>

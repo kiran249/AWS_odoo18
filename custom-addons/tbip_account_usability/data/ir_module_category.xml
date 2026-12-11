@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<odoo>
+    <!-- Rename groups to fit with EE naming 'Billing' -> 'Accounting' -->
+    <record id="base.module_category_accounting_accounting" model="ir.module.category">
+        <field name="name">Accounting</field>
+    </record>
+</odoo>

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Scenario -->
+    <record id="tbip_whatif_scenario_view_list" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.list</field>
+        <field name="model">tbip.whatif.scenario</field>
+        <field name="arch" type="xml">
+            <list string="Scenarios" decoration-muted="state == 'draft'" decoration-warning="is_outdated">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="budget_id"/>
+                <field name="growth_percent"/>
+                <field name="price_percent"/>
+                <field name="cost_percent"/>
+                <field name="total_revenue"/>
+                <field name="total_cost"/>
+                <field name="net_result"/>
+                <field name="delta_net"/>
+                <field name="delta_net_percent"/>
+                <field name="rank_label" widget="badge"
+                       decoration-success="rank_label == 'best'"
+                       decoration-danger="rank_label == 'worst'"
+                       decoration-info="rank_label == 'only'"/>
+                <field name="state" widget="badge" decoration-success="state == 'computed'"/>
+                <field name="is_outdated" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_view_form" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.form</field>
+        <field name="model">tbip.whatif.scenario</field>
+        <field name="arch" type="xml">
+            <form string="Scenario">
+                <header>
+                    <button name="action_apply_drivers" type="object" string="Apply Drivers" class="btn-primary"/>
+                    <button name="action_open_comparison" type="object" string="Compare Scenarios"
+                            invisible="state != 'computed'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'computed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not is_outdated">
+                    The baseline of the budget model changed since this scenario was computed.
+                    Click <b>Apply Drivers</b> to refresh it.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_lines" type="object" class="oe_stat_button" icon="fa-list"
+                                string="Lines" invisible="not line_ids"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Optimistic"/></h1>
+                        <field name="rank_label" widget="badge"
+                               decoration-success="rank_label == 'best'"
+                               decoration-danger="rank_label == 'worst'"
+                               decoration-info="rank_label == 'only'"
+                               invisible="not rank_label"/>
+                    </div>
+                    <group>
+                        <group string="Assumptions">
+                            <field name="budget_id" options="{'no_create': True}"/>
+                            <field name="growth_percent"/>
+                            <field name="price_percent"/>
+                            <field name="cost_percent"/>
+                            <field name="computed_date"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="is_outdated" invisible="1"/>
+                        </group>
+                        <group string="Results">
+                            <label for="total_revenue"/>
+                            <div class="o_row">
+                                <field name="total_revenue"/>
+                                <span class="text-muted">(base <field name="base_revenue" class="oe_inline"/>)</span>
+                            </div>
+                            <label for="total_cost"/>
+                            <div class="o_row">
+                                <field name="total_cost"/>
+                                <span class="text-muted">(base <field name="base_cost" class="oe_inline"/>)</span>
+                            </div>
+                            <label for="net_result"/>
+                            <div class="o_row">
+                                <field name="net_result" class="fw-bold"/>
+                                <span class="text-muted">(base <field name="base_net" class="oe_inline"/>)</span>
+                            </div>
+                            <field name="delta_revenue"/>
+                            <field name="delta_cost"/>
+                            <field name="delta_net" decoration-success="delta_net &gt; 0" decoration-danger="delta_net &lt; 0"/>
+                            <field name="delta_net_percent" decoration-success="delta_net_percent &gt; 0"
+                                   decoration-danger="delta_net_percent &lt; 0"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Scenario Lines" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="line_type"/>
+                                    <field name="is_variable"/>
+                                    <field name="base_amount"/>
+                                    <field name="amount"/>
+                                    <field name="delta_amount"/>
+                                    <field name="signed_amount" sum="Net" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Why this scenario? Which hypotheses?"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_view_search" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.search</field>
+        <field name="model">tbip.whatif.scenario</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="budget_id"/>
+                <filter name="computed" string="Computed" domain="[('state', '=', 'computed')]"/>
+                <filter name="outdated" string="Outdated" domain="[('is_outdated', '=', True)]"/>
+                <separator/>
+                <filter name="best" string="Best" domain="[('rank_label', '=', 'best')]"/>
+                <filter name="worst" string="Worst" domain="[('rank_label', '=', 'worst')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_budget" string="Budget Model" context="{'group_by': 'budget_id'}"/>
+                    <filter name="group_rank" string="Rank" context="{'group_by': 'rank_label'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_action" model="ir.actions.act_window">
+        <field name="name">Scenarios</field>
+        <field name="res_model">tbip.whatif.scenario</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_budget': 1}</field>
+    </record>
+
+    <!-- Scenario lines: comparison dashboard -->
+    <record id="tbip_whatif_scenario_line_view_list" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.line.list</field>
+        <field name="model">tbip.whatif.scenario.line</field>
+        <field name="arch" type="xml">
+            <list string="Scenario Lines" create="0" edit="0">
+                <field name="budget_id"/>
+                <field name="scenario_id"/>
+                <field name="name"/>
+                <field name="line_type"/>
+                <field name="is_variable" optional="hide"/>
+                <field name="base_amount" sum="Total"/>
+                <field name="amount" sum="Total"/>
+                <field name="delta_amount" sum="Total"/>
+                <field name="signed_amount" sum="Net"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_line_view_pivot" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.line.pivot</field>
+        <field name="model">tbip.whatif.scenario.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Scenario Comparison" sample="1">
+                <field name="scenario_id" type="row"/>
+                <field name="line_type" type="col"/>
+                <field name="amount" type="measure"/>
+                <field name="signed_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_line_view_graph" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.line.graph</field>
+        <field name="model">tbip.whatif.scenario.line</field>
+        <field name="arch" type="xml">
+            <graph string="Scenario Comparison" type="bar" sample="1">
+                <field name="scenario_id"/>
+                <field name="line_type"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_line_view_search" model="ir.ui.view">
+        <field name="name">tbip.whatif.scenario.line.search</field>
+        <field name="model">tbip.whatif.scenario.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="scenario_id"/>
+                <field name="budget_id"/>
+                <filter name="revenue" string="Revenue" domain="[('line_type', '=', 'revenue')]"/>
+                <filter name="cost" string="Cost" domain="[('line_type', '=', 'cost')]"/>
+                <separator/>
+                <filter name="variable" string="Variable" domain="[('is_variable', '=', True)]"/>
+                <filter name="fixed" string="Fixed" domain="[('is_variable', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_budget" string="Budget Model" context="{'group_by': 'budget_id'}"/>
+                    <filter name="group_scenario" string="Scenario" context="{'group_by': 'scenario_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'line_type'}"/>
+                    <filter name="group_label" string="Line" context="{'group_by': 'name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_scenario_line_action" model="ir.actions.act_window">
+        <field name="name">Scenario Comparison</field>
+        <field name="res_model">tbip.whatif.scenario.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('scenario_state', '=', 'computed')]</field>
+        <field name="context">{'search_default_group_budget': 1}</field>
+    </record>
+</odoo>

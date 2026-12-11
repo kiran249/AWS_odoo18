@@ -1,0 +1,448 @@
+<odoo>
+
+    <!-- ===================== L1 FORM ===================== -->
+    <record id="view_budget_preparation_l1_form_main" model="ir.ui.view">
+        <field name="name">budget.preparation.l1.form.main</field>
+        <field name="model">budget.preparation.l1</field>
+        <field name="arch" type="xml">
+            <form string="Budget Preparation L1">
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="balance" widget="monetary"/>
+                            <field name="balance_fy1" widget="monetary"/>
+                            <field name="balance_fy2" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="proposed_ceiling_amount" readonly="1" widget="monetary"/>
+                            <field name="proposed_ceiling_amount_fy1" readonly="1" widget="monetary"/>
+                            <field name="proposed_ceiling_amount_fy2" readonly="1" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_open_l2_current" string="Current Details" type="object" class="btn-primary" icon="fa-arrow-right"/>
+                            <button name="action_open_l2_fy1" string="FY+1 Details" type="object" class="btn-primary" icon="fa-arrow-right"/>
+                            <button name="action_open_l2_fy2" string="FY+2 Details" type="object" class="btn-primary" icon="fa-arrow-right"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================== CURRENT FORM ===================== -->
+    <record id="view_budget_preparation_l1_form_current" model="ir.ui.view">
+        <field name="name">budget.preparation.l1.form.current</field>
+        <field name="model">budget.preparation.l1</field>
+        <field name="arch" type="xml">
+            <form string="Current Year Details" readonly="preparation_state != 'draft'">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="preparation_id" invisible="1"/>
+                            <field name='preparation_state' invisible="1"/>
+                            <!--<field name="proposed_ceiling_amount" readonly="1" string="Proposed Ceiling Amount" widget="monetary"/>-->
+                        </group>
+                        <!-- <group>
+                            <field name="balance" widget="monetary"/>
+                            <field name="off_budget_amount" string="Off Budget Funding" widget="monetary"/>
+                        </group>-->
+                        <div class="d-flex justify-content-between w-100">
+
+                            <div style="width: 48%;">
+
+                                <div class="fw-bold border-bottom mt-2 mb-2">Proposed Ceiling Amount</div>
+
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount" readonly="1"/>
+                                    </span>
+                                    <field name="proposed_ceiling_amount" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount_fy1" readonly="1"/>
+                                    </span>
+                                    <field name="proposed_ceiling_amount_fy1" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount_fy2" readonly="1"/>
+                                    </span>
+                                    <field name="proposed_ceiling_amount_fy2" readonly="1" widget="monetary"/>
+                                </div>
+
+
+
+                                <div class="fw-bold border-bottom mt-2 mb-2" invisible="budget_ceiling_type_name in ('Tax','Non-Tax','Technical Revenue','Centrally Managed Revenue')">Total Deviation</div>
+
+                                <div class="d-flex align-items-center mb-1" invisible="budget_ceiling_type_name in ('Tax','Non-Tax','Technical Revenue','Centrally Managed Revenue')">
+                                    <span style="width: 200px;">
+                                        <field name="label_total_deviation_amount" readonly="1"/>
+                                    </span>
+                                    <field name="total_deviation_amount" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1" invisible="budget_ceiling_type_name in ('Tax','Non-Tax','Technical Revenue','Centrally Managed Revenue')">
+                                    <span style="width: 200px;">
+                                        <field name="label_total_deviation_amount_f1" readonly="1"/>
+                                    </span>
+                                    <field name="total_deviation_amount_f1" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1" invisible="budget_ceiling_type_name in ('Tax','Non-Tax','Technical Revenue','Centrally Managed Revenue')">
+                                    <span style="width: 200px;">
+                                        <field name="label_total_deviation_amount_f2" readonly="1"/>
+                                    </span>
+                                    <field name="total_deviation_amount_f2" readonly="1" widget="monetary"/>
+                                </div>
+
+                            </div>
+
+                            <div style="width: 48%;">
+                                <div class="fw-bold border-bottom mt-2 mb-2">Varianace</div>
+
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount" readonly="1"/>
+                                    </span>
+                                    <field name="balance" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount_fy1" readonly="1"/>
+                                    </span>
+                                    <field name="balance_fy1" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount_fy2" readonly="1"/>
+                                    </span>
+                                    <field name="balance_fy2" readonly="1" widget="monetary"/>
+                                </div>
+
+                                <!-- <div class="fw-bold border-bottom mt-2 mb-2">Off Budget Funding</div>
+
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount" readonly="1"/>
+                                    </span>
+                                    <field name="off_budget_amount" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount_fy1" readonly="1"/>
+                                    </span>
+                                    <field name="off_budget_amount_fy1" readonly="1" widget="monetary"/>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span style="width: 200px;">
+                                        <field name="label_proposed_ceiling_amount_fy2" readonly="1"/>
+                                    </span>
+                                    <field name="off_budget_amount_fy2" readonly="1" widget="monetary"/>
+                                </div> -->
+                            </div>
+
+                        </div>
+                    </group>
+                    <field name="has_variance" invisible="1"/>
+                    <group invisible="not has_variance">
+                        <field name="variance_note" placeholder="Reason ..."/>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <field name="ceiling_type_code" invisible="1"/>
+                            <div class="o_row mb-3">
+                                <field name="ceiling_type_code" invisible="1"/>
+                                <field name="is_salary_account" invisible="1"/>
+                                <field name="preparation_state" invisible="1"/>
+                                <button name="action_fetch_segments" type="object" invisible="budget_ceiling_type_name == 'Capital Expenditure' or preparation_state != 'draft'" string="Fetch Segments" class="btn-primary me-2" context="{'default_year_type': 'current'}"/>
+                                <button name="action_fetch_history_data_current" string="Fetch Historical Data" type="object" class="btn-primary me-2" invisible="preparation_state != 'draft'"/>
+                                <button name="action_fetch_procurement_line" invisible="1" string="Fetch Procurement Line" type="object" class="btn-primary me-2"/>
+                                <button name="action_fetch_procurement_amount" string="Fetch Procurement and Commitment" type="object" class="btn-primary me-2"
+                                        invisible="ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure') or preparation_state != 'draft'"/>
+                                <button name="action_export_l2_template" string="Export Template" type="object" class="btn-secondary me-2" context="{'year_type': 'current'}" invisible="preparation_state != 'draft'"/>
+                                <button name="action_open_import_l2_wizard" string="Import Template" type="object" class="btn-secondary" context="{'year_type': 'current'}" invisible="preparation_state != 'draft'"/>
+
+                                <button name="action_export_dmfas_l2_template" string="Export DMFAS Data Template" type="object" class="btn-secondary me-2" invisible="ceiling_type_code != 'centrally_managed' or preparation_state != 'draft'" context="{'year_type': 'current'}"/>
+                                <button name="action_open_dmfas_import_l2_wizard" string="Import DMFAS Data Template" type="object" class="btn-secondary" context="{'year_type': 'current'}" invisible="ceiling_type_code != 'centrally_managed' or preparation_state != 'draft'"/>
+                                <button name="action_open_payroll_chooser" string="Payroll Data Export/Import" type="object" class="btn-secondary" context="{'year_type': 'current'}" invisible="not is_salary_account or preparation_state != 'draft'"/>
+                            </div>
+                            <field name="history_groups_json" invisible="1"/>
+                            <field name="historical_data_row_col_count" invisible="1"/>
+                            <!-- <field name="budget_preparation_l2_current_ids" nolabel="1" force_save="1" context="{'default_year_type': 'current'}" widget="multi_header_group" options="{'groups_field':'history_groups_json','row_col_count':8}"> -->
+                            <field name="budget_preparation_l2_current_ids" nolabel="1" force_save="1" context="{'default_year_type': 'current'}" readonly="preparation_state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1" domain="segment1_domain"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="account_id" domain="account_domain"/>
+
+                                    <!-- Historical Data group (matches _HISTORY_COLS order) -->
+                                    <field name="y_minus_2_approved" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="y_minus_2_actual" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="y_minus_1_approved" widget="monetary" readonly="1" force_save="1"/>
+
+                                    <!-- Previous year commit/obligation/procurement -->
+                                    <field name="prev_commitment_amount" widget="monetary" readonly="1" force_save="1" sum="total" width="200%"
+                                        column_invisible="parent.ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure')"/>
+                                    <field name="prev_obligation_amount" widget="monetary" readonly="1" force_save="1" sum="total" width="200%"
+                                        column_invisible="parent.ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure')"/>
+                                    <field name="prev_procurement_amount" widget="monetary" readonly="1" force_save="1" sum="total" width="200%"
+                                        column_invisible="parent.ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure')"/>
+
+                                    <!-- Current year commit/obligation/procurement -->
+                                    <field name="commitment_amount" widget="monetary" readonly="1" force_save="1" sum="total" width="200%"
+                                        column_invisible="parent.ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure')"/>
+                                    <field name="obligation_amount" widget="monetary" readonly="1" force_save="1" sum="total" width="200%"
+                                        column_invisible="parent.ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure')"/>
+                                    <field name="procurement_amount" widget="monetary" readonly="1" force_save="1" sum="total" width="200%"
+                                        column_invisible="parent.ceiling_type_code not in ('recurrent_expenditure','capital_expenditure','centrally_managed_expenses','technical_expenditure')"/>
+
+                                    <!-- Current / FY+1 / FY+2 approved -->
+                                    <field name="current_year_approved" widget="monetary" force_save="1" sum="total" width="200%"/>
+                                    <field name="plus_1_approved" widget="monetary" force_save="1" sum="total" width="200%"/>
+                                    <field name="plus_2_approved" widget="monetary" force_save="1" sum="total" width="200%"/>
+
+                                    <!-- Hidden labels (for JS header substitution) -->
+                                    <field name="label_commitment_amount" column_invisible="1"/>
+                                    <field name="label_obligation_amount" column_invisible="1"/>
+                                    <field name="label_procurement_amount" column_invisible="1"/>
+                                    <field name="label_prev_commitment_amount" column_invisible="1"/>
+                                    <field name="label_prev_obligation_amount" column_invisible="1"/>
+                                    <field name="label_prev_procurement_amount" column_invisible="1"/>
+                                    <field name="label_current_year_approved" column_invisible="1"/>
+                                    <field name="label_plus_1_approved" column_invisible="1"/>
+                                    <field name="label_plus_2_approved" column_invisible="1"/>
+                                    <field name="label_y_minus_2_approved" column_invisible="1"/>
+                                    <field name="label_y_minus_2_actual" column_invisible="1"/>
+                                    <field name="label_y_minus_1_approved" column_invisible="1"/>
+                                    <field name="is_l1_proposed" string="Additional" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                        <page string="Sector Priority">
+                            <button name="action_load_sectors" type="object" string="Load Sectors" class="btn-primary"/>
+                            <field name="sector_ids" nolabel="1" readonly="preparation_state != 'draft'">
+                                <list editable="bottom" create="0">
+                                    <field name="name" readonly="1" string="Sector Name"/>
+                                    <field name="fy_percentage" readonly="1" widget="percentage" string="Minimum (%)" optional="show"/>
+                                    <field name="allocated_amount" string="Allocated" optional="show" widget="percentage"/>
+                                    <field name="fy_plus_1_percentage" readonly="1" widget="percentage" string="Minimum (%)" optional="show"/>
+                                    <field name="allocated_amount_plus_1" string="Allocated + 1" optional="show" widget="percentage"/>
+                                    <field name="fy_plus_2_percentage" readonly="1" widget="percentage" string="Minimum (%)" optional="show"/>
+                                    <field name="allocated_amount_plus_2" string="Allocated + 2" optional="show" widget="percentage"/>
+                                    <field name="allocated_label" column_invisible="1"/>
+                                    <field name="allocated_label_plus_1" column_invisible="1"/>
+                                    <field name="allocated_label_plus_2" column_invisible="1"/>
+                                    <field name="fy_percentage_label" column_invisible="1"/>
+                                    <field name="fy_plus_1_percentage_label" column_invisible="1"/>
+                                    <field name="fy_plus_2_percentage_label" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================== FY+1 FORM ===================== -->
+    <record id="view_budget_preparation_l1_form_fy1" model="ir.ui.view">
+        <field name="name">budget.preparation.l1.form.fy1</field>
+        <field name="model">budget.preparation.l1</field>
+        <field name="arch" type="xml">
+            <form string="FY+1 Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="preparation_id" invisible="1"/>
+                            <field name="proposed_ceiling_amount_fy1" readonly="1" string="Proposed Ceiling Amount" widget="monetary"/>
+                            <field name="total_deviation_amount_f1" readonly="1" invisible="budget_ceiling_type_name in ('Tax','Non-Tax','Technical Revenue','Centrally Managed Revenue')" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="balance_fy1" widget="monetary"/>
+                            <field name="off_budget_amount_fy1" string="Off Budget Funding" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Details">
+                            <div class="o_row mb-3">
+                                <field name="ceiling_type_code" invisible="1"/>
+                                <field name="is_salary_account" invisible="1"/>
+                                <button name="action_fetch_history_data_plus_1" string="Fetch Historical Data" type="object" class="btn-primary me-2" />
+                                <button name="action_export_l2_template" string="Export Template" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_1'}"/>
+
+                                <button name="action_open_import_l2_wizard" string="Import Template" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_1'}"/>
+                                <button name="action_export_dmfas_l2_template" string="Export DMFAS Data Template" invisible="ceiling_type_code != 'centrally_managed'" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_1'}"/>
+                                <button name="action_open_dmfas_import_l2_wizard" string="Import DMFAS Data Template" invisible="ceiling_type_code != 'centrally_managed'" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_1'}"/>
+                                <button name="action_open_payroll_chooser" string="Payroll Data Export/Import" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_1'}" invisible="not is_salary_account"/>
+                            </div>
+                            <field name="history_groups_json" invisible="1"/>
+                            <field name="budget_preparation_l2_fy1_ids" nolabel="1" force_save="1" context="{'default_year_type': 'plus_1'}" widget="multi_header_group" options="{'groups_field':'history_groups_json','row_col_count':6}">
+                                <list editable="bottom">
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1" domain="segment1_domain"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="account_id" domain="account_domain"/>
+                                    <field name="y_minus_2_approved" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="y_minus_2_actual" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="y_minus_1_approved" widget="monetary" readonly="1" force_save="1"/>
+                                    <!--  <field name="amount" sum="total" widget="monetary"/> -->
+
+                                    <field name="current_year_approved" widget="monetary" readonly="1" width="200%" force_save="1" sum="total"/>
+                                    <field name="plus_1_approved" widget="monetary" readonly="1" width="200%" force_save="1" sum="total"/>
+                                    <field name="plus_2_approved" widget="monetary" readonly="1" width="200%" force_save="1" sum="total"/>
+
+                                    <field name="label_current_year_approved" column_invisible="1"/>
+                                    <field name="label_plus_1_approved" column_invisible="1"/>
+                                    <field name="label_plus_2_approved" column_invisible="1"/>
+                                    <field name="label_y_minus_2_approved" column_invisible="1"/>
+                                    <field name="label_y_minus_2_actual" column_invisible="1"/>
+                                    <field name="label_y_minus_1_approved" column_invisible="1"/>
+                                    <field name="is_l2_proposed" string="Additional"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================== FY+2 FORM ===================== -->
+    <record id="view_budget_preparation_l1_form_fy2" model="ir.ui.view">
+        <field name="name">budget.preparation.l1.form.fy2</field>
+        <field name="model">budget.preparation.l1</field>
+        <field name="arch" type="xml">
+            <form string="FY+2 Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="preparation_id" invisible="1"/>
+                            <field name="proposed_ceiling_amount_fy2" readonly="1" string="Proposed Ceiling Amount" widget="monetary"/>
+                            <field name="total_deviation_amount_f2" readonly="1" invisible="budget_ceiling_type_name in ('Tax','Non-Tax','Technical Revenue','Centrally Managed Revenue')" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="balance_fy2" widget="monetary"/>
+                            <field name="off_budget_amount_fy2" string="Off Budget Funding" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Details">
+
+                            <div class="o_row mb-3">
+                                <field name="ceiling_type_code" invisible="1"/>
+                                <field name="is_salary_account" invisible="1"/>
+                                <button name="action_fetch_history_data_plus_2" string="Fetch Historical Data" type="object" class="btn-primary me-2" />
+                                <button name="action_export_l2_template" string="Export Template" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_2'}"/>
+
+                                <button name="action_open_import_l2_wizard" string="Import Template" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_2'}"/>
+                                <button name="action_export_dmfas_l2_template" string="Export DMFAS Data Template" invisible="ceiling_type_code != 'centrally_managed'" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_2'}"/>
+                                <button name="action_open_dmfas_import_l2_wizard" invisible="ceiling_type_code != 'centrally_managed'" string="Import DMFAS Data Template" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_2'}"/>
+                                <button name="action_open_payroll_chooser" string="Payroll Data Export/Import" type="object" class="btn-secondary me-2" context="{'year_type': 'plus_2'}" invisible="not is_salary_account"/>
+                            </div>
+                            <field name="history_groups_json" invisible="1"/>
+                            <field name="budget_preparation_l2_fy2_ids" nolabel="1" force_save="1" context="{'default_year_type': 'plus_2'}" widget="multi_header_group" options="{'groups_field':'history_groups_json','row_col_count':6}">
+                                <list editable="bottom">
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1" domain="segment1_domain"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="account_id" domain="account_domain"/>
+                                    <field name="y_minus_2_approved" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="y_minus_2_actual" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="y_minus_1_approved" widget="monetary" readonly="1" force_save="1"/>
+                                    <!-- <field name="amount" sum="total" widget="monetary" /> -->
+                                    <field name="current_year_approved" widget="monetary" width="200%" readonly="1" force_save="1" sum="total"/>
+                                    <field name="plus_1_approved" widget="monetary" width="200%" readonly="1" force_save="1" sum="total"/>
+                                    <field name="plus_2_approved" widget="monetary" width="200%" readonly="1" force_save="1" sum="total"/>
+
+                                    <field name="label_current_year_approved" column_invisible="1"/>
+                                    <field name="label_plus_1_approved" column_invisible="1"/>
+                                    <field name="label_plus_2_approved" column_invisible="1"/>
+
+                                    <field name="label_y_minus_2_approved" column_invisible="1"/>
+                                    <field name="label_y_minus_2_actual" column_invisible="1"/>
+                                    <field name="label_y_minus_1_approved" column_invisible="1"/>
+                                    <field name="is_l3_proposed" string="Additional"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================== ACTIONS ===================== -->
+    <record id="action_budget_preparation_l1_current" model="ir.actions.act_window">
+        <field name="name">Current Details</field>
+        <field name="res_model">budget.preparation.l1</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_preparation_l1_form_current"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_preparation_l1_fy1" model="ir.actions.act_window">
+        <field name="name">FY+1 Details</field>
+        <field name="res_model">budget.preparation.l1</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_preparation_l1_form_fy1"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_preparation_l1_fy2" model="ir.actions.act_window">
+        <field name="name">FY+2 Details</field>
+        <field name="res_model">budget.preparation.l1</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_preparation_l1_form_fy2"/>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <template id="tier_validation_label_revision_request"
+              inherit_id="tbip_base_tier_validation.tier_validation_label" priority="99">
+
+        <!-- Inject the has_pending_revision_request field into the warning alert
+             so the Validate/Reject buttons can reference it in their invisible expr -->
+        <xpath expr="//div[hasclass('alert-warning')]" position="inside">
+            <field name="has_pending_revision_request" invisible="1"/>
+        </xpath>
+
+        <!-- Hide Validate when an RR is in pending_approval -->
+        <xpath expr="//button[@name='validate_tier']" position="attributes">
+            <attribute name="invisible">not can_review or has_pending_revision_request</attribute>
+        </xpath>
+
+        <!-- Hide Reject when an RR is in pending_approval -->
+        <xpath expr="//button[@name='reject_tier']" position="attributes">
+            <attribute name="invisible">not can_review or has_pending_revision_request</attribute>
+        </xpath>
+
+        <xpath expr="//button[@name='return_tier']" position="attributes">
+            <attribute name="invisible">not can_return or not can_review or has_pending_revision_request</attribute>
+        </xpath>
+
+        <xpath expr="//button[@name='forward_tier']" position="attributes">
+            <attribute name="invisible">not can_forward or not can_review or has_pending_revision_request</attribute>
+        </xpath>
+
+       <xpath expr="//button[@name='hold_tier']" position="attributes" optional="1">
+            <attribute name="invisible">not can_hold or not can_review or has_pending_revision_request</attribute>
+        </xpath>
+
+        <!-- Add the Create RR / View RR row -->
+        <xpath expr="//div[hasclass('alert-warning')]" position="after">
+            <field name="revision_request_last_state" invisible="1"/>
+            <field name="revision_request_last_name" invisible="1"/>
+            <field name="validation_status" invisible="1"/>
+
+            <!-- Status of the latest revision request raised on this record.
+                 Hidden while the record is still in draft; shown once it is
+                 under review (pending approval) or approved. -->
+            <div class="alert alert-danger mb-0 mt-1 py-1"
+                 role="alert"
+                 invisible="validation_status not in ('pending', 'validated') or revision_request_last_state != 'rejected'">
+                <i class="fa fa-times-circle me-1"/>
+                <span>Revision request </span>
+                <field name="revision_request_last_name" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                <span> was rejected.</span>
+            </div>
+            <div class="alert alert-warning mb-0 mt-1 py-1"
+                 role="alert"
+                 invisible="validation_status not in ('pending', 'validated') or revision_request_last_state != 'pending_approval'">
+                <i class="fa fa-clock-o me-1"/>
+                <span>Revision request </span>
+                <field name="revision_request_last_name" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                <span> is pending approval.</span>
+            </div>
+            <div class="alert alert-success mb-0 mt-1 py-1"
+                 role="alert"
+                 invisible="validation_status not in ('pending', 'validated') or revision_request_last_state != 'approved'">
+                <i class="fa fa-check-circle me-1"/>
+                <span>Revision request </span>
+                <field name="revision_request_last_name" readonly="1" nolabel="1" class="d-inline fw-bold"/>
+                <span> was approved.</span>
+            </div>
+
+            <div class="alert alert-info mb-0 mt-1 py-1"
+                 role="alert"
+                 invisible="not allow_revision_request_for_current_review and not revision_request_count">
+                <field name="allow_revision_request_for_current_review" invisible="1"/>
+                <field name="revision_request_count" invisible="1"/>
+                <button name="action_create_revision_request"
+                        string="Create Revision Request"
+                        type="object"
+                        class="btn btn-sm btn-primary me-2"
+                        icon="fa-plus"
+                        invisible="not allow_revision_request_for_current_review"/>
+                <button name="action_open_revision_requests"
+                        type="object"
+                        class="btn btn-sm btn-link"
+                        invisible="not revision_request_count">
+                    <i class="fa fa-list me-1"/>View Revision Requests
+                </button>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

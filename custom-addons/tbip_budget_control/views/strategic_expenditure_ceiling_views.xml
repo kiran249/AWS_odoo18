@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_strategic_expenditure_ceiling_form" model="ir.ui.view">
+        <field name="name">strategic.expenditure.ceiling.form</field>
+        <field name="model">strategic.expenditure.ceiling</field>
+        <field name="arch" type="xml">
+            <form string="Strategic Expenditure Ceiling">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                        </group>
+                        <group>
+                            <field name="ceiling_type" required="1" domain="[('type', 'in', ['recurrent_expenditure', 'capital_expenditure', 'centrally_managed_expenses'])]"/>
+                            <field name="ceiling_type_option" invisible="1"/>
+                            <field name="is_capital" invisible="1"/>
+                            <field name="is_recurrent" invisible="1"/>
+                            <field name="is_cme" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="target_groups_json" invisible="1"/>
+                            <field name="hide_central" invisible="1"/>
+                            <field name="hide_local" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="segment1" required="1"/>
+                    </group>
+                    <notebook>
+                        <page name="expenditure_ceiling" string="Expenditure Ceiling">
+                            <button name="action_fetch_from_strategic_expenditure" type="object" invisible="state != 'draft'" string="Fetch From Strategic Expenditure" class="btn-primary"/>
+
+                            <group>
+                                <group string="PLANNED / PROJECTED AMOUNT">
+                                    <div class="o_form_label" style="width: 175px; min-width: 175px; white-space: normal;">
+                                        <field name="planned_amount_current_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="planned_amount_current" nolabel="1" readonly="1"/>
+                                    <div class="o_form_label" style="width: 175px; min-width: 175px; white-space: normal;">
+                                        <field name="planned_amount_plus1_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="planned_amount_plus1" nolabel="1" readonly="1"/>
+                                    <div class="o_form_label" style="width: 175px; min-width: 175px; white-space: normal;">
+                                        <field name="planned_amount_plus2_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="planned_amount_plus2" nolabel="1" readonly="1"/>
+                                </group>
+                                <!-- Reserve group ONLY for Capital Expenditure -->
+                                <group string="RESERVE AMOUNT" invisible="is_cme">
+                                    <!-- 2027 Reserve Amount -->
+                                    <label for="reserve_amount_current" string="2027 - Reserve Amount"/>
+                                    <field name="reserve_amount_current" nolabel="1"/>
+
+                                    <!-- 2027 Reserve JE Reference -->
+                                    <label for="sc_move_id" string="JE Reference"/>
+                                    <field name="sc_move_id" nolabel="1" readonly="1"/>
+
+                                    <!-- 2028 Reserve Amount -->
+                                    <label for="reserve_amount_plus1" string="2028 - Reserve Amount"/>
+                                    <field name="reserve_amount_plus1" nolabel="1"/>
+
+                                    <!-- 2029 Reserve Amount -->
+                                    <label for="reserve_amount_plus2" string="2029 - Reserve Amount"/>
+                                    <field name="reserve_amount_plus2" nolabel="1"/>
+
+                                </group>
+                                <group string="VARIANCE" invisible="is_capital">
+                                    <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                        <field name="variance_current_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="variance_current" nolabel="1" readonly="1"/>
+                                    <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                        <field name="variance_plus1_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="variance_plus1" nolabel="1" readonly="1"/>
+                                    <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                        <field name="variance_plus2_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="variance_plus2" nolabel="1" readonly="1"/>
+                                </group>
+                                    <group string="PERCENTAGE FOR DISTRIBUTION" invisible="not is_capital">
+                                    <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                        <field name="local_percentage_current_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="local_percentage_current" nolabel="1" readonly="state != 'draft'"/>
+                                    <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                        <field name="local_percentage_plus1_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="local_percentage_plus1" nolabel="1" readonly="state != 'draft'"/>
+                                    <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                        <field name="local_percentage_plus2_label" nolabel="1" readonly="1"/>
+                                    </div>
+                                    <field name="local_percentage_plus2" nolabel="1" readonly="state != 'draft'"/>
+                                </group>
+                                <field name="ceiling_type_option" invisible="1"/>
+                                <group string="GOVT PRIORITY PROJECTS" invisible="not is_capital">
+                                    <!-- 2027 -->
+                                <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                    <field name="gvt_priority_amount_current_label" nolabel="1" readonly="1"/>
+                                </div>
+                                <field name="gvt_priority_amount_current" nolabel="1" readonly="state != 'draft'"/>
+
+                                    <!-- JE Reference directly under 2027 -->
+                                    <label for="gvt_move_id" string="JE Reference"/>
+                                    <field name="gvt_move_id" nolabel="1" readonly="1"/>
+
+                                    <!-- 2028 -->
+                                <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                    <field name="gvt_priority_amount_plus1_label" nolabel="1" readonly="1"/>
+                                </div>
+                                <field name="gvt_priority_amount_plus1" nolabel="1" readonly="state != 'draft'"/>
+
+                                    <!-- 2029 -->
+                                <div class="o_form_label" style="width: 150px; min-width: 150px; white-space: normal;">
+                                    <field name="gvt_priority_amount_plus2_label" nolabel="1" readonly="1"/>
+                                </div>
+                                <field name="gvt_priority_amount_plus2" nolabel="1" readonly="state != 'draft'"/>
+                            </group>
+
+                            </group>
+                            <field name="target_line_ids" nolabel="1" widget="multi_header_group" options='{"groups_field":"target_groups_json"}'>
+                                <list editable="bottom">    
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" string="Proposed Amount" widget="monetary" readonly="1" sum="total"/>
+                                    <field name="current_central_amt" string="Central" widget="monetary" sum="total" column_invisible="parent.hide_central"/>
+                                    <field name="current_local_amt" string="Local" widget="monetary" sum="total" column_invisible="parent.is_cme or parent.hide_local"/>
+                                    <field name="variance_fy" string="Variance" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="proposed_amount_plus1" string="Proposed Amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="current_central_amt_plus1" string="Central" widget="monetary" sum="total" column_invisible="parent.hide_central"/>
+                                    <field name="current_local_amt_plus1" string="Local" widget="monetary" sum="total" column_invisible="parent.is_cme or parent.hide_local"/>
+                                    <field name="variance_fy1" string="Variance" widget="monetary" sum="total"/>
+                                    <field name="proposed_amount_plus2" string="Proposed Amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="current_central_amt_plus2" string="Central" widget="monetary" sum="total" column_invisible="parent.hide_central"/>
+                                    <field name="current_local_amt_plus2" string="Local" widget="monetary" sum="total" column_invisible="parent.is_cme or parent.hide_local"/>
+                                    <field name="variance_fy2" string="Variance" widget="monetary" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_strategic_expenditure_ceiling_tree" model="ir.ui.view">
+        <field name="name">strategic.expenditure.ceiling.list</field>
+        <field name="model">strategic.expenditure.ceiling</field>
+        <field name="arch" type="xml">
+            <list string="Strategic Expenditure Ceiling">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="segment1"/>
+                <field name="ceiling_type"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_strategic_capital_exp_ceiling" model="ir.actions.act_window">
+        <field name="name">Expenditure Ceiling</field>
+        <field name="res_model">strategic.expenditure.ceiling</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_strategic_capital_exp_ceiling" name="Expenditure Ceiling" parent="tbip_budget_control.menu_celings_revenue_targets" action="action_strategic_capital_exp_ceiling" sequence="17"/>
+</odoo>

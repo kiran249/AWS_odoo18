@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_disbursement_schedule_list" model="ir.ui.view">
+        <field name="name">disbursement.schedule.staging.list</field>
+        <field name="model">disbursement.schedule.staging</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="source_reference_number"/>
+                <field name="disbursement_ref_number"/>
+                <field name="disbursement_year"/>
+                <field name="disbursement_amount"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_disbursment_schedule_staging_form" model="ir.ui.view">
+        <field name="name">disbursement.schedule.staging.form</field>
+        <field name="model">disbursement.schedule.staging</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+                
+                    <field name="state"
+                        widget="statusbar"
+                        options="{'clickable': 1}"/>
+
+                </header>
+
+                <sheet>
+                    
+                    <div class="oe_button_box" name="button_box">
+
+                    <button
+                        name="action_view_deposit_notifications"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-money">
+
+                        <field
+                            name="deposit_notification_count"
+                            widget="statinfo"
+                            string="Deposits"/>
+
+                    </button>
+
+                </div>
+
+                    <group>
+
+                        <group>
+                            <field name="disbursement_source" readonly="state not in ['draft', 'error']"/>
+                            <field name="source_reference_number" readonly="state not in ['draft', 'error']"/>
+                            <field name="disbursement_ref_number" readonly="state not in ['draft', 'error']"/>
+                            <field name="disbursement_sequence" readonly="state not in ['draft', 'error']"/>
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="currency_id" invisible="0" readonly="state not in ['draft', 'error']"/>
+                            <field name="disbursement_amount" readonly="state not in ['draft', 'error']"/>
+                            
+                        </group>
+
+                        <group>
+                            <field name="disbursement_year" readonly="state not in ['draft', 'error']"/>
+                            <field name="disbursement_month" readonly="state not in ['draft', 'error']"/>
+                            <field name="disbursement_currency" invisible="1" readonly="state not in ['draft', 'error']"/>
+                            <field name="disbursement_amount_lak" readonly="1"/>
+                            <field name="account_id" readonly="state not in ['draft', 'error']"/>
+                            <field name="exchange_rate" readonly="1"/>
+                        </group>
+
+                    </group>
+
+                    <notebook>
+
+                        <page string="Errors">
+                            <field name="error_message"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+
+            </form>
+
+        </field>
+    </record>
+
+    
+
+     <record id="action_disbursement_schedule_staging" model="ir.actions.act_window">
+        <field name="name">Disbursement Schedules</field>
+        <field name="res_model">disbursement.schedule.staging</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

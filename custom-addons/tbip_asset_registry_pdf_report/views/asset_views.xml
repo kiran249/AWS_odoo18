@@ -1,0 +1,29 @@
+<odoo>
+
+    <record id="view_eh_asset_form_inherit_asset_pdf_report" model="ir.ui.view">
+        <field name="name">asset.asset.form.inherit.asset.pdf.report</field>
+        <field name="model">asset.asset</field>
+        <field name="inherit_id" ref="tbip_account_assets.view_eh_asset_form"/>
+        <field name="arch" type="xml">
+
+           
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="General Content" name="asset_report_content">
+                    <group name="asset_report_template">
+                        <field name="model_name" invisible="1"/>
+                        <field name="pdf_template_id" string="PDF Template"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <field name="asset_report_content"
+                           widget="html"
+                           nolabel="1"
+                           placeholder="Asset report content - type /dy to insert asset fields"
+                           options="{'codeview': true, 'dynamic_placeholder': true, 'disableVideo': true, 'dynamic_placeholder_model_reference_field': 'model_name', 'sanitize': False}"
+                           forcesave="1"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

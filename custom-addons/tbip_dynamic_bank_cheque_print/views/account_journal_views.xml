@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_account_journal_form_cheque_design" model="ir.ui.view">
+        <field name="name">account.journal.form.cheque.design</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Cheque Design" name="cheque_design" invisible="type not in ('bank', 'cash')">
+                    <field name="company_partner_id" invisible="1"/>
+                    <group>
+                        <group string="Chequebooks">
+                            <field name="cheque_bank_account_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Design">
+                            <field name="cheque_design_id" options="{'no_create': True}"/>
+                            <field name="cheque_font_size" invisible="not cheque_design_id"/>
+                            <field name="cheque_words_line1_chars" invisible="not cheque_design_id"/>
+                            <field name="cheque_date_style" invisible="not cheque_design_id"/>
+                            <field name="cheque_date_box_width_px"
+                                   invisible="not cheque_design_id or cheque_date_style == 'text'"/>
+                        </group>
+                    </group>
+
+                    <div invisible="cheque_design_id" class="my-3">
+                        <button name="action_create_cheque_design" type="object"
+                                string="Create Cheque Design" class="btn-primary"/>
+                    </div>
+
+                    <group invisible="not cheque_design_id">
+                        <group string="Cheque Size">
+                            <field name="cheque_width_mm"/>
+                            <field name="cheque_height_mm"/>
+                        </group>
+                        <!-- <group string="Printer Adjustment">
+                            <field name="cheque_print_offset_x_mm"/>
+                            <field name="cheque_print_offset_y_mm"/>
+                        </group> -->
+                    </group>
+                    <group invisible="not cheque_design_id">
+                        <field name="cheque_image" widget="image" string="Cheque Image"/>
+                    </group>
+
+                    <div invisible="not cheque_design_id" class="my-3">
+                        <button name="action_configure_cheque_positions" type="object"
+                                string="Configure Positions (drag &amp; drop)" class="btn-primary me-2"/>
+                        <button name="action_edit_cheque_positions" type="object"
+                                string="Edit Positions (X / Y)" class="btn-secondary"/>
+                    </div>
+
+                    <field name="cheque_attribute_ids" readonly="1" invisible="not cheque_design_id">
+                        <list create="0" delete="0">
+                            <field name="attribute_name"/>
+                            <field name="x1"/>
+                            <field name="x2"/>
+                            <field name="y1"/>
+                            <field name="y2"/>
+                        </list>
+                    </field>
+
+                    <separator string="Live Cheque Preview" invisible="not cheque_design_id"/>
+                    <field name="cheque_report_preview" widget="html" readonly="1" nolabel="1"
+                           invisible="not cheque_design_id"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

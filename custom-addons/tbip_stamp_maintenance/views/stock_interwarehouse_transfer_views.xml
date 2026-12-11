@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_iwt_transfer_form_stamp_fields" model="ir.ui.view">
+        <field name="name">stock.interwarehouse.transfer.form.stamp.fields</field>
+        <field name="model">stock.interwarehouse.transfer</field>
+        <field name="inherit_id" ref="tbip_stock_interwarehouse_transfer.stock_interwarehouse_transfer_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']" position="before">
+                <field name="has_stamp_lines" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_uom_qty']" position="before">
+                <field name="is_stamp_product" column_invisible="1"/>
+                <field name="stamp_location_id" column_invisible="1"/>
+                <field name="source_lot_id"
+                       domain="[('product_id', '=', product_id), ('stamp_status', '=', 'in_stock'), ('current_location_ids', 'child_of', stamp_location_id)]"
+                       optional="hide" options="{'no_create': True}"
+                       column_invisible="not parent.has_stamp_lines"
+                       invisible="not is_stamp_product"/>
+                <!--domain="[('product_id', '=', product_id), ('stamp_status', '=', 'in_stock'), ('current_location_ids', 'in', [stamp_location_id])]"-->
+                <field name="start_serial" column_invisible="not parent.has_stamp_lines" optional="hide" force_save="1" invisible="not is_stamp_product"/>
+                <field name="end_serial" column_invisible="not parent.has_stamp_lines" optional="hide" force_save="1" invisible="not is_stamp_product"/>
+            </xpath>
+            <xpath expr="//button[@name='action_open_lot_details']" position="attributes">
+                <attribute name="invisible">tracking not in ('lot','serial') or is_stamp_product</attribute>
+            </xpath>
+            <field name="product_uom_qty" position="attributes">
+                <attribute name="readonly">tracking in ('lot','serial') and not is_serial_range_tracked</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

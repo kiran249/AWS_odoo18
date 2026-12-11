@@ -1,0 +1,98 @@
+/* ============================================================
+   Flexible Chatter – drag handle styles only, no layout hacks
+   ============================================================ */
+
+/* Ensure chatter has relative positioning for the handle */
+.o-mail-ChatterContainer,
+.o_FormRenderer_chatterContainer {
+    position: relative !important;
+}
+
+/* Drag handle – sits on the LEFT edge of the chatter */
+.o_chatter_resize_handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    cursor: col-resize;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+/* Visual pill indicator */
+.o_chatter_resize_handle::after {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 44px;
+    border-radius: 4px;
+    background: #c0c0c0;
+    opacity: 0.6;
+    transition: opacity 0.2s, height 0.2s, background 0.2s;
+}
+
+.o_chatter_resize_handle:hover::after,
+.o_chatter_resize_handle.o_dragging::after {
+    opacity: 1;
+    height: 72px;
+    background: #714b67;
+}
+
+/* Width tooltip while dragging */
+.o_resize_tooltip {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.o_chatter_resize_handle.o_dragging .o_resize_tooltip {
+    opacity: 1;
+}
+
+/* No text selection while dragging */
+body.o_chatter_resizing,
+body.o_chatter_resizing * {
+    user-select: none !important;
+    cursor: col-resize !important;
+}
+
+/* Collapse button */
+.o_chatter_collapse_btn {
+    position: absolute;
+    left: -11px;
+    top: 20px;
+    width: 22px;
+    height: 22px;
+    background: #714b67;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 201;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.25);
+    padding: 0;
+    line-height: 1;
+    transition: background 0.2s;
+}
+
+.o_chatter_collapse_btn:hover {
+    background: #5a3a53;
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_project_print" model="report.paperformat">
+        <field name="name">Project Print A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">34</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Print menu on the project form. -->
+    <record id="action_report_project_print" model="ir.actions.report">
+        <field name="name">Project</field>
+        <field name="model">project.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_project_pdf_report.report_project_print</field>
+        <field name="report_file">tbip_project_pdf_report.report_project_print</field>
+        <field name="print_report_name">'Project - %s' % ((object.project_code or object.name or '').replace('/', '_'))</field>
+        <field name="binding_model_id" ref="project.model_project_project"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_project_print"/>
+    </record>
+
+    <template id="report_project_print">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="company" t-value="doc.company_id or res_company"/>
+                <div class="header">
+                    <div class="row align-items-center" style="border-bottom: 1px solid #ccc; padding-bottom: 6px;">
+                        <div class="col-5">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                 alt="Logo" style="max-height: 90px; max-width: 300px;"/>
+                        </div>
+                        <div class="col-7 text-end" style="font-size: 13px;">
+                            <div style="font-size: 16px; font-weight: bold;" t-out="company.name"/>
+                            <div t-field="company.partner_id"
+                                 t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'/>
+                        </div>
+                    </div>
+                </div>
+                <div class="article o_report_layout_standard"
+                     t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id">
+                    <!-- Body = the project's Print Layout with its values. -->
+                    <div class="page" style="font-size: 12px;">
+                        <t t-out="doc._get_project_print_html()"/>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div class="text-center" style="border-top: 1px solid #ccc; font-size: 11px;">
+                        Page <span class="page"/> / <span class="topage"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

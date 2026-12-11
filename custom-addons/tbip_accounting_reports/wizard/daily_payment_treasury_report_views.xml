@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_daily_payment_treasury_report_wizard_form"
+            model="ir.ui.view">
+
+        <field name="name">daily.payment.treasury.report.wizard.form</field>
+        <field name="model">daily.payment.treasury.report.wizard</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Daily Report on Payments by Treasury">
+
+                <sheet>
+
+                    <div invisible="state != 'filters'">
+
+                        <group string="Report Filters">
+
+                            <group>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="bill_type"/>
+                                <field name="segment1" required="1"/>
+                                <field name="treasury_type"/>
+                            </group>
+
+                           <group>
+                                <label for="amount_operator" string="Amount"/>
+                                <div class="o_row">
+                                    <field name="amount_operator"
+                                        nolabel="1"
+                                        class="oe_inline"/>
+                                    <field name="amount"
+                                        nolabel="1"
+                                        class="oe_inline"
+                                        placeholder="Enter amount"/>
+                                </div>
+
+                                <field name="treasury_bank_id"/>
+                                <field name="payment_mode"/>
+                                <field name="payment_order_status"/>
+                                <field name="payment_status" string="Bank Payment Status"/>
+                            </group>
+
+                        </group>
+
+                    </div>
+
+                    <div invisible="state != 'preview'"
+                         style="min-height: 650px;">
+
+                        <field name="preview_html"
+                               nolabel="1"
+                               readonly="1"
+                               style="width: 100%; min-height: 650px;"/>
+
+                    </div>
+
+                    <field name="state" invisible="1"/>
+                    <field name="payment_order_line_ids" invisible="1"/>
+
+                </sheet>
+
+                <footer>
+
+                    <button name="action_preview"
+                            string="Preview"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'filters'"/>
+
+                    <button name="action_back"
+                            string="Back"
+                            type="object"
+                            invisible="state != 'preview'"/>
+
+                    <button name="action_print_pdf"
+                            string="Print PDF"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'preview'"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+
+                </footer>
+
+            </form>
+
+        </field>
+
+    </record>
+
+    <record id="action_daily_payment_treasury_report_wizard"
+            model="ir.actions.act_window">
+
+        <field name="name">Daily Report on Payments by Treasury</field>
+        <field name="res_model">daily.payment.treasury.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+
+    </record>
+
+    <menuitem
+        id="menu_daily_payment_treasury_report"
+        name="Daily Report on Payments by Treasury"
+        parent="tbip_payment_processing.menu_tbip_payment_processing_root"
+        action="action_daily_payment_treasury_report_wizard"
+        sequence="30"/>
+
+</odoo>

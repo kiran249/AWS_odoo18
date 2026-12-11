@@ -1,0 +1,33 @@
+/* Scoped styles for the Change Log tab on the Apps form.
+   RST "=====" / "-----" underlines become <h1>/<h2> which the browser
+   renders huge by default. Bring them down to body text size while
+   keeping a bit of weight and spacing so versions stay scannable. */
+
+.o_tbip_changelog h1,
+.o_tbip_changelog h2,
+.o_tbip_changelog h3,
+.o_tbip_changelog h4,
+.o_tbip_changelog h5,
+.o_tbip_changelog h6 {
+    font-size: 1em;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 1em 0 0.25em 0;
+    padding: 0;
+    border: 0;
+}
+
+.o_tbip_changelog h1:first-child,
+.o_tbip_changelog h2:first-child {
+    margin-top: 0;
+}
+
+.o_tbip_changelog p,
+.o_tbip_changelog ol,
+.o_tbip_changelog ul {
+    margin: 0 0 0.5em 0;
+}
+
+.o_tbip_changelog .section {
+    margin-bottom: 0.75em;
+}

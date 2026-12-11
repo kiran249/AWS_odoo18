@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_surrender_form" model="ir.ui.view">
+        <field name="name">budget.surrender.form</field>
+        <field name="model">budget.surrender</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+
+                </header>
+
+                <sheet>
+
+                    <h1>
+                        <field name="name" readonly="1"/>
+                    </h1>
+
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id" required="1"/>
+                        </group>
+                        <group>
+                            <field name="segment1" required="1" options="{'no_create': True,'no_open': True,'no_edit': True}"/>
+                        </group>
+
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Surrender Lines">
+
+                            <button name="action_fetch_budget_lines" string="Fetch" type="object" class="btn-primary" invisible="state != 'draft'"/>
+
+                            <!-- <button name="action_fetch_commitments_planned_procurement" type="object" string="Fetch From Commitment &amp;  Procurements" class="btn-secondary me-2"/> -->
+
+                            <field name="surrender_line_ids">
+
+                                <list editable="bottom">
+
+                                    <field name="sequence" widget="handle"/>
+
+                                    <field name="segment1"/>
+                                    <field name="account_id"/>
+
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="distributed_budget" readonly="1" sum="total"/>
+
+                                    <field name="allocated_budget" readonly="1" sum="total"/>
+
+                                    <field name="budget_balance" readonly="1" sum="total"/>
+
+                                    <field name="outstanding_commitments" readonly="1" sum="total"/>
+
+                                    <field name="planned_procurement" readonly="1" sum="total"/>
+
+                                    <field name="available_for_surrender" readonly="1" sum="total"/>
+
+                                    <field name="proposed_surrender_amount" sum="total"/>
+
+                                    <field name="acceptable_surrender_amount" readonly="1" sum="total"/>
+
+                                    <field name="revised_distributed_budget" readonly="1" sum="total"/>
+
+                                </list>
+
+                            </field>
+
+                        </page>
+
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids" domain="[('res_model', '=', 'budget.surrender'), ('res_id', '=', id)]" context="{
+					           'default_res_model': 'budget.surrender',
+					           'default_res_id': id
+					       }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="validity_days" column_invisible="1"/>
+
+                                    <field name="file_type"/>
+
+                                    <field name="file" widget="binary" filename="file_name"/>
+
+                                    <field name="file_name" column_invisible="1"/>
+
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1" default="'budget.surrender'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_budget_surrender_list" model="ir.ui.view">
+        <field name="name">budget.surrender.list</field>
+        <field name="model">budget.surrender</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="segment1"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_budget_surrender" model="ir.actions.act_window">
+        <field name="name">Budget Surrender</field>
+        <field name="res_model">budget.surrender</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Budget Surrender
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_budget_surrender" name="Surrender Budget" parent="tbip_budget_adjustments.menu_budget_adjustment_root" action="action_budget_surrender" sequence="22"/>
+
+
+</odoo>

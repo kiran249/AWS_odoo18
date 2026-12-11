@@ -1,0 +1,70 @@
+<odoo>
+    <record id="action_report_payment_ageing" model="ir.actions.report">
+        <field name="name">Pending Payments Ageing</field>
+        <field name="model">payment.ageing.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_payment_processing.report_payment_ageing_document</field>
+        <field name="report_file">tbip_payment_processing.report_payment_ageing_document</field>
+    </record>
+
+    <template id="report_payment_ageing_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc._get_report_data()"/>
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <h3 class="text-center">Pending Payments &#8212; Ageing Analysis</h3>
+                        <p class="text-center">As of <span t-out="data['as_of'].strftime('%d-%m-%Y')"/></p>
+
+                        <h5>Summary</h5>
+                        <table class="table table-sm" style="border-collapse:collapse;width:60%;">
+                            <thead><tr style="background:#f0f0f0;">
+                                <th style="border:1px solid #ccc;">Age (days)</th>
+                                <th style="border:1px solid #ccc;" class="text-end">Count</th>
+                                <th style="border:1px solid #ccc;" class="text-end">Amount</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['buckets']" t-as="b">
+                                    <td style="border:1px solid #ccc;" t-out="b"/>
+                                    <td style="border:1px solid #ccc;" class="text-end" t-out="data['summary'][b]['count']"/>
+                                    <td style="border:1px solid #ccc;" class="text-end" t-out="'{:,.2f}'.format(data['summary'][b]['amount'])"/>
+                                </tr>
+                                <tr style="font-weight:bold;background:#f7f7f7;">
+                                    <td style="border:1px solid #ccc;">Total</td>
+                                    <td style="border:1px solid #ccc;" class="text-end" t-out="data['total_count']"/>
+                                    <td style="border:1px solid #ccc;" class="text-end" t-out="'{:,.2f}'.format(data['total_amount'])"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5 class="mt-3">Details (oldest first)</h5>
+                        <table class="table table-sm" style="border-collapse:collapse;width:100%;">
+                            <thead><tr style="background:#f0f0f0;">
+                                <th style="border:1px solid #ccc;">Voucher</th>
+                                <th style="border:1px solid #ccc;">Bill No</th>
+                                <th style="border:1px solid #ccc;">Payee</th>
+                                <th style="border:1px solid #ccc;">Bill Date</th>
+                                <th style="border:1px solid #ccc;" class="text-end">Amount</th>
+                                <th style="border:1px solid #ccc;" class="text-end">Age</th>
+                                <th style="border:1px solid #ccc;">Bucket</th>
+                                <th style="border:1px solid #ccc;">Bank Payment Status</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['rows']" t-as="r">
+                                    <td style="border:1px solid #ccc;" t-out="r['voucher']"/>
+                                    <td style="border:1px solid #ccc;" t-out="r['bill_no']"/>
+                                    <td style="border:1px solid #ccc;" t-out="r['payee']"/>
+                                    <td style="border:1px solid #ccc;" t-out="r['bill_date'].strftime('%d-%m-%Y') if r['bill_date'] else ''"/>
+                                    <td style="border:1px solid #ccc;" class="text-end" t-out="'{:,.2f}'.format(r['amount'])"/>
+                                    <td style="border:1px solid #ccc;" class="text-end" t-out="r['age']"/>
+                                    <td style="border:1px solid #ccc;" t-out="r['bucket']"/>
+                                    <td style="border:1px solid #ccc;" t-out="r['status']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

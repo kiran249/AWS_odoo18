@@ -1,0 +1,36 @@
+<odoo>
+<record id="action_procurement_settings" model="ir.actions.act_window">
+    <field name="name">Settings</field>
+    <field name="res_model">res.config.settings</field>
+    <field name="view_mode">form</field>
+    <field name="target">inline</field>
+    <field name="context">{'module': 'tbip_ifmis_procurement'}</field>
+</record>
+
+<record id="res_config_settings_view_form_procurement_inherit"
+        model="ir.ui.view">
+    <field name="name">res.config.settings.procurement.inherit</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+    <field name="arch" type="xml">
+        <xpath expr="//form" position="inside">
+            <app string="Procurement"
+                 name="tbip_procurement_settings"
+                logo="/tbip_ifmis_procurement/static/description/icon.png">
+                <block title="Procurement Plan">
+                    <setting id="restrict_duplicate_organization_setting"
+                             string="Restrict Duplicate Organization"
+                             help="Prevent multiple Procurement Plans from using the same Organization.">
+                        <field name="restrict_duplicate_organization"/>
+                    </setting>
+                    <setting id="allow_current_year_planning_setting"
+                             string="Allow Current-Year Planning Calendar"
+                             help="Planning Calendar dates may fall inside the fiscal year being planned (up to its end date), so a plan can be prepared for the current year.">
+                        <field name="allow_current_year_planning"/>
+                    </setting>
+                </block>
+            </app>
+        </xpath>
+    </field>
+</record>
+</odoo>

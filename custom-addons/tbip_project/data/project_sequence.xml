@@ -1,0 +1,18 @@
+<odoo>
+    <data noupdate="0">
+        <record id="seq_scm_project_request" model="ir.sequence">
+            <field name="name">Project Request</field>
+            <field name="code">project.request</field>
+            <field name="prefix">RE/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_scm_project_ref" model="ir.sequence">
+            <field name="name">Project ID</field>
+            <field name="code">project.ref</field>
+            <field name="prefix">PRJ/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

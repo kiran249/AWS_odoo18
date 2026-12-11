@@ -1,0 +1,52 @@
+<odoo>
+    <!-- Pay on a Debit Note: warn, ask a justification and confirm, so it is
+         not paid by mistake instead of being recovered from the next bill. -->
+    <record id="view_account_payment_register_form_debit_note" model="ir.ui.view">
+        <field name="name">account.payment.register.form.debit.note</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//div[@role='alert'])[1]" position="before">
+                <field name="is_payment_reversal" invisible="1"/>
+                <div role="alert" class="alert alert-warning" invisible="not is_payment_reversal">
+                    <strong>Debit Note payment.</strong> Use this only if the vendor has already paid
+                    the amount back. Otherwise, it will be deducted from the vendor's next payment.
+                </div>
+            </xpath>
+             <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="readonly">is_payment_reversal</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment_method_line_id']" position="attributes">
+                <attribute name="readonly">is_payment_reversal</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment_difference_handling']" position="attributes">
+                <attribute name="readonly">is_payment_reversal</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='communication']" position="attributes">
+                <attribute name="readonly">is_payment_reversal</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='amount']" position="after">
+                <field name="debit_note_max_amount" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='communication']" position="after">
+                <field name="debit_note_justification"
+                       invisible="not is_payment_reversal"
+                       required="is_payment_reversal"
+                       placeholder="e.g. Vendor paid back the amount on [date], reference [no.]"/>
+            </xpath>
+            <xpath expr="//footer/button[@name='action_create_payments'][2]" position="attributes">
+                <attribute name="invisible">total_payments_amount != 1 or is_payment_reversal</attribute>
+            </xpath>
+            <xpath expr="//footer/button[@name='action_create_payments'][2]" position="after">
+                <button string="Create Debit Payment" name="action_create_payments" type="object"
+                        class="oe_highlight" data-hotkey="q"
+                        invisible="not is_payment_reversal"
+                        confirm="Has the vendor already settled this Debit Note? If you continue, the amount cannot be recovered from the vendor's next payment."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

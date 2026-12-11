@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default master template for the Outstanding Approvals Ageing PDF.
+         Editable in ImpactPRO Configuration > PDF Templates. -->
+    <record id="pdf_template_project_approval_ageing" model="pdf.template">
+        <field name="name">Outstanding Approvals Ageing</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="tbip_project_report.model_project_approval_ageing_report_wizard"/>
+        <field name="body_html" type="html">
+            <div>
+                <div style="text-align: center;">
+                    <img src="/tbip_project_report/static/img/ifmis_laos_logo.png" alt="Logo" style="width: 100px;"/>
+                </div>
+                <h3 style="text-align: center; font-weight: bold;">Outstanding Approvals Ageing</h3>
+                <p style="font-size: 13px;"><i>{{object.filter_label}}</i></p>
+                <div>{{object.approval_ageing_content}}</div>
+                <p style="font-size: 11px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.printed_by}}</b> on <b>{{object.printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

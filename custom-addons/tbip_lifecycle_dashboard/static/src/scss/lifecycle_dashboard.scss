@@ -1,0 +1,1494 @@
+// Commitment & Obligation Dashboard
+//
+// One hue per half of the cycle, held consistently across the rail, the
+// summary donuts, the legend and the movement column, so a colour always
+// means the same thing wherever it appears:
+//
+//   commitment raised   green    something put onto the position
+//   commitment settled  amber    that commitment handed on to an obligation
+//   obligation raised   blue     the obligation standing in its place
+//   obligation settled  orange   the obligation paid off
+
+$o-lc-commitment: #1f9254;
+$o-lc-release: #d99a1e;
+$o-lc-obligation: #2f6fd0;
+$o-lc-settle: #e0722a;
+$o-lc-position: #7b5bd6;
+
+.o_lifecycle_dashboard {
+    background-color: $o-gray-100;
+
+    // ── Control bar ────────────────────────────────────────────────
+    .o_lifecycle_topbar {
+        background-color: $o-white;
+        border-bottom: 1px solid $o-gray-300;
+    }
+
+    .o_lifecycle_title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: $o-gray-900;
+    }
+
+    .o_lifecycle_search {
+        width: 22rem;
+        max-width: 50vw;
+    }
+
+    // ── Snapshot comparison ────────────────────────────────────────
+    .o_lifecycle_comparebar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .25rem;
+        padding: .55rem 1rem;
+        font-size: .85rem;
+        color: $o-gray-800;
+        background-color: $o-white;
+        border: 1px solid $o-gray-300;
+        border-left: 4px solid $o-lc-position;
+        border-radius: .45rem;
+    }
+
+    .o_lifecycle_comparenote {
+        color: $o-gray-600;
+    }
+
+    // Change of a figure since the snapshot.
+    .o_lifecycle_delta {
+        display: inline-block;
+        margin-top: .15rem;
+        padding: .05rem .45rem;
+        font-size: .7rem;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+        border-radius: 1rem;
+
+        &.o_up {
+            color: darken($o-success, 8%);
+            background-color: rgba($o-success, .12);
+        }
+
+        &.o_down {
+            color: darken($o-danger, 5%);
+            background-color: rgba($o-danger, .1);
+        }
+    }
+
+    // ── Favourites ─────────────────────────────────────────────────
+    .o_lifecycle_favpicker {
+        position: relative;
+    }
+
+    .o_lifecycle_star {
+        color: $o-lc-obligation;
+    }
+
+    .o_lifecycle_favmenu {
+        position: absolute;
+        top: calc(100% + .3rem);
+        right: 0;
+        z-index: 30;
+        width: 19rem;
+        padding: .5rem 0;
+        background-color: $o-white;
+        border: 1px solid $o-gray-300;
+        border-radius: .45rem;
+        box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .14);
+    }
+
+    .o_lifecycle_favhead {
+        padding: .1rem .9rem .35rem;
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_favempty {
+        padding: .2rem .9rem .5rem;
+        font-size: .78rem;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_favitem {
+        display: flex;
+        align-items: center;
+
+        &:hover {
+            background-color: $o-gray-100;
+        }
+    }
+
+    .o_lifecycle_favapply {
+        appearance: none;
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: .35rem .9rem;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: .8rem;
+        color: $o-gray-900;
+        background: none;
+        border: 0;
+
+        .fa {
+            color: $o-lc-obligation;
+        }
+    }
+
+    .o_lifecycle_favdelete {
+        appearance: none;
+        padding: .2rem .7rem;
+        color: $o-gray-600;
+        background: none;
+        border: 0;
+
+        &:hover {
+            color: $o-danger;
+        }
+    }
+
+    .o_lifecycle_favsave {
+        margin-top: .4rem;
+        padding: .5rem .9rem 0;
+        border-top: 1px solid $o-gray-200;
+        font-size: .8rem;
+
+        .o_lifecycle_favhead {
+            padding: 0 0 .35rem;
+        }
+    }
+
+    .o_lifecycle_fyselect {
+        width: auto;
+        min-width: 8rem;
+    }
+
+    // ── Scope fold ─────────────────────────────────────────────────
+    .o_lifecycle_scopehead {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .4rem 1.15rem;
+        background-color: $o-white;
+        border-bottom: 1px solid $o-gray-300;
+    }
+
+    .o_lifecycle_scopetoggle {
+        appearance: none;
+        background: none;
+        border: 0;
+        padding: .2rem 0;
+        display: inline-flex;
+        align-items: center;
+        color: $o-lc-obligation;
+
+        &:focus-visible {
+            outline: 2px solid $o-lc-obligation;
+            outline-offset: 2px;
+        }
+    }
+
+    .o_lifecycle_scopetoggletext {
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .o_lifecycle_scopeline {
+        font-size: .8rem;
+        color: $o-gray-700;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // ── Scope bar ──────────────────────────────────────────────────
+    .o_lifecycle_scopebar {
+        display: grid;
+        grid-template-columns: minmax(18rem, 1fr) minmax(24rem, 2fr) minmax(14rem, .9fr);
+        gap: 0;
+        background-color: $o-white;
+        border-bottom: 1px solid $o-gray-300;
+    }
+
+    .o_lifecycle_scopepanel {
+        padding: .9rem 1.15rem;
+        border-right: 1px solid $o-gray-300;
+        min-width: 0;
+
+        &:last-child {
+            border-right: 0;
+        }
+    }
+
+    .o_lifecycle_scopetitle {
+        font-size: .74rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        margin: 0 0 .7rem;
+
+        &.o_org {
+            color: $o-lc-commitment;
+        }
+
+        &.o_combo {
+            color: $o-lc-obligation;
+        }
+
+        &.o_summary {
+            color: $o-lc-obligation;
+        }
+    }
+
+    // Organization Scope: Tier 1 and Organization one per row, full width.
+    // Accounting Combination: even columns, Account on a wide slot.
+    .o_lifecycle_scopegrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: .55rem .8rem;
+
+        &.o_three {
+            grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+        }
+    }
+
+    .o_lifecycle_scopefield_wide {
+        grid-column: span 2;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_lifecycle_scopegrid.o_three {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .o_lifecycle_scopefield_wide {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .o_lifecycle_scopefield {
+        display: flex;
+        flex-direction: column;
+        gap: .15rem;
+        margin: 0;
+        min-width: 0;
+    }
+
+    .o_lifecycle_scopelabel {
+        font-size: .72rem;
+        color: $o-gray-700;
+    }
+
+    // Equal-height fields: the selected value wraps at word boundaries and
+    // shows at most two lines ("..." beyond); the full value is the label's
+    // tooltip.
+    .o_lifecycle_scopefield .o_select_menu_toggler {
+        grid-template-columns: minmax(0, 1fr) 25px;
+        align-items: center;
+        height: 2.75rem;
+        min-height: 2.75rem;
+
+        &.o_can_deselect {
+            grid-template-columns: minmax(0, 1fr) 25px 25px;
+        }
+    }
+
+    .o_lifecycle_scopefield .o_select_menu_toggler_slot {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: normal;
+        text-overflow: ellipsis;
+        overflow-wrap: normal;
+        word-break: normal;
+        line-height: 1.25;
+    }
+
+    .o_lifecycle_includes {
+        margin: .7rem 0 0;
+        font-size: .76rem;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_scopesummary {
+        position: relative;
+    }
+
+    .o_lifecycle_scopefacts {
+        margin: 0;
+
+        >div {
+            padding: .1rem 0;
+        }
+
+        dt {
+            font-size: .7rem;
+            color: $o-gray-600;
+            font-weight: 400;
+        }
+
+        dd {
+            margin: 0 0 .25rem;
+            font-size: .82rem;
+            font-weight: 700;
+            color: $o-gray-900;
+        }
+    }
+
+    .o_lifecycle_scopeicon {
+        position: absolute;
+        right: 1.15rem;
+        bottom: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        color: $o-lc-obligation;
+        background-color: rgba($o-lc-obligation, .10);
+    }
+
+    // ── Position rail nodes ────────────────────────────────────────
+    // A card figure opens the movements behind it on click.
+    .o_lifecycle_figures > .o_lifecycle_figurelive {
+        cursor: pointer;
+        margin: 0 -.4rem;
+        padding-left: .4rem;
+        padding-right: .4rem;
+        border-radius: .3rem;
+        transition: background-color .15s;
+
+        &:hover,
+        &:focus-visible {
+            background-color: $o-gray-100;
+            outline: none;
+
+            dt {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    // A Source of Fund row opens its movements.
+    .o_lifecycle_fundrow {
+        cursor: pointer;
+
+        &:hover {
+            background-color: rgba($o-lc-position, .05);
+        }
+    }
+
+    // Group header rows of the movement pop-ups.
+    .o_lifecycle_grouprow td {
+        background-color: $o-gray-100;
+        font-weight: 700;
+        border-top: 1px solid $o-gray-300;
+    }
+
+    .o_lifecycle_groupcount {
+        margin-left: .35rem;
+        font-weight: 400;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_groupby .form-select {
+        width: auto;
+        min-width: 10rem;
+    }
+
+    // A step with movements opens them on click.
+    .o_lifecycle_nodelive {
+        cursor: pointer;
+        border-radius: .5rem;
+        transition: background-color .15s;
+
+        &:hover,
+        &:focus-visible {
+            background-color: $o-gray-100;
+            outline: none;
+        }
+
+        &:hover .o_lifecycle_nodetitle {
+            text-decoration: underline;
+        }
+    }
+
+    .o_lifecycle_nodeamount {
+        font-weight: 700;
+        font-size: .95rem;
+    }
+
+    .o_lifecycle_icon_commitment_release {
+        color: $o-lc-release;
+        background-color: rgba($o-lc-release, .12);
+    }
+
+    .o_lifecycle_icon_obligation_settle {
+        color: $o-lc-settle;
+        background-color: rgba($o-lc-settle, .10);
+    }
+
+    .o_lifecycle_tone_commitment_release {
+        color: darken($o-lc-release, 8%);
+    }
+
+    .o_lifecycle_tone_obligation_settle {
+        color: $o-lc-settle;
+    }
+
+    // ── Organisation summary ───────────────────────────────────────
+    // Card header: icon, title with a note, action on the right.
+    .o_lifecycle_cardhead {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin-bottom: .8rem;
+    }
+
+    .o_lifecycle_cardicon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 2rem;
+        height: 2rem;
+        border-radius: .45rem;
+        color: $o-lc-position;
+        background-color: rgba($o-lc-position, .10);
+    }
+
+    .o_lifecycle_cardtitle {
+        margin: 0;
+        font-size: .95rem;
+        font-weight: 700;
+        color: darken($o-lc-position, 18%);
+    }
+
+    .o_lifecycle_cardnote {
+        margin-left: .3rem;
+        font-size: .78rem;
+        font-weight: 400;
+        color: $o-gray-600;
+    }
+
+    // Organisation tree: a row per organisation under the scope, opened to
+    // the organisations below it.
+    .o_lifecycle_orgtable {
+        font-size: .8rem;
+
+        th,
+        td {
+            padding: .45rem .5rem;
+        }
+
+        .o_lifecycle_orgtoggle {
+            width: 1.6rem;
+            padding-left: .6rem;
+            padding-right: 0;
+
+            .btn {
+                color: $o-gray-700;
+                line-height: 1;
+            }
+        }
+    }
+
+    .o_lifecycle_orgname {
+        min-width: 10rem;
+        line-height: 1.25;
+    }
+
+    .o_lifecycle_orgcode {
+        display: block;
+        font-size: .72rem;
+        font-weight: 600;
+        color: $o-gray-700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_lifecycle_orgrow.o_expanded {
+        background-color: rgba($o-lc-position, .07);
+    }
+
+    .o_lifecycle_orgchild {
+        background-color: rgba($o-lc-position, .025);
+
+        .o_lifecycle_orgname {
+            padding-left: 1.1rem;
+            color: $o-gray-800;
+        }
+    }
+
+    // Movement type as a tinted pill, dot first.
+    .o_lifecycle_movepill {
+        display: inline-flex;
+        align-items: center;
+        padding: .12rem .55rem;
+        border-radius: 1rem;
+        font-size: .74rem;
+        font-weight: 600;
+        white-space: nowrap;
+
+        .o_lifecycle_dot {
+            margin-right: .3rem;
+        }
+    }
+
+    .o_lifecycle_movepill_commitment {
+        color: darken($o-lc-commitment, 4%);
+        background-color: rgba($o-lc-commitment, .12);
+    }
+
+    .o_lifecycle_movepill_commitment_release {
+        color: darken($o-lc-release, 14%);
+        background-color: rgba($o-lc-release, .15);
+    }
+
+    .o_lifecycle_movepill_obligation {
+        color: darken($o-lc-obligation, 6%);
+        background-color: rgba($o-lc-obligation, .12);
+    }
+
+    .o_lifecycle_movepill_obligation_settle {
+        color: darken($o-lc-settle, 10%);
+        background-color: rgba($o-lc-settle, .13);
+    }
+
+    .o_lifecycle_movepill_practical,
+    .o_lifecycle_movepill_carry_forward {
+        color: $o-gray-700;
+        background-color: $o-gray-200;
+    }
+
+    .o_lifecycle_orgrow {
+        cursor: pointer;
+
+        &:hover {
+            background-color: rgba($o-lc-obligation, .06);
+        }
+    }
+
+    .o_lifecycle_orgfoot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        margin: 0 -1.15rem -1rem;
+        padding: .7rem 1.15rem;
+        border-top: 1px solid $o-gray-300;
+        background-color: $o-gray-100;
+        border-radius: 0 0 .5rem .5rem;
+    }
+
+    .o_lifecycle_pager {
+        display: flex;
+        align-items: center;
+        gap: .2rem;
+    }
+
+    // ── Scope totals bar ───────────────────────────────────────────
+    .o_lifecycle_totalsbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 1.5rem;
+    }
+
+    .o_lifecycle_totalitem {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        flex: 1 1 12rem;
+        min-width: 0;
+    }
+
+    .o_lifecycle_totalicon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: 50%;
+        font-size: 1rem;
+        flex: 0 0 auto;
+
+        &.o_commitment {
+            color: $o-lc-commitment;
+            background-color: rgba($o-lc-commitment, .12);
+        }
+
+        &.o_obligation {
+            color: $o-lc-obligation;
+            background-color: rgba($o-lc-obligation, .12);
+        }
+
+        &.o_settle {
+            color: $o-lc-settle;
+            background-color: rgba($o-lc-settle, .12);
+        }
+
+        &.o_position {
+            color: $o-lc-position;
+            background-color: rgba($o-lc-position, .12);
+        }
+    }
+
+    .o_lifecycle_totalfig {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // The expanded table sits above the backdrop Bootstrap paints for it.
+    .o_lifecycle_modal {
+        z-index: 1055;
+    }
+
+    .o_lifecycle_modal .modal-body .table-responsive {
+        max-height: none;
+    }
+
+    // ── Two-column row ─────────────────────────────────────────────
+    // Both sides run long, so each is given its own height and scrolls inside
+    // it. Stacking them would put the movements a screen and a half down.
+    .o_lifecycle_twocol {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 1rem;
+        /* Removed align-items: start to allow both columns to stretch equally */
+    }
+
+    .o_lifecycle_col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        height: 32rem;
+    }
+
+    .o_lifecycle_scrollbox {
+        flex: 1 1 auto;
+        overflow-y: auto;
+    }
+
+    .o_lifecycle_sectionhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.9rem;
+    }
+
+    .o_lifecycle_compact {
+        font-size: .78rem;
+
+        th,
+        td {
+            padding: .4rem .55rem;
+        }
+
+        .o_lifecycle_desc {
+            max-width: 11rem;
+        }
+    }
+
+    @media (max-width: 78rem) {
+        .o_lifecycle_twocol {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    // ── Shared shell ───────────────────────────────────────────────
+    .o_lifecycle_card {
+        background-color: $o-white;
+        border: 1px solid $o-gray-300;
+        border-radius: .5rem;
+        padding: 1rem 1.15rem;
+    }
+
+    .o_lifecycle_sectiontitle {
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $o-lc-position;
+        margin-bottom: .9rem;
+    }
+
+    .o_lifecycle_sectionnote {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_fact_label {
+        display: block;
+        font-size: .68rem;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: $o-gray-600;
+        margin-bottom: .2rem;
+    }
+
+    .o_lifecycle_fact_value {
+        font-weight: 600;
+        color: $o-gray-900;
+    }
+
+    .o_lifecycle_strong {
+        font-weight: 700;
+        color: $o-lc-obligation;
+    }
+
+    // ── Bill strip ─────────────────────────────────────────────────
+    .o_lifecycle_billstrip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .o_lifecycle_facts {
+        display: flex;
+        flex-wrap: wrap;
+        flex: 1 1 auto;
+        gap: 1rem 2.25rem;
+    }
+
+    .o_lifecycle_fact {
+        min-width: 0;
+    }
+
+    .o_lifecycle_fact_link {
+        font-weight: 700;
+        color: $o-lc-obligation;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .o_lifecycle_billactions {
+        display: flex;
+        gap: .5rem;
+    }
+
+    .o_lifecycle_pill {
+        display: inline-block;
+        padding: .1rem .55rem;
+        border-radius: 10rem;
+        font-size: .74rem;
+        font-weight: 600;
+        white-space: nowrap;
+        background-color: $o-gray-200;
+        color: $o-gray-700;
+    }
+
+    .o_lifecycle_pill_amber {
+        background-color: rgba($o-lc-release, .16);
+        color: darken($o-lc-release, 12%);
+    }
+
+    .o_lifecycle_pill_open {
+        background-color: rgba($o-lc-obligation, .14);
+        color: darken($o-lc-obligation, 8%);
+    }
+
+    .o_lifecycle_pill_partial {
+        background-color: rgba($o-lc-release, .16);
+        color: darken($o-lc-release, 12%);
+    }
+
+    .o_lifecycle_pill_settled {
+        background-color: rgba($o-lc-commitment, .14);
+        color: darken($o-lc-commitment, 6%);
+    }
+
+    .o_lifecycle_pill_match {
+        background-color: rgba($o-lc-commitment, .12);
+        color: darken($o-lc-commitment, 6%);
+    }
+
+    // ── Lifecycle rail ─────────────────────────────────────────────
+    .o_lifecycle_railwrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        align-items: stretch;
+    }
+
+    .o_lifecycle_railmain {
+        flex: 1 1 34rem;
+        min-width: 0;
+    }
+
+    .o_lifecycle_rail {
+        display: flex;
+        align-items: stretch;
+        gap: .35rem;
+        overflow-x: auto;
+        padding-bottom: .25rem;
+    }
+
+    .o_lifecycle_node {
+        flex: 1 1 0;
+        min-width: 8.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: .2rem;
+        padding: .35rem .25rem;
+
+        &.o_pending {
+            opacity: .45;
+        }
+    }
+
+    .o_lifecycle_node_source {
+        border-right: 1px dashed $o-gray-300;
+        padding-right: .9rem;
+    }
+
+    .o_lifecycle_nodelabel {
+        font-size: .64rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: $o-lc-position;
+    }
+
+    .o_lifecycle_nodetitle {
+        font-weight: 700;
+        font-size: .85rem;
+        color: $o-gray-900;
+    }
+
+    .o_lifecycle_nodecaption {
+        font-size: .72rem;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_nodecount {
+        font-size: .72rem;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        font-size: 1rem;
+        margin: .15rem 0 .1rem;
+    }
+
+    .o_lifecycle_icon_source {
+        color: $o-lc-position;
+        background-color: rgba($o-lc-position, .10);
+    }
+
+    .o_lifecycle_icon_commitment {
+        color: $o-lc-commitment;
+        background-color: rgba($o-lc-commitment, .10);
+    }
+
+    .o_lifecycle_icon_release {
+        color: $o-lc-release;
+        background-color: rgba($o-lc-release, .12);
+    }
+
+    .o_lifecycle_icon_obligation {
+        color: $o-lc-obligation;
+        background-color: rgba($o-lc-obligation, .10);
+    }
+
+    .o_lifecycle_icon_settle {
+        color: $o-lc-settle;
+        background-color: rgba($o-lc-settle, .10);
+    }
+
+    .o_lifecycle_arrow {
+        align-self: center;
+        color: $o-gray-400;
+        flex: 0 0 auto;
+    }
+
+    // ── Accounting combination ─────────────────────────────────────
+    .o_lifecycle_combo {
+        flex: 0 1 17rem;
+        border-left: 1px solid $o-gray-300;
+        padding-left: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .55rem;
+    }
+
+    .o_lifecycle_combotitle {
+        color: $o-lc-obligation;
+        margin-bottom: 0;
+    }
+
+    .o_lifecycle_comboline {
+        font-size: .8rem;
+        color: $o-gray-700;
+        margin: 0;
+    }
+
+    .o_lifecycle_combometa {
+        font-size: .78rem;
+        color: $o-gray-700;
+    }
+
+    .o_lifecycle_switch {
+        .form-check-label {
+            font-size: .78rem;
+            color: $o-lc-obligation;
+            font-weight: 600;
+        }
+    }
+
+    .o_lifecycle_combodetail {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid $o-gray-300;
+    }
+
+    .o_lifecycle_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .3rem;
+    }
+
+    .o_lifecycle_chip {
+        display: inline-block;
+        padding: .1rem .5rem;
+        border: 1px solid $o-gray-300;
+        border-radius: .25rem;
+        font-size: .74rem;
+        background-color: $o-gray-100;
+
+        &.o_muted {
+            color: $o-gray-600;
+        }
+    }
+
+    .o_lifecycle_chiplabel {
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_matchnote {
+        font-size: .74rem;
+        color: $o-gray-600;
+        align-self: flex-end;
+    }
+
+    // ── Summary cards ──────────────────────────────────────────────
+    .o_lifecycle_summaries {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+        gap: 1rem;
+    }
+
+    .o_lifecycle_summarytitle {
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        margin: 0 0 .9rem;
+    }
+
+    .o_lifecycle_tone_commitment {
+        color: $o-lc-commitment;
+    }
+
+    .o_lifecycle_tone_obligation {
+        color: $o-lc-obligation;
+    }
+
+    .o_lifecycle_tone_settle {
+        color: $o-lc-settle;
+    }
+
+    .o_lifecycle_tone_position {
+        color: $o-lc-position;
+    }
+
+    .o_lifecycle_summarybody {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .o_lifecycle_figures {
+        margin: 0;
+        flex: 1 1 auto;
+        min-width: 0;
+
+        >div {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .18rem 0;
+        }
+
+        dt {
+            font-weight: 400;
+            font-size: .84rem;
+            color: $o-gray-700;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: 600;
+            font-size: .88rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+
+    .o_lifecycle_figure_key {
+        border-top: 1px solid $o-gray-300;
+        margin-top: .35rem;
+        padding-top: .45rem !important;
+
+        dt {
+            font-weight: 700;
+            color: $o-gray-900;
+        }
+
+        dd {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+    }
+
+    .o_lifecycle_balance dd {
+        color: $o-lc-position;
+        font-size: 1.1rem;
+    }
+
+    .o_lifecycle_bag {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.4rem;
+        height: 3.4rem;
+        border-radius: 50%;
+        font-size: 1.4rem;
+        color: $o-lc-position;
+        background-color: rgba($o-lc-position, .10);
+    }
+
+    // ── Donuts ─────────────────────────────────────────────────────
+    .o_lifecycle_donutwrap {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .4rem;
+    }
+
+    // r = 15.915 makes the circumference exactly 100, so stroke-dasharray is a
+    // plain percentage and stroke-dashoffset: 25 starts the arc at twelve
+    // o'clock. No rotation needed, which keeps the centre label upright.
+    .o_lifecycle_donut {
+        width: 5.4rem;
+        height: 5.4rem;
+    }
+
+    .o_lifecycle_donut_track {
+        fill: none;
+        stroke: $o-gray-200;
+        stroke-width: 4.5;
+    }
+
+    .o_lifecycle_donut_value {
+        fill: none;
+        stroke-width: 4.5;
+        stroke-linecap: butt;
+    }
+
+    .o_lifecycle_donut_commitment {
+        stroke: $o-lc-commitment;
+    }
+
+    .o_lifecycle_donut_obligation {
+        stroke: $o-lc-obligation;
+    }
+
+    .o_lifecycle_donut_text {
+        // Sized in viewBox units, not rem, so it scales with the circle.
+        fill: $o-gray-900;
+        font-size: 7px;
+        font-weight: 700;
+        text-anchor: middle;
+        dominant-baseline: middle;
+    }
+
+    .o_lifecycle_donut.o_empty .o_lifecycle_donut_text {
+        fill: $o-gray-500;
+    }
+
+    .o_lifecycle_donutkey.o_empty {
+        color: $o-gray-500;
+        font-style: italic;
+    }
+
+    .o_lifecycle_donutkey {
+        display: flex;
+        flex-direction: column;
+        gap: .1rem;
+        font-size: .68rem;
+        color: $o-gray-700;
+        white-space: nowrap;
+    }
+
+    // ── Legend dots, reused in the table ───────────────────────────
+    .o_lifecycle_dot {
+        display: inline-block;
+        width: .5rem;
+        height: .5rem;
+        border-radius: 50%;
+        margin-right: .35rem;
+        vertical-align: baseline;
+    }
+
+    .o_lifecycle_dot_commitment {
+        background-color: $o-lc-commitment;
+    }
+
+    .o_lifecycle_dot_commitment_release {
+        background-color: $o-lc-release;
+    }
+
+    .o_lifecycle_dot_obligation {
+        background-color: $o-lc-obligation;
+    }
+
+    .o_lifecycle_dot_obligation_settle {
+        background-color: $o-lc-settle;
+    }
+
+    .o_lifecycle_dot_practical {
+        background-color: $o-gray-500;
+    }
+
+    .o_lifecycle_dot_rest {
+        background-color: $o-gray-300;
+    }
+
+    // ── Tabs ───────────────────────────────────────────────────────
+    .o_lifecycle_tabsbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        border-bottom: 1px solid $o-gray-300;
+        margin: -1rem -1.15rem 0;
+        padding: .35rem 1.15rem 0;
+    }
+
+    .o_lifecycle_tabs {
+        display: flex;
+        gap: .25rem;
+    }
+
+    .o_lifecycle_tab {
+        appearance: none;
+        background: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        padding: .6rem .75rem;
+        font-size: .84rem;
+        font-weight: 600;
+        color: $o-gray-700;
+
+        &:hover {
+            color: $o-gray-900;
+        }
+
+        &.o_active {
+            color: $o-lc-obligation;
+            border-bottom-color: $o-lc-obligation;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $o-lc-obligation;
+            outline-offset: -2px;
+        }
+    }
+
+    .o_lifecycle_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .25rem 1rem;
+        font-size: .72rem;
+        color: $o-gray-700;
+        padding-bottom: .5rem;
+    }
+
+    .o_lifecycle_legenditem {
+        white-space: nowrap;
+    }
+
+    // ── Movements table ────────────────────────────────────────────
+    .o_lifecycle_table {
+        font-size: .84rem;
+
+        thead th {
+            font-size: .68rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $o-gray-600;
+            background-color: $o-gray-100;
+            border-bottom: 1px solid $o-gray-300;
+            white-space: nowrap;
+        }
+
+        td {
+            border-color: $o-gray-200;
+        }
+
+        tbody tr:hover {
+            background-color: rgba($o-lc-obligation, .04);
+        }
+    }
+
+    .o_lifecycle_movement {
+        font-weight: 600;
+    }
+
+    .o_lifecycle_movement_commitment {
+        color: $o-lc-commitment;
+    }
+
+    .o_lifecycle_movement_commitment_release {
+        color: darken($o-lc-release, 8%);
+    }
+
+    .o_lifecycle_movement_obligation {
+        color: $o-lc-obligation;
+    }
+
+    .o_lifecycle_movement_obligation_settle {
+        color: $o-lc-settle;
+    }
+
+    .o_lifecycle_movement_practical {
+        color: $o-gray-700;
+    }
+
+    .o_lifecycle_desc {
+        display: inline-block;
+        max-width: 18rem;
+        vertical-align: bottom;
+        color: $o-gray-700;
+    }
+
+    .o_lifecycle_running {
+        font-variant-numeric: tabular-nums;
+        color: $o-gray-800;
+    }
+
+    // Trailing column: open the analytic item behind the row. Always visible —
+    // a hover-reveal would be invisible on touch and undiscoverable besides —
+    // but held at low emphasis so it does not compete with the figures.
+    .o_lifecycle_actions {
+        width: 2.75rem;
+    }
+
+    .o_lifecycle_openitem {
+        color: $o-gray-500;
+
+        &:hover {
+            color: $o-lc-obligation;
+        }
+
+        &:focus-visible {
+            color: $o-lc-obligation;
+            outline: 2px solid $o-lc-obligation;
+            outline-offset: 1px;
+        }
+    }
+
+    // ── Totals ─────────────────────────────────────────────────────
+    .o_lifecycle_totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2.5rem;
+        border-top: 1px solid $o-gray-300;
+        margin: 0 -1.15rem -1rem;
+        padding: .85rem 1.15rem;
+        background-color: $o-gray-100;
+        border-radius: 0 0 .5rem .5rem;
+    }
+
+    .o_lifecycle_total_value {
+        font-weight: 700;
+        font-size: .92rem;
+        font-variant-numeric: tabular-nums;
+        color: $o-gray-900;
+    }
+
+    .o_lifecycle_total_balance .o_lifecycle_total_value {
+        color: $o-lc-position;
+    }
+
+    // ── Signed amounts ─────────────────────────────────────────────
+    .o_lifecycle_out {
+        color: darken($o-danger, 5%);
+    }
+
+    .o_lifecycle_in {
+        color: darken($o-success, 8%);
+    }
+
+    // ── Dialog search ──────────────────────────────────────────────
+    .o_lifecycle_dialogsearch {
+        max-width: 22rem;
+    }
+
+    // ── Budget balance (old card style) ────────────────────────────
+    .o_lifecycle_budgetnote {
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_budgetwarn {
+        font-size: .78rem;
+        color: $o-gray-700;
+        margin-bottom: .5rem;
+    }
+
+    // ── Outstanding in future fiscal years ─────────────────────────
+    .o_lifecycle_future {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .o_lifecycle_futurehead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .5rem 1rem;
+        padding: .9rem 1.15rem .6rem;
+    }
+
+    .o_lifecycle_futuretitle {
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $o-lc-position;
+        margin: 0;
+    }
+
+    .o_lifecycle_futurenote {
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        color: $o-gray-600;
+    }
+
+    .o_lifecycle_futuretable {
+        font-size: .82rem;
+
+        thead th {
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: $o-gray-600;
+            background-color: $o-gray-100;
+            white-space: nowrap;
+        }
+
+        .o_lifecycle_futuretotal td {
+            font-weight: 700;
+            border-top: 2px solid $o-gray-300;
+        }
+    }
+
+    .o_lifecycle_futureempty {
+        margin: 0;
+        padding: 0 1.15rem 1rem;
+        font-size: .82rem;
+        color: $o-gray-600;
+    }
+
+    // ── Placeholders ───────────────────────────────────────────────
+    .o_lifecycle_placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 22rem;
+    }
+
+    .o_lifecycle_narrow {
+        max-width: 44rem;
+        margin: 0 auto;
+    }
+}
+
+// Print: drop the chrome, keep the figures, and never split a card.
+@media print {
+    .o_lifecycle_dashboard {
+
+        .o_lifecycle_topbar,
+        .o_lifecycle_billactions,
+        .o_lifecycle_switch,
+        .o_lifecycle_actions,
+        .o_lifecycle_noprint,
+        .o_lifecycle_tabs {
+            display: none !important;
+        }
+
+        .o_lifecycle_body {
+            overflow: visible !important;
+        }
+
+        .o_lifecycle_card {
+            break-inside: avoid;
+            border-color: $o-gray-400;
+        }
+
+        .o_lifecycle_table tbody tr:hover {
+            background-color: transparent;
+        }
+    }
+}

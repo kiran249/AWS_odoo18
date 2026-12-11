@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_year_line,project.year.line,model_project_year_line,,1,1,1,1
+access_project_funding_ratio,project.funding.ratio,model_project_funding_ratio,,1,1,1,1
+access_project_geo_allocation,project.geo.allocation,model_project_geo_allocation,,1,1,1,1
+access_project_budget_combination,project.budget.combination,model_project_budget_combination,,1,1,1,1
+access_procurement_project_selector,procurement.project.selector,model_procurement_project_selector,,1,1,1,1
+access_procurement_project_selector_line,procurement.project.selector.line,model_procurement_project_selector_line,,1,1,1,1
+access_project_subtype,project.subtype,model_project_subtype,,1,1,1,1
+access_project_beneficiary,project.beneficiary,model_project_beneficiary,,1,1,1,1
+access_project_category_user,project.category user,model_project_category,project.group_project_user,1,0,0,0
+access_project_category_manager,project.category manager,model_project_category,project.group_project_manager,1,1,1,1
+access_project_nature_user,project.nature user,model_project_nature,project.group_project_user,1,0,0,0
+access_project_nature_manager,project.nature manager,model_project_nature,project.group_project_manager,1,1,1,1
+access_project_type_output_user,project.type.output user,model_project_type_output,project.group_project_user,1,0,0,0
+access_project_type_output_manager,project.type.output manager,model_project_type_output,project.group_project_manager,1,1,1,1
+access_project_sub_type_user,project.sub.type user,model_project_sub_type,project.group_project_user,1,0,0,0
+access_project_sub_type_manager,project.sub.type manager,model_project_sub_type,project.group_project_manager,1,1,1,1
+access_project_size_user,project.size user,model_project_size,project.group_project_user,1,0,0,0
+access_project_size_manager,project.size manager,model_project_size,project.group_project_manager,1,1,1,1
+access_project_budget_code_line,project.budget.code.line,model_project_budget_code_line,,1,1,1,1

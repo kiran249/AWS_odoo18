@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="account_update_lock_to_date_form_view">
+        <field name="name">account.update.lock_to_date.form</field>
+        <field name="model">account.update.lock_to_date</field>
+        <field name="arch" type="xml">
+            <form string="Update Accounting Lock Dates">
+                <sheet>
+                    <div class="row">
+
+                        <!-- LOCK -->
+                        <div class="col-12">
+                            <!-- <group string="HARD LOCK">
+                                <field
+                                    name="company_id"
+                                    options="{'no_create': True}"
+                                    groups="base.group_multi_company"
+                                />
+                                
+                                <field
+                                    name="hard_lock_to_date"
+                                    string="Hard Lock Date"
+                                />
+
+                                <div class="text-danger fw-bolder fs-6 mt-1">
+                                    <i class="fa fa-exclamation-triangle me-1"/>
+                                    Once set, the Hard Lock Date cannot be removed or set prior.
+                                    Please clear/post all the entries in all models and all organizations.
+                                    Once the hard lock is set, it cannot be reset or removed.
+                                </div>
+                            </group> -->
+                        </div>
+
+                        <!-- SOFT LOCK -->
+                        <div class="col-12 mt-3">
+                            <group string="SOFT LOCK">
+                                <field
+                                    name="fiscalyear_lock_to_date"
+                                    string="Global Soft Lock Date"
+                                />
+                                <field name="journal_type_ids" nolabel="1">
+                                    <list editable="bottom">                                    
+                                        <field name="segment1_id" string="Organization" domain="[('plan_id.segments', '=', 'segment1'), ('parent_id', '=', False)]"/>
+                                        <field name="sale_lock_date" string="Revenue"/>
+                                        <field name="purchase_lock_date" string="Procurement"/>
+                                        <field name="bank_lock_date" string="Bank"/>
+                                        <field name="cash_lock_date" string="Cash"/>
+                                        <field name="credit_lock_date" string="Credit"/>
+                                        <field name="general_lock_date" string="Miscellaneous"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </div>
+
+                    </div>
+                </sheet>
+
+                <footer>
+                    <button
+                        string="Update"
+                        name="execute"
+                        type="object"
+                        class="btn-primary"
+                    />
+                    <button
+                        string="Cancel"
+                        class="btn-default"
+                        special="cancel"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record
+        model="ir.actions.act_window"
+        id="account_update_lock_to_date_act_window"
+    >
+        <field name="name">Update Accounting Lock Dates</field>
+        <field name="res_model">account.update.lock_to_date</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record model="ir.ui.menu" id="account_update_lock_to_date_menu">
+        <field name="name">Update Accounting Lock Dates</field>
+        <field name="parent_id" ref="account.menu_finance_entries"/>
+        <field name="action" ref="account_update_lock_to_date_act_window"/>
+        <field name="groups_id" eval="[(6, 0, [ref('account.group_account_manager')])]"/>
+        <field name="sequence" eval="70"/>
+    </record>
+
+</odoo>

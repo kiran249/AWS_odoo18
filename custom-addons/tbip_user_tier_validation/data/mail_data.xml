@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="mt_tier_validation_approved" model="mail.message.subtype" forcecreate="1">
+        <field name="name">Tier Validation Approved Notification</field>
+        <field name="default" eval="False" />
+        <field name="internal" eval="True" />
+        <field name="hidden" eval="False" />
+    </record>
+    
+    
+    <record id="mt_tier_validation_rejected" model="mail.message.subtype" forcecreate="1">
+        <field name="name">Tier Validation Rejected Notification</field>
+        <field name="default" eval="False" />
+        <field name="internal" eval="True" />
+        <field name="hidden" eval="False" />
+    </record>
+    
+    <record id="mt_tier_validation_request" model="mail.message.subtype" forcecreate="1">
+        <field name="name">Tier Validation Request Notification</field>
+        <field name="default" eval="False" />
+        <field name="internal" eval="True" />
+        <field name="hidden" eval="False" />
+    </record>
+    
+    
+    
+    
+    
+    
+    
+</odoo>

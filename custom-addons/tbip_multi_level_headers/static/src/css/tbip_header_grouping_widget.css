@@ -1,0 +1,44 @@
+/*
+ * ImpactPRO Header Grouping Widget — CSS
+ *
+ * Odoo generates the container class from the widget name:
+ *   widget="multi_header_group" → .o_field_multi_header_group
+ *
+ * Mirrors tbip_ui_controls CSS variables so the list styling is consistent
+ * when tbip_ui_controls is installed alongside this module.
+ */
+
+ .o_field_multi_header_group {
+     background-color: var(--o2m-bg, #ffffff);
+ }
+ .o_field_multi_header_group .o_list_table {
+     background-color: var(--o2m-bg, #ffffff);
+ }
+ .o_field_multi_header_group .o_list_table > tbody > tr,
+ .o_field_multi_header_group .o_list_table > tbody > tr > td {
+     background-color: var(--o2m-bg, #ffffff) !important;
+ }
+ .o_field_multi_header_group .o_list_table td {
+     color: var(--o2m-text, #000000) !important;
+ }
+ .o_field_multi_header_group .o_list_table > tbody > tr > td:not(:first-child) {
+     border-right: var(--o2m-border-width, 1px) solid var(--o2m-border, #cccccc) !important;
+ }
+ .o_field_multi_header_group .o_list_renderer {
+     border-bottom: none !important;
+ }
+ .o_field_multi_header_group .o_list_table tfoot td {
+     border: none !important;
+ }
+ 
+ /* Left columns — freed from Odoo's hard width, natural sizing */
+ .o_field_multi_header_group .o_list_table > thead > tr:not(.o_tbip_group_header_row) > th {
+     min-width: 80px;
+ }
+
+ /* Auto layout so grouped col min-widths are respected */
+ .o_field_multi_header_group .o_list_table {
+     table-layout: auto !important;
+     width: max-content !important;
+     min-width: 100% !important;
+ }

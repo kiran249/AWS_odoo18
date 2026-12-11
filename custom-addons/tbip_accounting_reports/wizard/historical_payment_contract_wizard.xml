@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+
+    <!-- =========================================================
+            HISTORICAL PAYMENT CONTRACT WIZARD FORM
+    ========================================================== -->
+
+    <record id="view_historical_payment_contract_wizard_form" model="ir.ui.view">
+
+        <field name="name">historical.payment.contract.wizard.form</field>
+
+        <field name="model">historical.payment.contract.wizard</field>
+
+
+        <field name="arch" type="xml">
+
+            <form string="Historical Payments Against Contract">
+
+
+                <sheet>
+
+
+                    <!-- ============================
+                            FILTER SCREEN
+                    ============================= -->
+
+                    <group invisible="wizard_state != 'filter'">
+
+
+                        <group>
+
+                            <field name="date_from" required="1"/>
+
+                            <field name="date_to" required="1"/>
+
+                            <field name="partner_id" domain="[('supplier_rank', '>', 0), ('state', '=', 'approved')]"/>
+                            <field name="contract_domain" invisible="1"/>
+                            <field name="contract_id" domain="contract_domain"/>
+
+                        </group>
+
+
+                        <group>
+
+
+                            <field name="segment1"/>
+
+                            <field name="state"/>
+
+
+                        </group>
+
+
+                    </group>
+
+
+
+                    <!-- ============================
+                            PREVIEW SCREEN
+                    ============================= -->
+
+
+                    <div invisible="wizard_state != 'preview'">
+
+
+                        <field
+                            name="preview_html"
+                            widget="html"
+                            nolabel="1"
+                            readonly="1"/>
+
+
+                    </div>
+
+
+                </sheet>
+
+
+
+                <!-- ============================
+                        FILTER FOOTER
+                ============================= -->
+
+
+                <footer invisible="wizard_state != 'filter'">
+
+
+                    <button
+
+                        name="action_preview"
+
+                        type="object"
+
+                        string="Preview"
+
+                        class="btn-primary"/>
+
+
+
+                    <button
+
+                        string="Cancel"
+
+                        special="cancel"
+
+                        class="btn-secondary"/>
+
+
+                </footer>
+
+
+
+                <!-- ============================
+                        PREVIEW FOOTER
+                ============================= -->
+
+
+                <footer invisible="wizard_state != 'preview'">
+
+
+                    <button
+
+                        name="action_print_pdf"
+
+                        type="object"
+
+                        string="Print PDF"
+
+                        class="btn-primary"/>
+
+
+
+                    <button
+
+                        name="action_back"
+
+                        type="object"
+
+                        string="Back"
+
+                        class="btn-secondary"/>
+
+
+
+                    <button
+
+                        string="Close"
+
+                        special="cancel"/>
+
+
+                </footer>
+
+
+
+            </form>
+
+
+        </field>
+
+
+    </record>
+
+
+
+
+    <!-- =========================================================
+                        WINDOW ACTION
+    ========================================================== -->
+
+
+    <record id="action_historical_payment_contract_wizard" model="ir.actions.act_window">
+
+
+        <field name="name">Historical Payments Against Contract</field>
+
+
+        <field name="res_model">historical.payment.contract.wizard</field>
+
+
+        <field name="view_mode">form</field>
+
+
+        <field name="target">new</field>
+
+
+    </record>
+
+
+     <menuitem id="menu_historical_payments_report"
+            name="Historical Payments Against Contract"
+            parent="tbip_payment_processing.menu_tbip_payment_processing_root"
+            action="action_historical_payment_contract_wizard"
+            sequence="50"/>
+
+
+
+</odoo>

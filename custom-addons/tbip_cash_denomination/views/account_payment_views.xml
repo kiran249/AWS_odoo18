@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_denomination" model="ir.ui.view">
+        <field name="name">account.payment.form.denomination</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <!-- Field used to gate all denomination buttons on cash journals -->
+            <xpath expr="//header" position="inside">
+                <field name="is_cash_journal" invisible="1"/>
+                <button name="action_open_denomination_wizard"
+                        type="object" string="Cash Denominations"
+                        class="btn-secondary"
+                        invisible="state != 'draft' or not is_cash_journal"/>
+            </xpath>
+            <!-- Smart button: opens the linked draft cash transfer -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_denomination_transfer"
+                        type="object" class="oe_stat_button"
+                        icon="fa-exchange"
+                        invisible="denomination_transfer_count == 0 or not is_cash_journal">
+                    <field name="denomination_transfer_count"
+                           widget="statinfo" string="Cash Transfer"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_cash_mode" model="ir.ui.view">
+        <field name="name">account.payment.form.cash.mode</field>
+        <field name="model">account.payment</field>
+        <!-- inherit the payment_processing view that adds payment_mode -->
+        <field name="inherit_id" ref="tbip_payment_processing.view_account_payment_form_treasury"/>
+        <field name="arch" type="xml">
+
+            <!-- helper field so the domain can react to the chosen organisation -->
+            <xpath expr="//field[@name='payment_mode']" position="before">
+                <field name="partner_allow_cash" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='payment_mode']" position="attributes">
+                <attribute name="domain">[('payment_category', '!=', 'cash')] if partner_id and not partner_allow_cash else []</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_cash_hide_segments" model="ir.ui.view">
+        <field name="name">account.payment.form.cash.hide.segments</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="tbip_base.view_account_payment_form_ifmis_customisation"/>
+        <field name="arch" type="xml">
+            <field name="segment2" position="before">
+                <field name="is_cash_payment_mode" invisible="1"/>
+            </field>
+            <field name="segment2" position="attributes">
+                <attribute name="invisible">is_cash_payment_mode</attribute>
+            </field>
+            <field name="segment3" position="attributes">
+                <attribute name="invisible">is_cash_payment_mode</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

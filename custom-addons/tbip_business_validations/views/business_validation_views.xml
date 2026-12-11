@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="view_business_validation_list" model="ir.ui.view">
+        <field name="name">business.validation.list</field>
+        <field name="model">business.validation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="t_name" />
+                <field name="t_code" />
+                <field name="t_model_id" />
+                <field name="t_validation_type" />
+                <!-- <field name="t_on_create" widget="boolean_toggle" />
+                <field name="t_on_update" widget="boolean_toggle" />
+                <field name="t_on_delete" widget="boolean_toggle" /> -->
+                <!-- <field name="t_active" widget="boolean_toggle" /> -->
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_business_validation_form" model="ir.ui.view">
+        <field name="name">business.validation.form</field>
+        <field name="model">business.validation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Active" bg_color="bg-success" invisible="not    t_active"/>
+                    <widget name="web_ribbon" title="Inactive" bg_color="bg-danger" invisible="t_active"/>
+
+                    <!-- <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="t_active" widget="boolean_button" options="{'terminology': 'archive'}" />
+                        </button>
+                    </div> -->
+
+                    <div class="oe_title">
+                        <label for="t_name" />
+                        <h1>
+                            <field name="t_name" placeholder="e.g., Unique Customer Reference" />
+                            <field name="t_active" invisible="1" />
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Basic Information">
+                            <field name="t_code" placeholder="e.g., VAL_SO_001" />
+                            <field name="t_model_id" options="{'no_create': True}" />
+                            <field name="t_model_name" invisible="1" />
+                            <field name="t_group_id" invisible="1"/>
+                        </group>
+
+                        <group string="Applies On">
+                            <field name="t_on_create" />
+                            <field name="t_on_update" />
+                            <field name="t_on_delete" />
+                            <field name="t_raise_exception" string="Block Operation" invisible="1" />
+                        </group>
+                    </group>
+
+                    <group string="Validity Period">
+                        <group>
+                            <field name="t_valid_from" />
+                        </group>
+                        <group>
+                            <field name="t_valid_to" />
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page name="validation" string="Validation Rules">
+                            <group>
+                                <field name="t_validation_type" widget="radio" />
+                            </group>
+
+                            <!-- UNIQUE -->
+                            <group string="Unique Value Configuration" invisible="t_validation_type != 'unique'">
+                                <field name="t_unique_field_ids" widget="many2many_tags" options="{'no_create': True}" />
+                                <field name="t_unique_scope" />
+                            </group>
+
+                            <!-- REQUIRED -->
+                            <group string="Required Fields" invisible="t_validation_type != 'required'">
+                                <field name="t_required_field_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            </group>
+
+                            <!-- COMPARISON -->
+                            <group string="Field Comparison" invisible="t_validation_type != 'comparison'">
+                                <group>
+                                    <field name="t_comparison_field1_id" options="{'no_create': True}" />
+                                    <field name="t_comparison_operator" />
+                                </group>
+                                <group>
+                                    <field name="t_comparison_field2_id" options="{'no_create': True}" />
+                                    <field name="t_comparison_value" placeholder="Or enter fixed value" />
+                                </group>
+                            </group>
+
+                            <!-- DATE RANGE -->
+                            <group string="Date Range" invisible="t_validation_type != 'date_range'">
+                                <group>
+                                    <field name="t_date_field_id" options="{'no_create': True}" />
+                                    <field name="t_date_check_type" />
+                                </group>
+                                <group invisible="t_date_check_type != 'range'">
+                                    <field name="t_date_from" />
+                                    <field name="t_date_to" />
+                                </group>
+                            </group>
+
+                            <!-- PATTERN -->
+                            <group string="Pattern/Format" invisible="t_validation_type != 'pattern'">
+                                <group>
+                                    <field name="t_pattern_field_id" options="{'no_create': True}" />
+                                    <field name="t_pattern_type" />
+                                </group>
+                                <group>
+                                    <field name="t_pattern_regex" invisible="t_pattern_type != 'regex'" />
+                                    <field name="t_length_min" invisible="t_pattern_type != 'length'" />
+                                    <field name="t_length_max" invisible="t_pattern_type != 'length'" />
+                                </group>
+                            </group>
+
+                            <!-- CUSTOM -->
+                            <group string="Custom Expression" invisible="t_validation_type != 'custom'">
+                                <field name="t_trigger_condition" widget="code" options="{'language': 'python'}" placeholder="Example: vals.get('amount_total', record.amount_total) &lt; 100" />
+                            </group>
+                        </page>
+
+                        <page name="trigger" string="When to Check">
+                            <group>
+                                <field name="t_trigger_field_ids" widget="many2many_tags" options="{'no_create': True}" />
+                                <p class="text-muted">
+                                    Leave empty to always check, or select specific fields to check only when those fields change.
+                                </p>
+                            </group>
+                        </page>
+
+                        <page name="domain" string="Apply To">
+                            <group>
+                                <field name="t_domain" widget="domain" options="{'model': 't_model_name'}" />
+                                <p class="text-muted">
+                                    Filter which records to validate. Leave empty to validate all records.
+                                </p>
+                            </group>
+                        </page>
+
+                        <page name="message" string="Error Message">
+                            <group>
+                                <field name="t_message" widget="text" placeholder="Enter the error message users will see..." />
+                            </group>
+                        </page>
+
+
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_business_validation_search" model="ir.ui.view">
+        <field name="name">business.validation.search</field>
+        <field name="model">business.validation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="t_name" />
+                <field name="t_code" />
+                <field name="t_model_id" />
+                <field name="t_active" />
+
+                <filter string="Active" name="active" domain="[('t_active', '=', True)]" />
+                <filter string="Inactive" name="inactive" domain="[('t_active', '=', False)]" />
+
+                <separator />
+
+                <filter string="On Create" name="on_create" domain="[('t_on_create', '=', True)]" />
+                <filter string="On Update" name="on_update" domain="[('t_on_update', '=', True)]" />
+                <filter string="On Delete" name="on_delete" domain="[('t_on_delete', '=', True)]" />
+
+                <group expand="0" string="Group By">
+                    <filter string="Model" name="group_model" context="{'group_by': 't_model_id'}" />
+                    <filter string="Type" name="group_type" context="{'group_by': 't_validation_type'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_business_validation" model="ir.actions.act_window">
+        <field name="name">Business Validations</field>
+        <field name="res_model">business.validation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_business_validation_root" name="Business Rules" parent="base.menu_administration" sequence="50" />
+
+    <menuitem id="menu_business_validation" name="Validations" parent="tbip_business_validations.menu_business_validation_root" action="action_business_validation" sequence="10" />
+
+</odoo>

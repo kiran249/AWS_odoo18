@@ -1,0 +1,15 @@
+<odoo>
+    <template id="tier_validation_reviews_inherit"
+              inherit_id="base_tier_validation.tier_validation_reviews">
+
+        <xpath expr="//field[@name='comment']" position="attributes">
+            <attribute name="invisible">status == 'hold'</attribute>
+        </xpath>
+
+        <xpath expr="//field[@name='comment']" position="after">
+            <field name="hold_comment"
+                   invisible="status != 'hold'"/>
+        </xpath>
+
+    </template>
+</odoo>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_commitment_entry_form" model="ir.ui.view">
+    <field name="name">commitment.entry.form</field>
+    <field name="model">commitment.entry</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" readonly="1"/></h1>
+          </div>
+          <group>
+            <group>
+              <field name="fiscal_year_id"/>
+            </group>
+            <group>
+                <field name="commitment_source_type" string="Commitment / Obligation Type"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Commitment / Obligations Lines">
+                <button name="action_fetch_commitments" type="object"
+                  string="Fetch Commitments / Obligations" class="btn-primary"/>
+              <field name="line_ids" readonly="1">
+                <list editable="bottom" create="0" edit="0">
+                  <field name="segment1"/>
+                  <field name="segment2"/>
+                  <field name="segment3"/>
+                  <field name="segment4"/>
+                  <field name="segment5"/>
+                  <field name="segment6"/>
+                  <field name="segment7"/>
+                  <field name="segment8"/>
+                  <field name="segment9"/>
+                  <field name="segment10"/>
+                  <field name="general_account_id"/>
+                  <field name="encumbrance_amount" string="Unreferenced Commitment" sum="Total"/>
+                  <button name="action_view_encumbrance_analytic_items" type="object"
+                    string="Entries" icon="fa-external-link"
+                    invisible="encumbrance_analytic_count == 0"/>
+                  <field name="commitment_amount" sum="Total" string="Referenced Commitment"/>
+                  <button name="action_view_commitment_analytic_items" type="object"
+                          string="Entries" icon="fa-external-link"
+                          invisible="commitment_analytic_count == 0"/>
+                  <field name="practical_amount" sum="Total"/>
+                  <button name="action_view_practical_analytic_items" type="object"
+                          string="Entries" icon="fa-external-link"
+                          invisible="practical_analytic_count == 0"/>
+                  <field name="currency_id" column_invisible="1"/>
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="view_commitment_entry_list" model="ir.ui.view">
+    <field name="name">commitment.entry.list</field>
+    <field name="model">commitment.entry</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="fiscal_year_id"/>
+        <field name="commitment_source_type" string="Commitment / Obligation Type"/>
+        <field name="total_encumbrance" sum="Total"/>
+        <field name="total_commitment" string="Total Reference" sum="Total"/>
+        <field name="total_practical" sum="Total"/>
+        <field name="currency_id" column_invisible="1"/>
+      </list>
+    </field>
+  </record>
+  <record id="action_commitment_entry" model="ir.actions.act_window">
+    <field name="name">Commitment / Obligations Register</field>
+    <field name="res_model">commitment.entry</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

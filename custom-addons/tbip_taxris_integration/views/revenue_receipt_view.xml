@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_revenue_receipt_form_inherited" model="ir.ui.view">
+        <field name="name">revenue.receipt.form</field>
+        <field name="model">revenue.receipt</field>
+        <field name="inherit_id" ref="tbip_revenue_recording.view_revenue_receipt_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='external_ref_number']" position="after">
+                <field name="revenue_receipt_id" invisible="not revenue_receipt_id" readonly="1"/>
+                <field name="transaction_type" readonly="1"/>
+                <field name="revenue_type" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//form/header" position="inside">
+                <button name="action_collection_confirmation"
+                        type="object"
+                        string="Send Collection Confirmation"
+                        class="btn-primary"
+                        invisible="source_type != 'treasury' or not taxris_bill_inquired or taxris_status == 'recorded' or state != 'approved'"/>
+            </xpath>
+
+            <xpath expr="//field[@name='segment1']" position="replace">
+                <field name="segment1" required="revenue_type not in ['taxris','asycuda']"/>
+            </xpath>
+
+           
+
+            <xpath expr="//sheet" position="inside">
+                <notebook >
+                        <page string="Details" invisible="revenue_type != 'taxris' or source_type == 'treasury'">
+                            <group>
+
+                                <group> 
+                                    <field name="receipt_id" readonly="1"/>
+                                    <field name="tax_deposit_type" readonly="1"/>
+                                    <field name="payment_method" readonly="1"/>
+                                    <field name="bank_transaction_id" readonly="1"/>
+                                    <field name="bank_code" readonly="1"/>
+                                    <field name="bank_branch" readonly="1"/>
+                                    <field name="bank_account_number" readonly="1"/>
+                                    <field name="payment_timestamp" readonly="1"/>
+                                </group>
+
+                                <group> 
+                                    <field name="idempotency_key" readonly="1"/>
+                                    <field name="tax_period" readonly="1"/>
+                                    <field name="source_system" readonly="1"/>
+                                    <field name="coa_code" readonly="1"/>
+                                    <field name="revenue_code" readonly="1"/>
+                                    <field name="currency" readonly="1"/>
+                                    <field name="submission_timestamp" readonly="1"/>
+                                </group>
+
+                            </group>
+
+                        </page>
+                        <page string="Bill Inquiry" invisible="source_type != 'treasury'" name="bill_inquiry">
+                            <group>
+
+                                <group> 
+                                    <field name="taxris_bill_barcode"/>
+                                    <field name="taxris_bill_inquired" invisible="1"/>
+                                    <field name="taxris_bill_taxpayer_name" readonly="1"/>
+                                    <field name="taxris_bill_org_cd" readonly="1"/>
+                                    <field name="taxris_bill_conf_dd" readonly="1"/>
+                                    <field name="taxris_bill_payable_amount" readonly="1"/>
+                                    <field name="taxris_bill_payable_currency" readonly="1"/>
+                                </group>
+                                <group> 
+                                    <field name="taxris_rect_org"/>
+                                    <field name="taxris_bill_cur_pay_amt" readonly="1"/>
+                                    <field name="taxris_bill_cur_ex_rate" readonly="1"/>
+                                    <field name="taxris_bill_try_rect_dd" readonly="1"/>
+                                    <field name="taxris_bill_try_rect_no" readonly="1"/>
+                                    <field name="taxris_bill_result_msg" readonly="1" invisible="1"/>
+                                    <field name="taxris_status" readonly="1"/>
+                                </group>
+
+                            </group>
+
+                        </page>
+
+                        <page string="Details" invisible="revenue_type != 'asycuda' or source_type == 'treasury'">
+                            <group>
+
+                                <group> 
+                                    <field name="payment_reference_number" readonly="1"/>
+                                    <field name="bank_name" readonly="1"/>
+                                    <field name="bank_branch" readonly="1"/>
+                                    <field name="bank_account_number" readonly="1"/>
+                                    <field name="submission_timestamp" readonly="1"/>
+                                </group>
+
+                                <group> 
+                                    <field name="idempotency_key" readonly="1"/>
+                                    <field name="source_system" readonly="1"/>
+                                    <field name="asycuda_tax_code" readonly="1"/>
+                                    <field name="currency" readonly="1"/>
+                                    <field name="currency_purpose" readonly="1"/>
+                                </group>
+
+                            </group>
+
+                        </page>
+                </notebook>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

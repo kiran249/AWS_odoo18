@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Fiscal Year ===================== -->
+    <record id="view_account_fiscal_year_tree" model="ir.ui.view">
+        <field name="name">account.fiscal.year.list</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'done'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="period_count" string="Periods" optional="show"/>
+                <field name="closed_period_count" string="Closed" optional="show"/>
+                <field name="closed_period_pct" widget="progressbar" optional="show"/>
+                <field name="approval_state" optional="hide" widget="badge"
+                       decoration-warning="approval_state == 'pending'" invisible="approval_state == 'none'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'open'" decoration-muted="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_account_fiscal_year_form" model="ir.ui.view">
+        <field name="name">account.fiscal.year.form</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- <button groups="tbip_fiscal_year.group_fiscal_year" name="action_preview_closing" string="Preview Closing Entry" type="object"
+                            invisible="state == 'done'"/>  -->
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_close_wizard" string="Close Fiscal Year" type="object"
+                            class="oe_highlight" invisible="state != 'open' or approval_state == 'pending'"/>
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_reopen" string="Reopen" type="object"
+                            invisible="state != 'done' or approval_state == 'pending'"/>
+                    <!-- <button name="action_create_next_year" string="Create Next Year" type="object"/> -->
+                    <button name="action_print_closing_report" string="Closing Report" type="object"/>
+                    <!-- existing workflow buttons -->
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="open" invisible="state != 'draft'" string="Open" type="object" class="oe_highlight"/>
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="set_to_draft" invisible="state != 'open'" string="Set To Draft" type="object"/>
+                    <!-- approvals -->
+                    <button name="action_approve_request" string="Approve" type="object" class="btn-success"
+                            invisible="not can_approve" groups="tbip_fiscal_year.group_fiscal_year"/>
+                    <button name="action_reject_request" string="Reject" type="object" class="btn-danger"
+                            invisible="approval_state != 'pending'" groups="tbip_fiscal_year.group_fiscal_year"/>
+                    
+                    <field name="state" widget="statusbar" nolabel="1" statusbar_visible="draft,open,done"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="approval_state != 'pending'">
+                    <strong>Approval pending:</strong>
+                    <field name="approval_action" class="oe_inline"/> requested by
+                    <field name="approval_requested_by" class="oe_inline"/>.
+                    <field name="approval_reason" class="oe_inline"/>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_journal_items" type="object" class="oe_stat_button" icon="fa-list">
+                            <span>Journal Items</span>
+                        </button>
+                        <button name="%(tbip_fiscal_year.action_fiscal_audit_log)d" type="action"
+                                class="oe_stat_button" icon="fa-history"
+                                context="{'search_default_fiscalyear_id': id}">
+                            <span>Audit Log</span>
+                        </button>
+                    </div>
+                    <!-- <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state != 'draft'" placeholder="e.g. Fiscal Year 2026"/></h1>
+                    </div> -->
+                   <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="code" force_save="1" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- ============ Periods ============ -->
+                        <page string="Periods" name="periods">
+                            <div class="mb-2" invisible="state != 'draft'">
+                                <button groups="tbip_fiscal_year.group_fiscal_year" name="create_periods" string="Generate Monthly Periods" type="object" class="btn-secondary me-1"/>
+                                <button groups="tbip_fiscal_year.group_fiscal_year" name="create_period3" string="Generate Quarterly Periods" type="object" class="btn-secondary me-1"/>
+                                <button groups="tbip_fiscal_year.group_fiscal_year" name="create_period6" string="Generate Half-yearly Periods" type="object" class="btn-secondary"/>
+                            </div>
+                            <div class="mb-2" invisible="state == 'draft'">
+                                <button groups="tbip_fiscal_year.group_fiscal_year" name="%(tbip_fiscal_year.action_fiscal_period_close_wizard)d" type="action"
+                                        string="Close Periods up to a Date" class="btn-secondary"
+                                        context="{'default_company_id': company_id}"/>
+                            </div>
+                            <field name="period_ids" nolabel="1" context="{'default_fiscalyear_id': id}">
+                                <list string="Period" editable="bottom" create="false" delete="false"
+                                      decoration-warning="state == 'soft_close'" decoration-muted="state == 'done'">
+                                    <field name="code" readonly="1"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="date_from" readonly="1"/>
+                                    <field name="date_to" readonly="1"/>
+                                    <field name="company_id" readonly="1" optional="hide"/>
+                                    <field name="state" readonly="1" force_save="1" widget="badge"
+                                           decoration-info="state == 'draft'" decoration-success="state == 'open'"
+                                           decoration-warning="state == 'soft_close'" decoration-muted="state == 'done'"/>
+                                    <field name="approval_state" column_invisible="1"/>
+                                    <field name="can_approve" column_invisible="1"/>
+                                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_period" string="Open" type="object" icon="fa-unlock"
+                                            invisible="state not in ('draft', 'soft_close')" class="btn-link"/>
+                                    <!-- <button groups="tbip_fiscal_year.group_fiscal_year" name="action_soft_close_period" string="Soft Close" type="object" icon="fa-lock"
+                                            invisible="state != 'open'" class="btn-link"/> -->
+                                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_close_period" string="Close" type="object" icon="fa-lock"
+                                            invisible="state not in ('open', 'soft_close') or approval_state == 'pending'"
+                                            confirm="Are you sure to Close? No one will be able to modify accounting entries of this Period."
+                                            class="btn-link text-danger"/>
+                                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_period" string="Reopen" type="object" icon="fa-unlock-alt"
+                                            invisible="state != 'done' or approval_state == 'pending'" class="btn-link"/>
+                                    <button name="action_approve_request" string="Approve" type="object" icon="fa-check"
+                                            invisible="not can_approve" class="btn-link text-success"
+                                            groups="tbip_fiscal_year.group_fiscal_year"/>
+                                    <button name="action_open_form" type="object" icon="fa-external-link" title="Open Period"/>
+                                </list>
+                            </field>
+                        </page>
+
+
+                        <!-- ============ Closing Settings ============ -->
+                        <!-- <page string="Closing Settings" name="settings">
+                            <group>
+                                <group string="Closing Entry">
+                                    <field name="retained_earnings_account_id" readonly="state == 'done'"/>
+                                    <label for="closing_journal_id"/>
+                                    <div class="o_row">
+                                        <field name="closing_journal_id" readonly="state == 'done'"/>
+                                        <button groups="tbip_fiscal_year.group_fiscal_year" name="action_create_closing_journal" type="object" class="btn-link"
+                                                string="Create Year-end Closing journal"
+                                                invisible="closing_journal_id or state == 'done'"/>
+                                    </div>
+                                    <field name="closing_group_by" />
+                                    <field name="closing_date" readonly="state == 'done'" placeholder="End date of the year"/>
+                                    <field name="period_frequency" />
+                                </group>
+                                <group string="Approval">
+                                    <field name="require_approval"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                Checklist rules (blocking / warning, what each check looks at) are configured in
+                                Accounting › Configuration › Closing Checklist Rules.
+                            </div>
+                        </page> -->
+
+                        <!-- ============ Closing Preview ============ -->
+                        <!-- <page string="Closing Preview" name="preview">
+                            <div class="text-muted mb-2" invisible="closing_preview_ids">
+                                Click "Preview Closing Entry" to compute the closing lines.
+                            </div>
+                            <field name="closing_preview_ids" nolabel="1" readonly="1">
+                                <list create="false" delete="false" decoration-bf="is_result_line">
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="is_result_line" column_invisible="1"/>
+                                    <field name="account_id"/>
+                                    <field name="account_type"/>
+                                    <field name="partner_id" optional="show"/>
+                                    <field name="analytic_label" optional="show"/>
+                                    <field name="balance" sum="Total"/>
+                                    <field name="closing_debit" sum="Total"/>
+                                    <field name="closing_credit" sum="Total"/>
+                                </list>
+                            </field>
+                        </page> -->
+
+                        <!-- ============ Audit Log ============ -->
+                        <page string="Audit Log" name="audit">
+                            <field name="audit_log_ids" nolabel="1" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="action"/>
+                                    <field name="period_id"/>
+                                    <field name="reason"/>
+                                    <field name="details" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Comments" name="comments">
+                            <field name="comments" readonly="state != 'draft'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="account_fiscal_year_view_search" model="ir.ui.view">
+        <field name="name">account.fiscal.year.search</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state"/>
+                <separator/>
+                <filter string="Open" name="filter_open" domain="[('state', '=', 'open')]"/>
+                <filter string="Closed" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <filter string="Approval Pending" name="filter_pending" domain="[('approval_state', '=', 'pending')]"/>
+                <group>
+                    <filter string="Code" name="code" context="{'group_by': 'code'}"/>
+                    <filter string="State" name="state" context="{'group_by': 'state'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="actions_account_fiscal_year" model="ir.actions.act_window">
+        <field name="name">Fiscal Years</field>
+        <field name="res_model">account.fiscal.year</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click here to create a new fiscal year.
+            </p>
+        </field>
+    </record>
+
+    <!-- ===================== Fiscal Period ===================== -->
+    <record id="account_fiscal_period_view_form" model="ir.ui.view">
+        <field name="name">account.fiscal.period.view.form</field>
+        <field name="model">account.fiscal.period</field>
+        <field name="arch" type="xml">
+            <form string="Fiscal Period">
+                <header>
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_period" string="Open" type="object" class="oe_highlight"
+                            invisible="state not in ('draft', 'soft_close')"/>
+                    <!-- <button groups="tbip_fiscal_year.group_fiscal_year" name="action_soft_close_period" string="Soft Close" type="object" invisible="state != 'open'"/> -->
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_close_period" string="Close" type="object" class="btn-danger"
+                            invisible="state not in ('open', 'soft_close') or approval_state == 'pending'"
+                            confirm="Are you sure to Close? No one will be able to modify accounting entries of this Period."/>
+                    <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_period" string="Reopen" type="object"
+                            invisible="state != 'done' or approval_state == 'pending'"/>
+                    <button name="action_approve_request" string="Approve" type="object" class="btn-success"
+                            invisible="not can_approve" groups="tbip_fiscal_year.group_fiscal_year"/>
+                    <button name="action_reject_request" string="Reject" type="object"
+                            invisible="approval_state != 'pending'" groups="tbip_fiscal_year.group_fiscal_year"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,soft_close,done"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="approval_state != 'pending'">
+                    <strong>Approval pending:</strong>
+                    <field name="approval_action" class="oe_inline"/> requested by
+                    <field name="approval_requested_by" class="oe_inline"/>.
+                    <field name="approval_reason" class="oe_inline"/>
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" readonly="1"/>
+                            <field name="fiscalyear_id" readonly="1"/>
+                            <field name="can_approve" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="1"/>
+                            <field name="date_to" readonly="1"/>
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <!-- <page string="Soft-close Access" name="soft_close">
+                            <group>
+                                <field name="soft_close_user_ids" widget="many2many_tags"/>
+                                <field name="soft_close_journal_ids" widget="many2many_tags"
+                                       placeholder="All journals"/>
+                            </group>
+                            <div class="text-muted">
+                                While soft-closed, only accounting administrators and the users above can post.
+                                If journals are selected, only those journals are restricted.
+                            </div>
+                        </page> -->
+                        <page string="Audit Log" name="audit">
+                            <field name="audit_log_ids" nolabel="1" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="action"/>
+                                    <field name="reason"/>
+                                    <field name="details"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="account_fiscal_period_view_tree" model="ir.ui.view">
+        <field name="name">account.fiscal.period.view.list</field>
+        <field name="model">account.fiscal.period</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'soft_close'" decoration-muted="state == 'done'">
+                <field name="fiscalyear_id" optional="show"/>
+                <field name="code" readonly="1"/>
+                <field name="name"/>
+                <field name="date_from" readonly="1"/>
+                <field name="date_to" readonly="1"/>
+                <field name="state" readonly="1" force_save="1" widget="badge"
+                       decoration-info="state == 'draft'" decoration-success="state == 'open'"
+                       decoration-warning="state == 'soft_close'" decoration-muted="state == 'done'"/>
+                <field name="approval_state" column_invisible="1"/>
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_period" string="Open" type="object"
+                        invisible="state not in ('draft', 'soft_close')" class="btn-primary"/>
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_soft_close_period" string="Soft Close" type="object"
+                        invisible="state != 'open'"/>
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_close_period" string="Close" type="object"
+                        invisible="state not in ('open', 'soft_close') or approval_state == 'pending'"
+                        confirm="Are you sure to Close? No one will be able to modify accounting entries of this Period."
+                        class="btn-danger"/>
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_open_period" string="Reopen" type="object"
+                        invisible="state != 'done' or approval_state == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="account_fiscal_period_view_search" model="ir.ui.view">
+        <field name="name">account.fiscal.period.view.search</field>
+        <field name="model">account.fiscal.period</field>
+        <field name="arch" type="xml">
+            <search string="Fiscal Periods">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state"/>
+                <field name="fiscalyear_id"/>
+                <filter name="filter_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="filter_soft" string="Soft-closed" domain="[('state', '=', 'soft_close')]"/>
+                <filter name="filter_done" string="Closed" domain="[('state', '=', 'done')]"/>
+                <filter name="filter_pending" string="Approval Pending" domain="[('approval_state', '=', 'pending')]"/>
+                <group>
+                    <filter name="group_by_fiscalyear" string="Fiscal Year" context="{'group_by': 'fiscalyear_id'}"/>
+                    <filter name="group_by_state" string="Period Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="actions_account_fiscal_year_period" model="ir.actions.act_window">
+        <field name="name">Periods</field>
+        <field name="res_model">account.fiscal.period</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===================== Menus (existing ids kept) ===================== -->
+    <!-- <menuitem id="menu_fiscal_year_closing"
+          name="Fiscal Year Closing"
+          parent="account.menu_finance_configuration"
+          
+          sequence="40"/>
+
+    <menuitem id="menu_fiscal_year"
+              name="Fiscal Year"
+              sequence="5"
+              parent="menu_fiscal_year_closing"
+              action="actions_account_fiscal_year"/>
+
+    <menuitem id="menu_fiscal_year_period"
+              name="Periods"
+              sequence="6"
+              parent="menu_fiscal_year_closing"
+              action="actions_account_fiscal_year_period"/> -->
+
+
+    <!-- Fiscal Year list is visible to every internal user (view only); older databases still
+         carry the manager restriction on the menu, so clear it explicitly. -->
+    <!-- <record id="menu_fiscal_year" model="ir.ui.menu">
+        <field name="groups_id" eval="[(5,)]"/>
+    </record>
+
+    <menuitem id="menu_fiscal_period_close_wizard"
+              name="Close Periods"
+              sequence="7"
+              parent="menu_fiscal_year_closing"
+              action="action_fiscal_period_close_wizard"
+              groups="tbip_fiscal_year.group_fiscal_year"/> -->
+</odoo>

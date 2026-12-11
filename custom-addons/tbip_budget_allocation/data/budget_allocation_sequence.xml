@@ -1,0 +1,19 @@
+<odoo>
+    <data noupdate="1">
+        <record id="seq_budget_allocation" model="ir.sequence">
+            <field name="name">Budget Allocation Sequence</field>
+            <field name="code">budget.allocation</field>
+            <field name="prefix">BA/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_consolidated_budget_allocation" model="ir.sequence">
+            <field name="name">Consolidated Budget Allocation</field>
+            <field name="code">consolidated.budget.allocation</field>
+            <field name="prefix">CBA/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

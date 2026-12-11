@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_analytic_plan_user,analytic.plan.user,model_account_analytic_plan,base.group_user,1,0,0,0
+access_account_chapter,access_account_chapter,model_account_chapter,base.group_user,1,1,1,1
+access_sub_status,access_sub_status,model_sub_status,base.group_user,1,1,1,1
+access_auth_document,access_auth_document,model_auth_document,,1,1,1,1
+access_auth_document_record_user,auth.document.record user,model_auth_document_record,base.group_user,1,1,1,1
+access_auth_document_record_manager,auth.document.record manager,model_auth_document_record,base.group_system,1,1,1,1
+access_auth_document,auth.document user,model_auth_document,base.group_user,1,0,0,0
+access_auth_document_manager,auth.document manager,model_auth_document,base.group_system,1,1,1,1
+access_auth_document_line,auth.document.line,model_auth_document_line,base.group_user,1,1,1,1
+access_bill_type_user,access.bill.type.user,model_bill_type,base.group_user,1,1,1,1

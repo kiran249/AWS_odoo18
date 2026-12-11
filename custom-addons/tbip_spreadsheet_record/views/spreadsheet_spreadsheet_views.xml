@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 TechnoBrain Group
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="spreadsheet_spreadsheet_form_view" model="ir.ui.view">
+        <field name="name">spreadsheet.spreadsheet.form (in tbip_spreadsheet_record)</field>
+        <field name="model">spreadsheet.spreadsheet</field>
+        <field name="inherit_id" ref="tbip_spreadsheet.spreadsheet_spreadsheet_form_view" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <field name="res_model" invisible="1" />
+                <field name="res_id" invisible="1" />
+                <button
+                    name="action_open_linked_record"
+                    type="object"
+                    icon="fa-link"
+                    invisible="not res_model"
+                >
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Linked</span>
+                        <field name="res_model_name" class="o_stat_text" />
+                    </div>
+                </button>
+            </div>
+            <field name="owner_id" position="after">
+                <field name="res_name" invisible="not res_model" />
+            </field>
+        </field>
+    </record>
+
+    <record id="spreadsheet_spreadsheet_search_view" model="ir.ui.view">
+        <field name="name">spreadsheet.spreadsheet.search (in tbip_spreadsheet_record)</field>
+        <field name="model">spreadsheet.spreadsheet</field>
+        <field name="inherit_id" ref="tbip_spreadsheet.spreadsheet_spreadsheet_search_view" />
+        <field name="arch" type="xml">
+            <filter name="mysheets" position="after">
+                <filter
+                    name="linked_to_record"
+                    string="Linked to a document"
+                    domain="[('res_model', '!=', False)]"
+                />
+                <filter
+                    name="not_linked"
+                    string="Not linked"
+                    domain="[('res_model', '=', False)]"
+                />
+                <filter
+                    name="group_res_model"
+                    string="Document Type"
+                    context="{'group_by': 'res_model'}"
+                />
+            </filter>
+        </field>
+    </record>
+
+    <!-- List shown by the smart button when the document already has sheets -->
+    <record id="spreadsheet_record_linked_list_view" model="ir.ui.view">
+        <field name="name">spreadsheet.spreadsheet.list.linked</field>
+        <field name="model">spreadsheet.spreadsheet</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <header>
+                    <button
+                        name="action_new_record_spreadsheet"
+                        type="object"
+                        string="New Spreadsheet"
+                        class="btn-primary"
+                        display="always"
+                    />
+                </header>
+                <field name="name" />
+                <field name="owner_id" widget="many2one_avatar_user" />
+                <field name="write_date" string="Last Modified" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <button
+                    name="open_spreadsheet"
+                    type="object"
+                    string="Open"
+                    icon="fa-table"
+                    class="btn-link"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="spreadsheet_record_linked_action" model="ir.actions.act_window">
+        <field name="name">Spreadsheets</field>
+        <field name="res_model">spreadsheet.spreadsheet</field>
+        <field name="view_mode">list,form</field>
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                   (0, 0, {'view_mode': 'list', 'view_id': ref('spreadsheet_record_linked_list_view')}),
+                   (0, 0, {'view_mode': 'form', 'view_id': ref('tbip_spreadsheet.spreadsheet_spreadsheet_form_view')})]"
+        />
+    </record>
+</odoo>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- =====================================================
+         Investment Report Wizard Form
+         ===================================================== -->
+
+    <record id="view_investment_report_wizard_form" model="ir.ui.view">
+
+        <field name="name">investment.report.wizard.form</field>
+
+        <field name="model">investment.report.wizard</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Investment Report">
+
+                <sheet>
+
+                    <!-- =================================================
+                         FILTER SCREEN
+                         ================================================= -->
+
+                    <div invisible="state != 'filters'">
+
+                        <group string="Report Filters">
+
+                            <!-- Left Column -->
+                            <group>
+
+                                <field name="date_from" required="1"/>
+
+                                <field name="date_to" required="1"/>
+
+                                <field name="psu_agency_id"/>
+
+                            </group>
+
+                            <!-- Right Column -->
+                            <group>
+
+                                <field name="investment_type"/>
+
+                                <field name="investment_status"/>
+
+                                <field name="investment_state" string="Validation State"/>
+
+                            </group>
+
+                        </group>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         PREVIEW SCREEN
+                         ================================================= -->
+
+                    <div
+                        invisible="state != 'preview'"
+                        style="min-height: 650px;"
+                    >
+
+                        <field
+                            name="preview_html"
+                            nolabel="1"
+                            readonly="1"
+                            style="width: 100%; min-height: 650px;"
+                        />
+
+                    </div>
+
+
+                    <!-- =================================================
+                         Technical Fields
+                         ================================================= -->
+
+                    <field
+                        name="state"
+                        invisible="1"
+                    />
+
+                    <field
+                        name="investment_ids"
+                        invisible="1"
+                    />
+
+                </sheet>
+
+
+                <!-- =====================================================
+                     FOOTER BUTTONS
+                     ===================================================== -->
+
+                <footer>
+
+                    <!-- Preview -->
+                    <button
+                        name="action_preview"
+                        string="Preview"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'filters'"
+                    />
+
+                    <!-- Back -->
+                    <button
+                        name="action_back"
+                        string="Back"
+                        type="object"
+                        invisible="state != 'preview'"
+                    />
+
+                    <!-- Print PDF -->
+                    <button
+                        name="action_print_pdf"
+                        string="Print PDF"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'preview'"
+                    />
+
+                    <!-- Cancel -->
+                    <button
+                        string="Cancel"
+                        special="cancel"
+                        class="btn-secondary"
+                    />
+
+                </footer>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- =====================================================
+         Investment Report Wizard Action
+         ===================================================== -->
+
+    <record id="action_investment_report_wizard" model="ir.actions.act_window">
+
+        <field name="name">Investment Report</field>
+
+        <field name="res_model">investment.report.wizard</field>
+
+        <field name="view_mode">form</field>
+
+        <field name="target">new</field>
+
+    </record>
+
+
+    <!-- =====================================================
+         Investment Report Menu
+         IMPORTANT:
+         menu_investment_registration_root must already exist
+         before this XML is loaded.
+         ===================================================== -->
+
+    <menuitem
+        id="menu_investment_report"
+        name="Investment Report"
+        parent="menu_investment_registration_root"
+        action="action_investment_report_wizard"
+        sequence="2"
+    />
+
+</odoo>

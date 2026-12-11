@@ -1,0 +1,285 @@
+<odoo>
+    <record id="view_purchase_requisition_form_inherit_custom" model="ir.ui.view">
+        <field name="name">purchase.requisition.form.inherit.custom</field>
+        <field name="model">purchase.requisition</field>
+        <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vendor_id']" position="before">
+                <field name="department_id"/>
+            </xpath>
+            
+            <xpath expr="//field[@name='state']" position="attributes"> 
+            	<attribute name="statusbar_visible">"draft,pending_approval,confirmed,done"</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='requisition_type']" position="after">
+                <field name="agreement_type"/>
+            </xpath>
+
+            <xpath expr="//field[@name='reference']" position="after">
+                    <field name="approval_check_required" readonly="1" invisible="1"/>
+                    <field name="active_state" readonly="1"/>
+                    <field name="version" readonly="1"/>
+                    <field name="agreement_reference"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_qty']" position="after">
+                <field name="min_qty"/>
+                <field name="max_qty"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_id']" position="before">
+                <field name="framework_category" column_invisible="not context.get('show_framework_category')"/>
+                <field name="multiyear_category" column_invisible="not context.get('show_multiyear_category')"/>
+                <field name="categ_id" optional="hide" options="{'no_create': True, 'no_create_edit':True}"/>
+            </xpath>
+            
+            <xpath expr="//field[@name='line_ids']/list/field[@name='price_unit']" position="after">
+                <field name="price_valid_from" optional="hide"/>
+                <field name="price_valid_to" optional="hide"/>
+                <field name="quality_spec" optional="hide"/>
+            </xpath>
+            <!-- <xpath expr="//field[@name='state']" position="replace">
+                <field name="agreement_state" widget="statusbar" statusbar_visible="draft,submitted,pending,returned,approved,rejected" invisible="requisition_type == 'purchase_template'"/>
+            </xpath> -->
+            <xpath expr="//field[@name='requisition_type']" position="attributes">
+                <attribute name="string">Type</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="domain">product_domain</attribute>
+            </xpath>
+            <xpath expr="//field[@name='date_start']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='date_end']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='requisition_type']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vendor_id']" position="attributes">
+                <attribute name="domain">[('supplier_rank', '>', 0)]</attribute>
+                <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_qty']" position="attributes">
+                    <attribute name="column_invisible">parent.agreement_type != 'standard'</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='line_ids']/list/field[@name='min_qty']" position="attributes">
+                    <attribute name="column_invisible">parent.agreement_type != 'min_delivery'</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='line_ids']/list/field[@name='max_qty']" position="attributes">
+                    <attribute name="column_invisible">parent.agreement_type != 'max_delivery'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='line_ids']" position="attributes">
+                    <attribute name="context">{'default_price_valid_from': date_start, 'default_price_valid_to': date_end}</attribute>
+                </xpath>
+
+
+       <!-- <xpath expr="//header/button[@name='action_confirm']" position="after">
+
+             <button name="action_submit"
+                    type="object"
+                    string="Submit"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_requestor"
+                    invisible="agreement_state not in ['draft']"/>
+
+            <button name="action_approve_step1"
+                    type="object"
+                    string="Approve L1"
+                    class="btn-primary"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_l1"
+                    invisible="agreement_state != 'submitted'"/>
+
+            <button name="action_final_approve"
+                    type="object"
+                    string="Approve L2"
+                    class="btn-success"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_l2"
+                    invisible="agreement_state != 'pending'"/>
+
+            <button name="action_return"
+                    type="object"
+                    string="Return"
+                    class="btn-danger"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_l1,tb_ifmis_procurement.group_purchase_requisition_l2"
+                    invisible="agreement_state not in ['submitted', 'pending'] or user_has_approved"/>
+
+            <button name="action_reject"
+                    type="object"
+                    string="Reject"
+                    class="btn-danger"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_l1,tb_ifmis_procurement.group_purchase_requisition_l2"
+                    invisible="agreement_state not in ['submitted', 'pending'] or user_has_approved"/>
+
+            <button name="cancel_action"
+                    type="object"
+                    string="Cancel"
+                    class="btn-secondary"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_requestor"
+                    invisible="agreement_state not in ['rejected','returned','approved']"/>
+
+            <button name="action_draft"
+                    type="object"
+                    string="Reset To Draft"
+                    class="btn-secondary"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_l1,tb_ifmis_procurement.group_purchase_requisition_l2"
+                    invisible="not (agreement_state in ['approved','returned','rejected'] and active_state == 'edit')"/>
+
+            <button name="action_cancel_request"
+                    type="object"
+                    string="Cancel Request"
+                    class="btn-secondary"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_l2,tb_ifmis_procurement.group_purchase_requisition_l1"
+                    invisible="not (agreement_state in ['approved','returned','rejected'] and active_state == 'edit')"/>
+                
+                <button name="action_edit_update"
+                    type="object"
+                    string="Edit/Update"
+                    class="btn-secondary"
+                    groups="tb_ifmis_procurement.group_purchase_requisition_requestor"
+                    invisible="not (agreement_state in ['approved','returned','rejected'] and active_state != 'edit')"/>
+                    
+
+        </xpath> -->
+        <xpath expr="//header/button[@name='action_confirm']" position="attributes">
+                 <attribute name="invisible">1</attribute>
+        </xpath>
+        <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                 <attribute name="invisible">1</attribute>
+        </xpath>
+        <xpath expr="//list/field[last()]" position="after">
+            <button name="action_open_approve_form"
+                    type="object"
+                    icon="fa-arrow-right"
+                    class="btn-secondary"
+                    title="Open Approval Form"/>
+        </xpath>
+        <!-- <xpath expr="//notebook/page[@name='products']" position="after">
+            <page string="History" name="history">
+                <field name="history_ids" nolabel="1" readonly="1">
+                    <list>
+                        <field name="date"/>
+                        <field name="user_id"/>
+                        <field name="old_state"/>
+                        <field name="new_state"/>
+                        <field name="remark"/>
+                    </list>
+                </field>
+            </page>
+        </xpath> -->
+        </field>
+    </record>
+
+    <record id="view_purchase_requisition_tree_inherit_ifmis" model="ir.ui.view">
+        <field name="name">purchase.requisition.tree.inherit.custom</field>
+        <field name="model">purchase.requisition</field>
+        <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='vendor_id']" position="attributes">
+                <attribute name="string">Supplier</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='requisition_type']" position="replace">
+                <field name="agreement_type"/>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="purchase_requisition_line_form_view_ifmis" model="ir.ui.view">
+        <field name="name">purchase.requisition.line.form.approve</field>
+        <field name="model">purchase.requisition.line</field>
+        <field name="arch" type="xml">
+            <form string="Approve Requisition Line">
+                <sheet>
+                    <group>
+                    <group>
+                        <field name="product_id" options="{'no_create': True, 'no_create_edit':True}" readonly="1"/>
+                        <field name="product_description_variants"/>
+                        <field name = "agreement_type" readonly="1" invisible="1"/>
+                        <field name="product_qty" invisible="agreement_type != 'standard'"/>
+                        <field name="min_qty" invisible="agreement_type != 'min_delivery'"/>
+                        <field name="max_qty" invisible="agreement_type != 'max_delivery'"/>
+                        <field name="price_unit"/>
+                    </group>
+                    <group>
+                        <field name="product_uom_id"/>
+                        <field name="price_valid_from" required="1"/>
+                        <field name="price_valid_to" required="1"/>
+                        <field name="requisition_id" readonly="1"/>
+                        <field name="company_id"/>
+                    </group>
+                    </group>
+                <group string="Terms &amp; Conditions">
+                <group>
+                    <field name="quality_spec"/>
+                    <field name="terms_delivery" widget="html"/>
+                </group>
+                <group>
+                    <field name="sla" widget="html"/>
+                    <field name="performance_standards" widget="html"/>
+                </group>
+                </group>
+                <notebook>
+                    <page string="Product Pricelist">
+                        <field name="supplier_info_ids" invisible="not show_supplier_info" nolabel="1" context="{'default_product_id': product_id,'default_date_start': price_valid_from,'default_date_end': price_valid_to,'default_price': price_unit,'default_partner_id': vendor_id}">
+                        <!-- 'default_min_qty': min_qty,'default_max_qty': max_qty, -->
+                            <list editable="bottom">
+                                <field name="partner_id" options="{'no_create': True, 'no_create_edit':True}" string="Supplier" domain= "[('supplier_rank', '>', 0)]" readonly="1"/>
+                                <field name="product_id" string="Product" readonly="1" force_save="1"/>
+                                <field name="min_qty" string="Min Qty"/>
+                                <field name="max_qty" string="Max Qty"/>
+                                <field name="price" string="Price"/>
+                                <field name="currency_id"/>
+                                <field name="date_start"/>
+                                <field name="date_end"/>
+                                <field name="delay"/>
+                            </list>
+                        </field>
+                        <field name="supplier_info_ids" invisible="show_supplier_info" nolabel="1" context="{'default_product_id': product_id,'default_date_start': price_valid_from,'default_date_end': price_valid_to,'default_price': price_unit,'default_partner_id': vendor_id}">
+                        <!-- 'default_min_qty': min_qty, -->
+                            <list editable="bottom">
+                                <field name="partner_id" options="{'no_create': True, 'no_create_edit':True}" string="Supplier" domain= "[('supplier_rank', '>', 0)]"/>
+                                <field name="product_id" string="Product" readonly="1"/>
+                                <field name="fiscal_year_id" string="Fiscal Year" options="{'no_create': True, 'no_create_edit':True}"/>
+                                <field name="fiscal_period_id" string="Fiscal Period" options="{'no_create': True, 'no_create_edit':True}" domain="[('state', '=', 'open'), ('fiscalyear_id', '=', fiscal_year_id)]"/>
+                                <field name="min_qty" string="Quantity"/>
+                                <!-- <field name="max_qty" string="Max Qty"/> -->
+                                <field name="price" string="Price"/>
+                                <field name="currency_id"/>
+                                <field name="date_start" readonly="0"/>
+                                <field name="date_end" readonly="0"/>
+                                <field name="delay"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_multi_year_contract" model="ir.actions.act_window">
+    <field name="name">Multi-Year Contracts</field>
+    <field name="res_model">purchase.requisition</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'show_multiyear_category': True,'default_agreement_type': 'standard','default_agreement': 'multiyear'}</field>
+    <field name="domain">[('agreement_type', '=', 'standard')]</field>
+    </record>
+
+    <record id="action_framework_agreement" model="ir.actions.act_window">
+    <field name="name">Framework Agreements</field>
+    <field name="res_model">purchase.requisition</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'show_framework_category': True,'default_agreement_type': 'max_delivery','default_agreement': 'framework'}</field>
+    <field name="domain">[('agreement_type', 'in', ['max_delivery', 'min_delivery'])]</field>
+</record>
+
+</odoo>
+
+

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Root -->
+
+
+    <menuitem
+        id="menu_tbip_integration"
+        name="Integration"
+        web_icon="tbip_integration,static/description/icon.png"
+        sequence="100"/>
+    
+    <menuitem
+        id="menu_tbip_configuration"
+        name="Configuration"
+        parent="menu_tbip_integration"
+        sequence="9"/>
+
+        <menuitem
+            id="menu_integration_configuration"
+            name="Integration Configurations"
+            parent="menu_tbip_configuration"
+            action="action_integration_configuration"
+            sequence="1"/>
+
+        <menuitem id="menu_ifmis_api_client_root" 
+            name="IFMIS API Clients" 
+            parent="menu_tbip_configuration"
+            action="action_ifmis_api_client" 
+            sequence="2"/>
+    
+    
+</odoo>

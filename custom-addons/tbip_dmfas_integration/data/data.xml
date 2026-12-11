@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="product_debt_repayment" model="product.product">
+        <field name="name">Description</field>
+        <field name="default_code">DEBT_REPAYMENT</field>
+        <field name="type">service</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+    </record>
+
+</odoo>

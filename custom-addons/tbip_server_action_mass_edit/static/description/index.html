@@ -1,0 +1,121 @@
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h2 class="oe_slogan">ImpactPro Mass Editing</h2>
+    <h3 class="oe_slogan">Edit many records at once using server actions</h3>
+    <div style="max-width: 800px; margin: 0 auto; text-align: left;">
+      <p class="oe_mt32">
+        This module lets you update several records of any Odoo model in a
+        single step, instead of opening and editing them one by one. It works
+        through a configurable Server Action that appears in the
+        <b>Action</b> menu of any list view.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h2 class="oe_slogan">Configuration</h2>
+    <div style="max-width: 800px; margin: 0 auto; text-align: left;">
+      <p class="oe_mt32">
+        To create a new mass edit action, you need access to
+        <b>Settings</b> and developer mode enabled.
+      </p>
+      <ol class="oe_mt32">
+        <li>
+          Go to <b>Settings &rarr; Technical &rarr; Actions &rarr; Server Actions</b>
+          and click <b>New</b>.
+        </li>
+        <li>
+          In the <b>Type</b> field, choose <b>Mass Edit Records</b>.
+        </li>
+        <li>
+          Pick the <b>Model</b> on which the action should run
+          (for example <i>Contacts</i>, <i>Sales Order</i>, <i>Product</i>).
+        </li>
+        <li>
+          Give the action a clear <b>Name</b>, for example
+          <i>Mass Edit: Contact</i>.
+        </li>
+        <li>
+          Add the <b>Fields</b> that users will be allowed to update through
+          this action. Use <i>Search more</i> if you don&rsquo;t see the field you need.
+        </li>
+        <li>
+          Click <b>Create Contextual Action</b> so the option becomes
+          available in the <b>Action</b> menu of the model&rsquo;s list view.
+        </li>
+      </ol>
+      <h3 class="oe_mt32">Optional settings</h3>
+      <ul>
+        <li>
+          <b>Widget:</b> choose how each field will be displayed in the
+          mass edit popup (for example a many2many tag widget).
+        </li>
+        <li>
+          <b>Apply Domain:</b> respect the default domain defined on the
+          selected field when filtering its values.
+        </li>
+        <li>
+          <b>Message:</b> add a short note that will appear at the top of
+          the popup to guide users.
+        </li>
+        <li>
+          <b>Allowed Groups:</b> restrict the action so it is only visible
+          to users of selected security groups.
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h2 class="oe_slogan">Usage</h2>
+    <div style="max-width: 800px; margin: 0 auto; text-align: left;">
+      <p class="oe_mt32">
+        Once a Mass Edit action is configured, any user with access to it
+        can use it in three simple steps.
+      </p>
+      <ol class="oe_mt32">
+        <li>
+          Open the list view of the related model and <b>tick the records</b>
+          you want to update.
+        </li>
+        <li>
+          Click on the <b>Action</b> menu at the top of the list and select
+          your Mass Edit action. A popup will open.
+        </li>
+        <li>
+          For each field, choose <b>Set</b> to assign a new value or
+          <b>Remove</b> to clear it, then click <b>Apply</b>.
+        </li>
+      </ol>
+      <p class="oe_mt32">
+        All selected records will be updated in one operation. Fields that
+        are left untouched in the popup are not modified.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h2 class="oe_slogan">Notes</h2>
+    <div style="max-width: 800px; margin: 0 auto; text-align: left;">
+      <ul>
+        <li>
+          Only users belonging to the <b>Allowed Groups</b> configured on
+          the action will see it in the Action menu.
+        </li>
+        <li>
+          Computed and readonly fields cannot be mass edited.
+        </li>
+        <li>
+          The Python package <code>openupgradelib</code> must be installed
+          on the server for this module to work.
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>

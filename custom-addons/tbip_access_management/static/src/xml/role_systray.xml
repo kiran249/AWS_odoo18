@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tbip_access_management.AccessRoleSystray">
+        <div t-if="role"
+             class="o_tbip_access_role_systray d-none d-md-flex align-items-center"
+             t-att-title="tooltip">
+            <span class="o_tbip_access_role_separator d-none d-lg-inline">|</span>
+            <i class="fa fa-id-badge d-lg-none"/>
+            <span class="o_tbip_access_role_name d-none d-lg-block text-truncate"
+                  t-esc="role.name"/>
+        </div>
+    </t>
+</templates>

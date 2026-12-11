@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+   
+    <record id="view_budget_supplimentary_list" model="ir.ui.view">
+        <field name="name">budget.supplimentary.list</field>
+        <field name="model">budget.supplimentary</field>
+        <field name="arch" type="xml">
+            <list string="Budget Supplementary">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>                         
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== -->
+    <!-- Form View -->
+    <!-- ===================== -->
+    <record id="view_budget_supplimentary_form" model="ir.ui.view">
+        <field name="name">budget.supplimentary.form</field>
+        <field name="model">budget.supplimentary</field>
+        <field name="arch" type="xml">
+            <form string="Budget Supplementary">
+
+                <header>
+                    
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+
+                <sheet>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <div class="oe_button_box" name="button_box">
+
+					    <button name="action_view_budget_adjustment"
+					            type="object"
+					            class="oe_stat_button"
+					            icon="fa-exchange"
+					            invisible="not adjustment_t1_id">
+					
+					        <field name="adjustment_t1_count"
+					               widget="statinfo"
+					               string="Adjustment T1"/>
+					
+					    </button>
+					
+					</div>
+
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="fiscal_year_id"/>
+                            <field name="currency_id" invisible="1"/>
+                             <field name="available_to_t1_ids" invisible="1"/>
+                            <field name="to_t1" widget="many2many_tags" domain="[('id', 'in', available_to_t1_ids)]"/>
+                        </group>
+
+                        <group>
+                            
+                            <field name="contigency_balance" widget="monetary" />
+                            <field name="undistributed_balance" widget="monetary" />
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Tier 1">
+                         <button name="action_fetch_from_tier1_request"
+						        type="object"
+						        string="Load"
+						        class="btn-primary"
+                                invisible="state != 'draft'"
+						        />
+                             <field name="adjustment_request_line_groups_json" invisible="1"/>
+						    <field name="request_line_row_col_count" invisible="1"/>
+						
+						    <field name="supplimentary_t1_ids"
+						           widget="multi_header_group"
+						           options="{
+						               'groups_field':'adjustment_request_line_groups_json',
+						               'row_col_count':'request_line_row_col_count'
+						           }"
+						           colspan="4"
+						           nolabel="1">
+                                <list editable="bottom">
+                                	<field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="segment2" />
+                                    <field name="segment3" />
+                                    <field name="segment4" />
+                                    <field name="segment5"/>
+                                    <field name="segment6" />
+                                    <field name="segment7" />
+                                    <field name="segment8" />
+                                    <field name="segment9" />
+                                    <field name="segment10" />
+                                    <field name="account_id"/>
+									<field name="budget_adjustment_t1_request_id" readonly="1"/>
+                                    <field name="distributed_budget" sum="total" widget="monetary"/>
+                                    <field name="allocated_budget" sum="total" widget="monetary"/>
+                                   
+                                    <field name="additional_budget_requested" sum="total" widget="monetary"/>
+                                    <field name="contingency"  readonly="1" sum="total" widget="monetary"/>
+                                    <field name="undistributed_budget" string="Undistributed Budget" readonly="1" sum="total" widget="monetary"/>
+                                    <field name="approved_additional_budget"  readonly="1" sum="total" widget="monetary"/>
+                                                                      
+                                    <field name="balance_on_budget_request" sum="total" widget="monetary"/>
+                                    <field name="from_undistributed" sum="total" widget="monetary"/>
+                                    <field name="from_supplimentary" sum="total" widget="monetary"/>
+                                    <field name="additional_budget_granted" sum="total" widget="monetary"/>
+                                </list>
+                            </field>
+
+                        </page>
+                        
+                        <!-- 
+                        <page string="Contigency Recovery">
+                        
+                        <group>
+	                        <group>
+		                        <field name="advanced_contigency" widget="monetary"/>
+		                        <field name="financed_by_supplimentary" widget="monetary"/>
+	                        </group>
+	                        
+	                        <group>
+	                       <field name="approved_contigency_recovery"/>
+	                       <field name="approved_additional_budget_t1"/>
+	                        </group>
+                        </group>
+                        
+                        
+                        </page> -->
+                        
+                        <page string="Financing">
+                        <!-- <group>
+	                        <group>
+		                        <field name="total_financing_requirement"/>
+		                        
+		                         <field name="advanced_contigency" widget="monetary"/>
+		                        <field name="financed_by_supplimentary" widget="monetary"/>
+		                         <field name="approved_contigency_recovery"/>
+	                       <field name="approved_additional_budget_t1"/>
+	                        </group>
+	                        
+	                        <group>
+	                        <field name="total_amount_financed" readonly="1"/>
+							<field name="financing_difference" readonly="1"/>
+	                        </group>
+                        </group> -->
+                        
+                        <group col="2">
+
+					        <group>
+					            <separator string="Contingency" colspan="2"/>
+					
+					            <field name="financed_by_supplimentary" widget="monetary"/>
+					            <field name="advanced_contigency" widget="monetary"/>
+					            <field name="approved_contigency_recovery" widget="monetary"/>
+					            <field name="approved_additional_budget_t1" widget="monetary"/>
+					        </group>
+					
+					        <group>
+					            <separator string="Financing" colspan="2"/>
+					
+					            
+					            <field name="total_financing_requirement" widget="monetary"/>					            
+					            <field name="total_amount_financed" readonly="1"/>
+					            <field name="financing_difference" readonly="1"/>
+					        </group>
+					
+					    </group>
+                        
+                         <button name="action_load_accounts" type="object"
+						            string="Load Accounts" class="btn-primary" invisible="state != 'draft'"/>
+                        
+                        
+                        
+                        <field name="finance_line_ids">                      
+                                <list editable="bottom">
+                                	<field name="currency_id" column_invisible="1"/>
+                                	<field name="budget_type_id"/>                            	
+                                	<field name="account_id" />
+                                	<field name="account_chapter_id"/>
+                                	<field name="account_sub_chapter_id" domain="account_chapter_domain"/>
+                                    <field name="segment1" optional="hide"/>
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" />
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>                                 
+                                    <field name="amt_current" sum="total" widget="monetary"/>
+                                    <field name="label_current" column_invisible="1"/>
+                                     <field name="remarks"/>
+								</list>
+                            </field>
+                        
+                        
+                        
+                                                
+                        
+                        </page>
+                        
+                        <page string="Supplimentary Statements" name="budget_content">
+						    <group name="budget_content_field">
+						        <field name="model_name" invisible="1"/>
+						        <field name="budget_content" widget="html" nolabel="1" placeholder="Supplimentary Statements" options="{'codeview': true, 'dynamic_placeholder': true, 'disableVideo': true, 'dynamic_placeholder_model_reference_field': 'model_name', 'sanitize': False}" forcesave="1"/>
+						    </group>
+						</page>
+
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+   
+    <record id="view_budget_supplimentary_search" model="ir.ui.view">
+        <field name="name">budget.supplimentary.search</field>
+        <field name="model">budget.supplimentary</field>
+        <field name="arch" type="xml">
+            <search>
+
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="fiscal_year_id"/>
+
+                <filter string="Draft"
+                        name="draft"
+                        domain="[('state','=','draft')]"/>
+
+                <filter string="Pending Approval"
+                        name="pending"
+                        domain="[('state','=','pending_approval')]"/>
+
+                <filter string="Approved"
+                        name="approved"
+                        domain="[('state','=','approved')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Company"
+                            name="group_company"
+                            context="{'group_by':'company_id'}"/>
+
+                    <filter string="Fiscal Year"
+                            name="group_fiscal"
+                            context="{'group_by':'fiscal_year_id'}"/>
+
+                    <filter string="Status"
+                            name="group_state"
+                            context="{'group_by':'state'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    
+    <record id="action_budget_supplimentary" model="ir.actions.act_window">
+        <field name="name">Budget Supplementary</field>
+        <field name="res_model">budget.supplimentary</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_budget_supplimentary_search"/>
+    </record>
+
+   
+
+    <menuitem
+	    id="menu_budget_supplimentary"
+	    name="Supplementary Budget"
+	    parent="tbip_budget_adjustments.menu_budget_adjustment_root"
+	    action="action_budget_supplimentary"
+	    sequence="90"/>
+        
+     
+
+</odoo>

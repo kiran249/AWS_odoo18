@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_fiscal_year_closing"
+          name="Fiscal Year Closing"
+          parent="account.menu_finance_configuration"
+          
+          sequence="40"/>
+
+    <menuitem id="menu_fiscal_year"
+              name="Fiscal Year"
+              sequence="5"
+              parent="menu_fiscal_year_closing"
+              action="actions_account_fiscal_year"/>
+
+    <menuitem id="menu_fiscal_year_period"
+              name="Periods"
+              sequence="6"
+              parent="menu_fiscal_year_closing"
+              action="actions_account_fiscal_year_period"/>
+
+    <record id="menu_fiscal_year" model="ir.ui.menu">
+
+        <field name="groups_id" eval="[(5,)]"/>
+    </record>
+
+    <menuitem id="menu_fiscal_period_close_wizard"
+              name="Close Periods"
+              sequence="7"
+              parent="menu_fiscal_year_closing"
+              action="action_fiscal_period_close_wizard"
+              groups="tbip_fiscal_year.group_fiscal_year"/>
+
+    <menuitem id="menu_fiscal_audit_log"
+              name="Closing Audit Log"
+              sequence="9"
+              parent="menu_fiscal_year_closing"
+              action="action_fiscal_audit_log"
+              groups="tbip_fiscal_year.group_fiscal_year"/>
+
+    <!-- <menuitem id="menu_action_change_lock_date"
+                  name="Lock Dates"
+                  action="action_view_change_lock_date"
+                  parent="account.menu_finance_entries"
+                  sequence="100"
+                  groups="account.group_account_manager"/> -->
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tbip_remove_data_profile_system,tbip.remove.data.profile.system,model_tbip_remove_data_profile,base.group_system,1,1,1,1
+access_tbip_remove_data_line_system,tbip.remove.data.line.system,model_tbip_remove_data_line,base.group_system,1,1,1,1
+access_tbip_remove_data_log_system,tbip.remove.data.log.system,model_tbip_remove_data_log,base.group_system,1,0,0,0
+access_tbip_remove_data_add_models_system,tbip.remove.data.add.models.system,model_tbip_remove_data_add_models,base.group_system,1,1,1,1

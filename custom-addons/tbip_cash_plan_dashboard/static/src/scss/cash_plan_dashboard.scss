@@ -1,0 +1,175 @@
+// Treasury Cash Planning dashboard. Revenue is green, expenditure orange,
+// net and balances blue — the same meaning everywhere on the page.
+$tcp-revenue: #2e9e4f;
+$tcp-expenditure: #f07c1e;
+$tcp-net: #1f5fbf;
+$tcp-opening: #5b2bb5;
+$tcp-closing: #138a8a;
+$tcp-deficit: #dc3545;
+
+.o_tcp_dashboard {
+    height: 100%;
+    overflow-y: auto;
+    background: #f3f6fa;
+    padding: 12px 16px 24px;
+    font-size: 13px;
+}
+
+.o_tcp_filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+.o_tcp_filter {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 130px;
+    margin: 0;
+    > span { font-size: 12px; color: #4b5563; }
+}
+.o_tcp_filter_wide { min-width: 220px; }
+.o_tcp_filter_check .form-check { min-height: 31px; display: flex; align-items: center; gap: 6px; }
+.o_tcp_filter_actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    .btn { min-width: 84px; }
+}
+
+.o_tcp_message {
+    background: #fff;
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+    color: #6b7280;
+}
+.o_tcp_busy { opacity: 0.6; pointer-events: none; }
+
+// ── KPI cards ──────────────────────────────────────────────────────────
+.o_tcp_kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.o_tcp_kpi {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    --tcp-tone: #{$tcp-net};
+    .o_tcp_kpiicon {
+        flex: 0 0 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 22px;
+        background: var(--tcp-tone);
+    }
+    .o_tcp_kpititle { font-weight: 600; color: var(--tcp-tone); }
+    .o_tcp_kpivalue {
+        font-size: 24px; font-weight: 700; color: var(--tcp-tone); line-height: 1.2;
+        small { font-size: 12px; font-weight: 600; }
+    }
+    .o_tcp_kpiunit { color: var(--tcp-tone); font-size: 12px; }
+    .o_tcp_kpichange { margin-top: 4px; small { color: #6b7280; margin-left: 4px; } }
+    .o_tcp_kpinote { margin-top: 4px; color: #6b7280; font-size: 11px; }
+}
+.o_tcp_kpi_revenue { --tcp-tone: #{$tcp-revenue}; }
+.o_tcp_kpi_expenditure { --tcp-tone: #{$tcp-expenditure}; }
+.o_tcp_kpi_net { --tcp-tone: #{$tcp-net}; }
+.o_tcp_kpi_opening { --tcp-tone: #{$tcp-opening}; }
+.o_tcp_kpi_closing { --tcp-tone: #{$tcp-closing}; }
+
+// ── Cards ──────────────────────────────────────────────────────────────
+.o_tcp_card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    min-width: 0;
+}
+.o_tcp_cardhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    h3 { font-size: 16px; font-weight: 500; margin: 0; color: #0b2f6b; b { font-weight: 700; } }
+}
+.o_tcp_unitnote { color: #1f5fbf; font-size: 12px; }
+.o_tcp_breadcrumb { margin-bottom: 8px; font-size: 12px; }
+.o_tcp_tablewrap { overflow-x: auto; }
+
+// ── Tables ─────────────────────────────────────────────────────────────
+.o_tcp_table {
+    font-size: 12px;
+    th { background: #f3f6fa; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+    td { white-space: nowrap; vertical-align: middle; }
+    .o_tcp_center { text-align: center; }
+    .o_tcp_head_revenue { background: #e7f5ec; }
+    .o_tcp_head_expenditure { background: #fde8e8; }
+    .o_tcp_head_net { background: #e6efff; }
+    .o_tcp_active { background: #fff6d6 !important; }
+    .o_tcp_orgname a { text-decoration: none; }
+    .o_tcp_positive { color: $tcp-revenue; font-weight: 600; }
+    .o_tcp_negative { color: $tcp-deficit; font-weight: 600; }
+    .o_tcp_total td { font-weight: 700; font-size: 13px; background: #f3f6fa; }
+    .o_tcp_total_net td { background: #e7f5ec; }
+}
+.o_tcp_badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+.o_tcp_type_both { background: #e7f5ec; color: #1d7a3c; }
+.o_tcp_type_revenue { background: #e6efff; color: #1f5fbf; }
+.o_tcp_type_expenditure { background: #fff0e0; color: #c25e00; }
+.o_tcp_type_none { background: #f1f3f5; color: #6b7280; }
+
+// Tier I consolidation status of each ministry or province.
+.o_tcp_status_approved { background: #e7f5ec; color: #1d7a3c; }
+.o_tcp_status_draft { background: #f1f3f5; color: #6b7280; }
+.o_tcp_status_missing { background: #fff4db; color: #8a5a00; }
+.o_tcp_status_pending { background: #e6efff; color: #1f5fbf; }
+
+.o_tcp_warning {
+    background: #fff4db;
+    color: #8a5a00;
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+}
+
+.o_tcp_cardhead_toggle {
+    cursor: pointer;
+}
+
+.o_tcp_table .o_tcp_monthcell {
+    text-align: center;
+    padding-left: 2px;
+    padding-right: 2px;
+    width: 36px;
+}
+
+@media (max-width: 1400px) {
+    .o_tcp_kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .o_tcp_kpis { grid-template-columns: minmax(0, 1fr); }
+}

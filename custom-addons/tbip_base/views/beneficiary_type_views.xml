@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_beneficiary_type_tree" model="ir.ui.view">
+        <field name="name">beneficiary.type.tree</field>
+        <field name="model">beneficiary.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="beneficiary_type"/>
+                <!-- <field name="name"/> -->
+               
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_beneficiary_type_form" model="ir.ui.view">
+        <field name="name">beneficiary.type.form</field>
+        <field name="model">beneficiary.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="code" required="1"/>
+                        <field name="beneficiary_type" required="1"/>
+                        
+                        <!-- <field name="name"/> -->
+                        
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_beneficiary_type" model="ir.actions.act_window">
+        <field name="name">Beneficiary Types</field>
+        <field name="res_model">beneficiary.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem
+        id="menu_beneficiary_types"
+        name="Beneficiary Types"
+        parent="tbip_base.menu_vendor_bills_configs"
+        action="action_beneficiary_type"
+        sequence="11"
+    />
+
+</odoo>

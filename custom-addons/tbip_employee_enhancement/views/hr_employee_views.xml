@@ -1,0 +1,56 @@
+<odoo>
+<record id="hr_employee_inherit_tbip_employee_enhancement" model="ir.ui.view">
+        <field name="name">hr.employee.inherit.tbip_employee_enhancement</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref='hr.view_employee_form' />
+        <field name="arch" type="xml">    
+           <xpath expr="//field[@name='work_email']" position="before">
+           <field name="sub_status_id"/>
+            <field name="employee_no"/>
+           </xpath>
+           <xpath expr="//field[@name='category_ids']" position="after">
+            <field name="joining_date"/>                 
+           </xpath>
+           
+           <xpath expr="//field[@name='bank_account_id']" position="before">
+            <field name="bank_id"/>
+            <field name="branch"/>
+            <field name="account_no"/>
+           
+           </xpath>
+           <xpath expr="//field[@name='department_id']" position="before">
+           <field name="segment1"/>
+           </xpath>
+        </field>
+    </record>
+
+    
+
+    <!-- <record id="employee_import_server_action" model="ir.actions.server">
+        <field name="name">Import Employee Master Data</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_type">action</field>
+
+        <field name="state">code</field>
+
+        <field name="code">
+        action = env.ref(
+            'tbip_employee_enhancement.action_employee_import_wizard'
+        ).read()[0]
+        </field>
+
+    </record> -->
+
+   <!-- <record id="action_download_employee_template" model="ir.actions.server">
+    <field name="name">Download Employee Master Data Template</field>
+    <field name="model_id" ref="hr.model_hr_employee"/>
+    <field name="binding_model_id" ref="hr.model_hr_employee"/>
+    <field name="binding_view_types">list,form</field>
+    <field name="state">code</field>
+    <field name="code">action = model.action_download_employee_template()</field>
+
+  </record> -->
+
+
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_taxris_idempotency_log,taxris.idempotency.log,model_taxris_idempotency_log,,1,1,1,1
+access_taxris_bill_inquiry_wizard_user,taxris.bill.inquiry.wizard,model_taxris_bill_inquiry_wizard,,1,1,1,1
+access_taxris_bill_inquiry_wizard_line_user,taxris.bill.inquiry.wizard.line,model_taxris_bill_inquiry_wizard_line,,1,1,1,1

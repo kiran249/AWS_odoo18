@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+			
+		<record id="action_voucher_report" model="ir.actions.report">
+            <field name="name">Voucher</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_journal_voucher.voucher_report</field>
+            <field name="report_file">tbip_journal_voucher.voucher_report</field>
+            <field name="print_report_name">'Voucher_%s' % (object.name)</field>
+            <field name="binding_model_id" ref="account.model_account_move"  />
+            <field name="binding_type">report</field>
+        </record>
+		
+	</data>
+</odoo>

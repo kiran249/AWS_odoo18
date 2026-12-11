@@ -1,0 +1,155 @@
+<odoo>
+
+    <!-- TREE VIEW -->
+    <record id="view_budget_calendar_list" model="ir.ui.view">
+        <field name="name">budget.calendar.list</field>
+        <field name="model">budget.calendar</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_budget_calendar_form" model="ir.ui.view">
+        <field name="name">budget.calendar.form</field>
+        <field name="model">budget.calendar</field>
+        <field name="arch" type="xml">
+
+            <form string="Budget Calendar">
+
+                <!-- HEADER -->
+                <header>
+                    <button name="action_populate_records" string="Update Record" type="object" class="btn-primary" />
+                    <field name="duration_in_state" invisible="1"/>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved"/>
+
+                </header>
+
+                <sheet>
+
+                    <h1>
+                        <field name="name" readonly="1"/>
+                    </h1>
+
+                    <!-- TOP GROUP -->
+                    <group>
+                        <group>
+
+                            <field name="fiscal_year_id"/>
+                        </group>
+
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                        </group>
+                    </group>
+
+                    <!-- NOTEBOOK -->
+                    <notebook>
+
+                        <!-- O2M PAGE -->
+                        <page string="Activities">
+                            <button name="action_copy_previous_year_lines" type="object" string="Copy Previous Year Lines" class="btn-primary" invisible="line_ids" />
+                            <button name="action_refresh_line_states" string="Refresh Status" type="object" />
+                            <!-- <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved"/> -->
+
+                            <field name="line_ids" nolabel="1">
+                                <list editable="bottom">
+
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="show_in_circular" widget="boolean_toggle"/>
+                                    <field name="sequence" string="Sequence"/>
+                                    <field name="operation"/>
+                                    <field name="model_id" required="1"/>
+                                    <field name="model_name" column_invisible="1"/>
+                                    <button name="action_open_calendar_line_form" icon="fa-external-link" type="object"/>
+                                    <field name="record_ref"/>
+                                    <field name="start_date"/>
+                                    <field name="deadline_date"/>
+                                    <field name="resposible_user_id"/>
+                                    <field name="state" widget="badge" decoration-secondary="state == 'draft'" decoration-info="state == 'pending_approval'" decoration-success="state == 'approved'"/>
+                                    <field name="first_request_approval_date_convert"/>
+                                    <field name="final_approved_date_convert"/>
+                                    <field name="escalate_user_id"/>
+                                    <field name="lock_date"/>
+                                    <button name="action_notify_overdue" string="Notify" type="object" icon="fa-bell" invisible="state in ('approved','confirm')"/>
+
+
+                                </list>
+                            </field>
+
+                        </page>
+
+
+
+                    </notebook>
+
+                </sheet>
+
+
+
+                <chatter/>
+            </form>
+
+        </field>
+    </record>
+
+    <record id="view_budget_calendar_line_form" model="ir.ui.view">
+        <field name="name">budget.calendar.line.form</field>
+        <field name="model">budget.calendar.line</field>
+        <field name="arch" type="xml">
+            <form string="Budget Calendar Line">
+                <sheet>
+                    <group>
+                        <field name="sequence"/>
+                        <field name="operation"/>
+
+                    </group>
+
+                    <notebook>
+                        <page name="apply" string="Apply On">
+                            <group>
+                                <field name="model_id" options="{'no_create': True}"/>
+                                <field name="model" invisible="1"/>
+                                <field name="model_name" invisible="1"/>
+                                <field name="record_ref" invisible="not model_id"/>
+                            </group>
+                            <group name="domain_group">
+                                <field name="definition_domain" widget="domain" options="{'model': 'model'}" invisible="not model_id"/>
+                            </group>
+                        </page>
+
+                        <page name="dates" string="Dates &amp; Approval">
+                            <group string="Deadlines">
+                                <field name="deadline_date"/>
+                                <field name="lock_date"/>
+                                <field name="escalate_user_id"/>
+                            </group>
+                            <group string="Actual Dates">
+                                <field name="first_request_approval_date"/>
+                                <field name="final_approved_date"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!-- ACTION -->
+    <record id="action_budget_calendar" model="ir.actions.act_window">
+        <field name="name">Budget Calendar</field>
+        <field name="res_model">budget.calendar</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+
+    <menuitem id="menu_budget_calendar" name="Budget Calendar" parent="tbip_budget_control.menu_planning" action="action_budget_calendar" sequence="20"/>
+
+</odoo>

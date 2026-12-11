@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_integration_alert_list" model="ir.ui.view">
+        <field name="name">integration.alert.list</field>
+        <field name="model">integration.alert</field>
+        <field name="arch" type="xml">
+
+            <list>
+
+                <field name="name"/>
+                <field name="severity"/>
+                <field name="endpoint_id"/>
+                <field name="generated_on"/>
+                <field name="state"/>
+
+            </list>
+
+        </field>
+    </record>
+
+    <record id="view_integration_alert_form" model="ir.ui.view">
+        <field name="name">integration.alert.form</field>
+        <field name="model">integration.alert</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+
+                    <button
+                        name="action_acknowledge"
+                        string="Acknowledge"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'open'"
+                    />
+
+                    <field
+                        name="state"
+                        widget="statusbar"
+                    />
+
+                </header>
+
+                <sheet>
+
+                    <group>
+
+                        <group>
+                            <field name="name"/>
+                            <field name="severity"/>
+                            <field name="endpoint_id"/>
+                        </group>
+
+                        <group>
+                            <field name="generated_on"/>
+                            <field name="acknowledged"/>
+                            <field name="acknowledged_on"/>
+                        </group>
+
+                    </group>
+
+                    <group>
+
+                        <field name="acknowledged_by"/>
+
+                    </group>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <record id="action_integration_alert" model="ir.actions.act_window">
+	    <field name="name">Alerts</field>
+	    <field name="res_model">integration.alert</field>
+	    <field name="view_mode">list,form</field>
+	    <field name="domain"></field>
+	    <field name="context"></field>
+	    <field name="help" type="html">
+	        <p class="o_view_nocontent_smiling_face">
+	        </p>
+	    </field>
+	</record>
+
+</odoo>

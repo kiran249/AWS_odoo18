@@ -1,0 +1,21 @@
+<odoo>
+    <template id="report_invoice_document_treasury"
+              inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='payment_term']" position="after">
+            <t t-if="o.move_type in ('in_invoice', 'in_refund')">
+                <t t-set="treasury" t-value="o._treasury_barcode_data_uris()"/>
+                <div class="row avoid-page-break-inside"
+                     style="clear:both; margin-top:120px;" t-if="treasury['qr']">
+                    <div class="col-6 text-center">
+                        <img t-att-src="treasury['qr']" style="width:150px;height:150px;"/>
+                        <p class="mt-1 mb-0">Scan to open bill</p>
+                    </div>
+                    <div class="col-6 text-center">
+                        <img t-att-src="treasury['bar']" style="height:80px;"/>
+                        <p class="mt-1 mb-0">Ref: <span t-esc="o._treasury_code()"/></p>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

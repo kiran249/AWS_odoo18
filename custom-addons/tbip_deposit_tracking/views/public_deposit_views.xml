@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_public_deposit_tree" model="ir.ui.view">
+        <field name="name">public.deposit.tree</field>
+        <field name="model">public.deposit</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="segment1"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="deposit_type_id"/>
+                <field name="amount"/>         
+                <field name="maturity_date"/>
+                 <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_public_deposit_form" model="ir.ui.view">
+        <field name="name">public.deposit.form</field>
+        <field name="model">public.deposit</field>
+        <field name="arch" type="xml">
+            <form string="Public Deposit">
+
+                <header>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                    
+                   
+
+                   
+                    <button name="action_open_convert_revenue"
+                            string="Convert to Revenue"
+                            type="object"
+                            class="btn-primary"
+                            confirm="Are you sure want to convert to revenue?"
+                            invisible="state != 'approved' or deposit_status not in ('matured', 'partially_settled') or remaining_amount &lt;= 0"/>
+
+                    
+
+                    <button
+                        name="action_open_refund_wizard"
+                        type="object"
+                        string="Refund Deposit"
+                        class="btn-primary"
+                        confirm="Are you sure want to refund deposit?"
+                        invisible="state != 'approved' or deposit_status not in ('matured', 'partially_settled') or remaining_amount &lt;= 0"/>
+                    
+                </header>
+
+                <sheet>
+                 <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                
+                <div class="oe_button_box" name="button_box">
+
+                    <button name="action_view_journal_entry"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-book"
+                            invisible="not move_id">
+
+                        <field name="journal_entry_count"
+                            widget="statinfo"
+                            string="Journal Entry"/>
+
+                    </button>
+
+                    <button name="action_view_revenue_journals"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-money"
+                            invisible="not revenue_move_ids">
+
+                        <field name="revenue_journal_count"
+                            widget="statinfo"
+                            string="Revenue Journals"/>
+
+                    </button>
+
+                    <button name="action_view_refund_bills"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-reply"
+                            invisible="not refund_bill_ids">
+
+                        <field name="refund_bill_count"
+                            widget="statinfo"
+                            string="Refund Bills"/>
+
+                    </button>
+
+                </div>
+
+                    <group>
+
+                        <group>
+                            
+                            <field name="date"/>
+                            <field name="segment1" required="1"/>
+                            <field name="partner_id" domain="[('is_depositor', '=', True), ('state', '=', 'approved')]"/>
+                            <field name="deposit_type_id"/>
+                            <field name="deposit_status" readonly="1"/>
+                           
+                        </group>
+
+                        <group>
+                            <field name="journal_id" domain="[('type','in',['bank','cash']),('segment1', '=', segment1)]" readonly="not segment1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <label for="amount"/>
+                                <div name="currency_div" class="d-flex" style="width: 100%;">
+
+                                    <field name="amount"
+                                        required="1"
+                                        widget="float"
+                                        class="oe_inline"/>
+
+                                    <span class="o_form_label mx-3">
+                                        in
+                                    </span>
+
+                                    <field name="currency_id"
+                                        class="oe_inline"
+                                        options="{'no_create': True,}"/>
+
+                                </div>
+                            <field name="converted_amount" readonly="1" invisible="not converted_amount"/>
+                           <field name="refunded_amount" invisible="not refunded_amount" readonly="1"/>
+                            <field name="remaining_amount" readonly="1" invisible="not remaining_amount"/>
+                            <field name="maturity_date"/>
+                            <field name="move_id" readonly="1" invisible="1"/>
+                            <field name="refund_bill_id" readonly="1" invisible="1"/>
+                            <field name="revenue_move_ids" widget="many2many_tags" readonly="1" invisible="1"/>
+                            
+                        </group>
+
+                    </group>
+
+                    <notebook>
+
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Terms &amp; Conditions">
+                            <field name="terms"/>
+                        </page>
+
+                        <page string="Remarks">
+                            <field name="remarks"/>
+                        </page>
+                        <page string="Supporting Documents">
+                            <field name="attachment_ids"
+                                widget="many2many_binary"
+                                options="{'accepted_file_extensions': '.pdf,.xls,.xlsx,.csv'}"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_public_deposit_search" model="ir.ui.view">
+        <field name="name">public.deposit.search</field>
+        <field name="model">public.deposit</field>
+        <field name="arch" type="xml">
+            <search string="Public Deposits">
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="segment1"/>
+                <field name="deposit_type_id"/>
+                <field name="journal_id"/>
+                <field name="deposit_status"/>
+                <field name="state"/>
+                <field name="date"/>
+                <field name="maturity_date"/>
+
+                <separator/>
+
+                <!-- Approval Status -->
+                <filter name="filter_draft"
+                        string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="filter_pending"
+                        string="Pending Approval"
+                        domain="[('state', '=', 'pending_approval')]"/>
+
+                <filter name="filter_approved"
+                        string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+
+                <separator/>
+
+                
+               <!-- Deposit Status -->
+                <filter name="filter_active"
+                        string="Active"
+                        domain="[('deposit_status', '=', 'active')]"/>
+
+                <filter name="filter_matured"
+                        string="Matured"
+                        domain="[('deposit_status', '=', 'matured')]"/>
+
+                <filter name="filter_partially_settled"
+                        string="Partially Settled"
+                        domain="[('deposit_status', '=', 'partially_settled')]"/>
+
+                <filter name="filter_settled"
+                        string="Settled"
+                        domain="[('deposit_status', '=', 'settled')]"/>
+
+                <separator/>
+
+                <!-- Date Filters -->
+                <filter name="filter_today"
+                        string="Today"
+                        domain="[('date', '=', context_today())]"/>
+
+                <filter name="filter_matured_today"
+                        string="Matured Today"
+                        domain="[('maturity_date', '=', context_today())]"/>
+
+                <separator/>
+
+                <group expand="0" string="Group By">
+
+                    <filter name="group_partner"
+                            string="Depositor"
+                            context="{'group_by':'partner_id'}"/>
+
+                    <filter name="group_segment"
+                            string="Spending Unit"
+                            context="{'group_by':'segment1'}"/>
+
+                    <filter name="group_type"
+                            string="Deposit Type"
+                            context="{'group_by':'deposit_type_id'}"/>
+
+                    <filter name="group_journal"
+                            string="Journal"
+                            context="{'group_by':'journal_id'}"/>
+
+                    <filter name="group_status"
+                            string="Deposit Status"
+                            context="{'group_by':'deposit_status'}"/>
+
+                    <filter name="group_state"
+                            string="Approval Status"
+                            context="{'group_by':'state'}"/>
+
+                    <filter name="group_date"
+                            string="Deposit Date"
+                            context="{'group_by':'date'}"/>
+
+                    <filter name="group_maturity"
+                            string="Maturity Date"
+                            context="{'group_by':'maturity_date'}"/>
+
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_public_deposit" model="ir.actions.act_window">
+        <field name="name">Public Deposits</field>
+        <field name="res_model">public.deposit</field>
+        <field name="search_view_id" ref="view_public_deposit_search"/>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    
+   
+
+
+</odoo>

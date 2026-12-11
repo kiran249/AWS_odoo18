@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <record id="account.action_account_moves_all_tree" model="ir.actions.act_window">
+        <field name="binding_model_id" ref="base.model_res_partner" />
+    </record>
+</odoo>

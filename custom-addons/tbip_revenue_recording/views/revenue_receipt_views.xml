@@ -1,0 +1,414 @@
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_revenue_receipt_form" model="ir.ui.view">
+        <field name="name">revenue.receipt.form</field>
+        <field name="model">revenue.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Revenue Receipt">
+
+                <header>
+                    <button name="%(action_report_revenue_receipt)d"
+                            type="action"
+                            string="Print Receipt"
+                            class="btn-primary"
+                            invisible="state != 'approved'"/>
+
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,pending_approval,approved"
+                    />
+
+                    <!-- Cheque: banked via Cheque Bank Deposit; cleared/bounced here -->
+                    <button name="action_open_cheque_status_wizard" type="object"
+                        string="Cheque Export / Import" class="btn-secondary"
+                        invisible="state != 'approved' or payment_category != 'cheque' or cheque_status != 'deposited_not_cleared'"/>
+                    <!-- <button name="action_clear_cheque"
+                            type="object"
+                            string="Mark Cleared"
+                            invisible="state != 'approved' or payment_category != 'cheque' or cheque_status != 'banked'"
+                            confirm="Mark this cheque as cleared? Revenue will be posted to the deposit bank."/>
+
+                    <button name="action_bounce_cheque"
+                            type="object"
+                            string="Mark Bounced"
+                            invisible="state != 'approved' or payment_category != 'cheque' or cheque_status != 'banked'"
+                            confirm="Mark this cheque as bounced?"/> -->
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_journal_entry"
+                                type="object"
+                                string="Journal Entry"
+                                class="oe_stat_button"
+                                icon="fa-book"
+                                invisible="not move_id">
+                            <field name="move_id" widget="statinfo" invisible="1" string="Journal Entry"/>
+                        </button>
+
+                        <button name="action_view_transfer_entry"
+                                type="object"
+                                string="Transfer"
+                                class="oe_stat_button"
+                                icon="fa-exchange"
+                                invisible="not transfer_move_id">
+                            <field name="transfer_move_id"
+                                   widget="statinfo"
+                                   invisible="1"/>
+                        </button>
+
+                        <button name="action_view_bank_deposit"
+                                type="object"
+                                string="Bank Deposit"
+                                class="oe_stat_button"
+                                icon="fa-university"
+                                invisible="not deposit_id"/>
+
+                    </div>
+
+                    <field name="qr_code"
+                           widget="image"
+                           class="oe_avatar"
+                           options='{"preview_image": "qr_code"}'
+                           readonly="1"
+                           invisible="not qr_code"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="segment1" required="1"/>
+                            <field name="segment2"/>
+                            <!-- <field name="segment3"/> -->
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                            <field name="segment7"/>
+                            <field name="segment8"/>
+                            <field name="segment9"/>
+                            <field name="segment10"/>
+                            <field name="partner_id" domain="[('is_revenue_payer', '=', True)]"/>
+                            <field name="tin"/>
+                            <!--<field name="revenue_account_id" required="1"
+                                   domain="[('account_chapter_id.ceiling_type', 'in', ('tax','non_tax'))]"/> -->
+                        </group>
+
+                        <group>
+                            <label for="amount"/>
+                            <div name="currency_div" class="d-flex" style="width: 100%;">
+                                <field name="amount"
+                                       required="1"
+                                       widget="float"
+                                       class="oe_inline"/>
+                                <span class="o_form_label mx-3">
+                                    in
+                                </span>
+                                <field name="currency_id"
+                                       class="oe_inline"
+                                       options="{'no_create': True,}"/>
+                            </div>
+
+                            <field name="payment_mode_id" required="1" domain="payment_mode_domain"/>
+                            <field name="payment_mode_domain" invisible="1"/>
+
+                            <!-- Cash -->
+                            <field name="journal_id"
+                                   domain="[('type','=','cash'),('segment1','=',segment1)]"
+                                   invisible="payment_category != 'cash' or not payment_mode_id"
+                                   string="Cash"
+                                   required="payment_category == 'cash'"
+                                   readonly="not segment1"/>
+
+                            <!-- Bank -->
+                            <field name="journal_id"
+                                   domain="[('type','=','bank'),('segment1','=',segment1)]"
+                                   invisible="payment_category in ('cash','cheque') or not payment_mode_id"
+                                   string="Bank"
+                                   required="payment_category not in ('cash','cheque')"
+                                   readonly="not segment1"/>
+
+                            <field name="bank_account_id" invisible="not bank_account_id"/>
+
+                            <field name="cheque_number"
+                                   string="Cheque Number"
+                                   invisible="not payment_mode_id or payment_category != 'cheque'"
+                                   required="payment_mode_id and payment_category == 'cheque'"/>
+
+                            <field name="external_ref_number"
+                                   invisible="not payment_mode_id or payment_category in ('cheque', 'cash')"
+                                   required="payment_mode_id and payment_category not in ('cheque', 'cash')"/>
+
+                            <field name="cheque_status" readonly="1" force_save="1"
+                                   invisible="payment_category != 'cheque'"/>
+
+                            <field name="cheque_description" invisible="not cheque_description" readonly="1"/>
+
+                            <field name="transfer_status" readonly="1"
+                                   invisible="not is_source_of_fund_zero_balance or source_type != 'treasury'"/>
+                            <field name="invoice_number" invisible="source_type != 'tax_system'"/>
+                            
+
+                            <!-- Bank deposit info -->
+                            <field name="journal_type" invisible="1"/>
+                            <field name="payment_category" invisible="1"/>
+                            <field name="source_type" invisible="1"/>
+                            <field name="deposit_journal_id" invisible="1"/>
+                            <field name="deposit_bank_account_id" invisible="1"/>
+                            <field name="deposit_status" invisible="source_type != 'treasury'"/>
+                            <field name="deposit_id" invisible="not deposit_id" readonly="1"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Revenue Lines" name="revenue_lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="revenue_account_id" required="1"
+                                        domain="[('account_chapter_id.ceiling_type', 'in', ('tax','non_tax'))]"/>
+                                    
+                                    <field name="amount" sum="Total" required="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="description" column_invisible="1"/>
+                                    
+                                </list>
+                            
+                            </field>
+                        </page>
+                    </notebook>
+
+                    <group>
+                        <field name="amount_in_words"/>
+                        <field name="description"/>
+                    </group>
+
+                </sheet>
+
+                <chatter>
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </chatter>
+
+            </form>
+        </field>
+    </record>
+
+
+    <!-- List View -->
+    <record id="view_revenue_receipt_list" model="ir.ui.view">
+        <field name="name">revenue.receipt.list</field>
+        <field name="model">revenue.receipt</field>
+        <field name="arch" type="xml">
+            <list string="Revenue Receipts">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="segment1"/>
+                <field name="partner_id"/>
+                <!-- <field name="revenue_account_id"/> -->
+                <field name="payment_mode_id"/>
+                <field name="cheque_number" optional="hide"/>
+                <field name="cheque_status" optional="show" widget="badge"
+                       decoration-info="cheque_status == 'deposited_not_cleared'"
+                       decoration-success="cheque_status == 'deposited_cleared'"
+                       decoration-danger="cheque_status == 'deposited_bounced'"
+                       decoration-muted="cheque_status == 'pending'"/>
+                <field name="amount"/>
+                <field name="currency_id"/>
+                <field name="deposit_status" optional="show" widget="badge"
+                       decoration-muted="deposit_status == 'not_deposited'"
+                       decoration-warning="deposit_status == 'partially_deposited'"
+                       decoration-success="deposit_status == 'deposited'"/>
+                <field name="deposit_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Search View -->
+    <record id="view_revenue_receipt_search" model="ir.ui.view">
+        <field name="name">revenue.receipt.search</field>
+        <field name="model">revenue.receipt</field>
+        <field name="arch" type="xml">
+            <search string="Revenue Receipts">
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="segment1"/>
+                <!-- <field name="revenue_account_id"/> -->
+                <field name="line_ids" string="Revenue Account"
+                    filter_domain="[('line_ids.revenue_account_id', 'ilike', self)]"/>
+                <field name="payment_mode_id"/>
+                <field name="cheque_number"/>
+                <field name="deposit_id"/>
+                <field name="state"/>
+                <field name="date"/>
+
+                <separator/>
+
+                <filter name="filter_draft"
+                        string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="filter_pending"
+                        string="Pending Approval"
+                        domain="[('state', '=', 'pending_approval')]"/>
+
+                <filter name="filter_approved"
+                        string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+
+                <separator/>
+
+                <filter name="filter_cash"
+                        string="Cash"
+                        domain="[('payment_category', '=', 'cash')]"/>
+
+                <filter name="filter_cheque"
+                        string="Cheque"
+                        domain="[('payment_category', '=', 'cheque')]"/>
+
+                <separator/>
+
+                <filter name="filter_cheque_pending"
+                        string="Cheque Received"
+                        domain="[('cheque_status', '=', 'pending')]"/>
+
+                <filter name="filter_cheque_banked"
+                        string="Deposited Not Cleared"
+                        domain="[('cheque_status', '=', 'deposited_not_cleared')]"/>
+
+                <filter name="filter_cheque_cleared"
+                        string="Cheque Cleared"
+                        domain="[('cheque_status', '=', 'deposited_cleared')]"/>
+
+                <filter name="filter_cheque_bounced"
+                        string="Cheque Bounced"
+                        domain="[('cheque_status', '=', 'deposited_bounced')]"/>
+
+                <separator/>
+
+                <filter name="filter_not_deposited"
+                        string="Not Deposited"
+                        domain="[('deposit_status', '=', 'not_deposited')]"/>
+
+                <filter name="filter_partially_deposited"
+                        string="Partially Deposited"
+                        domain="[('deposit_status', '=', 'partially_deposited')]"/>
+
+                <filter name="filter_deposited"
+                        string="Deposited"
+                        domain="[('deposit_status', '=', 'deposited')]"/>
+
+                <separator/>
+
+                <filter name="filter_today"
+                        string="Today"
+                        domain="[('date', '=', context_today())]"/>
+
+                <filter name="filter_this_month"
+                        string="This Month"
+                        domain="[
+                            ('date', '&gt;=', context_today().replace(day=1)),
+                            ('date', '&lt;=', context_today())
+                        ]"/>
+
+                <group expand="0" string="Group By">
+
+                    <filter name="group_partner"
+                            string="Payer"
+                            context="{'group_by':'partner_id'}"/>
+
+                    <filter name="group_segment"
+                            string="Spending Unit"
+                            context="{'group_by':'segment1'}"/>
+
+                    <!--<filter name="group_revenue"
+                            string="Revenue Account"
+                            context="{'group_by':'revenue_account_id'}"/> -->
+
+                    <filter name="group_payment"
+                            string="Payment Mode"
+                            context="{'group_by':'payment_mode_id'}"/>
+
+                    <filter name="group_cheque_status"
+                            string="Cheque Status"
+                            context="{'group_by':'cheque_status'}"/>
+
+                    <filter name="group_deposit_status"
+                            string="Deposit Status"
+                            context="{'group_by':'deposit_status'}"/>
+
+                    <filter name="group_deposit_bank"
+                            string="Deposit Bank"
+                            context="{'group_by':'deposit_journal_id'}"/>
+
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by':'state'}"/>
+
+                    <filter name="group_date"
+                            string="Receipt Date"
+                            context="{'group_by':'date'}"/>
+
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Actions -->
+    <record id="action_revenue_receipt_treasury" model="ir.actions.act_window">
+        <field name="name">Manual Treasury Collections</field>
+        <field name="res_model">revenue.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('source_type', '=', 'treasury')]</field>
+        <field name="context">{'default_source_type': 'treasury'}</field>
+    </record>
+
+    <record id="action_revenue_receipt_tax" model="ir.actions.act_window">
+        <field name="name">TaxRIS / ASYCUDA</field>
+        <field name="res_model">revenue.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('source_type', '=', 'tax_system')]</field>
+        <field name="context">{'default_source_type': 'tax_system'}</field>
+    </record>
+
+    <record id="action_revenue_receipt_bank" model="ir.actions.act_window">
+        <field name="name">Bank Collections</field>
+        <field name="res_model">revenue.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('source_type', '=', 'bank')]</field>
+        <field name="context">{'default_source_type': 'bank'}</field>
+    </record>
+
+    <record id="action_revenue_receipt_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Revenue Receipts</field>
+        <field name="res_model">revenue.receipt.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_fund_management" model="ir.actions.act_window">
+        <field name="name">Fund Management</field>
+        <field name="res_model">revenue.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('source_type', '=', 'treasury')]</field>
+        <field name="context">{'default_source_type': 'treasury'}</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_fiscal_year_tree" model="ir.ui.view">
+        <field name="name">account.fiscal.year.list</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_account_fiscal_year_form" model="ir.ui.view">
+        <field name="name">account.fiscal.year.form</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="arch" type="xml">
+            <form>
+            <header>
+                <button name="create_periods" invisible="state != 'draft'" string="Create Monthly Period" type="object" class="oe_highlight"/>
+                <button name="create_period3" invisible="1" string="Create 3 Months Period" type="object" class="oe_highlight"/>
+                <button name="open" invisible="state != 'draft'" string="Open" type="object" class="oe_highlight"/>
+                <button name="done" invisible="state != 'open'" string="Close" type="object" class="oe_highlight" confirm="are you sure closed year and periods?"/>
+                <button name="set_to_draft" invisible="state == 'draft'" string="Set To Draft" type="object" class="oe_highlight"/>
+                <field name="state" widget="statusbar" nolabel="1" statusbar_visible="draft,open" />
+            </header>
+            
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="code" force_save="1" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+	                <page string="Periods">
+	                    <field colspan="4" name="period_ids" nolabel="1" widget="one2many_list" > <!--readonly="state == 'open'"-->
+	                        <list colors="blue:parent.state == 'draft';green:special==True;gray:special !=true" string="Period" editable="bottom" create="false" delete="false">
+	                            <field name="sequence" readonly="1"/>
+	                            <field name="code" readonly="1"/>
+	                            <field name="date_from" readonly="1"/>
+	                            <field name="date_to" readonly="1"/>
+	                            <field name="company_id" readonly="1"/>
+	                            <field name="special"/>
+	                            <field name="state" readonly="1" force_save="1"/>
+	                            <button name="action_close_period" string="Close" type="object"
+				                        invisible="state == 'done'"
+				                        confirm="Are you sure to Close? No one will be able to modify accounting entries of this Period."
+				                        class="btn-danger"/>
+				
+				                <button name="action_open_period" string="Open" type="object"
+				                        invisible="state == 'open'"
+				                        confirm="Are you sure to Open?"
+				                        class="btn-primary"/>
+	                        </list>
+	                    </field>
+	                </page>
+	            </notebook>
+	            <div>
+	                <label for="comments"/>
+	                <field name="comments" readonly="state != 'draft'"/>
+	            </div>
+                    
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <record id="account_fiscal_year_view_search" model="ir.ui.view">
+        <field name="name">account.fiscal.year.search</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="code"/>
+                
+                <field name="company_id"/>
+                <field name="date_from"/>
+           		 <field name="date_to"/>
+           		 <field name="state"/>
+               
+                <separator />
+                <filter string="Code" name="code"/>
+                
+                
+                
+                
+               <group expand="0" string="Group By">
+                <filter string="Code"
+                        name="code"
+                        context="{'group_by': 'code'}"/>
+                 
+                 <filter string="State"
+                        name="state"
+                        context="{'group_by': 'state'}"/>
+
+                <filter string="Company"
+                        name="group_company"
+                        context="{'group_by': 'company_id'}"/>
+            </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="actions_account_fiscal_year" model="ir.actions.act_window">
+        <field name="name">Fiscal Years</field>
+        <field name="res_model">account.fiscal.year</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Click here to create a new fiscal year.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_fiscal_year"
+              name="Fiscal Year"
+              sequence="5"
+              parent="account.account_account_menu"
+              action="actions_account_fiscal_year"
+              groups="tbip_fiscal_year.group_fiscal_year"/>
+              
+              
+              
+   <record id="account_fiscal_period_view_form" model="ir.ui.view">
+            <field name="name">account.fiscal.period.view.form</field>
+            <field name="model">account.fiscal.period</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <sheet>
+                    <group>
+                        <group>
+                            <field name="sequence" readonly="1"/>
+                            <field name="code" readonly="1"/>
+                            <field name="special"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="1"/>
+                            <field name="date_to" readonly="1"/>
+                            <field name="state" readonly="1" force_save="1"/>
+                        </group>
+                      </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <record id="account_fiscal_period_view_tree" model="ir.ui.view">
+            <field name="name">account.fiscal.period.view.form</field>
+            <field name="model">account.fiscal.period</field>
+            <field name="arch" type="xml">
+                    <list>
+                            <field name="code" readonly="1"/>
+                            <field name="date_from" readonly="1"/>
+                            <field name="date_to" readonly="1"/>
+                            <field name="special"/>
+                            <field name="state" readonly="1" force_save="1"/>
+                            <button name="action_close_period" string="Close" type="object"
+			                        invisible="state == 'done'"
+			                        confirm="Are you sure to Close? No one will be able to modify accounting entries of this Period."
+			                        class="btn-danger"/>
+			
+			                <button name="action_open_period" string="Open" type="object"
+			                        invisible="state == 'open'"
+			                        confirm="Are you sure to Open?"
+			                        class="btn-primary"/>
+                    </list>
+            </field>
+        </record>
+        
+        <record id="account_fiscal_period_view_search" model="ir.ui.view">
+		    <field name="name">account.fiscal.period.view.search</field>
+		    <field name="model">account.fiscal.period</field>
+		    <field name="arch" type="xml">
+		        <search string="Fiscal Periods">
+		            <field name="code"/>
+		            <field name="special"/>
+		            <field name="date_from"/>
+		            <field name="date_to"/>
+		            <field name="state"/>
+		            <field name="fiscalyear_id"/>
+		            <group string="Group By">
+		                <filter name="group_by_fiscalyear" string="Fiscal Year" context="{'group_by': 'fiscalyear_id'}"/>
+		            </group>
+		        </search>
+		    </field>
+		</record>
+
+       <record id="actions_account_fiscal_year_period" model="ir.actions.act_window">
+            <field name="name">Periods</field>
+            <field name="res_model">account.fiscal.period</field>
+            <field name="view_mode">list,form</field>
+        </record>
+	        
+		<menuitem id="menu_fiscal_year_period"
+              name="Periods"
+              sequence="6"
+              parent="account.account_account_menu"
+              action="actions_account_fiscal_year_period"/>
+
+</odoo>

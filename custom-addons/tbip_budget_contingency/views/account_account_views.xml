@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="view_account_form_tbip_budget_contingency" model="ir.ui.view">
+        <field name="name">view.account.form.ifmis.tbip_budget_contingency</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='allowed_journal_ids']" position="after">
+	            <field name="is_contingency"/>
+                <field name="is_emergency"/>
+            </xpath>
+            
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Server actions referenced by tier.definition seed data -->
+    <record id="action_stock_adjustment_approved" model="ir.actions.server">
+        <field name="name">Set Adjustment to Approved</field>
+        <field name="model_id"
+               ref="tbip_stock_adjustment_request.model_stock_adjustment_request"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_stock_adjustment_draft" model="ir.actions.server">
+        <field name="name">Set Adjustment to Draft</field>
+        <field name="model_id"
+               ref="tbip_stock_adjustment_request.model_stock_adjustment_request"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+    <data noupdate="1">
+        <!-- STOCK ADJUSTMENT TIER VALIDATION -->
+        <record id="tier_definition_stock_adjustment_validation"
+                model="tier.definition">
+            <field name="name">Stock Adjustment Tier Validation</field>
+            <field name="model_id"
+                   ref="tbip_stock_adjustment_request.model_stock_adjustment_request"/>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="server_action_id"
+                   ref="action_stock_adjustment_approved"/>
+            <field name="rejected_server_action_id"
+                   ref="action_stock_adjustment_draft"/>
+        </record>
+    </data>
+</odoo>

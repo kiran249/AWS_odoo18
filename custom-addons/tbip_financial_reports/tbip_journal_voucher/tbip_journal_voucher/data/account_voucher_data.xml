@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+    
+<!--     	<record id="payment_voucher_journal" model="account.journal">
+            <field name="name">Payment Voucher</field>
+            <field name="type">purchase</field>
+            <field name="code">PV</field>
+            <field name="voucher_type">payment</field>
+        </record>
+        
+        <record id="receipt_voucher_journal" model="account.journal">
+            <field name="name">Receipt Voucher</field>
+            <field name="type">sale</field>
+            <field name="code">RV</field>
+            <field name="voucher_type">receipt</field>
+        </record>
+    
+        <record id="contra_voucher_journal" model="account.journal">
+            <field name="name">Contra Voucher</field>
+            <field name="type">general</field>
+            <field name="code">CV</field>
+            <field name="voucher_type">others</field>
+        </record> -->
+        
+        <record id="customer_debite_note_journal" model="account.journal">
+            <field name="name">Customer Debit Note</field>
+            <field name="type">sale</field>
+            <field name="code">CDBN</field>
+            <field name="debit_note_bool">True</field>
+        </record>
+       
+       <!-- <record id="vendor_credit_note_journal" model="account.journal">
+            <field name="name">Vendor Credit Note</field>
+            <field name="type">purchase</field>
+            <field name="code">SCRN</field>
+            <field name="credit_note_bool">True</field>
+        </record> -->
+        
+    </data>
+</odoo>

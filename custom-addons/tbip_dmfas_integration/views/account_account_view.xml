@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="view_account_account_dmfas" model="ir.ui.view">
+        <field name="name">account.account.dmfas</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            <field name="tag_ids" position="after">
+                    <field name="is_penalty" optional="hide"/>
+                    <field name="is_interest" optional="hide"/>
+                </field>
+            </field>
+    </record>
+
+    
+
+</odoo>

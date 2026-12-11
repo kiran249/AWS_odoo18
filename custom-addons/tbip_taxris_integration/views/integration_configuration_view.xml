@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_integration_configuration_form_inherited" model="ir.ui.view">
+        <field name="name">integration.configuration.form</field>
+        <field name="model">integration.configuration</field>
+        <field name="inherit_id" ref="tbip_integration.view_integration_configuration_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook/page[2]" position="after">
+                <page string="Bill Inquiry" name="bill_inquiry" invisible="code != 'taxris'">
+                    <group>
+                        <group>
+                            <field name="bill_inquiry_path"/>
+                            <field name="hash_key_secret"/>
+                        </group>
+                
+                        <group>
+                            <field name="collection_confirmation_path"/>
+                            <field name="ssl_verify" invisible="1"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Refund Confirmation" name="refund_confirmation" invisible="code != 'asycuda'">
+                    <group>
+                        <group>
+                            <field name="asycuda_refund_confirmation_path"/>
+                        </group>
+                
+                        <group>
+                            
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

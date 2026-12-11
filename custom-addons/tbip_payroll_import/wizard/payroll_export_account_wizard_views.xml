@@ -1,0 +1,24 @@
+<odoo>
+<record id="view_payroll_export_account_wizard_form" model="ir.ui.view">
+    <field name="name">ppayroll.export.account.wizard.form</field>
+    <field name="model">payroll.export.account.wizard</field>
+    <field name="arch" type="xml">
+        <form>
+            <group>
+                <field name="import_id" invisible="1"/>
+                <label for="code_prefixes"/>
+                <div class="o_row">
+                    <field name="code_prefixes" placeholder="60,61,62"/>
+                    <button name="action_load_by_prefix" type="object" string="Load Accounts"
+                            class="btn-secondary"/>
+                </div>
+                <field name="account_ids" widget="many2many_tags" colspan="2"/>
+            </group>
+            <footer>
+                <button name="action_export" type="object" string="Export" class="btn-primary"/>
+                <button string="Cancel" special="cancel"/>
+            </footer>
+        </form>
+    </field>
+</record>
+</odoo>

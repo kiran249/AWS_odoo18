@@ -1,0 +1,32 @@
+{
+    "name": "ImpactPRO Fiscal Year",
+    "version": "18.0.0.5",
+    "summary": "This module provides a feature for setting Fiscal Year closing.",
+    "description": """ This module provides a feature for setting Fiscal Year closing.
+    """,
+    "category": "Accounting",
+    "author": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    'depends': ['account', 'mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        # 'data/fiscal_check_rule_data.xml',
+        'report/fiscal_year_closing_report.xml',
+        # 'report/fiscal_check_list_report.xml',
+        'wizard/fiscal_reason_wizard_views.xml',
+        'wizard/fiscal_year_close_wizard_views.xml',
+        'wizard/fiscal_period_close_wizard_views.xml',
+        'views/fiscal_audit_log_views.xml',
+        'views/account_fiscal_year_views.xml',
+        # 'views/fiscal_check_rule_views.xml',
+        'views/account_move_views.xml',
+        'views/menu.xml',
+    ],
+    'images': "tbip_fiscal_year/static/description/icon.png",
+    "license": "LGPL-3",
+    "installable": True,
+    "auto_install": False,
+    "application": True,
+
+}

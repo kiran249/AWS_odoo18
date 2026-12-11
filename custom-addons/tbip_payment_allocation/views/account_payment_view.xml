@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="account_payment_form_inherit">
+        <field name="name">account.payment.form</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+        
+        	
+        	<xpath expr="//field[@name='memo']" 
+				   position="after">
+					<field name="show_write_off" readonly="state != 'draft'"/>
+			</xpath>
+			<xpath expr="//group[@name='group2']/field[@name='partner_bank_id'][last()]" position="after">
+					 <field name="cheque_no" invisible="not show_cheque_fields"/>
+                     <field name="cheque_date" invisible="not show_cheque_fields"/>
+			</xpath>
+			 <xpath expr="//field[@name='payment_method_line_id']" position="after">
+                   <field name="show_cheque_fields" invisible="1"/>
+            </xpath>
+			<xpath expr="//field[@name='partner_bank_id']" position="after">
+                    <field name="salesperson_id" widget="many2one_avatar_user" options="{'no_create': True, 'no_edit': True}"/>
+                </xpath>
+           <xpath expr="//notebook[@name='payment_notebook']" position="inside">
+                    <page string="Payment information" invisible="not due_line_ids">
+                    	<button name="action_unallocate" invisible="state != 'draft'" string="Unallocate" type="object"
+                                class="oe_highlight oe_right"/>
+                                
+                        <separator string="Invoices" invisible="not due_line_ids"/>
+                        <field name="due_line_ids" colspan="4" nolabel="1" readonly="state in ('paid','canceled','rejected')" invisible="not due_line_ids" limit="100" required = "False">
+                            <list editable="bottom"  delete="true" force_save="1" default_order="date asc">
+                                <field name="move_line_id" readonly="True" required="True" force_save="1" column_invisible="1"/>
+                                <field name="name" readonly="True" required="True" force_save="1"/>
+                                <field name="ref" readonly="True" required="False" force_save="1"/>
+                                <field name="company_id" readonly="True" optional="hide"/>
+                                <field name="account_id" readonly="True" force_save="1" optional="hide"/>
+                                 <field name="label" optional="hide"/>
+                                <field name="date" readonly="True" force_save="1" optional="hide"/>
+                                <field name="due_date" readonly="True" force_save="1"/>
+                                <field name="org_amount" readonly="True" sum="Original Amount" force_save="1" optional="hide"/>
+                                <field name="balance_amount" readonly="True" sum="Balance Amount" force_save="1"/>
+                                <field name="full_rec"/>
+                                <field name="all_amount" sum="Allocated Amount"/>
+                            </list>
+                        </field>
+
+                         <group>
+                            <group>
+                                <field name="all_amount" force_save="1" invisible="not all_amount"/>
+                            </group>
+                             <group>
+                                <field name="payment_difference" force_save="1" invisible="not payment_difference"/>
+                            </group>
+                        </group>
+
+                        <separator string="Payments" invisible="not due_cr_line_ids"/>
+                         <field name="due_cr_line_ids" colspan="4" nolabel="1" readonly="state in ('paid','canceled','rejected')" invisible="not due_cr_line_ids" limit="100">
+                            <list editable="bottom"  delete="false" force_save="1" default_order="date asc">
+                                <field name="move_line_id" readonly="True" required="True" force_save="1"/>
+                                <field name="account_id" readonly="True" force_save="1"/>
+                               	
+                                <field name="date" readonly="True" force_save="1"/>
+                                <field name="due_date" readonly="True" force_save="1"/>
+                                <field name="org_amount" readonly="True" sum="Original Amount" force_save="1"/>
+                                <field name="balance_amount" readonly="True" sum="Balance Amount" force_save="1"/>
+                                <field name="full_rec" force_save="1"/>
+                                <field name="all_amount" sum="Allocated Amount" force_save="1"/>
+                                 <field name="company_id" readonly="True" optional="hide"/>
+                                
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Writeoff Details" invisible="not show_write_off">
+                     <field name="write_off_detail_ids" string="Writeoff Details" readonly="state in ('paid','canceled','rejected')">
+                    		<list editable="bottom">
+                    			<!-- <field name="writeoff_journal_id"  options="{'no_create_edit':True}" required="0" column_invisible="1"/> -->
+                    			<field name="writeoff_account_id" options="{'no_create_edit':True}" required="1"/>
+                    			<field name="amount" required="1" sum="total amount"/>
+                    			<field name="name" required="0"/>
+                    		</list>
+                    	</field>
+                    </page>
+                    
+                    
+                   <!-- <page name="move_history" string="Approval History" invisible="not move_history_ids">
+		                <field name="move_history_ids" readonly="1">
+		                    <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		                        <field name="sequence"/>
+		                        <field name="requested_by"/>
+		                        <field name="description"/>
+		                        <field name="status"/>
+		                        <field name="todo_by"/>
+		                        <field name="done_by"/>
+		                        <field name="validation_date_formatted"/>
+		                        <field name="comment"/>
+		                    </list>
+		                </field>
+		            </page> -->
+                    
+            </xpath>
+        </field>
+    </record>
+    
+    <record id="account_journal_form_inherit_zb_payment_allocation" model="ir.ui.view">
+    <field name="name">account.journal.form.inherit.payment</field>
+    <field name="model">account.journal</field>
+    <field name="inherit_id" ref="account.view_account_journal_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//page[@id='outbound_payment_settings']//field[@name='outbound_payment_method_line_ids']/list/field[@name='name']" position="after">
+                <field name="is_cheque" string="Cheque"/>
+        </xpath>
+    </field>
+</record>
+
+    
+    <record id="action_account_payment_allocation" model="ir.actions.server">
+            <field name="name">Allocate Values</field>
+            <field name="state">code</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="binding_model_id" ref="account.model_account_payment"/>
+            <field name="binding_view_types">list</field>
+            <field name="code">
+                records.action_set_allocation_values()
+            </field>
+        </record>
+    
+</odoo>
+    

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_currency_form_inherit_monetary_format" model="ir.ui.view">
+        <field name="name">res.currency.form.inherit.monetary.format</field>
+        <field name="model">res.currency</field>
+        <field name="inherit_id" ref="base.view_currency_form"/>
+        <field name="arch" type="xml">
+            <field name="rounding" position="after">
+                <field name="monetary_format"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

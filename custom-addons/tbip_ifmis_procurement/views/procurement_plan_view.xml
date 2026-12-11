@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_procurement_plan_list" model="ir.ui.view">
+        <field name="name">procurement.plan.list</field>
+        <field name="model">procurement.plan</field>
+        <field name="arch" type="xml">
+            <list string="Procurement Plans">
+                <field name="name"/>
+                <field name="fiscal_year"/>
+                <field name="segment1" />
+                
+                <field name="planning_calendar_id"/>
+                <field name="state"/>
+                
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_form" model="ir.ui.view">
+        <field name="name">procurement.plan.form</field>
+        <field name="model">procurement.plan</field>
+        <field name="arch" type="xml">
+            <form string="Procurement Plan" >
+            	<header>
+                    <!-- Pull forward whatever last year's approved plan did
+                         not execute, so it is not silently dropped. Draft
+                         only: the lines arrive editable for review. -->
+                    <button name="action_fetch_previous_year_pending"
+                            string="Fetch Pending from Previous Year"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"/>
+			    <field name="state" widget="statusbar" readonly="1" force_save="1"/>
+            </header>
+            <div class="alert alert-warning d-flex align-items-center"
+		     invisible="status_type != 'cancel' or state != 'pending_approval'"
+		     role="alert"
+		     style="margin-bottom:8px;">
+		
+		    <i class="fa fa-exclamation-triangle me-2"/>
+		
+		    <span class="me-2">Cancellation Warning:</span>
+		
+		    <field name="cancel_message"
+		           readonly="1"
+		           nolabel="1"
+		           class="oe_inline"/>
+		
+		</div>
+                <sheet>
+                     	 				<div name="button_box" position="inside">
+					<!-- Revisions: the smart button is added by tbip_revision (Revision Config). -->
+					<!-- <button name="action_create_project"
+					        type="object"
+					        class="oe_stat_button"
+					        icon="fa-cubes"
+					        >
+						<div class="o_stat_info">
+							<span class="o_stat_text">Create Project</span>
+						</div>
+					</button> -->
+<!-- Ad Hoc Projects button removed: projects (incl. ad-hoc) are now created
+     via the Project Code field's Create option on the plan lines. -->
+
+                    </div>
+                
+                
+                	<div class="oe_title">
+						<h1>
+							<field name="name" readonly="1"/>
+						</h1>
+					</div>
+					
+					
+					
+                	<group>
+	                    <group>
+                            <field name="sub_status_id" domain="[('model_ids.model', '=', 'procurement.plan')]" options="{'no_create': True,'no_open':True,'no_create_edit':True}" readonly="is_readonly"/>
+	                        <field name="fiscal_year" readonly="1"/>
+                            <field name="planning_calendar_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+	                    	<field name="segment1" options="{'no_create': True,'no_open':True,'no_create_edit':True}" readonly="is_readonly"  />
+                            <field name="procurement_type"/>
+	                    </group>
+	                    <group>
+	                    	<field name="ordinator_id" readonly="1" options="{'no_create': True,'no_open':True, 'no_create_edit':True}" force_save="1"/>
+                            <field name="hod_id" readonly="1" invisible="not segment_has_parent" options="{'no_create': True,'no_open':True, 'no_create_edit':True}" force_save="1"/>
+                            <field name="budget_approved" readonly="0" invisible="1"/>
+                            <!-- <field name="create_uid"/>
+	                        <field name="create_date"/> -->
+	                        
+	                        <label for="create_uid"
+						       string="Created By"
+						       />
+						
+						<div class="d-inline-flex align-items-center"
+						     style="gap:6px;"
+						     >
+						
+						    <field name="create_uid" options="{'no_create': True,'no_open':True,'no_create_edit':True}" 
+						           
+						           class="oe_inline"
+						           style="margin:0;"/>
+						
+						    <span style="
+						        display:flex;
+						        align-items:center;
+						        font-weight:500;
+						        margin:0 8px;" invisible="not create_date">
+						        On
+						    </span>
+						
+						    <field name="create_date"
+						           readonly="1"
+						           class="oe_inline"
+						           nolabel="1"
+						           style="margin:0;"/>
+						</div>
+	                        
+                            <field name="planned_on" invisible="1"/>                           
+                            <field name="currency_id" invisible="1"/>
+                            <field name="readonly_fields" invisible="1"/>
+                            
+                            
+						<label for="planning_calendar_date_from"
+						       string="Planning From"
+						       invisible="not planning_calendar_id"/>
+						
+						<div class="d-inline-flex align-items-center"
+						     style="gap:6px;"
+						     invisible="not planning_calendar_id">
+						
+						    <field name="planning_calendar_date_from"
+						           readonly="1"
+						           class="oe_inline"
+						           style="margin:0;"/>
+						
+						    <span style="
+						        display:flex;
+						        align-items:center;
+						        font-weight:500;
+						        margin:0 8px;">
+						        To
+						    </span>
+						
+						    <field name="planning_calendar_date_to"
+						           readonly="1"
+						           class="oe_inline"
+						           nolabel="1"
+						           style="margin:0;"/>
+						</div>
+					   <field name="end_date"/>		
+					   <field name="update_end_date" invisible="not update_end_date"/>
+							
+							
+                            
+	                    </group>
+	                  </group>
+
+	                    <!-- Banner shown above the tabs when linked projects changed -->
+	                    <field name="has_updated_lines" invisible="1"/>
+	                    <field name="has_adhoc_lines" invisible="1"/>
+	                    <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2"
+	                         invisible="not has_updated_lines"
+	                         role="alert">
+	                        <div class="d-flex align-items-center gap-2">
+	                            <i class="fa fa-refresh fa-lg"/>
+	                            <span>
+	                                Some linked projects have been updated.
+	                                Please review the highlighted lines below before proceeding.
+	                            </span>
+	                        </div>
+	                        <button name="action_dismiss_project_banner"
+	                                type="object"
+	                                class="btn-close"
+	                                aria-label="Close"/>
+	                    </div>
+
+	                    <notebook>
+	                        <page string="Plan Lines" >
+                                <button name="action_refresh_project_lines"
+                                        type="object"
+                                        string="Refresh Lines"
+                                        class="btn-secondary"
+                                        invisible="state != 'draft'"/>
+                                <button name="action_fetch_available_budget"
+                                        type="object"
+                                        string="Fetch Budget"
+                                        class="btn-secondary"
+                                        icon="fa-money"
+                                        invisible="not fy_budget_approved"/>
+                                <field name="is_revision" invisible="1"/>
+                                <field name="line_ids" readonly="state != 'draft' or budget_approved or is_readonly" class="o_plan_lines_list"
+                                       context="{'default_segment1': segment1}">
+                                    <list editable="bottom" decoration-warning="is_updated and not (available_budget_amount and estimated_amounts &gt; available_budget_amount)"
+                                          decoration-danger="available_budget_amount and estimated_amounts &gt; available_budget_amount">
+                                        <field name="is_updated" column_invisible="1"/>
+                                        <field name="is_carried_forward" string="Carried Fwd"
+                                               optional="show" readonly="1"/>
+                                        <field name="carried_to_plan_id" string="Carried Fwd To"
+                                               optional="show" readonly="1"/>
+                                        <field name="pending_amount" string="Pending Amount"
+                                               optional="hide" readonly="1" widget="monetary"/>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="sequence" string="Sequence"/>
+                                        <field name="project_ref_domain" column_invisible="1"/>
+                                        <field name="project_ref_id" string="Source Project"
+                                               domain="project_ref_domain"
+                                               options="{'no_quick_create': True}"/>
+                                        <field name="segment1" string="Organization"
+                                               domain="[('id', 'child_of', parent.segment1)]"/>
+                                        <field name="segment6" string="Project"/>
+                                        <field name="segment5" string="Source of Fund"/>
+                                        <field name="segment3" string="Program"/>
+                                        <field name="segment4" string="Geo-Location"/>
+                                        <field name="segment2"/>
+                                        <field name="category"/>
+                                        <field name="categ_id" options="{'no_create': True, 'no_create_edit':True}" domain="[('type', '=', category)]"/>
+                                        <field name="budget_code_id" readonly="project_ref_id and budget_code_id" force_save="1" context="{'show_parent_account': True}" options="{'no_create': True,'no_open':True,'no_create_edit':True}"/>
+                                        <field name="description"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                        <field name="previous_estimated_amount" optional="show" widget="monetary" sum="total" column_invisible="not parent.is_revision"/>
+                                        <field name="estimated_amounts" sum="total" widget="monetary" decoration-danger="available_budget_amount and estimated_amounts &gt; available_budget_amount" decoration-bf="available_budget_amount and estimated_amounts &gt; available_budget_amount"/>
+                                        <button name="action_view_line" type="object" string="Details" class="btn-primary" icon="fa-arrow-right"/>
+                                        <field name="available_budget_amount" readonly="1" sum="total" column_invisible="not parent.fy_budget_approved" decoration-danger="available_budget_amount and estimated_amounts &gt; available_budget_amount" decoration-bf="available_budget_amount and estimated_amounts &gt; available_budget_amount"/>
+                                        <field name="po_amount" widget="monetary"/>
+                                        <button name="action_view_po_line" type="object" string="Orderlines" class="btn-primary" icon="fa-list-ul"/>
+                                        <field name="remaining_balance" widget="monetary"/>
+                                        <!-- Segment columns are made config-driven: get_views shows a
+                                             segment only if its analytic plan is in the company's allowed
+                                             plans (labelled from the plan name) and hides the rest, so any
+                                             segment layout works regardless of which slot a plan uses. -->
+                                        <field name="segment7"/>
+                                        <field name="segment8"/>
+                                        <field name="segment9"/>
+                                        <field name="segment10"/>
+                                        <field name="readonly_fields" column_invisible="1"/>
+                                        <field name="approved_budget_amount" readonly="1" force_save="1" column_invisible="not parent.budget_approved" sum="total"/>
+                                        <button name="action_view_product_approved_lines" type="object" string="Details" class="btn-primary" icon="fa-arrow-right" column_invisible="not parent.budget_approved"/>
+                                   		<field name="procurement_plan_item_id" readonly="1" column_invisible="not parent.budget_approved" string="Procurement Line ID"/>
+                                    </list>
+                                </field>
+                                <!-- <group name="total_group" col="6">
+                                    <div class="oe_subtotal_footer d-flex flex-column align-items-end ms-auto mt-3" style="width: 100%;">
+                                        <group>
+                                                <field name="amount_total" readonly="1" widget="monetary"/>
+                                        </group>
+                                    </div>
+                                </group> -->
+                            </page>
+                            <page string="Removed Lines" invisible="not removed_line_ids">
+                                <field name="removed_line_ids" readonly="1" nolabel="1">
+                                    <list create="0" delete="0" edit="0">
+                                        <field name="procurement_plan_item_id" string="Procurement Line ID"/>
+                                        <field name="project_ref_id" string="Source Project"/>
+                                        <field name="budget_code_id"/>
+                                        <field name="description"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                        <field name="estimated_amounts" widget="monetary" sum="total"/>
+                                        <field name="write_uid" string="Removed By"/>
+                                        <field name="write_date" string="Removed On"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Authorization Documents">
+                                <field name="document_record_ids"
+                                domain="[('res_model', '=', 'procurement.plan'), ('res_id', '=', id)]"
+                                context="{
+                                    'default_res_model': 'procurement.plan',
+                                    'default_res_id': id
+                                }"
+                                    options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                        <field name="sequence" string="#" readonly="1"/>
+
+                                        <field name="res_model" column_invisible="1"/>
+                                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                        <field name="description" readonly="1"/>
+                                        <field name="required" readonly="1"/>
+
+                                        <field name="expiry_track" column_invisible="1"/>
+                                        <field name="validity_days" column_invisible="1"/>
+
+                                        <field name="file_type"/>
+
+                                        <field name="file"
+                                            widget="binary"
+                                            filename="file_name"/>
+
+                                        <field name="file_name" column_invisible="1"/>
+
+                                        <field name="expiry_date"
+                                            options="{'min_date': 'today'}"/>
+                                        <field name="validity_days" readonly="1"/>
+                                        <field name="expires_in" readonly="1"/>
+                                        <field name="res_model" column_invisible="1" default="'procurement.plan'"/>
+                                    </list>
+                                </field>
+                            </page>
+	                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_search" model="ir.ui.view">
+        <field name="name">procurement.plan.search</field>
+        <field name="model">procurement.plan</field>
+        <field name="arch" type="xml">
+            <search string="Search Procurement Plans">
+                <field name="name" string="Plan Name"/>
+                <field name="fiscal_year"/>
+                <field name="ordinator_id"/>
+                <field name="hod_id"/>
+                <field name="planning_calendar_id"/>
+                <field name="segment1" string="Organization"/>
+                
+                
+                <field name="state" string="Draft" filter_domain="[('state','=','draft')]"/>
+                <field name="state" string="Submitted" filter_domain="[('state','=','submitted')]"/>
+                <field name="state" string="In Approval" filter_domain="[('state','=','in_approval')]"/>
+                <field name="state" string="Approved" filter_domain="[('state','=','approved')]"/>
+                <field name="state" string="Rejected" filter_domain="[('state','=','rejected')]"/>
+                <field name="state" string="Cancelled" filter_domain="[('state','=','cancelled')]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Fiscal Year" name="group_by_year" domain="[]" context="{'group_by': 'fiscal_year'}"/>                   
+                    <filter string="State" name="group_by_state" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter string="Sub Status" name="group_by_sub_status" domain="[]" context="{'group_by': 'sub_status_id'}"/>
+                    <filter string="Ordinator" name="ordinator_id" domain="[]" context="{'group_by': 'ordinator_id'}"/>
+                     <filter string="HOD" name="hod_id" domain="[]" context="{'group_by': 'hod_id'}"/>
+                     
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+
+
+
+    <record id="action_procurement_plan_depart" model="ir.actions.act_window">
+        <field name="name">Annual Procurement Plan</field>
+        <field name="res_model">procurement.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+</odoo>

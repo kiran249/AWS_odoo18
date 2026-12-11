@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_planning_line_detail_import_wizard_form" model="ir.ui.view">
+        <field name="name">budget.planning.line.detail.import.wizard.form</field>
+        <field name="model">budget.planning.line.detail.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Planning Line Details">
+                <field name="state" invisible="1"/>
+
+                <!-- ── Upload state ── -->
+                <group invisible="state != 'upload'">
+                    <field name="planning_line_id" readonly="1"/>
+<!--                    <field name="planning_line_display" readonly="1" string="Planning Line"/>-->
+                    <field name="file" filename="file_name" widget="binary"
+                           string="Excel File (.xlsx)"/>
+                    <field name="file_name" invisible="1"/>
+                </group>
+                <div invisible="state != 'upload'">
+                    <separator/>
+                    <p class="text-muted">
+                        Upload an Excel file (.xlsx) exported using <strong>Export Template</strong>.
+                        Segment columns are matched by their <em>code</em> in
+                        <code>account.analytic.account</code>.
+                        The <strong>Account Code</strong> column is matched by <em>code</em> in
+                        <code>account.account</code>.
+                        <br/>
+                        <strong>FY-2</strong>
+                        and <strong>FY-1</strong> columns are ignored on import.
+                        No two rows may have identical data.
+                        Relational fields must reference existing records — new records are not created.
+                    </p>
+                </div>
+
+                <!-- ── Error state ── -->
+                <div invisible="state != 'error'">
+                    <div class="alert alert-danger" role="alert">
+                        <strong>
+                            <i class="fa fa-exclamation-triangle me-1" title="Errors"/>
+                            <field name="error_count" readonly="1" class="d-inline"/>
+                            validation error(s) found in the uploaded file.
+                        </strong>
+                        <p class="mb-0 mt-2">
+                            Download the error report below, fix the highlighted rows,
+                            and re-upload the corrected file.
+                        </p>
+                    </div>
+                    <div class="text-center my-3">
+                        <field name="error_file" filename="error_file_name"
+                               widget="binary" class="d-inline-block"/>
+                        <field name="error_file_name" invisible="1"/>
+                    </div>
+                </div>
+
+                <footer>
+                    <button string="Import"
+                            type="object"
+                            name="action_import"
+                            class="btn-primary"
+                            invisible="state != 'upload'"/>
+                    <button string="Re-upload File"
+                            type="object"
+                            name="action_back_to_upload"
+                            class="btn-primary"
+                            invisible="state != 'error'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

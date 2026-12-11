@@ -1,0 +1,23 @@
+<odoo>
+    <record id="view_tier_validation_forward_wiz_inherited" model="ir.ui.view">
+        <field name="name">tier.validation.forward.wiz.inherited</field>
+        <field name="model">tier.validation.forward.wizard</field>
+        <field name="inherit_id" ref="tbip_base_tier_validation_forward.view_forward_wizard"/>
+        <field name="arch" type="xml">
+            
+           <xpath expr="//field[@name='forward_reviewer_id']" position="attributes">
+		    <attribute name="domain">excluded_user_domain</attribute>
+		    <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+		</xpath>
+            
+            <xpath expr="//field[@name='forward_reviewer_id']" position="after">
+            <field name="excluded_user_domain" invisible="1"/>  
+            </xpath>
+         
+           
+            
+        </field>
+    </record>
+    
+    
+</odoo>

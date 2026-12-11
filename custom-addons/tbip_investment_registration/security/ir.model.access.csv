@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_investment_registration_user,investment.registration user,model_investment_registration,base.group_user,1,1,1,1
+access_psu_government_agency_user,psu.government.agency.user,model_psu_government_agency,base.group_user,1,1,1,1
+access_investment_registration_history_user,investment.registration.history.user,model_investment_registration_history,base.group_user,1,1,1,1
+access_investment_report_wizard_user,investment.report.wizard user,model_investment_report_wizard,base.group_user,1,1,1,1
+access_investment_type_user,investment.type.user,model_investment_type,base.group_user,1,1,1,1

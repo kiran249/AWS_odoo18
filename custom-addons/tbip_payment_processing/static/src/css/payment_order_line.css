@@ -1,0 +1,15 @@
+/* the button wrapper Odoo generates inside the list button cell */
+td.o_list_button > div.d-flex {
+    flex-wrap: nowrap !important;
+}
+td.o_list_button > div.d-flex > button {
+    flex: 0 0 auto;   /* don't let buttons shrink/wrap */
+}
+/* label the trailing button column "Actions" */
+th.o_list_button {
+    visibility: visible;
+}
+th.o_list_button::after {
+    content: "Actions Available";
+    font-weight: bold;
+}

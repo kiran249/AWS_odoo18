@@ -1,0 +1,49 @@
+<odoo>
+<record id="view_partner_form_inherit_vendor_management" model="ir.ui.view">
+    <field name="name">res.partner.form.inherit.vendor.management</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+
+				<xpath expr="//div[hasclass('oe_title') and hasclass('mb24')]/h1" position="after">
+                <group>
+            <field name="supplier_reference"
+                   readonly="1"
+                   placeholder="Generated on approval"/>
+                   <field name="allowed_country_ids" invisible="1"/>
+                   </group>
+        </xpath>
+        <xpath expr="//field[@name='vat']" position="attributes">
+            <attribute name="options">{'counter_max': 12}</attribute>
+        </xpath>
+      
+           <xpath expr="//page[@name='sales_purchases']" position="attributes">
+            <attribute name="invisible">1</attribute>
+        </xpath>
+
+        <xpath expr="//page[@name='contact_addresses']" position="attributes">
+            <attribute name="string">Branches &amp; Addresses</attribute>
+        </xpath>
+        		    <xpath expr="//div[contains(@class, 'oe_title')]/following-sibling::group[1]" position="before">
+            <group>
+                <field name="vendor_type" widget="radio" options="{'horizontal': true}"/>
+            </group>
+        </xpath>
+               <xpath expr="//div[@name='partner_address_country']/field[@name='country_id']"
+               position="attributes">
+            <attribute name="domain">[('id', 'in', allowed_country_ids)]</attribute>
+        </xpath>
+         <xpath expr="//field[@name='bank_ids']/list/field[@name='allow_out_payment']" position="after">
+            <field name="change_justification" optional="show"/>
+        </xpath>
+        <xpath expr="//field[@name='valid_to']" position="after">
+    <field name="validity_extension_required" invisible="1"/>
+    <field name="validity_extension_justification"
+           invisible="not validity_extension_required"
+           required="validity_extension_required"
+           readonly="bool(review_ids) or tier_validation_locked"/>
+</xpath>
+        
+    </field>
+</record>
+</odoo>

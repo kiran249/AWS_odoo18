@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Revenue Type List View -->
+    <record id="view_revenue_type_list" model="ir.ui.view">
+        <field name="name">revenue.type.list</field>
+        <field name="model">revenue.type</field>
+        <field name="arch" type="xml">
+            <list string="Revenue Types">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="revenue_account_id"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Revenue Type Form View -->
+    <record id="view_revenue_type_form" model="ir.ui.view">
+        <field name="name">revenue.type.form</field>
+        <field name="model">revenue.type</field>
+        <field name="arch" type="xml">
+            <form string="Revenue Type">
+
+                <sheet>
+
+                  
+
+                    <group>
+
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                           
+                        </group>
+
+                        <group>
+                            <field name="revenue_account_id"/>
+                            <field name="description"/>
+                        </group>
+
+                    </group>
+
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Revenue Type Search View -->
+    <record id="view_revenue_type_search" model="ir.ui.view">
+        <field name="name">revenue.type.search</field>
+        <field name="model">revenue.type</field>
+        <field name="arch" type="xml">
+            <search string="Revenue Types">
+
+                <field name="name"/>
+                <field name="code"/>
+                <field name="revenue_account_id"/>
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Revenue Type Action -->
+    <record id="action_revenue_type" model="ir.actions.act_window">
+        <field name="name">Revenue Types</field>
+        <field name="res_model">revenue.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_revenue_type_search"/>
+    </record>
+
+</odoo>

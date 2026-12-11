@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--  Model Line Domain popup form  -->
+    <record id="view_banner_model_line_form" model="ir.ui.view">
+        <field name="name">list.view.banner.model.line.form</field>
+        <field name="model">list.view.banner.model.line</field>
+        <field name="arch" type="xml">
+            <form string="Domain Rule">
+                <sheet>
+                    <group>
+                        <field name="model_id" readonly="1"/>
+                        <field name="model_name" invisible="1"/>
+                    </group>
+                    <group string="Visibility Domain">
+                        <field name="visibility_domain" widget="domain" options="{'model': 'model_name'}" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_banner_model_line_form" model="ir.actions.act_window">
+        <field name="name">Edit Domain Rule</field>
+        <field name="res_model">list.view.banner.model.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_banner_model_line_form"/>
+        <field name="target">new</field>
+    </record>
+    <record id="action_list_view_banner_button" model="ir.actions.act_window">
+        <field name="name">Banner Buttons</field>
+        <field name="res_model">list.view.banner.button</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('banner_config_id', '=', active_id)]</field>
+        <field name="context">{'default_banner_config_id': active_id}</field>
+    </record>
+    <!--  BANNER CONFIG — FORM  -->
+    <record id="view_list_view_banner_config_form" model="ir.ui.view">
+        <field name="name">list.view.banner.config.form</field>
+        <field name="model">list.view.banner.config</field>
+        <field name="arch" type="xml">
+            <form string="Banner Configuration">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" text="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Budget Calendar Banner"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Target">
+                            <field name="target_model_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Select the model(s) whose list view gets this banner"/>
+                            <field name="target_model_name" invisible="1"/>
+                            <field name="visibility_domain_model_name" invisible="1"/>
+                            <!--  Per-model visibility domains are now configured in the 'Model Domains' notebook page  -->
+                            <field name="restrict_action_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty to show on every view/action of the target model"/>
+                            <field name="view_type_scope"/>
+                            <field name="fiscal_year_id"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Access Control">
+                            <field name="group_ids" widget="many2many_tags" placeholder="Leave empty to show to all users"/>
+                        </group>
+                    </group>
+                    <group string="Appearance">
+                        <group>
+                            <field name="banner_style" widget="radio"/>
+                            <field name="primary_color" widget="color"/>
+                            <field name="secondary_color" widget="color"/>
+                        </group>
+                        <group>
+                            <field name="banner_title" placeholder="Optional banner title"/>
+                            <field name="banner_subtitle" placeholder="Optional subtitle"/>
+                            <field name="show_icon"/>
+                            <field name="banner_icon" invisible="not show_icon" placeholder="e.g. fa-calculator"/>
+                            <field name="banner_image" widget="image" class="oe_avatar" options="{'preview_image': 'banner_image'}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Model Domains" name="model_domains">
+                            <field name="model_line_ids" readonly="not target_model_ids">
+                                <list string="Model Domain Rules" create="false" delete="false">
+                                    <field name="model_id" string="Model" readonly="1"/>
+                                    <field name="model_name" column_invisible="1"/>
+                                    <field name="visibility_domain" string="Visibility Domain"/>
+                                    <button name="action_open_domain_form" type="object" string="Edit Domain" icon="fa-filter" class="btn-secondary btn-sm"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Shortcut Buttons" name="buttons">
+                            <field name="button_ids" context="{'default_banner_config_id': id, 'active_test': False}" domain="[('active', 'in', [True, False])]">
+                                <list string="Buttons" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name="icon_type"/>
+                                    <field name="icon_fa" optional="show" invisible="icon_type != 'fa'" string="Icon Style"/>
+                                    <field name="icon_text" optional="show" invisible="icon_type != 'text'"/>
+                                    <field name="action_type"/>
+                                    <field name="linked_model_id" optional="show" invisible="action_type == 'url'" options="{'no_create': True}"/>
+                                    <button name="action_open_banner_line_form" type="object" string="Open" class="btn-primary"/>
+                                    <field name="active" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <!--  BANNER CONFIG — LIST  -->
+    <record id="view_list_view_banner_config_list" model="ir.ui.view">
+        <field name="name">list.view.banner.config.list</field>
+        <field name="model">list.view.banner.config</field>
+        <field name="arch" type="xml">
+            <list string="Banner Configurations" decoration-muted="not active">
+                <field name="name"/>
+                <field name="target_model_ids"/>
+                <field name="visibility_domain" string="Visibility Domain" optional="show"/>
+                <field name="fiscal_year_id"/>
+                <field name="banner_style"/>
+                <field name="button_count" string="Buttons"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+                <field name="primary_color" widget="color" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <!--  BANNER CONFIG — SEARCH  -->
+    <record id="view_list_view_banner_config_search" model="ir.ui.view">
+        <field name="name">list.view.banner.config.search</field>
+        <field name="model">list.view.banner.config</field>
+        <field name="arch" type="xml">
+            <search string="Search Banners">
+                <field name="name"/>
+                <field name="target_model_ids"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="archived" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Target Model" name="group_model" context="{'group_by': 'target_model_ids'}"/>
+                    <filter string="Style" name="group_style" context="{'group_by': 'banner_style'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!--  BANNER BUTTON — FORM  -->
+    <record id="view_banner_button_form" model="ir.ui.view">
+        <field name="name">list.view.banner.button.form</field>
+        <field name="model">list.view.banner.button</field>
+        <field name="arch" type="xml">
+            <form string="Banner Button">
+                <sheet>
+                    <group>
+                        <field name="sequence"/>
+                        <field name="name"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Icon">
+                        <field name="icon_type"/>
+                        <field name="icon_fa" string="Icon Style" invisible="icon_type != 'fa'"/>
+                        <field name="icon_text" invisible="icon_type != 'text'"/>
+                    </group>
+                    <notebook>
+                        <page name="apply" string="Apply On">
+                            <group>
+                                <field name="linked_model_id" options="{'no_create': True}"/>
+                                <field name="linked_model_name" invisible="1"/>
+                                <field name="action_type"/>
+                            </group>
+                            <group name="bottom">
+                                <field name="definition_domain" widget="domain" options="{'model': 'linked_model_name'}" invisible="not linked_model_id"/>
+                                <field name="is_record_count" invisible="not linked_model_id"/>
+                                <field name="count_icon" placeholder="e.g. fa-file-text-o" invisible="not is_record_count"/>
+                                <field name="show_amount_total" invisible="not linked_model_id"/>
+                                <field name="amount_field_id" options="{'no_create': True}" invisible="not show_amount_total" required="show_amount_total"/>
+                                <field name="amount_field_name" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--  BANNER CONFIG — ACTION  -->
+    <record id="action_list_view_banner_config" model="ir.actions.act_window">
+        <field name="name">List View Banners</field>
+        <field name="res_model">list.view.banner.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_list_view_banner_config_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first banner configuration!</p>
+            <p>Configure beautiful banners for any model's list view.</p>
+        </field>
+    </record>
+</odoo>

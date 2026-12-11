@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+		<record id="purchase_order_form_inherit_ifmis_pro" model="ir.ui.view">
+			<field name="name">purchase.order.form.pro.ifmis</field>
+			<field name="model">purchase.order</field>
+			<field name="inherit_id" ref="purchase.purchase_order_form" />
+			<field name="arch" type="xml">
+				<!-- <xpath expr="//field[@name='partner_id']" position="attributes">
+					<attribute name="domain">['|', ('parent_id', '=', False), ('is_company', '=', True),('supplier_rank','&gt;',0)]</attribute>
+				</xpath> -->
+				 
+			</field>
+		</record>
+	</data>
+</odoo>

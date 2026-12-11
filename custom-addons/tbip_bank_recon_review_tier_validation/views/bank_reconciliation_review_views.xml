@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_recon_review_form_tier_validation" model="ir.ui.view">
+        <field name="name">bank.reconciliation.review.form.tier.validation</field>
+        <field name="model">bank.reconciliation.review</field>
+        <field
+            name="inherit_id"
+            ref="tbip_account_bank_reconciliation_report.view_recon_review_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="state" widget="statusbar"
+                       statusbar_visible="draft,pending_approval,approved" />
+                <field name="validate_label" invisible="1" />
+                <field name="reject_label" invisible="1" />
+                <field name="forward_label" invisible="1" />
+                <field name="return_label" invisible="1" />
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence" />
+                            <field name="requested_by" />
+                            <field name="description" />
+                            <field name="status" />
+                            <field name="todo_by" />
+                            <field name="done_by" />
+                            <field name="validation_date" />
+                            <field name="comment" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Status badge on the review list. -->
+    <record id="view_recon_review_list_tier_validation" model="ir.ui.view">
+        <field name="name">bank.reconciliation.review.list.tier.validation</field>
+        <field name="model">bank.reconciliation.review</field>
+        <field
+            name="inherit_id"
+            ref="tbip_account_bank_reconciliation_report.view_recon_review_list"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='difference']" position="after">
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-danger="state == 'rejected'" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Server actions selectable on the tier definition's Post Approve /
+         Post Reject action fields (domain model_id=model_id). -->
+    <record id="action_recon_review_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id"
+               ref="tbip_account_bank_reconciliation_report.model_bank_reconciliation_review" />
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_recon_review_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id"
+               ref="tbip_account_bank_reconciliation_report.model_bank_reconciliation_review" />
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+    <!-- Confirm reconciled stamp (post-approve) server action. -->
+    <record id="action_recon_review_confirm" model="ir.actions.server">
+        <field name="name">Confirm Bank Reconciliation Review</field>
+        <field name="model_id"
+               ref="tbip_account_bank_reconciliation_report.model_bank_reconciliation_review" />
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_confirm_reconciled()
+        </field>
+    </record>
+
+</odoo>

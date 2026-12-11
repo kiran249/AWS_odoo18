@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Denomination Value column on the Product Variant Values list. -->
+    <record id="view_ptav_tree_denomination" model="ir.ui.view">
+        <field name="name">product.template.attribute.value.tree.denomination</field>
+        <field name="model">product.template.attribute.value</field>
+        <field name="inherit_id"
+               ref="product.product_template_attribute_value_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="price_extra" position="after">
+                <field name="denomination_value"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Denomination Value on the Product Variant Value form (Extra Price screen). -->
+    <record id="view_ptav_form_denomination" model="ir.ui.view">
+        <field name="name">product.template.attribute.value.form.denomination</field>
+        <field name="model">product.template.attribute.value</field>
+        <field name="inherit_id"
+               ref="product.product_template_attribute_value_view_form"/>
+        <field name="arch" type="xml">
+            <field name="price_extra" position="after">
+                <field name="denomination_value"/>
+            </field>
+        </field>
+    </record>
+</odoo>

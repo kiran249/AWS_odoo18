@@ -1,0 +1,17 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- REVISION REQUEST TIER VALIDATION -->
+        <record id="tier_definition_revision_request_validation" model="tier.definition">
+            <field name="name">Revision Request Tier Validation</field>
+            <field name="model_id" ref="tbip_revision_request.model_revision_request"/>
+            <field name="review_type">field</field>
+            <field name="reviewer_field_id" search="[('model', '=', 'revision.request'), ('name', '=', 'requested_to_id')]"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="server_action_id" ref="tbip_revision_request_tier_validation.action_revision_request_approved"/>
+            <field name="rejected_server_action_id" ref="tbip_revision_request_tier_validation.action_revision_request_rejected"/>
+        </record>
+
+    </data>
+</odoo>

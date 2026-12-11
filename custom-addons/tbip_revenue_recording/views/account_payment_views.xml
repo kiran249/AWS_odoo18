@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_payment_form_treasury_transfer"
+            model="ir.ui.view">
+
+        <field name="name">
+            account.payment.form.treasury.transfer
+        </field>
+
+        <field name="model">account.payment</field>
+
+        <field name="inherit_id"
+               ref="account.view_account_payment_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+
+                <button name="action_view_treasury_transfer"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-exchange"
+                        invisible="not treasury_transfer_move_id">
+
+                    <field name="treasury_transfer_count"
+                           widget="statinfo"
+                           string="Treasury Transfer"/>
+
+                </button>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

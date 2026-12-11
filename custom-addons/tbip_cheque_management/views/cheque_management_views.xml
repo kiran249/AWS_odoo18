@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cheque_management_form" model="ir.ui.view">
+        <field name="name">cheque.management.form</field>
+        <field name="model">cheque.management</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Management">
+                <header>
+                    <button name="action_issue" type="object" string="Issue"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_clear_cheque" type="object" string="Clear Cheque"
+                            class="oe_highlight" invisible="state != 'issued'"/>
+                    <button name="action_bounce_cheque" type="object" string="Bounce Cheque"
+                            class="btn-danger" invisible="state != 'issued'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cleared', 'cancelled')"/>
+                    <button name="action_draft" type="object" string="Reset to Draft"
+                            groups="account.group_account_manager"
+                            invisible="state != 'cancelled' or reissued_payment_count > 0"
+                            confirm="Reset this cancelled cheque to draft? Its leaf becomes usable again."/>
+                    <button name="action_reissue" type="object" string="Reissue Payment"
+                        invisible="state != 'cancelled' or reissued_payment_count > 0"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,issued,cleared,bounced,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_reissued_payments" type="object"
+                                class="oe_stat_button" icon="fa-repeat"
+                                invisible="reissued_payment_count == 0">
+                            <field name="reissued_payment_count" widget="statinfo" string="Reissued"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="cheque_number" readonly="1"/>
+                            <field name="cheque_book_id" readonly="1"/>
+                            <field name="bank_account_id"/>
+                            <field name="memo" readonly="state != 'draft'"/>
+                            <field name="notes" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="payment_id" readonly="1"/>
+                            <field name="party_id" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cheque_amount" readonly="1"/>
+                            <field name="issue_date" readonly="state != 'draft'"/>
+                            <field name="location_id"/>
+                            <field name="cleared_date" invisible="not cleared_date"/>
+                            <field name="bounced_date" invisible="not bounced_date"/>
+                            <field name="cancelled_date" invisible="not cancelled_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <group>
+                                <field name="cancellation_reason" readonly="state == 'cancelled'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cheque_management_list" model="ir.ui.view">
+        <field name="name">cheque.management.list</field>
+        <field name="model">cheque.management</field>
+        <field name="arch" type="xml">
+            <list string="Cheque Management">
+                <field name="name"/>
+                <field name="cheque_number"/>
+                <field name="cheque_book_id"/>
+                <field name="party_id"/>
+                <field name="cheque_amount"/>
+                <field name="issue_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cheque_management" model="ir.actions.act_window">
+        <field name="name">Cheque Management</field>
+        <field name="res_model">cheque.management</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

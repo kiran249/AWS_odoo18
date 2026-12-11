@@ -1,0 +1,29 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- Internal Transfer Tier Validation -->
+        <record id="tier_definition_internal_transfer_validation" model="tier.definition">
+            <field name="name">Internal Transfer Tier Validation</field>
+            <field name="model_id" ref="tbip_stock_picking_tier_validation.model_stock_picking"/>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="definition_domain">[('is_internal_transfer', '=', True), ('is_adjustment', '=', False)]</field>
+            <field name="server_action_id" ref="tbip_stock_picking_tier_validation.action_stock_picking_approved"/>
+            <field name="rejected_server_action_id" ref="tbip_stock_picking_tier_validation.action_stock_picking_draft"/>
+        </record>
+
+        <!-- Receipt / Incoming Tier Validation -->
+        <record id="tier_definition_receipt_validation" model="tier.definition">
+            <field name="name">Receipt Tier Validation</field>
+            <field name="model_id" ref="tbip_stock_picking_tier_validation.model_stock_picking"/>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="definition_domain">[('picking_type_id.code', '=', 'incoming')]</field>
+            <field name="server_action_id" ref="tbip_stock_picking_tier_validation.action_stock_picking_approved"/>
+            <field name="rejected_server_action_id" ref="tbip_stock_picking_tier_validation.action_stock_picking_draft"/>
+        </record>
+
+    </data>
+</odoo>

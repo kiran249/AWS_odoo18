@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbip_whatif_load_wizard_view_form" model="ir.ui.view">
+        <field name="name">tbip.whatif.load.wizard.form</field>
+        <field name="model">tbip.whatif.load.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Build What-If Budget">
+                <field name="res_model" invisible="1"/>
+                <field name="res_ids" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not record_count">
+                    <field name="record_count" class="oe_inline"/> record(s) selected.
+                </div>
+                <group>
+                    <group>
+                        <field name="source_id" options="{'no_create': True}"/>
+                        <field name="use_selection" invisible="not record_count"/>
+                        <field name="mode" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="budget_name" invisible="mode != 'new'" placeholder="e.g. FY2027 Sales Plan"/>
+                        <field name="budget_id" invisible="mode != 'existing'" required="mode == 'existing'"/>
+                        <field name="replace_lines" invisible="mode != 'existing'"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_load" type="object" string="Build Budget" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_load_wizard_action" model="ir.actions.act_window">
+        <field name="name">Build What-If Budget</field>
+        <field name="res_model">tbip.whatif.load.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

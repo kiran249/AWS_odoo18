@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="res_config_settings_view_form_tbip_ui_controls"
+            model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.tbip.ui.controls</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="20"/>
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base"/>
+
+        <field name="arch" type="xml">
+
+            <!-- ✅ Target your app ONLY -->
+            <xpath expr="//app[@name='tbip_base']" position="inside">
+
+                <!-- BLOCK 1 -->
+                <block title="Required Field Settings">
+
+                    <div class="row px-4 py-3">
+
+                        <setting class="col-3" string="Margin Left Color">
+                            <field name="margin_left_color" widget="color"/>
+                        </setting>
+
+                        <setting class="col-3" string="Margin Right Color">
+                            <field name="margin_right_color" widget="color"/>
+                        </setting>
+
+                        <setting class="col-3" string="Margin Top Color">
+                            <field name="margin_top_color" widget="color"/>
+                        </setting>
+
+                        <setting class="col-3" string="Margin Bottom Color">
+                            <field name="margin_bottom_color" widget="color"/>
+                        </setting>
+
+                        <setting class="col-3 mt-3" string="Field Background">
+                            <field name="field_background_color" widget="color"/>
+                        </setting>
+
+                        <setting class="col-3 mt-3" string="Symbol Color">
+                            <field name="required_field_marker_color" widget="color"/>
+                            
+                        </setting>
+
+                        <setting class="col-3 mt-3" string="Symbol">
+                            <field name="required_field_marker"/>
+                        </setting>
+
+                        <div class="w-100"/>
+
+                        <setting class="col-3 mt-3">
+                            <button name="action_reset_markers"
+                                    type="object"
+                                    string="Reset Style"
+                                    class="btn btn-secondary w-100"/>
+                        </setting>
+
+                    </div>
+
+                </block>
+
+                <!-- BLOCK 2 -->
+                <block title="One2many Field Settings">
+                    <div class="row px-4 py-3">
+                        <setting class="col-3" string="Background Color">
+                            <field name="o2m_bg_color" widget="color"/>
+                        </setting>
+                
+                        <setting class="col-3" string="Border Color">
+                            <field name="o2m_border_color" widget="color"/>
+                        </setting>
+                
+                        <setting class="col-3" string="Text Color">
+                            <field name="o2m_text_color" widget="color"/>
+                        </setting>
+                
+                        <setting class="col-3" string="Border Width">
+                            <field name="o2m_border_width"/>
+                        </setting>
+
+                        <div class="w-100"/>
+
+                        <setting class="col-4 mt-3" string="Highlight Editable Fields Only"
+                                 help="If enabled, colors are applied only to editable
+                                       (non-readonly) cells. If disabled, colors are
+                                       applied to the entire one2many table.">
+                            <field name="o2m_editable_only"/>
+                        </setting>
+                        
+                        <div class="w-100"/>
+                        <!-- Reset Button in its own column for better spacing -->
+                         <setting class="col-3 mt-3">
+                            <div class="col-12 mt-3">
+                                <button name="action_reset_o2m_style"
+                                        type="object"
+                                        string="Reset Style"
+                                        class="btn btn-secondary"/>
+                            </div>
+                         </setting>
+                    </div>
+                   
+                </block>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

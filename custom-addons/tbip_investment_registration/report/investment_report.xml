@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LANDSCAPE PAPER FORMAT -->
+    <record id="paperformat_investment_report_landscape" model="report.paperformat">
+        <field name="name">Investment Report - A4 Landscape</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">52</field>
+        <field name="margin_bottom">32</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">47</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_investment_report_pdf" model="ir.actions.report">
+        <field name="name">Investment Report</field>
+        <field name="model">investment.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_investment_registration.investment_report_pdf</field>
+        <field name="report_file">tbip_investment_registration.investment_report_pdf</field>
+        <field name="paperformat_id" ref="paperformat_investment_report_landscape"/>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <template id="investment_report_pdf">
+
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+
+                <t t-set="cell" t-value="'border: 1px solid black; padding: 4px;'"/>
+                <t t-set="cell_right" t-value="'border: 1px solid black; padding: 4px; text-align: right;'"/>
+
+                <div class="page">
+
+                    <!-- HEADER -->
+                    <div style="text-align: center; margin-bottom: 20px;">
+
+                        <div style="font-size: 22px;">
+                            <strong>Investment Report</strong>
+
+                            <span style="font-size: 13px; color: #555; margin-left: 15px;">
+                                | As of
+                                <strong><t t-esc="report_date or ''"/></strong>
+                            </span>
+                        </div>
+
+                        <div style="font-size: 13px; color: #555; margin-top: 5px;">
+                            Period:
+                            <strong><t t-esc="date_from or ''"/></strong>
+                            <span style="margin: 0 4px;">to</span>
+                            <strong><t t-esc="date_to or ''"/></strong>
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <table style="width: 100%; border-collapse: collapse; font-size: 9px;">
+
+                        <thead>
+                            <tr style="background-color: #e9e9e9;">
+                                <th t-att-style="cell">Investment ID</th>
+                                <th t-att-style="cell">Date</th>
+                                <th t-att-style="cell">PSU / Government Agency</th>
+                                <th t-att-style="cell">Investment Type</th>
+                                <th t-att-style="cell">Currency</th>
+                                <th t-att-style="cell_right">Amount</th>
+                                <th t-att-style="cell_right">Interest Rate (%)</th>
+                                <th t-att-style="cell">Interest Calculation Method</th>
+                                <th t-att-style="cell_right">Expected Actual Return</th>
+                                <th t-att-style="cell">Return Frequency</th>
+                                <th t-att-style="cell_right">Expected Return Per Period</th>
+                                <th t-att-style="cell">Start Date</th>
+                                <th t-att-style="cell">Redemption Date</th>
+                                <th t-att-style="cell">Status</th>
+                                <th t-att-style="cell">Validation State</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <t t-foreach="docs" t-as="investment">
+
+                                <tr style="page-break-inside: avoid;">
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="investment.name or ''"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="investment.investment_date or ''"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="investment.psu_agency_id.display_name or ''"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="dict(investment._fields['investment_type'].selection).get(investment.investment_type, '')"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="investment.currency_id.name or ''"/>
+                                    </td>
+
+                                    <td t-att-style="cell_right">
+                                        <t t-esc="investment.amount"
+                                           t-options='{"widget": "monetary", "display_currency": investment.currency_id}'/>
+                                    </td>
+
+                                    <td t-att-style="cell_right">
+                                        <t t-esc="investment.interest_rate"
+                                           t-options='{"widget": "float", "precision": 4}'/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="dict(investment._fields['interest_calculation_method'].selection).get(investment.interest_calculation_method, '')"/>
+                                    </td>
+
+                                    <td t-att-style="cell_right">
+                                        <t t-esc="investment.expected_return"
+                                           t-options='{"widget": "monetary", "display_currency": investment.currency_id}'/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="dict(investment._fields['return_frequency'].selection).get(investment.return_frequency, '')"/>
+                                    </td>
+
+                                    <td t-att-style="cell_right">
+                                        <t t-esc="investment.expected_periodic_return"
+                                           t-options='{"widget": "monetary", "display_currency": investment.currency_id}'/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="investment.investment_start_date or ''"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="investment.redemption_date or ''"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="dict(investment._fields['investment_status'].selection).get(investment.investment_status, '')"/>
+                                    </td>
+
+                                    <td t-att-style="cell">
+                                        <t t-esc="dict(investment._fields['state'].selection).get(investment.state, '')"/>
+                                    </td>
+
+                                </tr>
+
+                            </t>
+
+                        </tbody>
+
+                        <!-- TOTALS (one row per currency) -->
+                        <tfoot>
+
+                            <t t-foreach="currency_totals" t-as="total">
+
+                                <tr style="background-color: #f2f2f2; font-weight: bold; page-break-inside: avoid;">
+
+                                    <td colspan="5" t-att-style="cell_right">
+                                        Total (<t t-esc="total['currency'].name"/>)
+                                    </td>
+
+                                    <td t-att-style="cell_right">
+                                        <t t-esc="total['amount']"
+                                           t-options='{"widget": "monetary", "display_currency": total["currency"]}'/>
+                                    </td>
+
+                                    <td colspan="2" t-att-style="cell"/>
+
+                                    <td t-att-style="cell_right">
+                                        <t t-esc="total['expected_return']"
+                                           t-options='{"widget": "monetary", "display_currency": total["currency"]}'/>
+                                    </td>
+
+                                    <td colspan="6" t-att-style="cell"/>
+
+                                </tr>
+
+                            </t>
+
+                        </tfoot>
+
+                    </table>
+
+                    <!-- TOTAL COUNT -->
+                    <div style="margin-top: 10px; text-align: right; font-size: 11px;">
+                        <strong>Total Investments:</strong>
+                        <span><t t-esc="len(docs)"/></span>
+                    </div>
+
+                </div>
+
+            </t>
+        </t>
+
+    </template>
+
+</odoo>

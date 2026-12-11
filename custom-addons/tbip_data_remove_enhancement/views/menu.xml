@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_tbip_remove_data_root"
+              name="Data Removal"
+              parent="base.menu_custom"
+              sequence="200"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_tbip_remove_data_screen"
+              name="Remove Data"
+              parent="menu_tbip_remove_data_root"
+              action="tbip_data_remove.action_remove_data"
+              sequence="1"/>
+
+    <menuitem id="menu_tbip_remove_data_profile"
+              name="Removal Profiles"
+              parent="menu_tbip_remove_data_root"
+              action="action_tbip_remove_data_profile"
+              sequence="10"/>
+
+    <menuitem id="menu_tbip_remove_data_log"
+              name="Logs"
+              parent="menu_tbip_remove_data_root"
+              action="action_tbip_remove_data_log"
+              sequence="20"/>
+
+</odoo>

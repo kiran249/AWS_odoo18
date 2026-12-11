@@ -1,0 +1,25 @@
+.required-field-marker {
+    color: red;
+}
+
+/* ==========================================================
+   One2many cell coloring (editable / non-editable) is now
+   handled entirely at runtime by the <style id="tbip-o2m-cell-style">
+   tag injected from static/src/js/o2m_fields.js, driven by the
+   "Apply Color To" (Editable / Non Editable) setting.
+
+   Do NOT add global .o_field_one2many background/text/border rules
+   here (e.g. rules based on --o2m-bg / --o2m-border / --o2m-text
+   CSS variables) — they will conflict with the JS-injected rule and
+   cause inconsistent coloring between editable and readonly cells.
+   ========================================================== */
+
+/* sometimes comes from wrapper */
+.o_field_one2many .o_list_renderer {
+    border-bottom: none !important;
+}
+
+/* remove footer row border (totals row) */
+.o_field_one2many .o_list_table tfoot td {
+    border: none !important;
+}

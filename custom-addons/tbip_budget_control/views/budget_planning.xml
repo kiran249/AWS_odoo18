@@ -1,0 +1,877 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+	<record id="view_budget_planning_list" model="ir.ui.view">
+		<field name="name">budget.planning.list</field>
+		<field name="model">budget.planning</field>
+		<field name="arch" type="xml">
+			<list>
+				<field name="name"/>
+				<field name="fiscal_year_id" options="{'no_create': True, 'no_create_edit':True}"/>
+				<field name="budget_category" optional="hide"/>
+				<field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+			</list>
+		</field>
+	</record>
+
+	<record id="view_budget_planning_form" model="ir.ui.view">
+		<field name="name">budget.planning.form</field>
+		<field name="model">budget.planning</field>
+		<field name="arch" type="xml">
+			<form>
+				<header>
+					<button name="action_copy_from_previous_budget" string="Copy From Previous Planning" type="object" class="btn-primary" invisible="state != 'draft'" />
+					<field name="duration_in_state" invisible="1"/>
+					<field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved" />
+				</header>
+				<sheet>
+					<div name="button_box">
+						<button name="action_view_previous_planning" type="object" class="oe_stat_button" icon="fa-history" invisible="not previous_planning_id">
+						    Previous Year
+						</button>
+						<button name="action_view_budget_plans" type="object" class="oe_stat_button" icon="fa-list-alt"
+                                invisible = "budget_plan_count == 0 or budget_category != 'general_budget'">
+							<field name="budget_plan_count" widget="statinfo" string="Budget Plans"/>
+						</button>
+					</div>
+					<h1>
+						<field name="name" readonly="1"/>
+					</h1>
+
+
+
+
+					<group>
+						<!-- Fiscal Year in its own row -->
+						<group>
+							<field name="fiscal_year_id" options="{'no_create': True,'no_open': True, 'no_create_edit':True}"/>
+							<field name="budget_category" readonly="state != 'draft'" invisible="1"/>
+							<field name="company_id" invisible="1"/>
+							<field name="currency_id" invisible="1"/>
+						</group>
+						<group>
+							<field name="segment1" options="{'no_create': True,'no_open': True, 'no_create_edit':True}" invisible="budget_category == 'general_budget'" />
+							<field name="segment1_domain" invisible="1"/>
+						</group>
+
+						<!-- Two columns start at same level -->
+						<div class="d-flex justify-content-between w-100" invisible="budget_category != 'general_budget'">
+
+							<!-- LEFT COLUMN -->
+							<div style="width: 48%;">
+
+								<!-- DEFICIT THRESHOLD -->
+								<div class="fw-bold border-bottom mt-2 mb-2">Deficit Threshold</div>
+
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="deficit_label" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="deficit_threshold" widget="monetary"/>
+								</div>
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="deficit_label_1" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="deficit_threshold_1" widget="monetary"/>
+								</div>
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="deficit_label_2" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="deficit_threshold_2" widget="monetary"/>
+								</div>
+
+								<!-- DEBT LIMIT -->
+								<div class="fw-bold border-bottom mt-3 mb-2">Debt Limit</div>
+
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="debt_limit_label" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="debt_limit" widget="monetary"/>
+								</div>
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="debt_limit_label_1" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="debt_limit_1" widget="monetary"/>
+								</div>
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="debt_limit_label_2" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="debt_limit_2" widget="monetary"/>
+								</div>
+
+							</div>
+
+							<!-- RIGHT COLUMN -->
+							<div style="width: 48%;">
+
+								<!-- CONTINGENCY PROVISION -->
+								<div class="fw-bold border-bottom mt-2 mb-2">Contingency Provision</div>
+
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="contingency_label" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="contingency_provision" widget="percentage" />
+								</div>
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="contingency_label_1" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="contingency_provision_1" widget="percentage" />
+								</div>
+								<div class="d-flex align-items-center mb-1">
+									<span style="width: 200px;">
+										<field name="contingency_label_2" widget="tooltip_label" readonly="1"/>
+									</span>
+									<field name="contingency_provision_2" widget="percentage" />
+								</div>
+
+							</div>
+
+						</div>
+					</group>
+
+
+
+					<notebook>
+						<page string="Resource Envelope">
+							<button name="action_fetch_from_budget" string="Fetch From Budget" type="object" class="btn-primary" invisible="1"/>
+							<div class="o_row mb-3">
+								<button name="action_load_accounts" string="Load Accounts" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+								<button name="action_download_planning_lines" string="Export Template" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+								<button name="action_open_import_wizard" string="Import Template" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+								<button name="action_export_dmfas_template" string="Export DMFAS Data Template" type="object" class="btn-secondary" invisible="state != 'draft' or budget_category != 'general_budget'"/>
+								<button name="action_open_dmfas_import_wizard" string="Import DMFAS Data Template" type="object" class="btn-secondary" invisible="state != 'draft' or budget_category != 'general_budget'"/>
+							</div>
+
+
+
+							<!-- <div class="d-flex justify-content-between mt-3">
+
+                                LEFT
+                                <div style="width: 48%;">
+
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="fw-bold" style="width: 160px;">
+                                            <field name="income_label" readonly="1"/>
+                                        </span>
+                                        <field name="income" widget="monetary" nolabel="1" options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                    </div>
+
+                                    <div class="d-flex align-items-center">
+                                        <span class="fw-bold" style="width: 160px;">
+                                            <field name="expense_label" readonly="1"/>
+                                        </span>
+                                        <field name="expense" widget="monetary" nolabel="1" options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                    </div>
+
+                                </div>
+
+                                RIGHT
+                                <div style="width: 48%;">
+
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="fw-bold" style="width: 120px;">
+                                            <field name="debt_label" readonly="1"/>
+                                        </span>
+                                        <field name="debt" widget="monetary" nolabel="1" options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                    </div>
+
+                                    <div class="d-flex align-items-center">
+                                        <span class="fw-bold" style="width: 120px;">
+                                            <field name="balance_label" readonly="1"/>
+                                        </span>
+                                        <field name="balance" widget="monetary" nolabel="1" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+                                    </div>
+
+                                </div>
+
+                            </div> -->
+
+							<div class="mt-3">
+
+								<div class="d-flex justify-content-between">
+
+									<!-- LEFT -->
+									<div style="width: 48%;">
+
+										<!-- REVENUE -->
+										<div class="fw-bold border-bottom mb-2">
+						                Projected Receipts
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="income_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="income" widget="monetary" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="income_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="income_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="income_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="income_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<!-- EXPENSE -->
+										<div class="fw-bold border-bottom mb-2">
+						                Expenditure
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="expense_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="expense" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="expense_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="expense_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="expense_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="expense_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<!-- BALANCE -->
+										<div invisible="budget_category != 'general_budget'">
+											<div class="fw-bold border-bottom mb-2">
+									    Balance
+											</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="balance_label" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="balance" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold text-danger" invisible="balance &gt;= 0"/>
+												<field name="balance" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold" invisible="balance &lt; 0"/>
+											</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="balance_label_fy1" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="balance_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold text-danger" invisible="balance_fy_plus_1 &gt;= 0"/>
+												<field name="balance_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold" invisible="balance_fy_plus_1 &lt; 0"/>
+											</div>
+
+											<div class="d-flex align-items-center mb-3">
+												<span style="width: 200px;">
+													<field name="balance_label_fy2" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="balance_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold text-danger" invisible="balance_fy_plus_2 &gt;= 0"/>
+												<field name="balance_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold" invisible="balance_fy_plus_2 &lt; 0"/>
+											</div>
+										</div>
+
+									</div>
+
+									<!-- RIGHT (general_budget): Debt Receipt + Debt Payment -->
+									<div style="width: 48%;" invisible="budget_category != 'general_budget'">
+
+										<!-- DEBT -->
+										<div class="fw-bold border-bottom mb-2">
+						                Debt Receipt Total
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="debt_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="debt" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="debt_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="debt_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="debt_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="debt_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<!-- DEBT Payment-->
+										<div class="fw-bold border-bottom mb-2">
+						                Debt Payment Total
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="debt_payment_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="debt_payment" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="debt_payment_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="debt_payment_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="debt_payment_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="debt_payment_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+
+									</div>
+
+									<!-- RIGHT (non-general): Balance only -->
+									<div style="width: 48%;" invisible="budget_category == 'general_budget'">
+										<div class="fw-bold border-bottom mb-2">
+						                Balance
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="balance_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="balance" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="balance_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="balance_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="balance_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="balance_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+										</div>
+									</div>
+
+								</div>
+
+							</div>
+
+							<field name="planning_line_ids">
+								<list editable="bottom">
+									<field name="seq" readonly="1" column_invisible="1" />
+									<field name="company_id" column_invisible="1" />
+									<field name="currency_id" column_invisible="1"/>
+									<field name="budget_type_id" options="{'no_create': True,'no_open': True, 'no_create_edit':True}" width="180%" />
+									<field name="account_chapter_id" options="{'no_create': True,'no_open': True, 'no_create_edit':True}" readonly="1" width="200%" force_save="1"/>
+									<field name="account_sub_chapter_id" domain="account_chapter_domain" options="{'no_create': True,'no_open': True, 'no_create_edit':True}" readonly="1" force_save="1" width="200%"/>
+
+									<field name="level" column_invisible="1"/>
+									<field name="accounts_control" column_invisible="1"/>
+									<field name="has_children" column_invisible="1"/>
+
+									<button name="action_load_child_accounts" type="object" icon="fa-caret-right" title="Expand" invisible="1"/>
+
+									<button name="action_remove_child_accounts" type="object" icon="fa-caret-down" title="Collapse" invisible="1"/>
+
+									<field name="indent_name" string="Account" column_invisible="1"/>
+
+									<field name="account_id" options="{'no_create': True,'no_open': True, 'no_create_edit': True}" />
+									<field name="remarks"/>
+
+									<field name="segment1" width='100%' column_invisible="1"/>
+									<field name="segment2" width='100%' column_invisible="0"/>
+									<field name="segment3" width='100%' column_invisible="1"/>
+									<field name="segment4" width='100%' column_invisible="1"/>
+									<field name="segment5" width='100%' column_invisible="1"/>
+									<field name="segment6" width='100%' column_invisible="1"/>
+									<field name="segment7" width='100%' column_invisible="1"/>
+									<field name="segment8" width='100%' column_invisible="1"/>
+									<field name="segment9" width='100%' column_invisible="1"/>
+									<field name="segment10" width='100%' column_invisible="1"/>
+									<field name="has_details" column_invisible="1"/>
+									<field name="amt_minus_2" width='150%' readonly="1" widget="monetary" column_invisible="parent.budget_category in ['extra_budgetary_funds', 'technical_budget']"/>
+									<field name="amt_minus_1" width='150%' readonly="1" widget="monetary" column_invisible="parent.budget_category in ['extra_budgetary_funds', 'technical_budget']"/>
+									<field name="amt_current" width='150%' widget="monetary" readonly="has_details"/>
+									<button name="action_open_details" type="object" string="Details" icon="fa-arrow-right" class="btn-link" column_invisible="parent.budget_category not in ['extra_budgetary_funds', 'technical_budget']"/>
+									<field name="amt_plus_1" width='150%' widget="monetary" readonly="has_details"/>
+									<field name="amt_plus_2" width='150%' widget="monetary" readonly="has_details"/>
+
+									<field name="label_minus_2" optional="hide" column_invisible="1"/>
+									<field name="label_minus_1" optional="hide" column_invisible="1"/>
+									<field name="label_current" optional="hide" column_invisible="1"/>
+									<field name="label_plus_1" optional="hide" column_invisible="1"/>
+									<field name="label_plus_2" optional="hide" column_invisible="1"/>
+								</list>
+							</field>
+						</page>
+						<page string="Macro Indicators" invisible="budget_category != 'general_budget'">
+							<field name="macro_indicator_line_ids" nolabel="1">
+								<list editable="bottom">
+									<field name="indicator_id" options="{'no_create': True,'no_open': True, 'no_create_edit':True}" />
+									<field name="code" readonly="1"/>
+									<field name="type" readonly="1"/>
+									<field name="fy_minus_2"/>
+									<field name="fy_minus_1"/>
+									<field name="fy"/>
+									<field name="fy_plus_1"/>
+									<field name="fy_plus_2"/>
+								</list>
+								<form string="Macro Indicator Line">
+									<sheet>
+										<group>
+											<field name="planning_id" invisible="1"/>
+											<field name="indicator_id"/>
+											<field name="code" readonly="1"/>
+											<field name="type" readonly="1"/>
+										</group>
+										<group string="Yearly Values" col="5">
+											<field name="fy_minus_2"/>
+											<field name="fy_minus_1"/>
+											<field name="fy"/>
+											<field name="fy_plus_1"/>
+											<field name="fy_plus_2"/>
+											<field name="fy_minus_2_label" optional="hide" column_invisible="1"/>
+											<field name="fy_minus_1_label" optional="hide" column_invisible="1"/>
+											<field name="fy_label" optional="hide" column_invisible="1"/>
+											<field name="fy_plus_1_label" optional="hide" column_invisible="1"/>
+											<field name="fy_plus_2_label" optional="hide" column_invisible="1"/>
+										</group>
+									</sheet>
+								</form>
+							</field>
+						</page>
+
+						<page string="Net Resource Envelope" invisible="budget_category != 'general_budget'">
+							<div class="mt-3">
+
+								<div class="d-flex justify-content-between">
+
+									<!-- LEFT -->
+									<div style="width: 48%;">
+
+
+										<!-- Net -->
+										<div class="fw-bold border-bottom mb-2">
+						                Net
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="net_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="net" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="net_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="net_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="net_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="net_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+
+										<!-- Gross RE -->
+										<div class="fw-bold border-bottom mb-2">
+						                Gross Resource Envelope
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="gross_re_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="gross_re" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="gross_re_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="gross_re_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="gross_re_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="gross_re_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+									</div>
+
+									<!-- RIGHT -->
+									<div style="width: 48%;">
+
+
+										<!-- Contingency Amount -->
+										<div class="fw-bold border-bottom mb-2">
+						                Contingency Amount
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="contingency_amount_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="contingency_amount" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="contingency_amount_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="contingency_amount_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="contingency_amount_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="contingency_amount_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end"/>
+										</div>
+
+
+										<!-- NET RE -->
+										<div class="fw-bold border-bottom mb-2">
+									    Net Resource Envelope
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="net_re_label" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="net_re" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+										</div>
+										<div class="">
+											<span style="width: 200px;">JE Reference - </span>
+											<field name="re_move_id" />
+										</div>
+
+										<div class="d-flex align-items-center mb-1">
+											<span style="width: 200px;">
+												<field name="net_re_label_fy1" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="net_re_fy_plus_1" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+										</div>
+
+										<div class="d-flex align-items-center mb-3">
+											<span style="width: 200px;">
+												<field name="net_re_label_fy2" widget="tooltip_label" readonly="1"/>
+											</span>
+											<field name="net_re_fy_plus_2" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-end fw-bold"/>
+										</div>
+
+									</div>
+
+								</div>
+
+							</div>
+
+						</page>
+
+						<page string="Authorization Documents">
+							<field name="document_record_ids" domain="[('res_model', '=', 'budget.planning'), ('res_id', '=', id)]" context="{
+					           'default_res_model': 'budget.planning',
+					           'default_res_id': id
+					       }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+								<list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+									<field name="sequence" string="#" readonly="1"/>
+
+									<field name="res_model" column_invisible="1"/>
+									<field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+									<field name="description" readonly="1"/>
+									<field name="required" readonly="1"/>
+
+									<field name="expiry_track" column_invisible="1"/>
+									<field name="validity_days" column_invisible="1"/>
+
+									<field name="file_type"/>
+
+									<field name="file" widget="binary" filename="file_name"/>
+
+									<field name="file_name" column_invisible="1"/>
+
+									<field name="expiry_date" options="{'min_date': 'today'}"/>
+									<field name="validity_days" readonly="1"/>
+									<field name="expires_in" readonly="1"/>
+									<field name="res_model" column_invisible="1" default="'budget.planning'"/>
+								</list>
+							</field>
+						</page>
+
+						<page string="General Content" name="budget_content">
+							<group name="name" invisible="1">
+								<div class="mt-3">
+
+									<div class="d-flex justify-content-between">
+
+										<!-- LEFT COLUMN -->
+										<div style="width: 48%;">
+
+											<!-- GDP -->
+											<div class="fw-bold border-bottom mb-2">GDP Growth Rate</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="gdp_label" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="gdp_growth_rate" />
+											</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="gdp_label_1" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="gdp_growth_rate_1" />
+											</div>
+
+											<div class="d-flex align-items-center mb-3">
+												<span style="width: 200px;">
+													<field name="gdp_label_2" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="gdp_growth_rate_2" />
+											</div>
+
+
+											<!-- Inflation -->
+											<div class="fw-bold border-bottom mb-2">Annual Inflation</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="inflation_label" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="annual_inflation" widget="monetary" options="{'currency_field': 'currency_id'}" />
+											</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="inflation_label_1" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="annual_inflation_1" widget="monetary" options="{'currency_field': 'currency_id'}" />
+											</div>
+
+											<div class="d-flex align-items-center mb-3">
+												<span style="width: 200px;">
+													<field name="inflation_label_2" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="annual_inflation_2" widget="monetary" options="{'currency_field': 'currency_id'}" />
+											</div>
+
+										</div>
+
+										<!-- RIGHT COLUMN -->
+										<div style="width: 48%;">
+
+											<!-- Debt -->
+											<div class="fw-bold border-bottom mb-2">Debt to GDP Ratio</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="debt_to_label" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="debt_to_gdp_ratio" />
+											</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="debt_label_1" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="debt_to_gdp_ratio_1" />
+											</div>
+
+											<div class="d-flex align-items-center mb-3">
+												<span style="width: 200px;">
+													<field name="debt_label_2" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="debt_to_gdp_ratio_2"/>
+											</div>
+
+
+											<!-- Exchange Rate -->
+											<div class="fw-bold border-bottom mb-2">Exchange Rate</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="exchange_label" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="exchange_rate" />
+											</div>
+
+											<div class="d-flex align-items-center mb-1">
+												<span style="width: 200px;">
+													<field name="exchange_label_1" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="exchange_rate_1" />
+											</div>
+
+											<div class="d-flex align-items-center mb-3">
+												<span style="width: 200px;">
+													<field name="exchange_label_2" widget="tooltip_label" readonly="1"/>
+												</span>
+												<field name="exchange_rate_2" />
+											</div>
+
+										</div>
+
+									</div>
+								</div>
+							</group>
+							<hr/>
+							<group name="budget_content_field">
+								<field name="model_name" invisible="1"/>
+								<field name="budget_content" widget="html" nolabel="1" placeholder="Budget Planning Content" options="{'codeview': true, 'dynamic_placeholder': true, 'disableVideo': true, 'dynamic_placeholder_model_reference_field': 'model_name', 'sanitize': False}" forcesave="1"/>
+							</group>
+						</page>
+
+						<!--                        <page string="Authorization Documents">-->
+						<!--                            <group>-->
+						<!--                                <field name="auth_person_name" invisible="auth_person_name == False"/>-->
+						<!--                            </group>-->
+						<!--                            <field name="auth_document_ids" context="{'default_res_model': 'budget.planning'}">-->
+						<!--                                <tree editable="bottom">-->
+						<!--                                    <field name="sequence" string="#" />-->
+						<!--                                    <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>-->
+						<!--                                    <field name="description" readonly="1"/>-->
+						<!--                                    <field name="required" readonly="1"/>-->
+						<!--                                    <field name="expiry_track" column_invisible="1"/>-->
+						<!--                                    <field name="validity_days" column_invisible="1"/>-->
+						<!--                                    <field name="file_type"/>-->
+						<!--                                    <field name="file" widget="binary_preview" filename="file_name" width="120px"/>-->
+						<!--                                    <field name="file_name" column_invisible="1"/>-->
+						<!--                                    <field name="expiry_date" required="expiry_track" options="{'min_date': 'today'}"/>-->
+						<!--                                    <field name="validity_days" readonly="1"/>-->
+						<!--                                    <field name="expires_in" force_save="1"/>-->
+						<!--                                </tree>-->
+						<!--                            </field>-->
+						<!--                        </page>-->
+
+					</notebook>
+
+				</sheet>
+				<chatter/>
+			</form>
+
+		</field>
+	</record>
+
+	<record id="action_budget_planning" model="ir.actions.act_window">
+		<field name="name">Resource Envelope</field>
+		<field name="res_model">budget.planning</field>
+		<field name="view_mode">list,form</field>
+		<field name="domain">[('budget_category', '=', 'general_budget')]</field>
+		<field name="context">{'default_budget_category': 'general_budget'}</field>
+	</record>
+
+	<record id="action_budget_planning_extra" model="ir.actions.act_window">
+		<field name="name">Preparation of EBFs</field>
+		<field name="res_model">budget.planning</field>
+		<field name="view_mode">list,form</field>
+		<field name="domain">[('budget_category', '=', 'extra_budgetary_funds')]</field>
+		<field name="context">{'default_budget_category': 'extra_budgetary_funds'}</field>
+	</record>
+
+	<record id="action_budget_planning_technical" model="ir.actions.act_window">
+		<field name="name">Preparation of Technical Budget</field>
+		<field name="res_model">budget.planning</field>
+		<field name="view_mode">list,form</field>
+		<field name="domain">[('budget_category', '=', 'technical_budget')]</field>
+		<field name="context">{'default_budget_category': 'technical_budget'}</field>
+	</record>
+
+	<!-- Details form for budget.planning.line (Extra Budgetary Funds & Technical Budget breakdown) -->
+	<record id="view_budget_planning_line_details_form" model="ir.ui.view">
+		<field name="name">budget.planning.line.details.form</field>
+		<field name="model">budget.planning.line</field>
+		<field name="priority">99</field>
+		<field name="arch" type="xml">
+			<form string="Planning Line Details" create="false" delete="false">
+				<sheet>
+					<group>
+						<group>
+							<field name="planning_id" readonly="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+							<field name="budget_type_id" readonly="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+						</group>
+						<group>
+							<field name="account_chapter_id" string="Group" readonly="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+							<field name="account_sub_chapter_id" string="Sub Group" readonly="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+							<field name="planning_state" invisible="1"/>
+
+						</group>
+					</group>
+					<notebook>
+						<page string="Details">
+
+							<button name="action_fetch_previous_year_amounts" type="object" string="Fetch Previous Year Amounts" icon="fa-download" class="btn-secondary m-2" invisible="not detail_line_ids or planning_state != 'draft'"/>
+							<!-- <field name="budget_category" column_invisible="1"/> -->
+							<button name="action_export_budget_planning_template" string="Export Template" type="object" class="btn-secondary m-2"/>
+							<button name="action_open_import_wizard" string="Import Template" type="object" class="btn-secondary m-2" invisible="planning_state != 'draft'"/>
+
+							<field name="detail_line_ids" readonly="planning_state != 'draft'">
+								<list editable="bottom">
+									<field name="company_id" column_invisible="1"/>
+									<field name="currency_id" column_invisible="1"/>
+									<field name="segment1" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment2" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment3" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment4" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment5" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment6" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment7" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment8" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment9" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="segment10" optional="show" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+									<field name="account_id" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+
+									<field name="arrears" widget="monetary" column_invisible="parent.budget_category != 'technical_budget'"/>
+									<field name="surplus" widget="monetary" column_invisible="parent.budget_category != 'technical_budget'"/>
+									<field name="amt_minus_2" widget="monetary" readonly="1"/>
+									<field name="amt_minus_1" widget="monetary" readonly="1"/>
+									<field name="amt_current" widget="monetary"/>
+									<field name="amt_plus_1" widget="monetary"/>
+									<field name="amt_plus_2" widget="monetary"/>
+									<field name="label_minus_2" optional="hide" column_invisible="1"/>
+									<field name="label_minus_1" optional="hide" column_invisible="1"/>
+									<field name="label_current" optional="hide" column_invisible="1"/>
+									<field name="label_plus_1" optional="hide" column_invisible="1"/>
+									<field name="label_plus_2" optional="hide" column_invisible="1"/>
+								</list>
+							</field>
+						</page>
+					</notebook>
+				</sheet>
+				<footer>
+					<button string="Save &amp; Close" special="save" class="btn-primary"/>
+					<button string="Discard" special="cancel" class="btn-secondary"/>
+				</footer>
+			</form>
+		</field>
+	</record>
+
+</odoo>

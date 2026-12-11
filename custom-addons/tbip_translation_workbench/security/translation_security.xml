@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="module_category_translation" model="ir.module.category">
+        <field name="name">Translation Workbench</field>
+    </record>
+
+    <record id="group_translator" model="res.groups">
+        <field name="name">Translator</field>
+        <field name="category_id" ref="module_category_translation"/>
+        <field name="comment">Can edit translations in the Translation Workbench.</field>
+    </record>
+
+    <record id="group_translation_manager" model="res.groups">
+        <field name="name">Translation Manager</field>
+        <field name="category_id" ref="module_category_translation"/>
+        <field name="implied_ids" eval="[(4, ref('group_translator'))]"/>
+        <field name="comment">Can load module strings and manage translation tasks.</field>
+    </record>
+
+</odoo>

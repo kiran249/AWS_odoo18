@@ -1,0 +1,27 @@
+// Project form tables: the list renderer squeezes numeric columns to ~10px
+// (fixed table layout), hiding the values. Give amounts and percentages a fixed,
+// readable width; the text columns share the rest.
+.o_field_widget[name="funding_ratio_ids"],
+.o_field_widget[name="budget_code_line_ids"],
+.o_field_widget[name="geo_allocation_ids"],
+.o_field_widget[name="year_breakdown_ids"],
+.o_field_widget[name="milestone_ids"],
+.o_field_widget[name="budget_combination_ids"] {
+    th[data-name="amount"],
+    th[data-name="approved_amount"],
+    th[data-name="payment_amount"] {
+        width: 190px !important;
+        min-width: 190px !important;
+    }
+    th[data-name="percentage"] {
+        width: 120px !important;
+        min-width: 120px !important;
+    }
+    th[data-name="fiscal_year_id"] {
+        width: 110px !important;
+        min-width: 110px !important;
+    }
+    td.o_list_number {
+        white-space: nowrap;
+    }
+}

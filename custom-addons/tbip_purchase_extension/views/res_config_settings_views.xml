@@ -1,0 +1,67 @@
+<odoo>
+<record id="res_config_settings_view_form_purchase_extension" model="ir.ui.view">
+    <field name="name">res.config.settings.purchase.extension</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+    <field name="arch" type="xml">
+        <xpath expr="//app[@name='purchase']/block[last()]" position="after">
+            <block title="Tolerance" name="purchase_tolerance_container">
+                <setting
+                    id="purchase_tolerance_limit_setting"
+                    string="Purchase Tolerance Limit"
+                    help="Allowed percentage tolerance when creating purchase orders.">
+                    <!-- <field name="purchase_tolerance_limit"  widget="percentage" class="w-auto"/> -->
+                    <div class="w-auto">
+    <field name="purchase_tolerance_limit" class="oe_inline"/>
+    <span class="oe_inline">%</span>
+</div>
+                </setting>
+            </block>
+            <block title="Sequence References" name="purchase_sequence_ref_container">
+
+    <setting
+        id="purchase_draft_reference_setting"
+        string="Draft Purchase Reference"
+        help="Configure the document type used while generating draft purchase references.">
+
+        <field name="draft_reference_type" class="oe_inline"/>
+
+        <div class="text-muted mt-2">
+            Generated Format:
+            <b>[ORG]-[YEAR]-[TYPE]-DRAFT-[SEQUENCE]</b><br/>
+            Example:
+            <code>MOF-2025-RFQ-DRAFT-00025</code>
+        </div>
+    </setting>
+    <setting
+        id="purchase_final_reference_setting"
+        string="Final Purchase/Contract Reference"
+        help="Configure the document type used after final approval.">
+        <field name="final_reference_type" class="oe_inline"/>
+        <div class="text-muted mt-2">
+            Generated Format:
+            <b>[ORG]-[YEAR]-[TYPE]-[SEQUENCE]</b><br/>
+            Example:
+            <code>MOF-2025-PO-00025</code>
+        </div>
+    </setting>
+</block>
+       </xpath>
+       
+            <xpath expr="//block[@name='budget_control_setting_container']" position="inside">
+            <setting></setting>
+                <setting
+                    id="encumbrance_threshold_setting"
+                    string="Encumbrance / Commitment Threshold"
+                    help="Analytic encumbrance and commitment lines will only be created when the amount is greater than this threshold."
+                    invisible="not enable_budget_control"
+                    company_dependent="1">
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="threshold_limit"
+                           widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"/>
+                </setting>
+            </xpath>
+    </field>
+</record>
+</odoo>

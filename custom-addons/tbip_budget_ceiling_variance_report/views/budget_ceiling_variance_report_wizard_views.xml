@@ -1,0 +1,48 @@
+<odoo>
+    <record id="view_tbip_bcvr_wizard_form" model="ir.ui.view">
+        <field name="name">tbip.budget.ceiling.variance.report.wizard.form</field>
+        <field name="model">tbip.budget.ceiling.variance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Budget Ceiling vs Estimate Variance Report">
+                <div invisible="state != 'filters'">
+                    <p class="text-muted"> Proposed ceiling and deviation of each Budget Preparation account per year, grouped by Organisation. Leave a filter empty to include everything. </p>
+                    <group>
+                        <group>
+                            <!--  current company, not shown as a filter  -->
+                            <field name="company_id" invisible="1"/>
+                            <field name="fiscal_year_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="organisation_id" placeholder="All Organisations" options="{'no_create': True, 'no_open': True}" domain="[('tier_type_id.tier', '=', '1')]"/>
+                        </group>
+                        <group>
+                            <field name="ceiling_type_id" placeholder="All Ceiling Types" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="account_id" placeholder="All Accounts" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                </div>
+                <div invisible="state != 'preview'" style="min-height: 650px;">
+                    <field name="preview_html" nolabel="1" readonly="1" style="width: 100%; min-height: 650px;"/>
+                </div>
+                <field name="state" invisible="1"/>
+                <field name="monetary_format" invisible="1"/>
+                <footer>
+                    <!--  filters  -->
+                    <button string="Preview" name="action_preview" type="object" class="btn-primary" data-hotkey="q" invisible="state != 'filters'"/>
+                    <!--  preview  -->
+                    <button string="Back" name="action_back" type="object" invisible="state != 'preview'"/>
+                    <button string="Print PDF" name="action_print_pdf" type="object" class="btn-primary" invisible="state != 'preview'"/>
+                    <button string="Export Excel" name="action_export_excel" type="object" class="btn-primary" invisible="state != 'preview'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_tbip_budget_ceiling_variance_report_wizard" model="ir.actions.act_window">
+        <field name="name">Budget Ceiling vs Estimate Variance Report</field>
+        <field name="res_model">tbip.budget.ceiling.variance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tbip_bcvr_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+    <menuitem id="menu_tbip_budget_ceiling_variance_report" name="Budget Ceiling vs Estimate Variance Report" parent="tbip_budget_statement_report.menu_budget_reporting" action="action_tbip_budget_ceiling_variance_report_wizard" sequence="23"/>
+</odoo>

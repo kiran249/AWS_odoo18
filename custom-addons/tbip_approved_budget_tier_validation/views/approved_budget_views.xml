@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Form view: inject tier-label fields, Authorization Documents tab,
+         and Approval History tab.
+         Base form structure (tbip_approved_budget):
+           <form>
+             <sheet>
+               <header>  ← state field lives here
+               <h1>
+               <group>   ← first group
+               <notebook>
+                 <page name="approved_budget_revenue_lines">
+                 <page name="approved_budget_expenditure_lines">
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="approved_budget_inherit_tbip_approved_budget_tier_validation" model="ir.ui.view">
+        <field name="name">approved.budget.inherit.tbip_approved_budget_tier_validation</field>
+        <field name="model">approved.budget</field>
+        <field name="inherit_id" ref="tbip_budget_distribution.view_approved_budget_form"/>
+        <field name="arch" type="xml">
+
+         
+            <!-- Hidden tier-label fields — placed inside the existing group -->
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <!-- Authorization Documents tab — after the last existing page -->
+<!--            <xpath expr="//page[@name='approved_budget_expenditure_lines']" position="after">-->
+<!--                <page string="Authorization Documents">-->
+<!--                    <field name="document_record_ids"-->
+<!--                           domain="[('res_model', '=', 'approved.budget'), ('res_id', '=', id)]"-->
+<!--                           context="{-->
+<!--                               'default_res_model': 'approved.budget',-->
+<!--                               'default_res_id': id-->
+<!--                           }"-->
+<!--                           options="{'no_create': True, 'no_create_edit': True, 'no_open': True}">-->
+<!--                        <list editable="bottom"-->
+<!--                              options="{'no_create': True, 'no_create_edit': True, 'no_open': True}">-->
+<!--                            <field name="sequence" string="#" readonly="1"/>-->
+<!--                            <field name="res_model" column_invisible="1"/>-->
+<!--                            <field name="document_id"-->
+<!--                                   options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>-->
+<!--                            <field name="description" readonly="1"/>-->
+<!--                            <field name="required" readonly="1"/>-->
+<!--                            <field name="expiry_track" column_invisible="1"/>-->
+<!--                            <field name="file_type"/>-->
+<!--                            <field name="file" widget="binary" filename="file_name"/>-->
+<!--                            <field name="file_name" column_invisible="1"/>-->
+<!--                            <field name="expiry_date" options="{'min_date': 'today'}"/>-->
+<!--                            <field name="validity_days" readonly="1"/>-->
+<!--                            <field name="expires_in" readonly="1"/>-->
+<!--                        </list>-->
+<!--                    </field>-->
+<!--                </page>-->
+<!--            </xpath>-->
+
+            <!-- Approval History tab — after Authorization Documents -->
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         List view: batch Validate / Reject Tier buttons
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="approved_budget_list_inherit_tbip_approved_budget_tier_validation" model="ir.ui.view">
+        <field name="name">approved.budget.list.inherit.tbip_approved_budget_tier_validation</field>
+        <field name="model">approved.budget</field>
+        <field name="inherit_id" ref="tbip_budget_distribution.view_approved_budget_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Server actions referenced by tier.definition seed data
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="action_approved_budget_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_budget_distribution.model_approved_budget"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_approved_budget_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="tbip_budget_distribution.model_approved_budget"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+</odoo>

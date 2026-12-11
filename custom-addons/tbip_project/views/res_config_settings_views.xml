@@ -1,0 +1,45 @@
+<odoo>
+    <record id="res_config_settings_view_ifmis_project" model="ir.ui.view">
+        <field name="name">res.config.settings.view.ifmis.project</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="project.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/app[@name='project']" position="inside">
+                <block title="Analytic Segment Configuration"
+                       id="ifmis_project_segment_block">
+
+                    <setting id="project_org_plan_setting"
+                             string="Organisation"
+                             help="Analytic plan used for Department, Implementing Agency and Budget Head.">
+                        <field name="project_org_plan_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting id="project_programme_plan_setting"
+                             string="Programme"
+                             help="Analytic plan used for Programme linkage.">
+                        <field name="project_programme_plan_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting id="project_geo_plan_setting"
+                             string="Geo-Location"
+                             help="Analytic plan used for Province, District and Village.">
+                        <field name="project_geo_plan_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting id="project_funding_plan_setting"
+                             string="Source of Fund"
+                             help="Analytic plan used for Funding Agency.">
+                        <field name="project_funding_plan_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting id="project_analytic_plan_setting"
+                             string="Project Analytic"
+                             help="Plan under which an analytic account is auto-created for each new project.">
+                        <field name="project_analytic_plan_id" options="{'no_create': True}"/>
+                    </setting>
+
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

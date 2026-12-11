@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 TechnoBrain Group
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="spreadsheet_record_config_list_view" model="ir.ui.view">
+        <field name="name">spreadsheet.record.config.list</field>
+        <field name="model">spreadsheet.record.config</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="model_id" options="{'no_create': True}" />
+                <field name="model" optional="show" />
+                <field name="template_id" options="{'no_create': True}" />
+                <field name="contributor_group_ids" widget="many2many_tags" />
+                <field name="reader_group_ids" widget="many2many_tags" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="spreadsheet_record_config_search_view" model="ir.ui.view">
+        <field name="name">spreadsheet.record.config.search</field>
+        <field name="model">spreadsheet.record.config</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="model_id" />
+                <field name="model" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="spreadsheet_record_config_action" model="ir.actions.act_window">
+        <field name="name">Spreadsheet-enabled Models</field>
+        <field name="res_model">spreadsheet.record.config</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enable spreadsheets on a model</p>
+            <p>
+                Each model listed here gets a "Spreadsheets" smart button on its form
+                view. Optionally pick a template and default sharing groups.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="spreadsheet_record_config_menu"
+        name="Document Spreadsheets"
+        parent="base.menu_custom"
+        action="spreadsheet_record_config_action"
+        sequence="50"
+        groups="base.group_system"
+    />
+</odoo>

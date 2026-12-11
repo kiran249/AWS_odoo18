@@ -1,0 +1,117 @@
+<odoo>
+<record id="res_users_inherit_tbip_user_tier_validation" model="ir.ui.view">
+        <field name="name">res.users.inherit.tbip_user_tier_validation</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref='base.view_users_form' />
+        <field name="arch" type="xml">
+           <xpath expr="//page[3]" position="after">
+             <page name="move_history" string="Approval History">
+	             <field name="move_history_ids" readonly="1">
+		             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		             	<field name="sequence"/>
+				        <field name="requested_by"/>
+				        <field name="description"/>
+				        <field name="status"/>
+				        <field name="todo_by"/>
+				        <field name="done_by"/>
+				        <field name="validation_date_formatted"/>
+				        <field name="comment"/>
+				       
+		             </list>
+	           
+	             </field>
+             </page>
+             </xpath>
+             
+              <xpath expr="//field[@name='lang']" position="attributes">
+              <attribute name="readonly">can_review</attribute>
+              </xpath>
+              <xpath expr="//field[@name='lang']" position="after">
+              <field name="validate_label" invisible="1"/>
+	           	<field name="reject_label" invisible="1"/>
+	           	<field name="forward_label" invisible="1"/>
+           		<field name="return_label" invisible="1"/>  
+              
+              </xpath>
+              
+              <xpath expr="//field[@name='tz']" position="attributes">
+              <attribute name="readonly">can_review</attribute>
+              </xpath>
+              
+              <xpath expr="//field[@name='tour_enabled']" position="attributes">
+              <attribute name="readonly">can_review</attribute>
+              </xpath>
+              
+              <xpath expr="//field[@name='notification_type']" position="attributes">
+              <attribute name="readonly">can_review</attribute>
+              </xpath>
+              
+              <!-- <xpath expr="//div[@class='oe_title']//group/field[@name='partner_id']" position="after"> -->
+              <xpath expr="//div[hasclass('oe_title')]//group/field[@name='partner_id']" position="after">
+
+                <field name="sub_status_id" domain="[('model_ids.model', '=', 'res.users')]"
+                    options="{'no_create': True, 'no_create_edit': True,'no_open': True}" required="1" />
+            </xpath>
+              
+              
+              
+              
+             
+        </field>
+    </record>
+    
+    <record id="view_users_form_inherit_auth_signup_zb_ifmis_accounting" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.auth_signup.zb_ifmis_accounting</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="auth_signup.res_users_view_form"/>
+        <field name="arch" type="xml">
+        
+         <xpath expr="//field[@name='state']" position="attributes"> 
+            	<attribute name="statusbar_visible">new,pending_approval,active</attribute>
+         </xpath>
+        
+        </field>
+       </record>
+    
+    
+     <record id="action_user_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="state">code</field>
+        <field name="code">
+        if record:
+            record.action_approve()
+        </field>
+	</record>
+	
+    <record id="action_user_draft" model="ir.actions.server">
+	    <field name="name">Set to Draft</field>
+	    <field name="model_id" ref="base.model_res_users"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.action_reset_to_draft()
+	    </field>
+	</record>
+
+	<record id="base_view_users_form_simple_modif_inherit_tier_validation" model="ir.ui.view">
+		<field name="name">res.users.form.simple.modif.inherit.tier.validation</field>
+		<field name="model">res.users</field>
+		<field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+		<field name="arch" type="xml">
+			<xpath expr="//form" position="inside">
+				<field name="review_ids" invisible="1"/>
+			</xpath>
+		</field>
+	</record>
+	
+	<record id="base.view_users_simple_form" model="ir.ui.view">
+            <field name="active">False</field>
+        </record>
+        
+		
+    
+    
+    
+    
+</odoo>

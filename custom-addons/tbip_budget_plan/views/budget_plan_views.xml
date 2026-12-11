@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_plan_tree" model="ir.ui.view">
+        <field name="name">budget.plan.tree</field>
+        <field name="model">budget.plan</field>
+        <field name="arch" type="xml">
+            <list string="Budget Plans">
+                <field name="name"/>
+                <field name="from_fiscal_year_id"/>
+                <field name="to_fiscal_year"/>
+                <field name="budget_plan_type_id"/>
+                <field name="is_locked"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_budget_plan_form" model="ir.ui.view">
+        <field name="name">budget.plan.form</field>
+        <field name="model">budget.plan</field>
+        <field name="arch" type="xml">
+            <form string="Budget Plan">
+                <header>
+                    <field name="state" invisible='1'/>
+                    <button name="action_regenerate_matrix" type="object" invisible="is_locked == True" string="Regenerate Matrix" class="btn-secondary" icon="fa-refresh" confirm="This will regenerate the matrix structure. Existing values for matching rows/columns will be preserved. Continue?"/>
+                    <button name="action_download_template" type="object" invisible="is_locked == True" string="Export Template" class="btn-secondary" icon="fa-upload"/>
+                    <button name="action_open_import_wizard" type="object" invisible="is_locked == True" string="Import Template" class="btn-secondary" icon="fa-download"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="budget_plan_type_id"/>
+                        </group>
+                        <group>
+                            <label for="from_fiscal_year_id" string="Fiscal Year From"/>
+                            <div class="o_row">
+                                <field name="from_fiscal_year_id"/>
+                                <span> to </span>
+                                <field name="to_fiscal_year"/>
+                            </div>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="is_locked" invisible="1"/>
+                            <field name="has_stale_refs" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Budget Matrix" name="matrix">
+                            <div class="o_row m-1">
+                                <label for="matrix_display_format" string="Display Format:" class="me-2 fw-bold"/>
+                                <field name="matrix_display_format" readonly="1" style="width: auto; min-width: 120px;"/>
+                            </div>
+                            <field name="matrix_data" widget="budget_matrix" readonly="is_locked == True" />
+                        </page>
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids" domain="[('res_model', '=', 'budget.plan'), ('res_id', '=', id)]" context="{
+                                   'default_res_model': 'budget.plan',
+                                   'default_res_id': id
+                               }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="validity_days" column_invisible="1"/>
+
+                                    <field name="file_type"/>
+
+                                    <field name="file" widget="binary" filename="file_name"/>
+
+                                    <field name="file_name" column_invisible="1"/>
+
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1" default="'budget.plan'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Budget Plan Content" name="budget_content">
+                            <field name="model_name" invisible="1"/>
+                            <field name="budget_content" widget="html" readonly="is_locked == True" options="{'codeview': true, 'dynamic_placeholder': true, 'disableVideo': true, 
+                                    'dynamic_placeholder_model_reference_field': 'model_name', 'sanitize': False}" forcesave="1" />
+                        </page>
+
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_plan_search" model="ir.ui.view">
+        <field name="name">budget.plan.search</field>
+        <field name="model">budget.plan</field>
+        <field name="arch" type="xml">
+            <search string="Budget Plans">
+                <field name="name"/>
+                <field name="budget_plan_type_id"/>
+                <field name="from_fiscal_year_id"/>
+                <field name="to_fiscal_year"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_budget_type" string="Budget Type" context="{'group_by': 'budget_plan_type_id'}"/>
+                    <filter name="group_from_fy" string="Fiscal Year From" context="{'group_by': 'from_fiscal_year_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_budget_plan" model="ir.actions.act_window">
+        <field name="name">Budget Plans</field>
+        <field name="res_model">budget.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_budget_plan_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first budget plan
+            </p>
+        </field>
+    </record>
+
+</odoo>

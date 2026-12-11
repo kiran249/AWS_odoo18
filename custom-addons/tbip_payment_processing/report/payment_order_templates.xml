@@ -1,0 +1,100 @@
+<odoo>
+    <template id="report_payment_order_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+
+                        <!-- centered logo -->
+                        <div class="text-center mb-4">
+                            <img t-if="res_company.logo"
+                                t-att-src="image_data_uri(res_company.logo)"
+                                style="max-height:80px; margin-bottom:12px;"/>
+                            <div style="font-size:9px; font-weight:bold;">Lao People's Democratic Republic</div>
+                            <div style="font-size:9px; font-weight:normal;">Peace Independence Democracy Unity Prosperity</div>
+                        </div>
+
+                        <!-- header block -->
+                        <div class="mb-4">
+                            <p><strong>State Treasury: Reference Number:</strong>
+                               <span t-field="o.name"/></p>
+                            <p><strong>Payment Order Date:</strong>
+                               <span t-field="o.date"/></p>
+                            <p><strong>Account State Budget Account:</strong>
+                               <span t-out="o.treasury_bank_id.default_account_id.code or ''"/>
+                               (bank: <span t-out="o.treasury_bank_id.bank_id.name or ''"/>)</p>
+                            <p><strong>Payment Mode:</strong>
+                               <span t-field="o.payment_mode"/></p>
+                        </div>
+
+                        <!-- lines table -->
+                        <h5>Payment Request Table</h5>
+                        <table class="table table-sm" style="border-collapse:collapse;width:100%;">
+                            <thead>
+                                <tr style="background-color:#f0f0f0;">
+                                    <th style="border:1px solid #ccc;">Budget Unit</th>
+                                    <th style="border:1px solid #ccc;">Payment Reference No.</th>
+                                    <th style="border:1px solid #ccc;">Bill No</th>
+                                    <th style="border:1px solid #ccc;">Payee</th>
+                                    <th style="border:1px solid #ccc;">Vendor Bank Account</th>
+                                    <th style="border:1px solid #ccc;" class="text-end">Amount to be Paid</th>
+                                    <th style="border:1px solid #ccc;">Currency</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.payment_request_line_ids" t-as="line">
+                                    <td style="border:1px solid #ccc;">
+                                        <span t-out="line.segment1.display_name or ''"/></td>
+                                    <td style="border:1px solid #ccc;">
+                                        <span t-out="line.voucher_number or ''"/></td>
+                                    <td style="border:1px solid #ccc;">
+                                        <span t-out="line.bill_no or ''"/></td>
+                                    <td style="border:1px solid #ccc;">
+                                        <span t-out="line.partner_id.name or ''"/></td>
+                                    <td style="border:1px solid #ccc;">
+                                        <span t-out="line.beneficiary_bank_account_id.display_name or ''"/></td>
+                                    <td style="border:1px solid #ccc;" class="text-end">
+                                        <span t-field="line.amount"/></td>
+                                    <td style="border:1px solid #ccc;">
+                                        <span t-out="line.currency_id.name or ''"/></td>
+                                </tr>
+                                <tr style="background-color:#f0f0f0;font-weight:bold;">
+                                    <td style="border:1px solid #ccc;" colspan="5">TOTAL</td>
+                                    <td style="border:1px solid #ccc;" class="text-end">
+                                        <span t-field="o.total_amount"/></td>
+                                    <td style="border:1px solid #ccc;"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- signatories -->
+                        <div class="mt-4">
+                            <p><strong>Signatories:</strong></p>
+                            <p><span t-field="o.treasury_type"/> General</p>
+                            <p>Prepared By: <span t-field="o.create_uid"/></p>
+                        </div>
+
+                        <!-- barcode + QR -->
+                        <div class="d-flex justify-content-center align-items-center mt-4" style="gap:40px; margin-top:30px;">
+                            <div class="text-center">
+                                <img t-att-src="'/report/barcode/Code128/%s' % (o.name or '')"
+                                    style="height:60px;"/>
+                                <div t-field="o.name"/>
+                            </div>
+                            <!-- <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=100&amp;height=100' % (o.name or '')"
+                                style="width:100px;height:100px;"/> -->
+                            <t t-set="last_review" t-value="o._get_last_approval()"/>
+                            <img t-att-src="'/report/barcode/QR/%s' % 
+                                ('Order: %s | Approved by: %s | On: %s' % (
+                                    o.name,
+                                    last_review.done_by.name or '',
+                                    last_review.reviewed_date or '',
+                                ))" style="width:100px;height:100px;"/>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stamp_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">stamp.cancel.wizard.form</field>
+        <field name="model">stamp.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel Stamps">
+                <group>
+                    <group>
+                        <field name="lot_id"/>
+                        <field name="product_id"/>
+                        <field name="location_id"/>
+                    </group>
+                    <group>
+                        <field name="start_serial"/>
+                        <field name="end_serial"/>
+                        <field name="quantity"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="reason"/>
+                    <field name="details" required="reason == 'other'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Cancel Stamps"
+                            class="btn-primary"
+                            confirm="The selected stamps will be marked Cancelled and removed from stock. Continue?"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

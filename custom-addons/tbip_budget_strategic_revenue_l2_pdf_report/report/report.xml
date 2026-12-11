@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_revenue_l2_landscape" model="report.paperformat">
+            <field name="name">Strategic Revenue L2 — Landscape A4</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">45</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_spacing">45</field>
+            <field name="css_margins" eval="True"/>
+            <field name="header_line" eval="False"/>
+            <field name="dpi">100</field>
+        </record>
+
+        <record id="action_budget_strategic_revenue_l2_pdf_report" model="ir.actions.report">
+            <field name="name">Strategic Revenue L2 Report</field>
+            <field name="model">budget.strategic.revenue.l2</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_budget_strategic_revenue_l2_pdf_report.budget_strategic_revenue_l2_pdf_report</field>
+            <field name="report_file">tbip_budget_strategic_revenue_l2_pdf_report.budget_strategic_revenue_l2_pdf_report</field>
+            <!-- binding_model_id: set to the l2 model so the report appears in Print menu -->
+            <field name="binding_model_id" ref="tbip_budget_control.model_budget_strategic_revenue_l2"/>
+            <field name="paperformat_id" ref="tbip_budget_strategic_revenue_l2_pdf_report.paperformat_revenue_l2_landscape"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

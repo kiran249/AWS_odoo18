@@ -1,0 +1,67 @@
+.dc-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #0d1117;
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace;
+    overflow: hidden;
+}
+
+.dc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #161b22;
+    border-bottom: 1px solid #21262d;
+    flex-shrink: 0;
+}
+.dc-header-left, .dc-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dc-dot { width: 12px; height: 12px; border-radius: 50%; }
+.dc-dot-red    { background: #ff5f57; }
+.dc-dot-yellow { background: #febc2e; }
+.dc-dot-green  { background: #28c840; }
+.dc-title { color: #8b949e; font-size: 13px; font-weight: 600; margin-left: 8px; }
+.dc-live  { color: #3fb950; font-size: 11px; font-weight: 700; animation: dcb 1.5s infinite; }
+@keyframes dcb { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+.dc-count { color: #484f58; font-size: 11px; }
+.dc-btn {
+    background: #21262d; color: #8b949e; border: 1px solid #30363d;
+    border-radius: 4px; padding: 2px 10px; font-size: 11px; font-family: inherit; cursor: pointer;
+}
+.dc-btn:hover { background: #30363d; color: #c9d1d9; }
+
+.dc-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+.dc-body::-webkit-scrollbar       { width: 6px; }
+.dc-body::-webkit-scrollbar-track { background: #0d1117; }
+.dc-body::-webkit-scrollbar-thumb { background: #21262d; border-radius: 3px; }
+
+.dc-line {
+    display: flex;
+    align-items: baseline;
+    padding: 1px 16px;
+    line-height: 20px;
+    font-size: 12px;
+}
+.dc-line:hover { background: #161b22; }
+.dc-err   { background: rgba(248,81,73,.08); }
+.dc-err:hover { background: rgba(248,81,73,.14); }
+.dc-warn  { background: rgba(210,153,34,.08); }
+.dc-warn:hover { background: rgba(210,153,34,.14); }
+
+.dc-ts   { color: #484f58; min-width: 90px; flex-shrink: 0; font-size: 11px; }
+.dc-type { min-width: 50px; flex-shrink: 0; font-weight: 700; font-size: 11px; letter-spacing: .3px; }
+.dc-msg  { color: #c9d1d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.dc-dur  { color: #d29922; flex-shrink: 0; min-width: 60px; text-align: right; font-size: 11px; margin-left: 12px; }
+
+.dc-empty     { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #484f58; font-size: 14px; gap: 4px; }
+.dc-empty .dc-sub { font-size: 12px; color: #30363d; }

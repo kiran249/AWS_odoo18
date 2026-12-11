@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Smart Cash Request Form View Inherit -->
+    <record id="smart_cash_request_form_view_inherit" model="ir.ui.view">
+        <field name="name">smart.cash.request.form.view.inherit.tier.validation</field>
+        <field name="model">smart.cash.request</field>
+        <field name="inherit_id" ref="tbip_smart_cash.view_smart_cash_request_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Approval History -->
+            <xpath expr="//page[2]" position="after">
+                <page string="Approval History"
+                      name="approval_history"
+                      invisible="not move_history_ids">
+
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+
+                        </list>
+                    </field>
+
+                </page>
+            </xpath>
+
+            
+
+            
+
+
+            <!-- Hidden Tier Button Labels -->
+            <xpath expr="//sheet/group/group[1]" position="inside">
+
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+
+    <!-- Smart Cash Request List View Inherit -->
+    <record id="view_smart_cash_request_list_inherit" model="ir.ui.view">
+        <field name="name">smart.cash.request.list.inherit.tier.validation</field>
+        <field name="model">smart.cash.request</field>
+        <field name="inherit_id" ref="tbip_smart_cash.view_smart_cash_request_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+
+                <header>
+
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+
+                </header>
+
+            </xpath>
+
+        </field>
+
+    </record>
+
+
+
+    <!-- Server Action : Approve -->
+    <record id="action_smart_cash_request_approved" model="ir.actions.server">
+        <field name="name">Set Smart Cash Request Approved</field>
+        <field name="model_id" ref="tbip_smart_cash.model_smart_cash_request"/>
+        <field name="state">code</field>
+        <field name="code">
+            if record:
+                record.action_approve()
+        </field>
+
+    </record>
+
+
+
+    <!-- Server Action : Reset Draft -->
+    <record id="action_smart_cash_request_draft" model="ir.actions.server">
+        <field name="name">Set Smart Cash Request Draft</field>
+        <field name="model_id" ref="tbip_smart_cash.model_smart_cash_request"/>
+        <field name="state">code</field>
+        <field name="code">
+            if record:
+                record.action_reset_to_draft()
+        </field>
+
+    </record>
+
+
+</odoo>

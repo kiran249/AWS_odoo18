@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_eh_asset_tree" model="ir.ui.view">
+        <field name="name">asset.asset.list</field>
+        <field name="model">asset.asset</field>
+        <field name="arch" type="xml">
+            <list string="Fixed Assets" sample="1" default_order="code desc"
+                  decoration-success="state == 'running'"
+                  decoration-info="state == 'fully_depreciated'"
+                  decoration-muted="state in ('disposed', 'paused')">
+                <field name="code"/>
+                <field name="serial_number" column_invisible="1"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="classification_id" optional="show"/>
+                <field name="asset_class" optional="hide"/>
+                <field name="in_service_date"/>
+                <field name="acquisition_cost" sum="Total Cost"/>
+                <field name="total_depreciated" sum="Total Depreciated"/>
+                <field name="net_book_value" sum="Total NBV"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'running'"
+                       decoration-warning="state == 'paused'"
+                       decoration-muted="state in ('fully_depreciated', 'disposed')"/>
+                <field name="company_id" optional="hide"
+                       groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_eh_asset_kanban" model="ir.ui.view">
+        <field name="name">asset.asset.kanban</field>
+        <field name="model">asset.asset</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="category_id"/>
+                <field name="net_book_value"/>
+                <field name="acquisition_cost"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong>
+                                        <field name="code"/>
+                                    </strong>
+                                    <span class="text-muted ms-2">
+                                        <field name="name"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div>
+                                    <field name="category_id"/>
+                                </div>
+                                <div>
+                                    NBV:
+                                    <field name="net_book_value" widget="monetary"/>
+                                    /
+                                    <field name="acquisition_cost" widget="monetary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_eh_asset_form" model="ir.ui.view">
+        <field name="name">asset.asset.form</field>
+        <field name="model">asset.asset</field>
+        <field name="arch" type="xml">
+            <form string="Fixed Asset">
+                <header>
+                    <button name="action_compute_schedule"
+                            type="object"
+                            string="Compute Schedule"
+                            class="btn-secondary"
+                            invisible="1"/>
+                    <button name="action_activate"
+                            type="object"
+                            string="Activate"
+                            class="btn-primary"
+                            invisible="1"/>
+                    <button name="action_capitalise"
+                            type="object"
+                            string="Capitalise (AUC)"
+                            class="btn-primary"
+                            invisible="not is_under_construction"
+                            confirm="Capitalise this asset? This posts the AUC -> asset transfer JE, sets the in-service date to today, generates the schedule, and activates the asset."/>
+                    <button name="action_pause"
+                            type="object"
+                            string="Pause"
+                            invisible="state != 'running'"/>
+                    <button name="action_resume"
+                            type="object"
+                            string="Resume"
+                            invisible="state != 'paused'"/>
+                    <button name="action_post_due_lines"
+                            type="object"
+                            string="Post Due Lines"
+                            class="btn-secondary"
+                            invisible="state != 'running' or not post_journals"/>
+                    <button name="action_set_to_draft"
+                            type="object"
+                            string="Set to Draft"
+                            groups="tbip_account_assets.group_asset_set_to_draft"
+                            invisible="state in ('draft', 'disposed')"
+                            confirm="Return this asset to draft? Only allowed if no line is posted."/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,pending_approval,approved,running,fully_depreciated,disposed"/>
+                </header>
+                <sheet readonly="state != 'draft'">
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_components"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-cubes"
+                                invisible="not component_ids">
+                            <field name="component_count" widget="statinfo"
+                                   string="Components"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <h3>
+                            <field name="code" placeholder="Asset tag" readonly="1"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="serial_number"
+                                   invisible="1"/>
+                            <field name="post_journals"
+                                   invisible="1"/>
+                            <field name="category_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="classification_id" readonly="1"/>
+                            <field name="product_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="deferred_type"
+                                   invisible="1"/>
+                            <field name="asset_class"
+                                   invisible="1"/>
+                            <field name="is_indefinite_life"
+                                   readonly="state != 'draft'"
+                                   invisible="asset_class != 'intangible'"/>
+                            <field name="dev_cost_capitalisation"
+                                   readonly="state != 'draft'"
+                                   invisible="asset_class != 'intangible'"/>
+                            <field name="partner_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="invoice_id"
+                                   invisible="1"/>
+                            <field name="acquisition_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="in_service_date"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Valuation and Depreciation Details">
+                            <field name="acquisition_cost"
+                                   readonly="state != 'draft'"/>
+                            <field name="salvage_value"
+                                   readonly="state != 'draft'"
+                                   invisible="deferred_type != 'asset'"/>
+                            <field name="currency_id"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="total_depreciated"/>
+                            <field name="revaluation_adjustment"
+                                   string="Revaluation / Devaluation"/>
+                            <field name="net_book_value"/>
+                            <field name="next_post_date" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Segments">
+                            <field name="segment1"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment2"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment3"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment4"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment5"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment6"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment7"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment8"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment9"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment10"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Location" invisible="1">
+                            <field name="geo_plan_id" invisible="1"/>
+                            <field name="province_id"
+                                   domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', False)] if geo_plan_id else [('id', '=', False)]"
+                                   readonly="state != 'draft'"/>
+                            <field name="district_id"
+                                   domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', province_id)] if geo_plan_id and province_id else [('id', '=', False)]"
+                                   readonly="state != 'draft'"/>
+                            <field name="sub_district_id"
+                                   domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', district_id)] if geo_plan_id and district_id else [('id', '=', False)]"
+                                   readonly="state != 'draft'"/>
+                            <field name="village_id"
+                                   domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', sub_district_id)] if geo_plan_id and sub_district_id else [('id', '=', False)]"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Depreciation Method">
+                            <field name="method"
+                                   readonly="state != 'draft'"/>
+                            <field name="useful_life_months"
+                                   readonly="state != 'draft'"
+                                   required="method != 'manual' and not is_instant_write_off"
+                                   invisible="is_instant_write_off or method == 'manual'"/>
+                            <field name="declining_factor"
+                                   invisible="method not in ('reducing_balance', 'diminishing_value')"
+                                   readonly="state != 'draft'"/>
+                            <field name="prorate_first_period"
+                                   readonly="state != 'draft'"
+                                   invisible="is_instant_write_off or method == 'manual'"/>
+                            <field name="is_instant_write_off"
+                                   readonly="state != 'draft'"/>
+                            <field name="is_under_construction"
+                                   readonly="state != 'draft'"/>
+                            <field name="auc_account_id"
+                                   invisible="not is_under_construction"
+                                   readonly="state != 'draft'"/>
+                            <field name="capitalised_at" readonly="1"
+                                   invisible="not capitalised_at"/>
+                            <field name="capitalised_by_id" readonly="1"
+                                   invisible="not capitalised_by_id"/>
+                            <field name="total_units"
+                                   invisible="method != 'units_of_production'"
+                                   readonly="state != 'draft'"/>
+                            <field name="units_used"
+                                   invisible="method != 'units_of_production'"/>
+                        </group>
+                        <group string="Accounts &amp; Journal"
+                               invisible="1"
+                               readonly="state != 'draft'">
+                            <field name="asset_account_id"/>
+                            <field name="depreciation_account_id"/>
+                            <field name="accumulated_depreciation_account_id"/>
+                            <field name="disposal_gain_account_id"/>
+                            <field name="disposal_loss_account_id"/>
+                            <field name="journal_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Schedule">
+                            <field name="depreciation_line_ids" readonly="1">
+                                <list>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="sequence"/>
+                                    <field name="depreciation_date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="accumulated"/>
+                                    <field name="remaining_value"/>
+                                    <field name="is_posted" column_invisible="1"/>
+                                    <field name="posted_at" optional="hide"/>
+                                    <field name="move_ref" string="Move"/>
+                                    <button name="action_view_move"
+                                            type="object"
+                                            string="Open"
+                                            icon="fa-external-link"
+                                            invisible="not move_id"/>
+                                    <field name="move_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Components"
+                              name="components"
+                              invisible="not parent_asset_id and not component_ids">
+                            <group>
+                                <group>
+                                    <field name="parent_asset_id"
+                                           options="{'no_create': True}"/>
+                                </group>
+                                <group>
+                                    <field name="component_count" readonly="1"/>
+                                    <field name="rolled_up_cost" widget="monetary" readonly="1"/>
+                                    <field name="rolled_up_nbv" widget="monetary" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="component_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="acquisition_cost" widget="monetary"/>
+                                    <field name="net_book_value" widget="monetary"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Development Costs (IAS 38)"
+                              name="ias38_dev"
+                              invisible="not dev_cost_capitalisation">
+                            <p class="text-muted">
+                                IAS 38.57 permits capitalising development expenditure only when ALL six criteria below
+                                are demonstrated. This asset cannot leave draft until every item is ticked; if any
+                                criterion cannot be demonstrated, recognise the expenditure as an expense when incurred.
+                            </p>
+                            <group>
+                                <group string="Feasibility and Intent">
+                                    <field name="dev_technical_feasibility"
+                                           readonly="state != 'draft'"/>
+                                    <field name="dev_intention_complete"
+                                           readonly="state != 'draft'"/>
+                                    <field name="dev_ability_use_sell"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Benefits, Resources, Measurement">
+                                    <field name="dev_probable_benefits"
+                                           readonly="state != 'draft'"/>
+                                    <field name="dev_resources_available"
+                                           readonly="state != 'draft'"/>
+                                    <field name="dev_reliable_measurement"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Low-value pool"
+                              name="lvp"
+                              invisible="not lvp_pool_id">
+                            <group>
+                                <field name="lvp_pool_id"
+                                       options="{'no_create': True}"
+                                       readonly="1"/>
+                                <p class="text-muted">
+                                    This asset has been transferred to a low-value pool. Individual depreciation is
+                                    paused; the pool's annual depreciation drives all subsequent NBV movement.
+                                </p>
+                            </group>
+                        </page>
+                        <page string="Disposal" invisible="state != 'disposed'">
+                            <group>
+                                <field name="disposal_date"/>
+                                <field name="disposal_proceeds"/>
+                                <field name="disposal_partner_id"/>
+                                <field name="disposal_move_id"/>
+                                <field name="disposed_at"/>
+                                <field name="disposed_by_id"/>
+                            </group>
+                        </page>
+                        <page string="Category Details" name="category_details" invisible="not detail_type">
+
+                            <!-- Building -->
+                            <group string="Building Details" invisible="detail_type != 'building'">
+                                <group>
+                                    <field name="building_description"
+                                           readonly="state != 'draft'"/>
+                                    <field name="building_address"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="building_size"
+                                           readonly="state != 'draft'"/>
+                                    <field name="building_number_of_floors"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Equipment -->
+                            <group string="Equipment Details" invisible="detail_type != 'equipment'">
+                                <group>
+                                    <field name="equipment_description"
+                                           readonly="state != 'draft'"/>
+                                    <field name="equipment_make"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="equipment_model"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Vehicle -->
+                            <group string="Vehicle Details" invisible="detail_type != 'vehicle'">
+                                <group>
+                                    <field name="vehicle_category"
+                                           readonly="state != 'draft'"/>
+                                    <field name="vehicle_make"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="vehicle_model"
+                                           readonly="state != 'draft'"/>
+                                    <field name="vehicle_plate_number"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Computer / Laptop -->
+                            <group string="Computer / Laptop Details" invisible="detail_type != 'computer'">
+                                <group>
+                                    <field name="computer_description"
+                                           readonly="state != 'draft'"/>
+                                    <field name="computer_make"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="computer_model"
+                                           readonly="state != 'draft'"/>
+                                    <field name="computer_ownership_details"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Land -->
+                            <group string="Land Details" invisible="detail_type != 'land'">
+                                <group>
+                                    <field name="land_value"
+                                           readonly="state != 'draft'"/>
+                                    <field name="land_address"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="land_use_description"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Heritage -->
+                            <group string="Heritage Asset Details" invisible="detail_type != 'heritage'">
+                                <group>
+                                    <field name="heritage_description"
+                                           readonly="state != 'draft'"/>
+                                    <field name="heritage_location"
+                                           readonly="state != 'draft'"/>
+                                    <field name="heritage_condition"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="heritage_custodian_department"
+                                           readonly="state != 'draft'"/>
+                                    <field name="heritage_legal_basis"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Software License -->
+                            <group string="Software License Details" invisible="detail_type != 'software_license'">
+                                <group>
+                                    <field name="software_license_name"
+                                           readonly="state != 'draft'"/>
+                                    <field name="software_license_vendor"
+                                           readonly="state != 'draft'"/>
+                                    <field name="software_license_version"
+                                           readonly="state != 'draft'"/>
+                                    <field name="software_license_seats"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="software_license_key_reference"
+                                           readonly="state != 'draft'"/>
+                                    <field name="software_license_expiry_date"
+                                           readonly="state != 'draft'"/>
+                                    <field name="software_license_acquisition_cost"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Spectrum -->
+                            <group string="Spectrum &amp; Frequency Rights" invisible="detail_type != 'spectrum_right'">
+                                <group>
+                                    <field name="spectrum_band"
+                                           readonly="state != 'draft'"/>
+                                    <field name="spectrum_frequency_range"
+                                           readonly="state != 'draft'"/>
+                                    <field name="spectrum_license_number"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="spectrum_issuing_authority"
+                                           readonly="state != 'draft'"/>
+                                    <field name="spectrum_license_period"
+                                           readonly="state != 'draft'"/>
+                                    <field name="spectrum_assigned_cost"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                        </page>
+
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_eh_asset_search" model="ir.ui.view">
+        <field name="name">asset.asset.search</field>
+        <field name="model">asset.asset</field>
+        <field name="arch" type="xml">
+            <search string="Fixed Assets">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category_id"/>
+                <field name="partner_id"/>
+                <filter string="Draft" name="state_draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter string="Running" name="state_running"
+                        domain="[('state', '=', 'running')]"/>
+                <filter string="Paused" name="state_paused"
+                        domain="[('state', '=', 'paused')]"/>
+                <filter string="Fully Depreciated" name="state_fully"
+                        domain="[('state', '=', 'fully_depreciated')]"/>
+                <filter string="Disposed" name="state_disposed"
+                        domain="[('state', '=', 'disposed')]"/>
+                <separator/>
+                <filter string="Intangible (IAS 38)" name="intangible"
+                        domain="[('asset_class', '=', 'intangible')]"/>
+                <filter string="Indefinite Life" name="indefinite_life"
+                        domain="[('is_indefinite_life', '=', True)]"/>
+                <filter string="Annual Test Overdue" name="annual_test_overdue"
+                        domain="[('annual_test_overdue', '=', True)]"/>
+                <group>
+                    <filter string="Asset Class" name="group_asset_class"
+                            context="{'group_by': 'asset_class'}"/>
+                    <filter string="Category" name="group_category"
+                            context="{'group_by': 'category_id'}"/>
+                    <filter string="State" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="In Service (month)" name="group_in_service"
+                            context="{'group_by': 'in_service_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eh_account_assets_pro_eh_asset_view_graph" model="ir.ui.view">
+        <field name="name">asset.asset.graph</field>
+        <field name="model">asset.asset</field>
+        <field name="arch" type="xml">
+            <graph string="Fixed Assets" sample="1">
+                <field name="category_id"/>
+                <field name="acquisition_cost" type="measure"/>
+                <field name="net_book_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="eh_account_assets_pro_eh_asset_view_pivot" model="ir.ui.view">
+        <field name="name">asset.asset.pivot</field>
+        <field name="model">asset.asset</field>
+        <field name="arch" type="xml">
+            <pivot string="Fixed Assets" sample="1">
+                <field name="category_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="acquisition_cost" type="measure"/>
+                <field name="net_book_value" type="measure"/>
+                <field name="total_depreciated" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_eh_asset" model="ir.actions.act_window">
+        <field name="name">Asset Registry</field>
+        <field name="res_model">asset.asset</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_eh_asset_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register your first fixed asset</p>
+            <p>Track acquisition cost, depreciation method and net book value here. Use New to record an asset, then
+                confirm it to generate its persisted depreciation schedule.
+            </p>
+        </field>
+    </record>
+
+</odoo>

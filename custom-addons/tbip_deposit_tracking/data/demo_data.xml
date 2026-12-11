@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="product_public_deposit_service" model="product.template">
+        <field name="name">Public Deposit</field>
+        <field name="type">service</field>
+        <field name="is_public_deposit">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+    </record>
+
+</odoo>

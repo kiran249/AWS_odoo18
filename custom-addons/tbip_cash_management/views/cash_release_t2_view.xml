@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cash_release_t2_form" model="ir.ui.view">
+        <field name="name">cash.release.t2.form</field>
+        <field name="model">cash.release.t2</field>
+        <field name="arch" type="xml">
+            <form string="Cash Limit Sub Allocation">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+
+                <sheet>
+                    <div class="alert alert-warning mb-3" role="alert"
+                         invisible="not distribution_warning">
+                        <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                        <field name="distribution_warning" nolabel="1"
+                               readonly="1"/>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="segment1_domain" invisible="1"/>
+                            <field name="month_index" invisible="1"/>
+                            <field name="allocation_org_ids" invisible="1"/>
+
+                            <field name="fiscal_year_id" domain="[('state', '=', 'open'), ('date_to', '&gt;=', context_today().strftime('%Y-%m-%d'))]" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                            <field name="month_selection" string="Month" readonly="state != 'draft'"/>
+                            <field name="month_display" string="Release Month" readonly="1"/>
+                            <field name="segment1" string="Organisation" domain="segment1_domain" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                            <field name="t1_release_candidate_ids" invisible="1"/>
+                            <field name="t1_release_id" string="Cash Limit Release"
+                                   options="{'no_create': True, 'no_create_edit': True}"
+                                   readonly="state != 'draft'"
+                                   placeholder="Approved release for this month"/>
+                            <field name="period_config_line_id_domain" invisible="1"/>
+                            <field name="period_config_line_id" string="Period"
+                                   domain="period_config_line_id_domain"
+                                   options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"
+                                   readonly="state != 'draft'"/>
+                            
+                            <field name="t1_approved_amount"
+                                   invisible="not t1_release_id"/>
+                            <field name="release_amount"
+                                   string="Cash Limit Drawn"
+                                   readonly="state != 'draft'"/>
+                            <field name="t1_available_amount"
+                                   invisible="not t1_release_id"
+                                   decoration-danger="t1_available_amount &lt; 0"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="1" force_save="1"/>
+                            <field name="date_to" readonly="1" force_save="1"/>
+                            <field name="currency_id" invisible="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                            <field name="line_adjustment_total"
+                                   invisible="line_adjustment_total == 0"
+                                   help="Approved adjustments booked against these organisations.&#10;Formula: Sum of Adjustment Amount on the lines."/>
+                            <field name="adjusted_limit_amount"
+                                   invisible="line_adjustment_total == 0"
+                                   decoration-bf="1"
+                                   help="What the lines have to add up to.&#10;Formula: Cash Limit Drawn + Adjustments on Lines."/>
+                            <field name="t1_own_allocation"
+                                   help="The ministry's own line in the table below.&#10;Formula: Total Allocation on the T1 Own row."/>
+                            <field name="distributed_amount"
+                                   string="Total T2 Allocation"
+                                   help="What the table hands down.&#10;Formula: Sum of Total Allocation on the T2 rows."/>
+                            <field name="unallocated_amount"
+                                   decoration-bf="1"
+                                   decoration-danger="unallocated_amount &lt; 0"
+                                   help="Still to be assigned.&#10;Formula: Adjusted Cash Limit - T1 Own Allocation - Total T2 Allocation."/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="T1 and T2 Allocation" name="allocation_lines">
+                            <button name="action_fetch_allocation_lines"
+                                    type="object"
+                                    string="Generate Allocation Lines"
+                                    class="btn-secondary mb-2" icon="fa-refresh"
+                                    invisible="state != 'draft'"/>
+                            <field name="line_ids" nolabel="1"
+                                   readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="row_number" string="#" readonly="1"/>
+                                    <field name="is_own_allocation" column_invisible="1"/>
+                                    <field name="segment1" string="Organisation"/>
+                                    <field name="month_plan_amount"
+                                           string="Monthly approved amount"
+                                           readonly="1"/>
+                                    <field name="release_amount"
+                                           string="Current Allocation" sum="Total"/>
+                                    <field name="previous_allocation_amount"
+                                           string="Previous Allocation" readonly="1"/>
+                                    <field name="carry_forward_amount"
+                                           string="Carry Forward" readonly="1"/>
+                                    <field name="adjustment_amount"
+                                           string="Adjustment Amount" readonly="1"
+                                           sum="Total"/>
+                                    <field name="total_allocation_amount"
+                                           string="Total Allocation" readonly="1"
+                                           decoration-bf="1" sum="Total"/>
+                                    <field name="utilized_amount"
+                                           string="Utilized Amount" readonly="1"
+                                           sum="Total"/>
+                                    <field name="available_payment_amount"
+                                           string="Available for Payment" readonly="1"
+                                           sum="Total"/>
+                                    <field name="projected_revenue_amount"
+                                           string="Projected Revenue Collection"
+                                           readonly="1" column_invisible="1"/>
+                                    <field name="month_commitment_amount"
+                                           string="Commitments" readonly="1"
+                                           optional="hide"/>
+                                    <field name="available_quarter_amount"
+                                           string="Available Quarter Cumulative Cash Plan"
+                                           readonly="1" optional="hide"/>
+                                    <field name="quarter_plan_amount"
+                                           string="Quarter Cumulative Cash Plan"
+                                           readonly="1" column_invisible="1"/>
+                                    <field name="quarter_released_amount"
+                                           string="Releases Done"
+                                           readonly="1" column_invisible="1"/>
+                                    <field name="plan_variance"
+                                           string="Variance" readonly="1"
+                                           column_invisible="1"
+                                           decoration-warning="plan_variance &gt; 0"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Summary" name="summary" invisible="1">
+                            <group>
+                                <group string="How the Limit Was Split">
+                                    <field name="t1_approved_amount"
+                                           string="Release Approved Amount"/>
+                                    <field name="release_amount"
+                                           string="Cash Limit Drawn"
+                                           readonly="1"/>
+                                    <field name="line_adjustment_total"
+                                           invisible="line_adjustment_total == 0"/>
+                                    <field name="t1_own_allocation" readonly="1"/>
+                                    <field name="distributed_amount"
+                                           string="Total T2 Allocation"/>
+                                    <field name="unallocated_amount"
+                                           decoration-bf="1"/>
+                                </group>
+                                <group string="Against Payments Made">
+                                    <field name="t1_own_utilized_amount"/>
+                                    <field name="t1_own_available_amount"
+                                           decoration-danger="t1_own_available_amount &lt; 0"/>
+                                    <field name="utilized_amount"/>
+                                    <field name="available_payment_amount"
+                                           decoration-bf="1"
+                                           decoration-danger="available_payment_amount &lt; 0"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids" domain="[('res_model', '=', 'cash.release.t2'), ('res_id', '=', id)]" context="{                                     'default_res_model': 'cash.release.t2',                                     'default_res_id': id                                 }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="validity_days" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1" default="'cash.release.t2'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cash_release_t2_list" model="ir.ui.view">
+        <field name="name">cash.release.t2.list</field>
+        <field name="model">cash.release.t2</field>
+        <field name="arch" type="xml">
+            <list string="Cash Limit Sub Allocations">
+                <field name="name"/>
+                <field name="segment1" string="Organisation"/>
+                <field name="t1_release_id" string="Cash Limit Release"/>
+                <field name="fiscal_year_id"/>
+                <field name="month_display" string="Release Month"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="release_amount" sum="Cash Limit Drawn"/>
+                <field name="t1_own_allocation" sum="T1 Own"/>
+                <field name="distributed_amount" sum="Total T2 Allocation"/>
+                <field name="unallocated_amount" sum="Unallocated"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cash_release_t2_search" model="ir.ui.view">
+        <field name="name">cash.release.t2.search</field>
+        <field name="model">cash.release.t2</field>
+        <field name="arch" type="xml">
+            <search string="Cash Limit Sub Allocations">
+                <field name="name"/>
+                <field name="segment1" string="Organisation"/>
+                <field name="t1_release_id" string="Cash Limit Release"/>
+                <field name="fiscal_year_id"/>
+                <filter name="filter_draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_pending" string="Pending Approval"
+                        domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="filter_approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_unallocated" string="Has Unallocated Amount"
+                        domain="[('unallocated_amount', '&gt;', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_org" string="Organisation"
+                            context="{'group_by': 'segment1'}"/>
+                    <filter name="group_release" string="Cash Limit Release"
+                            context="{'group_by': 't1_release_id'}"/>
+                    <filter name="group_month" string="Release Month"
+                            context="{'group_by': 'month_display'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cash_release_t2" model="ir.actions.act_window">
+        <field name="name">T1 and T2 Allocation</field>
+        <field name="res_model">cash.release.t2</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cash_release_t2_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new T1 and T2 Allocation
+            </p>
+        </field>
+    </record>
+
+</odoo>

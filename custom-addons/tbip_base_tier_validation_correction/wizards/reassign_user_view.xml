@@ -1,0 +1,21 @@
+<odoo>
+    <record id="view_reassign_user_form" model="ir.ui.view">
+        <field name="name">reassign.user.form</field>
+        <field name="model">reassign.user.wiz</field>
+        <field name="arch" type="xml">
+            <form string="Reassign Reviewer">
+                <group>
+                    <field name="old_reviewer_id" options="{'no_create': True, 'no_create_edit':True}" readonly="1"/>
+                    <field name="new_reviewer_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                </group>
+                <footer>
+                    <button string="Apply"
+                            type="object"
+                            name="action_apply_correction"
+                            class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

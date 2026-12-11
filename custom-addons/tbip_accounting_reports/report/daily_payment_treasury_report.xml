@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_daily_payment_treasury_report" model="report.paperformat">
+        <field name="name">Daily Payment Treasury Report (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">50</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">45</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_daily_payment_treasury_report_pdf" model="ir.actions.report">
+        <field name="name">Daily Report on Payments by Treasury</field>
+        <field name="model">daily.payment.treasury.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_accounting_reports.daily_treasury_report_pdf</field>
+        <field name="report_file">tbip_accounting_reports.daily_treasury_report_pdf</field>
+        <field name="print_report_name">'Daily Payment Treasury Report'</field>
+        <field name="paperformat_id" ref="paperformat_daily_payment_treasury_report"/>
+    </record>
+
+    <template id="daily_payment_treasury_report_content">
+
+        <style>
+            .dpt-report tr {
+                page-break-inside: avoid;
+            }
+
+            .dpt-report thead {
+                display: table-header-group;
+            }
+
+            .dpt-report tfoot {
+                display: table-row-group;
+            }
+        </style>
+
+        <t t-set="visible_columns"
+           t-value="12 - (1 if hide_bill_type else 0) - (1 if hide_treasury_bank else 0) - (1 if hide_payment_mode else 0) - (1 if hide_vendor else 0)"/>
+
+        <div class="mb-3">
+
+            <div class="text-center" style="font-size: 20px;">
+                <strong>
+                    Daily Report on Payments by
+                    <t t-out="dict(wizard._fields['treasury_type']._description_selection(wizard.env)).get(wizard.treasury_type, '')"/>
+                    For
+                    <t t-out="wizard.segment1.display_name or 'All Organizations'"/>
+                </strong>
+            </div>
+
+            <t t-if="bill_type_label or treasury_bank_label or payment_mode_label or vendor_label">
+
+                <div class="text-center" style="font-size: 12px; margin-top: 5px;">
+
+                    <t t-if="bill_type_label">
+                        <strong>Bill Type:</strong>
+                        <span t-out="bill_type_label"/>
+                    </t>
+
+                    <t t-if="bill_type_label and treasury_bank_label">
+                        <span> | </span>
+                    </t>
+
+                    <t t-if="treasury_bank_label">
+                        <strong>Treasury Bank:</strong>
+                        <span t-out="treasury_bank_label"/>
+                    </t>
+
+                    <t t-if="(bill_type_label or treasury_bank_label) and payment_mode_label">
+                        <span> | </span>
+                    </t>
+
+                    <t t-if="payment_mode_label">
+                        <strong>Payment Mode:</strong>
+                        <span t-out="payment_mode_label"/>
+                    </t>
+
+                    <t t-if="(bill_type_label or treasury_bank_label or payment_mode_label) and vendor_label">
+                        <span> | </span>
+                    </t>
+
+                    <t t-if="vendor_label">
+                        <strong>Vendor:</strong>
+                        <span t-out="vendor_label"/>
+                    </t>
+
+                </div>
+
+            </t>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #555; border-bottom: 1px solid #999; padding-bottom: 6px;">
+
+                <div style="white-space: nowrap;">
+                    Period:
+                    <strong>
+                        <t t-out="date_from.strftime('%d/%m/%Y') if date_from else ''"/>
+                    </strong>
+                    to
+                    <strong>
+                        <t t-out="date_to.strftime('%d/%m/%Y') if date_to else ''"/>
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <table class="table table-sm dpt-report"
+                   style="font-size: 10px; width: 100%; border-collapse: collapse; border: 1px solid #000;">
+
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Sl. No.
+                        </th>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Payment Order No.
+                        </th>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Payment Order Date
+                        </th>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Bill No.
+                        </th>
+
+                        <t t-if="not hide_bill_type">
+                            <th style="border: 1px solid #000; text-align: center;">
+                                Bill Type
+                            </th>
+                        </t>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Bill Date
+                        </th>
+
+                        <t t-if="not hide_treasury_bank">
+                            <th style="border: 1px solid #000; text-align: center;">
+                                Treasury Bank
+                            </th>
+                        </t>
+
+                        <t t-if="not hide_payment_mode">
+                            <th style="border: 1px solid #000; text-align: center;">
+                                Payment Mode
+                            </th>
+                        </t>
+
+                        <t t-if="not hide_vendor">
+                            <th style="border: 1px solid #000; text-align: center;">
+                                Vendor
+                            </th>
+                        </t>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Amount(in Lao Kip)
+                        </th>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            PO Status
+                        </th>
+
+                        <th style="border: 1px solid #000; text-align: center;">
+                            Bank Payment Status
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <t t-if="payment_lines">
+
+                        <t t-foreach="payment_lines" t-as="line">
+
+                            <t t-set="line_currency"
+                               t-value="line.currency_id or line.payment_order_id.company_id.currency_id"/>
+
+                            <tr>
+
+                                <td style="border: 1px solid #000; text-align: center;">
+                                    <t t-out="line_index + 1"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="line.payment_order_id.display_name or ''"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="line.payment_order_id.date.strftime('%d/%m/%Y') if line.payment_order_id.date else ''"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="line.bill_no or ''"/>
+                                </td>
+
+                                <t t-if="not hide_bill_type">
+                                    <td style="border: 1px solid #000;">
+                                        <t t-out="dict(line.bill_id.bill_type_id._fields['bill_type']._description_selection(line.env)).get(line.bill_id.bill_type_id.bill_type, '')"/>
+                                    </td>
+                                </t>
+
+                                <td style="border: 1px solid #000;">
+                                    <span t-out="line.bill_id.invoice_date.strftime('%d/%m/%Y') if line.bill_id and line.bill_id.invoice_date else ''"/>
+                                </td>
+
+                                <t t-if="not hide_treasury_bank">
+                                    <td style="border: 1px solid #000;">
+                                        <span t-out="line.payment_order_id.treasury_bank_id.display_name or ''"/>
+                                    </td>
+                                </t>
+
+                                <t t-if="not hide_payment_mode">
+                                    <td style="border: 1px solid #000;">
+                                        <span t-out="line.payment_order_id.payment_mode.display_name or ''"/>
+                                    </td>
+                                </t>
+
+                                <t t-if="not hide_vendor">
+                                    <td style="border: 1px solid #000;">
+                                        <t t-out="line.partner_id.display_name or ''"/>
+                                    </td>
+                                </t>
+
+                                <td class="text-end"
+                                    style="border: 1px solid #000;">
+
+                                    <t t-if="line_currency">
+                                        <t t-out="line.amount"
+                                           t-options='{"widget": "monetary", "display_currency": line_currency}'/>
+                                    </t>
+
+                                    <t t-else="">
+                                        <t t-out="line.amount"/>
+                                    </t>
+
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="dict(line.payment_order_id._fields['state']._description_selection(line.env)).get(line.payment_order_id.state, '')"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="dict(line._fields['payment_state']._description_selection(line.env)).get(line.payment_state, '')"/>
+                                </td>
+
+                            </tr>
+
+                        </t>
+
+                    </t>
+
+                    <t t-else="">
+                        <tr>
+                            <td t-att-colspan="visible_columns"
+                                class="text-center"
+                                style="border: 1px solid #000;">
+                                No Payment Records Found.
+                            </td>
+                        </tr>
+                    </t>
+
+                </tbody>
+
+                <tfoot>
+
+                    <t t-foreach="currency_totals" t-as="tot">
+
+                        <tr class="fw-bold"
+                            style="background-color: #f2f2f2;">
+
+                            <td t-att-colspan="visible_columns - 3"
+                                class="text-end"
+                                style="border: 1px solid #000;">
+
+                                Total (<t t-out="tot['currency'].name"/>)
+
+                            </td>
+
+                            <td class="text-end"
+                                style="border: 1px solid #000;">
+
+                                <t t-out="tot['amount']"
+                                   t-options='{"widget": "monetary", "display_currency": tot["currency"]}'/>
+
+                            </td>
+
+                            <td style="border: 1px solid #000;"/>
+
+                            <td style="border: 1px solid #000;"/>
+
+                        </tr>
+
+                    </t>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </template>
+
+    <template id="daily_payment_treasury_report_preview">
+        <div class="container-fluid">
+            <t t-call="tbip_accounting_reports.daily_payment_treasury_report_content"/>
+        </div>
+    </template>
+
+    <template id="daily_treasury_report_pdf">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+
+                    <t t-call="tbip_accounting_reports.daily_payment_treasury_report_content"/>
+
+                    <div style="page-break-inside: avoid; margin-top: 50px; border: 0 !important; outline: 0 !important;">
+
+                        <div style="height: 50px; border: 0 !important;"></div>
+
+                        <div style="font-size: 11px; border: 0 !important;">
+                            <strong>Generated By: </strong>
+                            <span t-out="env.user.name"/>
+                        </div>
+
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

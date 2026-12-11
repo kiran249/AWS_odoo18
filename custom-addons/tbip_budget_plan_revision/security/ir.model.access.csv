@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_plan_revision_wizard,budget.plan.revision.wizard,model_budget_plan_revision_wizard,base.group_user,1,1,1,1
+access_budget_plan_restore_wizard,budget.plan.restore.wizard,model_budget_plan_restore_wizard,base.group_user,1,1,1,1

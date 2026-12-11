@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_list_view_banner_config_user,list.view.banner.config user,model_list_view_banner_config,base.group_user,1,0,0,0
+access_list_view_banner_config_manager,list.view.banner.config manager,model_list_view_banner_config,base.group_system,1,1,1,1
+access_list_view_banner_button_user,list.view.banner.button user,model_list_view_banner_button,base.group_user,1,0,0,0
+access_list_view_banner_button_manager,list.view.banner.button manager,model_list_view_banner_button,base.group_system,1,1,1,1
+access_banner_model_line_user,list.view.banner.model.line user,model_list_view_banner_model_line,base.group_user,1,0,0,0
+access_banner_model_line_manager,list.view.banner.model.line manager,model_list_view_banner_model_line,base.group_system,1,1,1,1

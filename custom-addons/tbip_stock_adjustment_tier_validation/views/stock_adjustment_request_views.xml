@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form: hide standalone Submit, add tier-label fields + history tab -->
+    <record id="stock_adjustment_form_inherit_tier" model="ir.ui.view">
+        <field name="name">stock.adjustment.request.form.inherit.tier</field>
+        <field name="model">stock.adjustment.request</field>
+        <field name="inherit_id"
+               ref="tbip_stock_adjustment_request.view_stock_adjustment_request_form"/>
+        <field name="arch" type="xml">
+
+            <!-- The tier module supplies the approval buttons; hide the
+                 standalone submit button from the base module. -->
+            <xpath expr="//header/button[@name='action_submit']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hidden tier-label fields -->
+            <xpath expr="//field[@name='applied']" position="after">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <!-- Approval History tab -->
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- List: batch Validate / Reject Tier buttons -->
+    <record id="stock_adjustment_list_inherit_tier" model="ir.ui.view">
+        <field name="name">stock.adjustment.request.list.inherit.tier</field>
+        <field name="model">stock.adjustment.request</field>
+        <field name="inherit_id"
+               ref="tbip_stock_adjustment_request.view_stock_adjustment_request_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

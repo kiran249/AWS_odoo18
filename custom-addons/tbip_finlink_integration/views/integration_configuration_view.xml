@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_integration_configuration_form_finlink_inherited" model="ir.ui.view">
+        <field name="name">integration.configuration.form</field>
+        <field name="model">integration.configuration</field>
+        <field name="inherit_id" ref="tbip_integration.view_integration_configuration_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook/page[2]" position="after">
+                <page string="Transaction" name="transaction" invisible="code != 'finlink'">
+                    <group>
+                        <group>
+                            <field name="batch_transaction_path"/>
+                            <field name="smartcash_transaction_path"/>
+                        </group>
+                
+                        <group>
+                           <field name="single_transaction_path"/>
+                        </group>
+                    </group>
+                </page>
+               
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

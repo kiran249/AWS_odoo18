@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_analyic_account_view_form_cash_plan_method"
+        model="ir.ui.view">
+        <field name="name">account.analytic.account.view.form.cash.plan.method</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_analytic_account_form_inherit_tier"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group[@name='tech_revenue']" position="inside">
+				<field name="is_non_tsa"/>
+                <field name="is_debt"/>
+            </xpath>
+
+            <xpath expr="//group[@name='tech_revenue']" position="after">
+                <group string="Annual Cash Plan Configuration" name="acp_distribution">
+                    <group invisible="is_debt">
+                        <field name="acp_planning_method_expenditure"/>
+                        <field name="acp_planning_trend_years_expenditure"
+                               invisible="acp_planning_method_expenditure != 'previous_year'"/>
+                        <field name="acp_planning_growth_rate_expenditure" widget="percentage"
+                               invisible="acp_planning_method_expenditure != 'previous_year'"/>
+                    </group>
+                    <group invisible="is_debt">
+                        <field name="acp_planning_method_revenue"/>
+                        <field name="acp_planning_trend_years_revenue"
+                               invisible="acp_planning_method_revenue != 'previous_year'"/>
+                        <field name="acp_planning_growth_rate_revenue" widget="percentage"
+                               invisible="acp_planning_method_revenue != 'previous_year'"/>
+                    </group>
+                    <group invisible="not is_debt">
+                        <field name="acp_planning_method_debt"/>
+                    </group>
+                </group>
+                <group string="Commitment Control" name="commitment_control">
+                    <group string="Salary &amp; Allowance">
+                        <field name="planning_method_salary_encumbrance"/>
+                    </group>
+                    <group string="Other Expenditure">
+                        <field name="creation_method_other_commitment" widget="radio"/>
+                        <field name="planning_method_other_commitment" widget="radio"/>
+                        <field name="trend_years_other_commitment"
+                               invisible="planning_method_other_commitment != 'trend'"
+                               placeholder="Settings (default 3)"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

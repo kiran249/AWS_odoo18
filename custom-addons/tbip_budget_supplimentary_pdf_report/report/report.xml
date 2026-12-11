@@ -1,0 +1,31 @@
+<odoo>
+    <data>
+
+        <record id="paperformat_budget_supplimentary_compact" model="report.paperformat">
+            <field name="name">Budget Supplimentary Compact</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">52</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_spacing">52</field>
+            <field name="css_margins" eval="True"/>
+            <field name="header_line" eval="False"/>
+            <field name="dpi">100</field>
+        </record>
+
+        <record id="action_budget_supplimentary_pdf_report" model="ir.actions.report">
+            <field name="name">Budget Supplimentary Report</field>
+            <field name="model">budget.supplimentary</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_budget_supplimentary_pdf_report.budget_supplimentary_pdf_report</field>
+            <field name="report_file">tbip_budget_supplimentary_pdf_report.budget_supplimentary_pdf_report</field>
+            <field name="binding_model_id" ref="tbip_budget_supplimentary.model_budget_supplimentary"/>
+            <field name="paperformat_id" ref="tbip_budget_supplimentary_pdf_report.paperformat_budget_supplimentary_compact"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,25 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tbip_rule_manager,tbip.access.rule manager,model_tbip_access_rule,group_access_management_manager,1,1,1,1
+access_tbip_rule_user,tbip.access.rule user,model_tbip_access_rule,group_access_management_user,1,0,0,0
+access_tbip_rule_menu_manager,tbip.access.rule.menu manager,model_tbip_access_rule_menu,group_access_management_manager,1,1,1,1
+access_tbip_rule_menu_user,tbip.access.rule.menu user,model_tbip_access_rule_menu,group_access_management_user,1,0,0,0
+access_tbip_rule_model_manager,tbip.access.rule.model manager,model_tbip_access_rule_model,group_access_management_manager,1,1,1,1
+access_tbip_rule_model_user,tbip.access.rule.model user,model_tbip_access_rule_model,group_access_management_user,1,0,0,0
+access_tbip_rule_field_manager,tbip.access.rule.field manager,model_tbip_access_rule_field,group_access_management_manager,1,1,1,1
+access_tbip_rule_field_user,tbip.access.rule.field user,model_tbip_access_rule_field,group_access_management_user,1,0,0,0
+access_tbip_rule_domain_manager,tbip.access.rule.domain manager,model_tbip_access_rule_domain,group_access_management_manager,1,1,1,1
+access_tbip_rule_domain_user,tbip.access.rule.domain user,model_tbip_access_rule_domain,group_access_management_user,1,0,0,0
+access_tbip_rule_button_manager,tbip.access.rule.button manager,model_tbip_access_rule_button,group_access_management_manager,1,1,1,1
+access_tbip_rule_button_user,tbip.access.rule.button user,model_tbip_access_rule_button,group_access_management_user,1,0,0,0
+access_tbip_rule_tab_manager,tbip.access.rule.tab manager,model_tbip_access_rule_tab,group_access_management_manager,1,1,1,1
+access_tbip_rule_tab_user,tbip.access.rule.tab user,model_tbip_access_rule_tab,group_access_management_user,1,0,0,0
+access_tbip_rule_filter_manager,tbip.access.rule.filter manager,model_tbip_access_rule_filter,group_access_management_manager,1,1,1,1
+access_tbip_rule_filter_user,tbip.access.rule.filter user,model_tbip_access_rule_filter,group_access_management_user,1,0,0,0
+access_tbip_rule_report_manager,tbip.access.rule.report manager,model_tbip_access_rule_report,group_access_management_manager,1,1,1,1
+access_tbip_rule_report_user,tbip.access.rule.report user,model_tbip_access_rule_report,group_access_management_user,1,0,0,0
+access_tbip_button_catalog_manager,tbip.button.catalog manager,model_tbip_button_catalog,group_access_management_manager,1,1,1,1
+access_tbip_button_catalog_user,tbip.button.catalog user,model_tbip_button_catalog,group_access_management_user,1,0,0,0
+access_tbip_button_catalog_all,tbip.button.catalog readable by all users,model_tbip_button_catalog,,1,0,0,0
+access_tbip_filter_catalog_manager,tbip.filter.catalog manager,model_tbip_filter_catalog,group_access_management_manager,1,1,1,1
+access_tbip_filter_catalog_user,tbip.filter.catalog user,model_tbip_filter_catalog,group_access_management_user,1,0,0,0
+access_tbip_filter_catalog_all,tbip.filter.catalog readable by all users,model_tbip_filter_catalog,,1,0,0,0

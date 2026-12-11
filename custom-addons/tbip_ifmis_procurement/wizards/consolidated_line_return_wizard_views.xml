@@ -1,0 +1,30 @@
+<odoo>
+<record id="view_consolidated_line_return_wizard_form" model="ir.ui.view">
+    <field name="name">consolidated.line.return.wizard.form</field>
+    <field name="model">consolidated.line.return.wizard</field>
+    <field name="arch" type="xml">
+        <form string="Return Line">
+            <group>
+                <field name="line_id" invisible="1"/>
+                <field name="plan_id" readonly="1" string="Procurement Plan"/>
+            </group>
+            <group string="Return Reason">
+                <field name="reason"
+                string="Reason"
+                        placeholder="Describe what needs to be corrected..."
+                        required="1"
+                        widget="html"/>
+            </group>
+            <footer>
+                <button name="action_confirm_return"
+                        string="Confirm Return"
+                        type="object"
+                        class="btn-danger"/>
+                <button string="Cancel"
+                        special="cancel"
+                        class="btn-secondary"/>
+            </footer>
+        </form>
+    </field>
+</record>
+</odoo>

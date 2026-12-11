@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_duplicate_autocomplete.DuplicateNameAutocompleteField">
+        <div class="o_tbip_dupe_autocomplete position-relative w-100">
+            <input
+                t-ref="input"
+                type="text"
+                class="o_input"
+                t-att-value="value"
+                t-att-placeholder="props.placeholder or ''"
+                t-att-readonly="props.readonly"
+                t-on-input="onInput"
+                t-on-focus="onFocus"
+                t-on-blur="onBlur"
+            />
+            <div t-if="state.showDropdown and state.suggestions.length"
+                 class="o_tbip_dupe_dropdown dropdown-menu show">
+                <t t-foreach="state.suggestions" t-as="s" t-key="s.record.id">
+                    <a href="#"
+                       class="dropdown-item o_tbip_dupe_option d-flex flex-column"
+                       t-on-mousedown="(ev) => this.onSelectSuggestion(s, ev)">
+                        <span class="fw-bold" t-esc="s.label"/>
+                        <small t-if="s.detail" class="text-muted" t-esc="s.detail"/>
+                    </a>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

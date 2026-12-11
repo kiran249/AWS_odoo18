@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_employee_enhancement.EmployeeDownloadTemplateCogItem">
+        <DropdownItem onSelected.bind="onSelected">
+            <i class="fa fa-file-text-o fa-fw me-1"/> Download Employee Master Data Template
+        </DropdownItem>
+    </t>
+
+    <t t-name="tbip_employee_enhancement.EmployeeImportCogItem">
+        <DropdownItem onSelected.bind="onSelected">
+            <i class="fa fa-cloud-download fa-fw me-1"/> Import Employee Master Data
+        </DropdownItem>
+    </t>
+
+</templates>

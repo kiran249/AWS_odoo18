@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_debit_note_year_end_log_list" model="ir.ui.view">
+        <field name="name">debit.note.year.end.log.list</field>
+        <field name="model">debit.note.year.end.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false"
+                  decoration-danger="state == 'failed'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="message" optional="show"/>
+                <field name="move_id" column_invisible="1"/>
+                <button name="action_open_debit_note" type="object"
+                        string="View" icon="fa-arrow-right"
+                        class="btn-primary"
+                        invisible="not move_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_debit_note_year_end_log_search" model="ir.ui.view">
+        <field name="name">debit.note.year.end.log.search</field>
+        <field name="model">debit.note.year.end.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="filter_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="filter_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Payment Date" context="{'group_by': 'date:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_debit_note_year_end_log" model="ir.actions.act_window">
+        <field name="name">Debit Note Year-End History</field>
+        <field name="res_model">debit.note.year.end.log</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_debit_note_year_end_log_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No year-end settlement has run yet.</p>
+            <p>Each run of the year-end scheduled action records one line per Debit Note, Done or Failed.</p>
+        </field>
+    </record>
+
+    <!-- Sibling of Debit Notes: a child would hide that menu's action. -->
+    <menuitem id="menu_debit_note_year_end_log"
+              name="Debit Note Year-End History"
+              parent="account.menu_finance_payables"
+              action="action_debit_note_year_end_log"
+              groups="base.group_no_one"
+              sequence="4"/>
+
+</odoo>

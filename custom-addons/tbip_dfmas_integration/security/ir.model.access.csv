@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dmfas_upload_wizard,dmfas.upload.wizard,model_dmfas_upload_wizard,,1,1,1,1
+access_audit_log_entry,audit.log.entry,model_audit_log_entry,,1,1,1,1
+access_lender_granter_staging,lender.granter.staging,model_lender_granter_staging,,1,1,1,1
+access_debt_schedule_staging,debt.schedule.staging,model_debt_schedule_staging,,1,1,1,1
+access_disbursement_schedule_staging,disbursement.schedule.staging,model_disbursement_schedule_staging,,1,1,1,1
+access_payment_request_staging,payment.request.staging,model_payment_request_staging,,1,1,1,1
+access_deposit_notification_staging,deposit.notification.staging,model_deposit_notification_staging,,1,1,1,1
+access_wso2_connection,wso2.connection,model_wso2_connection,,1,1,1,1
+access_debt_template,debt.template,model_debt_template,,1,1,1,1
+access_debt_template_download_wizard,debt.template.download.wizard,model_debt_template_download_wizard,,1,1,1,1
+access_staging_validation_cron,staging.validation.cron,model_staging_validation_cron,,1,1,1,1

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =======================================================
+         Technical Revenue Mapping Form Inherit
+    ======================================================== -->
+
+    <record id="view_organization_account_mapping_form_tier_inherit" model="ir.ui.view">
+        <field name="name">organization.account.mapping.form.tier.inherit</field>
+        <field name="model">organization.account.mapping</field>
+        <field name="inherit_id" ref="tbip_bill_management.view_organization_account_mapping_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Hidden Labels -->
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <!-- Approval History -->
+            <xpath expr="//sheet/group[last()]" position="after">
+                <notebook>
+                    <page string="Approval History">
+                        <field name="move_history_ids" readonly="1">
+                            <list editable="top"
+                                decoration-success="status == 'approved'"
+                                decoration-danger="status == 'rejected'">
+                                <field name="sequence"/>
+                                <field name="requested_by"/>
+                                <field name="description"/>
+                                <field name="status"/>
+                                <field name="todo_by"/>
+                                <field name="done_by"/>
+                                <field name="validation_date_formatted"/>
+                                <field name="comment"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- =======================================================
+         Technical Revenue Mapping Tree
+    ======================================================== -->
+
+    <record id="view_organization_account_mapping_tree_tier_inherit" model="ir.ui.view">
+        <field name="name">organization.account.mapping.tree.tier.inherit</field>
+        <field name="model">organization.account.mapping</field>
+        <field name="inherit_id" ref="tbip_bill_management.view_organization_account_mapping_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//list" position="inside">
+
+                <header>
+
+                    <button
+                        name="action_batch_validate_tier"
+                        string="Validate Tier"
+                        type="object"
+                        class="btn-success"/>
+
+                    <button
+                        name="action_batch_reject_tier"
+                        string="Reject Tier"
+                        type="object"
+                        class="btn-danger"/>
+
+                </header>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- =======================================================
+         Server Action - Approve
+    ======================================================== -->
+
+    <record id="action_organization_account_mapping_approved"
+            model="ir.actions.server">
+
+        <field name="name">Set to Approve</field>
+
+        <field name="model_id"
+               ref="tbip_bill_management.model_organization_account_mapping"/>
+
+        <field name="state">code</field>
+
+        <field name="code">
+            if record:
+                record.action_approve()
+        </field>
+
+    </record>
+
+    <!-- =======================================================
+         Server Action - Reset to Draft
+    ======================================================== -->
+
+    <record id="action_organization_account_mapping_draft"
+            model="ir.actions.server">
+
+        <field name="name">Set to Draft</field>
+
+        <field name="model_id"
+               ref="tbip_bill_management.model_organization_account_mapping"/>
+
+        <field name="state">code</field>
+
+        <field name="code">
+            if record:
+                record.action_reset_to_draft()
+        </field>
+
+    </record>
+
+</odoo>

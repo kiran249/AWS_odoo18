@@ -1,0 +1,160 @@
+<odoo>
+
+    <template id="investment_report_preview">
+
+        <div class="container-fluid">
+
+            <!-- HEADER -->
+            <div class="text-center mb-4">
+
+                <div style="font-size: 22px;">
+                    <strong>Investment Report</strong>
+
+                    <span style="font-size: 13px; color: #555; margin-left: 15px;">
+                        As of <strong><t t-esc="report_date"/></strong>
+                    </span>
+                </div>
+
+                <div style="font-size: 13px; color: #555; margin-top: 5px;">
+                    Period:
+                    <strong><t t-esc="date_from or ''"/></strong>
+                    <span style="margin: 0 4px;">to</span>
+                    <strong><t t-esc="date_to or ''"/></strong>
+                </div>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-sm" style="font-size: 12px;">
+
+                    <thead>
+                        <tr>
+                            <th>Investment ID</th>
+                            <th>Date</th>
+                            <th>PSU / Government Agency</th>
+                            <th>Investment Type</th>
+                            <th>Currency</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Interest Rate (%)</th>
+                            <th>Interest Calculation Method</th>
+                            <th class="text-end">Expected Actual Return</th>
+                            <th>Return Frequency</th>
+                            <th class="text-end">Expected Return Per Period</th>
+                            <th>Start Date</th>
+                            <th>Redemption Date</th>
+                            <th>Status</th>
+                            <th>Validation State</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <t t-foreach="investments" t-as="investment">
+
+                            <tr>
+
+                                <td><t t-esc="investment.name"/></td>
+
+                                <td><t t-esc="investment.investment_date or ''"/></td>
+
+                                <td><t t-esc="investment.psu_agency_id.display_name or ''"/></td>
+
+                                <td>
+                                    <t t-esc="dict(investment._fields['investment_type'].selection).get(investment.investment_type, '')"/>
+                                </td>
+
+                                <td><t t-esc="investment.currency_id.name or ''"/></td>
+
+                                <td class="text-end">
+                                    <t t-esc="investment.amount"
+                                       t-options='{"widget": "monetary", "display_currency": investment.currency_id}'/>
+                                </td>
+
+                                <td class="text-end">
+                                    <t t-esc="investment.interest_rate"
+                                       t-options='{"widget": "float", "precision": 4}'/>
+                                </td>
+
+                                <td>
+                                    <t t-esc="dict(investment._fields['interest_calculation_method'].selection).get(investment.interest_calculation_method, '')"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <t t-esc="investment.expected_return"
+                                       t-options='{"widget": "monetary", "display_currency": investment.currency_id}'/>
+                                </td>
+
+                                <td>
+                                    <t t-esc="dict(investment._fields['return_frequency'].selection).get(investment.return_frequency, '')"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <t t-esc="investment.expected_periodic_return"
+                                       t-options='{"widget": "monetary", "display_currency": investment.currency_id}'/>
+                                </td>
+
+                                <td><t t-esc="investment.investment_start_date or ''"/></td>
+
+                                <td><t t-esc="investment.redemption_date or ''"/></td>
+
+                                <td>
+                                    <t t-esc="dict(investment._fields['investment_status'].selection).get(investment.investment_status, '')"/>
+                                </td>
+
+                                <td>
+                                    <t t-esc="dict(investment._fields['state'].selection).get(investment.state, '')"/>
+                                </td>
+
+                            </tr>
+
+                        </t>
+
+                    </tbody>
+
+                    <!-- TOTALS (one row per currency) -->
+                    <tfoot>
+
+                        <t t-foreach="currency_totals" t-as="total">
+
+                            <tr class="fw-bold" style="background-color: #f2f2f2;">
+
+                                <td colspan="5" class="text-end">
+                                    Total (<t t-esc="total['currency'].name"/>)
+                                </td>
+
+                                <td class="text-end">
+                                    <t t-esc="total['amount']"
+                                       t-options='{"widget": "monetary", "display_currency": total["currency"]}'/>
+                                </td>
+
+                                <td colspan="2"/>
+
+                                <td class="text-end">
+                                    <t t-esc="total['expected_return']"
+                                       t-options='{"widget": "monetary", "display_currency": total["currency"]}'/>
+                                </td>
+
+                                <td colspan="6"/>
+
+                            </tr>
+
+                        </t>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            <div class="mt-3">
+                <strong>Total Investments:</strong>
+                <span t-esc="len(investments)"/>
+            </div>
+
+        </div>
+
+    </template>
+
+</odoo>

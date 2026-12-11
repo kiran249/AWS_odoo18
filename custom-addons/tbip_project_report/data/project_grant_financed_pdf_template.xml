@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default master template for the Grant-Financed Programs and Projects PDF.
+         Editable in ImpactPRO Configuration > PDF Templates. -->
+    <record id="pdf_template_project_grant_financed" model="pdf.template">
+        <field name="name">Grant-Financed Programs and Projects</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="tbip_project_report.model_project_grant_financed_report_wizard"/>
+        <field name="body_html" type="html">
+            <div>
+                <div style="text-align: center;">
+                    <img src="/tbip_project_report/static/img/ifmis_laos_logo.png" alt="Logo" style="width: 100px;"/>
+                </div>
+                <h3 style="text-align: center; font-weight: bold;">Grant-Financed Programs and Projects</h3>
+                <p style="font-size: 13px;"><i>{{object.filter_label}}</i></p>
+                <div>{{object.grant_financed_content}}</div>
+                <p style="font-size: 11px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.printed_by}}</b> on <b>{{object.printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

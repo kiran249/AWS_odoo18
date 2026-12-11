@@ -1,0 +1,515 @@
+<odoo>
+    <record id="view_budget_strategic_ceiling_form" model="ir.ui.view">
+        <field name="name">budget.strategic.ceiling.form</field>
+        <field name="model">budget.strategic.ceiling</field>
+        <field name="arch" type="xml">
+            <form string="Budget Strategic Ceiling">
+                <header>
+                    <field name="duration_in_state" invisible="1"/>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved" />
+                </header>
+                <sheet>
+                    <h1>
+                        <field name="name" readonly="1"/>
+                    </h1>
+                    <group>
+                        <group>
+                            <field name="seq" invisible="1"/>
+                            <field name="fiscal_year_id" options="{'no_create': True,'no_open':True 'no_create_edit': True}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <!-- <field name="budget_type_id" options="{'no_create': True, 'no_create_edit':True}" required="1"/> -->
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page name="strategic_revenue_targets" string="Strategic Revenue Targets">
+                            <button name="action_fetch_revenue_from_re" string="Fetch Revenue From Resource Envelope" invisible="state != 'draft'" type="object" class="btn-primary mb-2"/>
+                            <field name="strategic_ceiling_revenue_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="ceiling_type" readonly="1" column_invisible="1"/>
+                                    <field name="label_fy_minus_2_planned_amount" column_invisible="1"/>
+                                    <field name="label_fy_minus_1_planned_amount" column_invisible="1"/>
+                                    <field name="label_planned_amount" column_invisible="1"/>
+                                    <field name="label_plus_1_projected_amount" column_invisible="1"/>
+                                    <field name="label_plus_2_projected_amount" column_invisible="1"/>
+                                    <field name="budget_ceiling_type_id" readonly="1"/>
+                                    <field name="fy_minus_2_planned_amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="fy_minus_1_planned_amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="planned_amount" readonly="1" widget="monetary" sum="total"/>
+                                    <button name="action_open_revenue_l2" type="object" string="L2" invisible="ceiling_type not in ('tax', 'non_tax')" icon="fa-list" class="btn-link" context="{'year_focus': 'current'}"/>
+                                    <field name="plus_1_projected_amount" readonly="1" widget="monetary" sum="total"/>
+                                    <button name="action_open_revenue_l2" type="object" string="L2" invisible="ceiling_type not in ('tax', 'non_tax')" icon="fa-list" class="btn-link" context="{'year_focus': 'plus1'}"/>
+                                    <field name="plus_2_projected_amount" readonly="1" widget="monetary" sum="total"/>
+                                    <button name="action_open_revenue_l2" type="object" string="L2" invisible="ceiling_type not in ('tax', 'non_tax')" icon="fa-list" class="btn-link" context="{'year_focus': 'plus2'}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Strategic Expenditure Ceiling">
+                            <button name="action_fetch_expenditure_from_re" invisible="state != 'draft'" string="Fetch Expenditure From Resource Envelope" type="object" class="btn-primary"/>
+
+                            <div class="mt-3">
+
+                                <div class="d-flex justify-content-between">
+
+                                    <!-- LEFT -->
+                                    <div style="width: 48%;">
+
+
+
+                                        <!-- EXPENSE -->
+                                        <div class="fw-bold border-bottom mb-2">
+						                Expenditure Total
+                                        </div>
+
+                                        <div class="d-flex align-items-center mb-1">
+                                            <span style="width: 200px;">
+                                                <field name="total_expenditure_fy_label" widget="tooltip_label" readonly="1"/>
+                                            </span>
+                                            <field name="total_expenditure_fy" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                        </div>
+
+                                        <div class="d-flex align-items-center mb-1">
+                                            <span style="width: 200px;">
+                                                <field name="total_expenditure_fy1_label" widget="tooltip_label" readonly="1"/>
+                                            </span>
+                                            <field name="total_expenditure_fy1" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                        </div>
+
+                                        <div class="d-flex align-items-center mb-3">
+                                            <span style="width: 200px;">
+                                                <field name="total_expenditure_fy2_label" widget="tooltip_label" readonly="1"/>
+                                            </span>
+                                            <field name="total_expenditure_fy2" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                        </div>
+
+                                        <div class="fw-bold border-bottom mb-2">
+						                Reserve Amount
+                                        </div>
+
+                                        <div class="d-flex align-items-center mb-1">
+                                            <span style="width: 200px;">
+                                                <field name="reserve_fy_label" widget="tooltip_label" readonly="1"/>
+                                            </span>
+                                            <field name="reserve_fy" widget="monetary" style="width : 200px;" options="{'currency_field': 'currency_id'}" />
+                                        </div>
+                                        <div class="">
+											<span  style="width: 200px;">JE Reference - </span>
+											<field name="sc_move_id" />
+                                        </div>
+
+                                        <div class="d-flex align-items-center mb-1">
+                                            <span style="width: 200px;">
+                                                <field name="reserve_fy1_label" widget="tooltip_label" readonly="1"/>
+                                            </span>
+                                            <field name="reserve_fy1"  widget="monetary" style="width : 200px;" options="{'currency_field': 'currency_id'}" />
+                                        </div>
+
+                                        <div class="d-flex align-items-center mb-3">
+                                            <span style="width: 200px;">
+                                                <field name="reserve_fy2_label" widget="tooltip_label" readonly="1"/>
+                                            </span>
+                                            <field name="reserve_fy2" widget="monetary" style="width : 200px;" options="{'currency_field': 'currency_id'}" />
+                                        </div>
+
+                                    </div>
+
+                                    <div style="width: 48%;">
+
+                                        <div>
+                                            <div class="fw-bold border-bottom mb-2">
+                                                Ceiling Amount
+                                            </div>
+                                            <b>
+                                                <field name="total_expenditure_fy_label" readonly="1"/>
+                                            </b>
+
+                                        </div>
+
+                                        <group>
+
+                                            <field name="available_amount_fy" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                            <field name="variance_available_fy" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                            <field name="deviation_limit_fy" style="width: 150px;"/>
+                                            <field name="approved_deviation_limit_fy" style="width: 150px;"/>
+
+                                        </group>
+
+
+                                        <div class="fw-bold border-bottom mb-2"></div>
+                                        <b>
+                                            <field name="total_expenditure_fy1_label" readonly="1"/>
+                                        </b>
+
+                                        <group>
+
+                                            <field name="available_amount_fy1" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                            <field name="variance_available_fy1" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                            <field name="deviation_limit_fy1" style="width: 150px;"/>
+                                            <field name="approved_deviation_limit_fy1" style="width: 150px;"/>
+                                        </group>
+
+                                        <div class="fw-bold border-bottom mb-2"></div>
+                                        <b>
+                                            <field name="total_expenditure_fy2_label" readonly="1"/>
+                                        </b>
+
+                                        <group>
+
+                                            <field name="available_amount_fy2" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                            <field name="variance_available_fy2" widget="monetary"  options="{'currency_field': 'currency_id'}" class="text-end"/>
+                                            <field name="deviation_limit_fy2" style="width: 150px;"/>
+                                            <field name="approved_deviation_limit_fy2" style="width: 150px;"/>
+                                        </group>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <field name="expenditure_groups_json" invisible="1"/>
+                            <field name="strategic_ceiling_expenditure_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="ceiling_type" column_invisible="1"/>
+                                    <field name="recurrent_l2_id" column_invisible="1"/>
+                                    <field name="budget_ceiling_type_id" readonly="1" />
+                                    <field name="label_fy_minus_2_planned_amount" column_invisible="1"/>
+                                    <field name="label_fy_minus_1_planned_amount" column_invisible="1"/>
+                                    <field name="label_planned_amount" column_invisible="1"/>
+                                    <field name="label_plus_1_projected_amount" column_invisible="1"/>
+                                    <field name="label_plus_2_projected_amount" column_invisible="1"/>
+                                    <field name="fy_minus_2_planned_amount" width="250%" widget="monetary" sum="total"/>
+                                    <!-- <field name="variance_fy_minus_2" width="250%" widget="monetary" /> -->
+                                    <field name="fy_minus_1_planned_amount" width="250%" widget="monetary" sum="total"/>
+                                    <!-- <field name="variance_fy_minus_1" width="250%" widget="monetary" /> -->
+                                    <field name="planned_amount" width='250%' widget="monetary" />
+                                    <button name="action_open_recurrent_l2" type="object" string="L2" invisible="ceiling_type != 'recurrent_expenditure'" icon="fa-list" class="btn-link" context="{'year_focus': 'current'}"/>
+                                    <!-- <field name="variance_fy" readonly="1" widget="monetary" /> -->
+                                    <field name="plus_1_projected_amount" width='250%' widget="monetary" sum="total"/>
+                                    <button name="action_open_recurrent_l2" type="object" string="L2" invisible="ceiling_type != 'recurrent_expenditure'" icon="fa-list" class="btn-link" context="{'year_focus': 'plus1'}"/>
+                                    <!-- <field name="variance_fy1" readonly="1" widget="monetary" /> -->
+                                    <field name="plus_2_projected_amount" width='250%' widget="monetary" sum="total"/>
+                                    <button name="action_open_recurrent_l2" type="object" string="L2" invisible="ceiling_type != 'recurrent_expenditure'" icon="fa-list" class="btn-link" context="{'year_focus': 'plus2'}"/>
+                                    <!-- <field name="variance_fy2" readonly="1" widget="monetary" /> -->
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sector Priority">
+                            <button name="action_load_sectors" type="object" invisible="state != 'draft'" string="Load Sectors" class="btn-primary"/>
+                            <field name="sector_ids">
+                                <list editable="bottom" create="0">
+
+                                    <field name="priority"/>
+                                    <field name="code"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="fy_percentage" widget="percentage" sum="total"/>
+                                    <field name="fy_plus_1_percentage" widget="percentage" sum="total"/>
+                                    <field name="fy_plus_2_percentage" widget="percentage" sum="total"/>
+                                    <field name="fy_percentage_label" column_invisible="1"/>
+                                    <field name="fy_plus_1_percentage_label" column_invisible="1"/>
+                                    <field name="fy_plus_2_percentage_label" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_budget_strategic_ceiling_tree" model="ir.ui.view">
+        <field name="name">budget.strategic.ceiling.tree</field>
+        <field name="model">budget.strategic.ceiling</field>
+        <field name="arch" type="xml">
+            <list string="Budget Strategic Ceilings">
+                <field name="seq" column_invisible="1"/>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_budget_strategic_ceiling" model="ir.actions.act_window">
+        <field name="name">Budget Strategic Ceilings/Targets</field>
+        <field name="res_model">budget.strategic.ceiling</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_strategic_revenue_l2_form" model="ir.ui.view">
+        <field name="name">budget.strategic.revenue.l2.form</field>
+        <field name="model">budget.strategic.revenue.l2</field>
+        <field name="arch" type="xml">
+            <form string="Revenue L2">
+                <header>
+                    <field name="parent_state" invisible="1"/>
+                    <button name="action_notify_hods" type="object" string="Notify HODs" class="btn-primary" invisible="parent_state != 'approved'"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="ceiling_type" readonly="parent_state == 'approved'"/>
+                    </group>
+                    <notebook>
+                        <page name="l2_current" string="Current" invisible="context.get('year_focus') not in (False, 'current')">
+                                                        <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="planned_amount_label" readonly="1"/>
+                                </span>
+                                <field name="planned_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="l2_variance_label" readonly="1"/>
+                                </span>
+                                <field name="l2_variance" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            </div>
+                            <button name="action_load_organizations" type="object"
+                                    string="Load Data" class="btn-primary"
+                                    invisible="parent_state == 'approved'"/>
+                            <field name="l2_line_ids" readonly="parent_state == 'approved'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" widget="monetary" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="l2_plus1" string="Plus 1" invisible="context.get('year_focus') not in (False, 'plus1')">
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="planned_amount_plus1_label" readonly="1"/>
+                                </span>
+                                <field name="planned_amount_plus1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="l2_variance_plus1_label" readonly="1"/>
+                                </span>
+                                <field name="l2_variance_plus1" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            </div>
+                            <field name="l2_line_plus1_ids" readonly="parent_state == 'approved'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" widget="monetary" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="l2_plus2" string="Plus 2" invisible="context.get('year_focus') not in (False, 'plus2')">
+                                                        <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="planned_amount_plus2_label" readonly="1"/>
+                                </span>
+                                <field name="planned_amount_plus2" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="l2_variance_plus2_label" readonly="1"/>
+                                </span>
+                                <field name="l2_variance_plus2" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            </div>
+                            <field name="l2_line_plus2_ids" readonly="parent_state == 'approved'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" widget="monetary" sum="total" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_strategic_recurrent_l2_form" model="ir.ui.view">
+        <field name="name">budget.strategic.recurrent.l2.form</field>
+        <field name="model">budget.strategic.recurrent.l2</field>
+        <field name="arch" type="xml">
+            <form string="Recurrent L2">
+                <header>
+                    <field name="parent_state" invisible="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <notebook>
+                        <page name="l2_current" string="Current" invisible="context.get('year_focus') not in (False, 'current')">
+                                <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="planned_amount_label" readonly="1"/>
+                                </span>
+                                <field name="planned_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="l2_variance_label" readonly="1"/>
+                                </span>
+                                <field name="l2_variance" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            </div>
+                            <field name="l2_line_ids" readonly="parent_state == 'approved'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" widget="monetary" sum="total" />
+                                </list>
+                            </field>
+                        </page>
+                        <page name="l2_plus1" string="Plus 1" invisible="context.get('year_focus') not in (False, 'plus1')">
+                              <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="planned_amount_plus1_label" readonly="1"/>
+                                </span>
+                                <field name="planned_amount_plus1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="l2_variance_plus1_label" readonly="1"/>
+                                </span>
+                                <field name="l2_variance_plus1" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            </div>
+                            <button name="action_load_organizations" type="object"
+                                    string="Load Data" class="btn-primary"
+                                    invisible="parent_state == 'approved'"/>
+                            <field name="l2_line_plus1_ids" readonly="parent_state == 'approved'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" widget="monetary" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="l2_plus2" string="Plus 2" invisible="context.get('year_focus') not in (False, 'plus2')">
+                              <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="planned_amount_plus2_label" readonly="1"/>
+                                </span>
+                                <field name="planned_amount_plus2" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="fw-bold" style="width: 200px;">
+                                    <field name="l2_variance_plus2_label" readonly="1"/>
+                                </span>
+                                <field name="l2_variance_plus2" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            </div>
+                            <field name="l2_line_plus2_ids" readonly="parent_state == 'approved'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" widget="monetary" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_strategic_revenue_targets_form" model="ir.ui.view">
+        <field name="name">strategic.revenue.targets.form</field>
+        <field name="model">strategic.revenue.targets</field>
+        <field name="arch" type="xml">
+            <form string="Strategic Revenue Target">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                        </group>
+                        <group>
+                            <field name="ceiling_type" required="1" domain="[('type', 'in', ['tax', 'non_tax', 'centrally_managed'])]"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="target_groups_json" invisible="1"/>
+                            <field name="ceiling_type_code" invisible="1"/>
+                            <field name="hide_central" invisible="1"/>
+                            <field name="hide_local" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="segment1" required="1"/>
+                    </group>
+                    <notebook>
+                        <page name="revenue_targets" string="Revenue Targets">
+                            <button name="action_fetch_from_strategic_revenue_targets" type="object" invisible="state != 'draft'" string="Fetch From Strategic Revenue Targets" class="btn-primary"/>
+                            <field name="target_line_ids" nolabel="1" widget="multi_header_group" options='{"groups_field":"target_groups_json"}'>
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    <field name="proposed_amount" string="Proposed Amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="current_central_amt" string="Central" widget="monetary" sum="total" column_invisible="parent.hide_central"/>
+                                    <field name="current_local_amt" string="Local" widget="monetary" sum="total" column_invisible="parent.ceiling_type_code == 'centrally_managed' or parent.hide_local"/>
+                                    <field name="variance_fy" string="Variance" widget="monetary" sum="total"/>
+                                    <field name="proposed_amount_plus1" string="Proposed Amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="current_central_amt_plus1" string="Central" widget="monetary" sum="total" column_invisible="parent.hide_central"/>
+                                    <field name="current_local_amt_plus1" string="Local" widget="monetary" sum="total" column_invisible="parent.ceiling_type_code == 'centrally_managed' or parent.hide_local"/>
+                                    <field name="variance_fy1" string="Variance" widget="monetary" sum="total"/>
+                                    <field name="proposed_amount_plus2" string="Proposed Amount" widget="monetary" sum="total" readonly="1"/>
+                                    <field name="current_central_amt_plus2" string="Central" widget="monetary" sum="total" column_invisible="parent.hide_central"/>
+                                    <field name="current_local_amt_plus2" string="Local" widget="monetary" sum="total" column_invisible="parent.ceiling_type_code == 'centrally_managed' or parent.hide_local"/>
+                                    <field name="variance_fy2" string="Variance" widget="monetary" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_strategic_revenue_targets_tree" model="ir.ui.view">
+        <field name="name">strategic.revenue.targets.list</field>
+        <field name="model">strategic.revenue.targets</field>
+        <field name="arch" type="xml">
+            <list string="Strategic Revenue Targets">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name='segment1'/>
+                <field name="ceiling_type" />
+                <field name="state"/>
+
+            </list>
+        </field>
+    </record>
+
+    <record id="action_strategic_revenue_targets" model="ir.actions.act_window">
+        <field name="name">Revenue Targets</field>
+        <field name="res_model">strategic.revenue.targets</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

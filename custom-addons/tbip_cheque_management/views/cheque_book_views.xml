@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cheque_book_form" model="ir.ui.view">
+    <field name="name">cheque.book.form</field>
+    <field name="model">cheque.book</field>
+    <field name="arch" type="xml">
+        <form string="Chequebooks">
+            <header>
+                <field name="state" widget="statusbar"
+                       statusbar_visible="draft,approved,cancelled"/>
+            </header>
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_completion_pickings" type="object"
+                            class="oe_stat_button" icon="fa-truck"
+                            invisible="completion_picking_count == 0">
+                        <field name="completion_picking_count" widget="statinfo" string="Transfers"/>
+                    </button>
+                </div>
+                <widget name="web_ribbon" title="Completed" bg_color="text-bg-success"
+                        invisible="state != 'completed'"/>
+                <group>
+                    <group>
+                        <field name="name"/>
+                        <field name="product_id" readonly="1"/>
+                        <field name="bank_account_id"/>
+                        <field name="bank_id"/>
+                        <field name="cheque_reference_no"/>
+                        <field name="creation_date"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group>
+                        <field name="location_id" readonly="1" />
+                        <field name="leaves_generated" invisible="1"/>
+                        <label for="starting_check_number" string="Serial Range"/>
+                        <div class="o_row" style="gap: 12px; align-items: center;">
+                            <field name="starting_check_number"
+                                readonly="state != 'draft' or leaves_generated"
+                                class="oe_inline" style="max-width: 100px;"/>
+                            <span>to</span>
+                            <field name="ending_check_number"
+                                readonly="state != 'draft' or leaves_generated"
+                                class="oe_inline" style="max-width: 100px;"/>
+                        </div>
+                        <field name="total_leaves" readonly="1"/>
+                        <field name="issued_leaves"/>
+                        <field name="available_leaves"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Cheque Leaves" name="leaves">
+                        <button name="action_generate_leaf_serials" type="object"
+                            string="Generate Serials" class="btn-primary"
+                            invisible="leaves_generated"/>
+                        <field name="leaf_ids" readonly="1">
+                            <list editable="bottom">
+                                <field name="cheque_number"/>
+                                <field name="serial_number"/>
+                                <field name="cheque_management_id" widget="many2one" string="Reference"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Notes" name="notes">
+                        <field name="notes"/>
+                    </page>
+                </notebook>
+            </sheet>
+            <chatter />
+        </form>
+    </field>
+</record>
+
+    <record id="view_cheque_book_list" model="ir.ui.view">
+    <field name="name">cheque.book.list</field>
+    <field name="model">cheque.book</field>
+    <field name="arch" type="xml">
+        <list string="Chequebooks">
+            <field name="name"/>
+            <field name="bank_account_id"/>
+            <field name="starting_check_number"/>
+            <field name="ending_check_number"/>
+            <field name="total_leaves"/>
+            <field name="available_leaves"/>
+            <field name="state"/>
+        </list>
+    </field>
+</record>
+
+    <record id="action_cheque_book" model="ir.actions.act_window">
+        <field name="name">Chequebooks</field>
+        <field name="res_model">cheque.book</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

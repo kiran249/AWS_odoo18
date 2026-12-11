@@ -1,0 +1,48 @@
+/* ============================================================
+   Collapsible HTML Field
+   web_collapsible_html_field/static/src/css/collapsible_html_field.css
+   ============================================================ */
+
+/* Override the default inline-block from .o_field_widget so the field occupies
+   the full row width, matching .o_field_html behaviour (web/fields/html/html_field.scss). */
+.o_field_widget.o_field_collapsible_html {
+    display: block;
+}
+
+/* ---- Wrapper ---- */
+.bs-collapsible-html-wrapper {
+    position: relative;
+}
+
+/*
+ * Collapsed state:
+ *   - Hard height cap via max-height
+ *   - Overflow hidden to clip content
+ *   - CSS mask-image fades the last ~30% of the content to transparent so
+ *     the clip edge is not abrupt. mask-image works on any background colour.
+ */
+.bs-collapsible-html-wrapper.bs-collapsed {
+    overflow: hidden;
+    max-height: 120px;
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+
+/* ---- Toggle button row ---- */
+.bs-collapsible-toggle {
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+    font-size: 0.85rem;
+}
+
+.bs-collapsible-toggle .btn-link {
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.bs-collapsible-toggle .btn-link:hover {
+    color: var(--bs-primary, #017e84);
+}
+
+/* Prevent the editor's own min-height from fighting the collapsed wrapper */
+.bs-collapsible-html-wrapper.bs-collapsed .odoo-editor-editable {
+    min-height: unset;
+}

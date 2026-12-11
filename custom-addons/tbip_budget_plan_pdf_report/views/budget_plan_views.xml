@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_plan_form_inherit_budget_plan_pdf" model="ir.ui.view">
+        <field name="name">budget.plan.form.inherit.budget.plan.pdf</field>
+        <field name="model">budget.plan</field>
+        <field name="inherit_id" ref="tbip_budget_plan.view_budget_plan_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='budget_content']/field[@name='model_name']" position="after">
+    <group>
+        <field name="pdf_template_id" string="PDF Template"/>
+    </group>
+</xpath>
+
+        </field>
+    </record>
+
+</odoo>

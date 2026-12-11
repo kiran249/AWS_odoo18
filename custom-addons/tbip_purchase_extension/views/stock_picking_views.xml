@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+		<record id="stock_pickig_form_inherit_ifmis" model="ir.ui.view">
+			<field name="name">stock.picking.form.inherit.ifmis</field>
+			<field name="model">stock.picking</field>
+			<field name="inherit_id" ref="stock.view_picking_form" />
+			<field name="arch" type="xml">
+			<xpath expr="//field[@name='picking_type_id']" position="after">
+				<field name="segment1" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment2" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment3" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment4" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment5" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment6" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment7" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment8" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment9" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment10" options="{'no_create': True, 'no_create_edit':True}"/>
+			</xpath>
+			</field>
+		</record>
+		
+	</data>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_fund,budget.fund,model_budget_fund,base.group_user,1,1,1,1
+access_budget_fund_line,budget.fund.line,model_budget_fund_line,base.group_user,1,1,1,1

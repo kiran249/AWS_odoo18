@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record
+        id="mt_tier_validation_onhold"
+        model="mail.message.subtype"
+        forcecreate="1"
+    >
+        <field name="name">Tier Validation Hold Notification</field>
+        <field name="default" eval="False" />
+        <field name="internal" eval="True" />
+        <field name="hidden" eval="False" />
+    </record>
+
+    <record
+        id="mt_tier_validation_unhold"
+        model="mail.message.subtype"
+        forcecreate="1"
+    >
+        <field name="name">Tier Validation Un Hold Notification</field>
+        <field name="default" eval="False"/>
+        <field name="internal" eval="True"/>
+        <field name="hidden" eval="False"/>
+    </record>
+</odoo>

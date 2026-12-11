@@ -1,0 +1,11 @@
+<odoo>
+    <record id="ir_cron_auto_create_salary_commitment_plans" model="ir.cron">
+        <field name="name">Auto-create Salary Commitment Plans from Approved T1 Distributions</field>
+        <field name="model_id" ref="model_budget_distribution_t1"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_create_salary_commitment_plans()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

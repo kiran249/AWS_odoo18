@@ -1,0 +1,89 @@
+<odoo>
+	<!-- Expose review_ids on the standard project kanban so the tier-validation
+	     OWL expression (bool(review_ids)) does not raise a name-not-found error -->
+	<record id="view_project_kanban_tier_patch" model="ir.ui.view">
+		<field name="name">project.project.kanban.tier.patch</field>
+		<field name="model">project.project</field>
+		<field name="inherit_id" ref="project.view_project_kanban"/>
+		<field name="arch" type="xml">
+			<xpath expr="//kanban/field[last()]" position="after">
+				<field name="review_ids" invisible="1"/>
+			</xpath>
+		</field>
+	</record>
+
+	<record id="project_project_form_view_tier_validation_inherit" model="ir.ui.view">
+		<field name="name">project.project.form.view.tier.validation.inherit</field>
+		<field name="model">project.project</field>
+		<field name="inherit_id" ref="tbip_project.view_project_form_ifmis" />
+		<field name="arch" type="xml">
+
+			<xpath expr="//page[field[@name='document_record_ids']]" position="after">
+				<page name="move_history" string="Approval History" invisible="not move_history_ids">
+					<field name="move_history_ids" readonly="1">
+						<list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+							<field name="sequence"/>
+							<field name="requested_by"/>
+							<field name="description"/>
+							<field name="status"/>
+							<field name="todo_by"/>
+							<field name="done_by"/>
+							<field name="validation_date_formatted"/>
+							<field name="comment"/>
+
+						</list>
+
+					</field>
+				</page>
+			</xpath>
+			<xpath expr="//group[1]" position="inside">
+				<field name="can_edit_cost_on_review" invisible="1"/>
+				<field name="validate_label" invisible="1"/>
+				<field name="reject_label" invisible="1"/>
+				<field name="forward_label" invisible="1"/>
+				<field name="return_label" invisible="1"/>
+			</xpath>
+		</field>
+	</record>
+
+<!--	<record id="project_project_tree_view_tier_validation_inherit" model="ir.ui.view">-->
+<!--		<field name="name">project.project.tree.view.tier.validation.inherit</field>-->
+<!--		<field name="model">project.project</field>-->
+<!--		<field name="inherit_id" ref="project.view_project"/>-->
+<!--		<field name="arch" type="xml">-->
+<!--			<xpath expr="//list" position="inside">-->
+<!--				<header>-->
+<!--					<button name="action_batch_validate_tier" string="Validate Tier" type="object" class="btn-success"/>-->
+
+<!--					<button name="action_batch_reject_tier" string="Reject Tier" type="object" class="btn-danger"/>-->
+<!--				</header>-->
+<!--			</xpath>-->
+
+
+<!--		</field>-->
+<!--	</record>-->
+
+
+
+
+	<record id="action_project_project_approved" model="ir.actions.server">
+		<field name="name">Set to Approve</field>
+		<field name="model_id" ref="tbip_project_tier_validation.model_project_project"/>
+		<field name="state">code</field>
+		<field name="code">
+        if record:
+            record.action_approve()
+		</field>
+	</record>
+
+	<record id="action_project_project_draft" model="ir.actions.server">
+		<field name="name">Set to Draft</field>
+		<field name="model_id" ref="tbip_project_tier_validation.model_project_project"/>
+		<field name="state">code</field>
+		<field name="code">
+	        if record:
+	            record.action_reset_to_draft()
+		</field>
+	</record>
+
+</odoo>

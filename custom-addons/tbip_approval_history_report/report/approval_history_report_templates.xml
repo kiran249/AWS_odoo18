@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_approval_history_report" model="report.paperformat">
+        <field name="name">Approval History Report (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">50</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">45</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_approval_history_report_pdf" model="ir.actions.report">
+        <field name="name">Approval History Report</field>
+        <field name="model">tier.approval.history.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_approval_history_report.approval_history_pdf</field>
+        <field name="report_file">tbip_approval_history_report.approval_history_pdf</field>
+        <field name="print_report_name">
+            'Approval History Report %s to %s' % (object.date_from.strftime('%d-%m-%Y'), object.date_to.strftime('%d-%m-%Y'))
+        </field>
+        <field name="paperformat_id" ref="paperformat_approval_history_report"/>
+    </record>
+
+    <template id="approval_history_report_content">
+
+        <style>
+            .ah-wrap {
+                font-size: 11px;
+            }
+            .ah-report {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                border: 1px solid #000;
+                font-size: 10.5px;
+                margin-bottom: 6px;
+            }
+            .ah-report tr {
+                page-break-inside: avoid;
+            }
+            .ah-report thead {
+                display: table-header-group;
+            }
+            .ah-report th {
+                background-color: #FFFFCC;
+                border: 1px solid #000;
+                text-align: center;
+                vertical-align: middle;
+                padding: 4px 3px;
+                word-wrap: break-word;
+            }
+            .ah-report td {
+                border: 1px solid #000;
+                vertical-align: top;
+                padding: 4px 4px;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                white-space: normal;
+                line-height: 1.35;
+            }
+            .ah-section {
+                background-color: #10B0E5;
+                font-weight: bold;
+                font-size: 13px;
+                padding: 5px 8px;
+                margin: 16px 0 8px 0;
+                page-break-after: avoid;
+            }
+            .ah-doc {
+                page-break-inside: avoid;
+                margin-bottom: 14px;
+            }
+            .ah-doc-title {
+                width: 100%;
+                border-collapse: collapse;
+                font-weight: bold;
+                font-size: 12px;
+                margin-bottom: 4px;
+            }
+            .ah-doc-title td {
+                border-bottom: 1px solid #000;
+                padding: 2px 2px 3px 2px;
+            }
+            .ah-details {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                font-size: 10.5px;
+                margin-bottom: 5px;
+            }
+            .ah-details td {
+                border: 1px solid #999;
+                padding: 3px 5px;
+                vertical-align: top;
+                word-wrap: break-word;
+                white-space: normal;
+                line-height: 1.35;
+            }
+            .ah-details .ah-label {
+                background-color: #FFFFCC;
+                font-weight: bold;
+                width: 12%;
+            }
+            .ah-summary {
+                border-collapse: collapse;
+                font-size: 11px;
+            }
+            .ah-summary td {
+                border: 1px solid #000;
+                text-align: center;
+                padding: 4px 10px;
+            }
+            .ah-summary .ah-summary-head td {
+                background-color: #10B0E5;
+                font-weight: bold;
+            }
+            .ah-total {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+                margin-top: 10px;
+            }
+            .ah-total td {
+                border: 1px solid #000;
+                background-color: #10B0E5;
+                font-weight: bold;
+                padding: 4px 6px;
+                text-align: right;
+            }
+        </style>
+
+        <div class="ah-wrap">
+
+            <div class="mb-3">
+
+                <div class="text-center" style="font-size: 20px;">
+                    <strong>
+                        <t t-out="title"/>
+                    </strong>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 10px; font-size: 11px; color: #555; border-bottom: 1px solid #999; padding-bottom: 6px;">
+
+                    <div style="white-space: nowrap;">
+                        <div>
+                            Period:
+                            <strong>
+                                <t t-out="fmt_date(date_from)"/>
+                            </strong>
+                            to
+                            <strong>
+                                <t t-out="fmt_date(date_to)"/>
+                            </strong>
+                        </div>
+                        <div>
+                            Filter Date On:
+                            <strong>
+                                <t t-out="date_basis_label"/>
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right; font-size: 11px;">
+                        <t t-foreach="filter_summary[1:]" t-as="flt">
+                            <div>
+                                <t t-out="flt[0]"/>:
+                                <strong>
+                                    <t t-out="flt[1]"/>
+                                </strong>
+                            </div>
+                        </t>
+                    </div>
+
+                </div>
+            </div>
+
+            <table class="ah-summary mb-3">
+                <tr class="ah-summary-head">
+                    <td>No. of Documents</td>
+                    <td>No. of Lines</td>
+                    <td>Requested for Approval</td>
+                    <td>Approved</td>
+                    <td>Rejected</td>
+                    <td>Outstanding</td>
+                    <!-- Total Amount per currency: hidden.
+                    <t t-foreach="currency_totals" t-as="tot">
+                        <td>
+                            Total Amount (<t t-out="tot['currency'].name"/>)
+                        </td>
+                    </t>
+                    -->
+                </tr>
+                <tr>
+                    <td><t t-out="total_documents"/></td>
+                    <td><t t-out="total_lines"/></td>
+                    <td><t t-out="total_requested"/></td>
+                    <td><t t-out="total_approved"/></td>
+                    <td><t t-out="total_rejected"/></td>
+                    <td><t t-out="total_outstanding"/></td>
+                    <!-- Total Amount per currency: hidden.
+                    <t t-foreach="currency_totals" t-as="tot">
+                        <td class="text-end">
+                            <t t-out="tot['amount']"
+                               t-options='{"widget": "monetary", "display_currency": tot["currency"]}'/>
+                        </td>
+                    </t>
+                    -->
+                </tr>
+            </table>
+
+            <t t-foreach="sections" t-as="section">
+
+                <div class="ah-section">
+                    <t t-out="section['label']"/>
+                    (<t t-out="len(section['groups'])"/> Document(s))
+                </div>
+
+                <t t-foreach="section['groups']" t-as="group">
+                    <t t-set="doc" t-value="group['doc']"/>
+
+                    <div class="ah-doc">
+
+                        <table class="ah-doc-title"><tr>
+                            <td>
+                                <t t-out="group['doc_no']"/>.
+                                <t t-out="doc['name']"/>
+                                <t t-if="doc['reference']">
+                                    (<t t-out="doc['reference']"/>)
+                                </t>
+                            </td>
+                            <td class="text-end" style="width: 25%;">
+                                <!-- Document amount: only when present. -->
+                                <t t-if="doc['amount'] and doc['currency']">
+                                    <t t-out="doc['amount']"
+                                       t-options='{"widget": "monetary", "display_currency": doc["currency"]}'/>
+                                </t>
+                                <t t-elif="doc['amount']">
+                                    <t t-out="doc['amount']"/>
+                                </t>
+                            </td>
+                        </tr></table>
+
+                        <!-- Business details: three label / value pairs per row,
+                             each status on its own with its own label. -->
+                        <t t-set="details" t-value="doc['details']"/>
+
+                        <table class="ah-details">
+                            <t t-foreach="range(0, len(details), 3)" t-as="start">
+                                <tr>
+                                    <t t-foreach="range(start, start + 3)" t-as="idx">
+                                        <t t-if="idx &lt; len(details)">
+                                            <td class="ah-label"><t t-out="details[idx][0]"/></td>
+                                            <td style="width: 21.33%;"><t t-out="details[idx][1]"/></td>
+                                        </t>
+                                        <t t-else="">
+                                            <td class="ah-label" style="background-color: #fff; border: 0;"/>
+                                            <td style="width: 21.33%; border: 0;"/>
+                                        </t>
+                                    </t>
+                                </tr>
+                            </t>
+                        </table>
+
+                        <table class="ah-report">
+                            <colgroup>
+                                <col style="width: 4%;"/>
+                                <col style="width: 13%;"/>
+                                <col style="width: 4%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 8%;"/>
+                                <col style="width: 23%;"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Sl.No</th>
+                                    <th>Tier Definition</th>
+                                    <th>Level</th>
+                                    <th>Approval Status</th>
+                                    <th>Requested By</th>
+                                    <th>Assigned To</th>
+                                    <th>Performed By</th>
+                                    <th>Approval Date</th>
+                                    <th>Committed Date</th>
+                                    <th>Verification Date</th>
+                                    <th>Comments / Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="group['lines']" t-as="line">
+                                    <tr t-att-style="'color: #198754;' if line['status'] == 'approved' else ('color: #dc3545;' if line['status'] == 'rejected' else '')">
+                                        <td class="text-center"><t t-out="line['line_no']"/></td>
+                                        <td><t t-out="line['definition'] or line['action']"/></td>
+                                        <td class="text-center"><t t-out="line['level'] or ''"/></td>
+                                        <td><t t-out="line['status_label']"/></td>
+                                        <td><t t-out="line['requested_by']"/></td>
+                                        <td><t t-out="line['assigned_to']"/></td>
+                                        <td><t t-out="line['done_by']"/></td>
+                                        <td class="text-center"><t t-out="fmt_date(line['approval_dt'])"/></td>
+                                        <td class="text-center"><t t-out="fmt_date(line['committed_dt'])"/></td>
+                                        <td class="text-center"><t t-out="fmt_date(line['verification_dt'])"/></td>
+                                        <td><t t-out="line['comment']"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </t>
+            </t>
+
+            <t t-if="not sections">
+                <div class="text-center" style="border: 1px solid #000; padding: 6px;">
+                    No Approval History Found.
+                </div>
+            </t>
+
+            <!-- Grand total per currency: hidden.
+            <table class="ah-total">
+                <t t-foreach="currency_totals" t-as="tot">
+                    <tr>
+                        <td>
+                            Total (<t t-out="tot['currency'].name"/>) -
+                            <t t-out="tot['count']"/> Document(s)
+                        </td>
+                        <td style="width: 20%;">
+                            <t t-out="tot['amount']"
+                               t-options='{"widget": "monetary", "display_currency": tot["currency"]}'/>
+                        </td>
+                    </tr>
+                </t>
+            </table>
+            -->
+
+        </div>
+
+    </template>
+
+    <template id="approval_history_report_preview">
+        <div class="container-fluid">
+            <t t-call="tbip_approval_history_report.approval_history_report_content"/>
+            <div style="margin-top: 20px; font-size: 12px;">
+                <strong>Generated By: </strong>
+                <span t-out="generated_by"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="approval_history_pdf">
+
+        <t t-call="web.html_container">
+
+            <t t-call="web.external_layout">
+
+                <div class="page">
+
+                    <t t-call="tbip_approval_history_report.approval_history_report_content"/>
+
+                    <div style="page-break-inside: avoid; margin-top: 50px; border: 0 !important; outline: 0 !important;">
+
+                        <div style="height: 50px; border: 0 !important;"></div>
+
+                        <div style="font-size: 12px; border: 0 !important;">
+                            <strong>Generated By: </strong>
+                            <span t-out="generated_by"/>
+                            &#160;&#160;|&#160;&#160;
+                            <strong>Generated On: </strong>
+                            <span t-out="fmt_date(generated_on)"/>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

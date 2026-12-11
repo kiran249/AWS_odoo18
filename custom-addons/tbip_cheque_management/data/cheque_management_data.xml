@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_cheques" model="product.category">
+            <field name="name">Cheques</field>
+            <field name="parent_id" ref="product.product_category_all"/>
+    </record>
+    <record id="stock_location_treasury" model="stock.location">
+        <field name="name">Treasury Cheques</field>
+        <field name="usage">internal</field>
+    </record>
+
+    <record id="stock_location_cheque_completed" model="stock.location">
+        <field name="name">Completed Cheque Books</field>
+        <field name="usage">inventory</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

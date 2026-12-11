@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--To hide Database links-->
+    <template id="hide_superuser_odoo18" inherit_id="web.login" name="Hide Superuser  ">
+        <xpath expr="//button[@name='redirect']" position="replace">
+        </xpath>
+    </template>
+    <!--To hide Reset and Account links-->
+    <template id="hide_signup_link" inherit_id="auth_signup.login" name="Hide Sign Up Link">
+        <xpath expr="//p[@class='mt-2 text-center']" position="replace">
+        </xpath>
+        <xpath expr="//a[@class='btn btn-link btn-sm']" position="replace">
+        </xpath>
+    </template>
+
+    <!--To hide odoo powererd by links-->
+    <template id="hide_database_powered_by_odoo18" inherit_id="web.login_layout" name="Hide Database Powered by Odoo">
+        <xpath expr="//div[@class='card-body']//div[last()]" position="replace">
+            <div class="text-center small mt-4 pt-3 login--footer" t-if="not disable_footer"></div>
+        </xpath>
+    </template>
+</odoo>

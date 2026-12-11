@@ -1,0 +1,472 @@
+<odoo>
+	<record id="res_config_settings_view_form_tbip_base"
+		model="ir.ui.view">
+		<field name="name">res.config.settings.view.form.tbip.base</field>
+		<field name="model">res.config.settings</field>
+		<field name="priority" eval="12" />
+		<field name="inherit_id"
+			ref="base.res_config_settings_view_form" />
+		<field name="arch" type="xml">
+
+			<!-- Add a NEW settings app -->
+			<xpath expr="//form" position="inside">
+
+				<app string="ImpactPRO Settings" data-string="ImpactPRO Settings" name="tbip_base"
+					groups="base.group_system">
+
+					<block title="Accounting Method" id="accounting_method_block">
+					    <setting string="Accounting Method"
+					        help="Select how accounting is managed for this company."
+					        company_dependent="1">
+					        <field name="accounting_method" />
+					    </setting>
+
+
+					    <setting id="tax_exigibility_setting" company_dependent="1"
+					        help="Allow configuring taxes using cash basis accounting."
+					        title="Cash Basis Configuration"
+					        invisible="accounting_method == 'accrual_basis'">
+					        <field name="tax_exigibility" />
+
+					        <div class="content-group" invisible="not tax_exigibility">
+
+					            <div class="row">
+					                <label for="tax_cash_basis_journal_id"
+					                    class="col-lg-3 o_light_label" />
+					                <field name="tax_cash_basis_journal_id"
+					                    options="{'no_create': True, 'no_create_edit':True}" />
+					            </div>
+					            <br></br>
+
+					            <div class="row">
+					                <label for="interim_income_account_id"
+					                    class="col-lg-3 o_light_label"
+					                    invisible="accounting_method == 'modified_cash'"/>
+					                <field name="interim_income_account_id"
+					                    invisible="accounting_method == 'modified_cash'"
+					                    options="{'no_create': True, 'no_create_edit':True}" />
+					            </div>
+					            <br></br>
+
+					            <div class="row">
+					                <label for="account_cash_basis_base_account_id"
+					                    class="col-lg-3 o_light_label"
+					                    invisible="accounting_method == 'modified_accrual'" />
+					                <field name="account_cash_basis_base_account_id"
+					                    invisible="accounting_method == 'modified_accrual'"
+					                    options="{'no_create': True, 'no_create_edit':True}" />
+					            </div>
+					            <br></br>
+
+					            <div class="row">
+					                <label for="interim_payable_account_id"
+					                    class="col-lg-3 o_light_label"
+					                    invisible="accounting_method == 'modified_accrual'" />
+					                <field name="interim_payable_account_id"
+					                    invisible="accounting_method == 'modified_accrual'"
+					                    options="{'no_create': True, 'no_create_edit':True}" />
+					            </div>
+					            <br></br>
+
+					            <div class="row">
+					                <label for="interim_receivable_account_id"
+					                    class="col-lg-3 o_light_label"
+					                    invisible="accounting_method == 'modified_cash'" />
+					                <field name="interim_receivable_account_id"
+					                    invisible="accounting_method == 'modified_cash'"
+					                    options="{'no_create': True, 'no_create_edit':True}" />
+					            </div>
+
+					        </div>
+					    </setting>
+
+					</block>
+
+					<!-- Approval Workflow -->
+					<block title="Approval Workflow"
+						name="approval_workflow_setting_container">
+						<setting id="enable_approval_workflow_setting"
+							help="Enable this to require approval based on Tier Validation rules.">
+							<field name="enable_approval_workflow" />
+						</setting>
+					</block>
+
+					<!-- Budget Control -->
+					<block title="Budget Control"
+						name="budget_control_setting_container">
+						<setting id="enable_budget_control_setting"
+							help="Enable this option to enforce Budget Control">
+							<field name="enable_budget_control" force_save="1"/>
+						</setting>
+
+						<setting id="control_level_setting"
+							invisible="not enable_budget_control"
+							help="Select the level at which budget control should be applied.">
+							<field name="control_level" />
+						</setting>
+					</block>
+
+					<!-- Cash Plan Control -->
+					<block title="Cash Plan Control"
+						name="cash_plan_control_setting_container">
+						<setting id="enable_cash_plan_control_setting"
+							help="Enable this to enforce Cash Plan Control.">
+							<field name="enable_cash_plan_control" />
+						</setting>
+					</block>
+
+					<block title="Payroll Control" name="payroll_control_setting_container">
+
+						<setting id="enable_payroll_operations_setting"
+								help="Enable this to enforce Payroll operations.">
+
+							<!-- Left side -->
+							<field name="enable_payroll_operations" force_save="1"/>
+						</setting>
+						<setting id="payroll_operations_account">
+							<!-- Right side -->
+							<div class="content-group" invisible="not enable_payroll_operations">
+
+								<div class="row mt16">
+									<label class="col-lg-4 o_light_label"
+										for="payroll_net_salary_payable_account_id"/>
+									<div class="col-lg-8">
+										<field name="payroll_net_salary_payable_account_id"/>
+									</div>
+								</div>
+
+								<div class="row mt16">
+									<label class="col-lg-4 o_light_label"
+										for="payroll_tax_liability_account_id"/>
+									<div class="col-lg-8">
+										<field name="payroll_tax_liability_account_id"/>
+									</div>
+								</div>
+
+								<div class="row mt16">
+									<label class="col-lg-4 o_light_label"
+										for="payroll_employee_contribution_account_id"/>
+									<div class="col-lg-8">
+										<field name="payroll_employee_contribution_account_id"/>
+									</div>
+								</div>
+
+								<div class="row mt16">
+									<label class="col-lg-4 o_light_label"
+										for="payroll_employer_contribution_account_id"/>
+									<div class="col-lg-8">
+										<field name="payroll_employer_contribution_account_id"/>
+									</div>
+								</div>
+
+							</div>
+
+						</setting>
+
+					</block>
+
+
+
+
+
+					<block title="Cash Basis Accounting"
+						name="cash_basis_setting_container" invisible="1">
+
+						<setting id="enable_cash_basis_setting"
+							help="Enable Cash Basis Accounting. This will install the Cash Basis module.">
+							<field name="enable_cash_basis" />
+						</setting>
+
+					</block>
+
+					<block title="Payment Allocation"
+						id="payment_allocation_block">
+						<setting id="payment_allocation_setting"
+							string="Enable Payment Allocation"
+							help="Enable this option to enforce Allocation of Payments">
+							<field name="payment_allocation_crde" />
+						</setting>
+					</block>
+
+					<block title="Journal Voucher"
+						id="journal voucher_block">
+						<setting id="journal_voucher_setting"
+							string="Enable Journal Voucher"
+							help="Enable this option to allow creation and management of Journal Voucher">
+							<field name="enable_journal_voucher" />
+						</setting>
+					</block>
+
+					<block title="Financial Reports"
+						id="financial_reports_block">
+						<setting id="financial_reports_setting"
+							string="Enable Financial Reports"
+							help="Enable this option to access and generate Financial Reports">
+							<field name="enable_financial_reports" />
+						</setting>
+					</block>
+
+
+					<block title="Purchase"
+						id="purchase_extension">
+						<setting id="purchase_extension_setting"
+							string="Enable Purchase"
+							help="Enable this option to access Purchase">
+							<field name="enable_purchase"/>
+						</setting>
+					</block>
+
+					<block title="User Menu Settings"
+					       name="user_menu_setting_container">
+
+						<setting id="enable_user_name_visible_setting"
+						         help="Enable this to display the logged-in user full name in the top-right menu.">
+
+							<field name="enable_user_name_visible"/>
+
+						</setting>
+
+					</block>
+
+					<block title="Duplicate Autocomplete"
+                           name="duplicate_autocomplete_setting_container">
+                        <setting id="enable_duplicate_autocomplete_setting"
+                                 help="Show matching existing records as suggestions when typing name fields (partners, employees, products, etc.). Helps prevent creation of duplicate records.">
+                            <field name="enable_duplicate_autocomplete"/>
+                        </setting>
+                    </block>
+
+
+
+
+				</app>
+
+			</xpath>
+
+
+
+
+
+
+
+		</field>
+	</record>
+
+
+	<record id="res_config_settings_account_view_form_tbip_base"
+		model="ir.ui.view">
+		<field name="name">res.config.settings.account.view.form.tbip.base
+		</field>
+		<field name="model">res.config.settings</field>
+		<field name="priority" eval="12" />
+		<field name="inherit_id"
+			ref="account.res_config_settings_view_form" />
+		<field name="arch" type="xml">
+
+
+			<xpath
+				expr="//label[@for='account_cash_basis_base_account_id']"
+				position="attributes">
+				<attribute name="string">Interim Expense Account</attribute>
+			</xpath>
+
+			<!-- <xpath
+				expr="//div[@class='row mt16'][field[@name='account_cash_basis_base_account_id']]"
+				position="after"> -->
+			<xpath expr="//div[hasclass('row', 'mt16')][.//field[@name='account_cash_basis_base_account_id']]" position="after">
+
+				<div class="row mt16">
+					<label for="interim_payable_account_id"
+						class="col-lg-3 o_light_label" />
+					<field name="interim_payable_account_id" />
+				</div>
+
+				<div class="row mt16">
+					<label for="interim_receivable_account_id"
+						class="col-lg-3 o_light_label" />
+					<field name="interim_receivable_account_id" />
+				</div>
+
+			</xpath>
+			<xpath expr="//setting[@id='tax_exigibility']"
+				position="replace" />
+
+			<!-- <xpath expr="//block[@name='audit_trail_setting_container']"
+				position="after">
+
+
+				<block title="Accounting Method" id="accounting_method_block">
+					<setting string="Accounting Method"
+						help="Select how accounting is managed for this company."
+						company_dependent="1">
+						<field name="accounting_method" />
+					</setting>
+
+
+					<setting id="tax_exigibility" company_dependent="1"
+						help="Allow configuring taxes using cash basis accounting."
+						title="Cash Basis Configuration"
+						invisible="accounting_method == 'accrual_basis'"
+						documentation="/applications/finance/accounting/taxation/taxes/cash_basis_taxes.html">
+						<field name="tax_exigibility" />
+
+						<div class="content-group" invisible="not tax_exigibility">
+
+							<div class="row mt16"
+								invisible="accounting_method == 'accrual_basis'">
+								<label for="tax_cash_basis_journal_id"
+									class="col-lg-3 o_light_label" />
+								<field name="tax_cash_basis_journal_id"
+									options="{'no_create': True, 'no_create_edit':True}" />
+							</div>
+
+							<div class="row mt16"
+								invisible="accounting_method == 'accrual_basis' or accounting_method == 'modified_cash'">
+								<label for="interim_income_account_id"
+									class="col-lg-3 o_light_label" />
+								<field name="interim_income_account_id"
+									options="{'no_create': True, 'no_create_edit':True}" />
+							</div>
+
+							<div class="row mt16"
+								invisible="accounting_method == 'accrual_basis' or accounting_method == 'modified_accrual'">
+								<label for="account_cash_basis_base_account_id"
+									class="col-lg-3 o_light_label" />
+								<field name="account_cash_basis_base_account_id"
+									options="{'no_create': True, 'no_create_edit':True}" />
+							</div>
+
+							<div class="row mt16"
+								invisible="accounting_method == 'accrual_basis' or accounting_method == 'modified_accrual'">
+								<label for="interim_payable_account_id"
+									class="col-lg-3 o_light_label" />
+								<field name="interim_payable_account_id"
+									options="{'no_create': True, 'no_create_edit':True}" />
+							</div>
+
+							<div class="row mt16"
+								invisible="accounting_method == 'accrual_basis' or accounting_method == 'modified_cash'">
+								<label for="interim_receivable_account_id"
+									class="col-lg-3 o_light_label" />
+								<field name="interim_receivable_account_id"
+									options="{'no_create': True, 'no_create_edit':True}" />
+							</div>
+
+						</div>
+					</setting>
+
+				</block>
+			</xpath> -->
+
+
+
+		</field>
+	</record>
+
+    <record id="substatus_list_view" model="ir.ui.view">
+            <field name="name">substatus.list</field>
+            <field name="model">sub.status</field>
+            <field name="arch" type="xml">
+                <list default_order="sequence asc">
+                	<field name="sequence" widget="handle"/>
+                    <field name="name"/>
+
+                    <field name="model_ids" widget="many2many_tags"/>
+                    <field name="status_type"/>
+                </list>
+            </field>
+        </record>
+
+		<record id="substatus_form_view" model="ir.ui.view">
+			<field name="name">substatus.form</field>
+			<field name="model">sub.status</field>
+			<field name="arch" type="xml">
+				<form>
+				<sheet>
+				<group>
+				<group>
+					<field name="name" required="1"/>
+
+					<field name="model_ids" widget="many2many_tags"/>
+					<field name="is_new" invisible="1"/>
+					<field name="is_edit" invisible="1"/>
+					<field name="is_active" invisible="1"/>
+					<field name="is_inactive" invisible="1"/>
+					<field name="is_suspended" invisible="1"/>
+					<field name="is_blacklisted" invisible="1"/>
+					<field name="status_type"/>
+
+
+
+				</group>
+					<group>
+
+					</group>
+				</group>
+				</sheet>
+				</form>
+			</field>
+		</record>
+
+		<record id="sub_status_view_search" model="ir.ui.view">
+        <field name="name">sub.status.search</field>
+        <field name="model">sub.status</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="state"/>
+                <field name="model_ids"/>
+           		 <field name="status_type"/>
+
+                <separator />
+                <filter string="Sub Status Type" name="status_type"/>
+                 <filter string="Model" name="model_ids"/>
+
+
+               <group expand="0" string="Group By">
+                <filter string="Sub Status Type"
+                        name="status_type"
+                        context="{'group_by': 'status_type'}"/>
+
+
+                <filter string="Model"
+                        name="model"
+                        context="{'group_by': 'model_ids'}"/>
+            </group>
+            </search>
+        </field>
+    </record>
+
+
+    <record id="action_substatus_settings" model="ir.actions.act_window">
+			<field name="name">Sub Status</field>
+			<field name="res_model">sub.status</field>
+			<field name="view_mode">list,form</field>
+        	<field name="context">{'search_default_model': 1}</field>
+	</record>
+
+    <record id="action_auth_document_settings" model="ir.actions.act_window">
+        <field name="name">Authorization Documents</field>
+        <field name="res_model">auth.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_impactpro_configurations"
+              name="ImpactPRO Configurations"
+              parent="base.menu_custom"
+              sequence="0" />
+
+    <menuitem id="menu_sub_status_settings"
+              action="action_substatus_settings"
+              name="Sub Status"
+              parent="menu_impactpro_configurations"
+              sequence="1" />
+
+
+    <menuitem id="menu_auth_document_settings"
+              name="Authorization Documents"
+              parent="menu_impactpro_configurations"
+              action="action_auth_document_settings"
+              sequence="2"/>
+
+</odoo>

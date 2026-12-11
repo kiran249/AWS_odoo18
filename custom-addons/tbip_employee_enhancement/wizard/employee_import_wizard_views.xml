@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_employee_import_wizard_form" model="ir.ui.view">
+        <field name="name">employee.import.wizard.form</field>
+        <field name="model">employee.import.wizard</field>
+        <field name="arch" type="xml">
+
+            <form string="Import Employee Master Data">
+
+                <sheet>
+
+                    <div class="alert alert-info" role="alert">
+                        <strong>Importing into:</strong> Employee Master
+                        <br/>
+                        Make sure the template you upload matches the Employee Master template.
+                        
+                    </div>
+
+                    <group col="1">
+
+                        <field name="file_data"
+                               filename="file_name"
+                               string="Employee File"/>
+
+                        <field name="file_name"
+                               invisible="1"/>
+
+                       
+
+                    </group>
+
+                </sheet>
+
+                <footer>
+
+                    <button name="action_import"
+                            type="object"
+                            string="Import"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"/>
+
+                </footer>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+
+    <record id="action_employee_import_wizard" model="ir.actions.act_window">
+    <field name="name">Import Employee Master Data</field>
+    <field name="res_model">employee.import.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+</record>
+
+</odoo>

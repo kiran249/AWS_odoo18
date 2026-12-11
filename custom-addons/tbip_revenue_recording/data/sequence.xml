@@ -1,0 +1,19 @@
+<odoo noupdate="1">
+
+    <record id="seq_revenue_receipt" model="ir.sequence">
+        <field name="name">Revenue Receipt</field>
+        <field name="code">revenue.receipt</field>
+        <field name="prefix">RR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_revenue_bank_deposit" model="ir.sequence">
+        <field name="name">Revenue Bank Deposit</field>
+        <field name="code">revenue.bank.deposit</field>
+        <field name="prefix">BD/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

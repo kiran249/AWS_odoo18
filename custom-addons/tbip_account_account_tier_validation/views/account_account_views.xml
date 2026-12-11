@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Form view: stock account form has NO <header> but DOES have a
+         <notebook> (taxes / tax mapping). We inject the header and append
+         our Approval History page to the existing notebook.
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="account_account_inherit_tbip_tier_validation" model="ir.ui.view">
+        <field name="name">account.account.inherit.tbip_account_account_tier_validation</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <!-- Low priority so this inherit applies before any framework-level
+             button injection that targets //header/field[@name='state']. -->
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+
+            <!-- 1. Inject <header> with state statusbar before <sheet> -->
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+            </xpath>
+
+            <!-- 2. Hidden tier-label fields — placed inside the outer group -->
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <!-- 3. Append Approval History page to existing notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         List view: add state column + batch Validate / Reject Tier buttons
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="account_account_list_inherit_tbip_tier_validation" model="ir.ui.view">
+        <field name="name">account.account.list.inherit.tbip_account_account_tier_validation</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+                </header>
+            </xpath>
+            <xpath expr="//list/field[@name='company_ids']" position="after">
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Server actions referenced by tier.definition seed data
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="action_account_account_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="account.model_account_account"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_account_account_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="account.model_account_account"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,48 @@
+<odoo>
+
+
+<record id="res_config_settings_view_form_inherit_lock_grace_period" model="ir.ui.view">
+    <field name="name">res.config.settings.lock.grace.period</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+    <field name="arch" type="xml">
+
+        <xpath expr="//block[@id='accounting_reports']" position="inside">
+
+            <setting id="accounting_lock_grace_period"
+                     class="col-xs-12 col-md-6 o_setting_box">
+
+                <div class="o_setting_left_pane">
+                </div>
+
+                <div class="o_setting_right_pane">
+
+                    <separator string="Accounting Lock Grace Period"/>
+
+                    <div class="text-muted">
+                        Configure additional days allowed after fiscal period closing before accounting entries are locked.
+                    </div>
+
+                    <div class="content-group">
+                        <div class="row mt16">
+
+                            <label for="lock_grace_period_days"
+                                   string="Grace Period (Days)"
+                                   class="col-md-5 o_light_label"/>
+
+                            <field name="lock_grace_period_days"/>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </setting>
+
+        </xpath>
+
+    </field>
+</record>
+
+
+</odoo>

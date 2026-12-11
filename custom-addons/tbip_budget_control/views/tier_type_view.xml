@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_tier_type_tree" model="ir.ui.view">
+        <field name="name">tier.type.list</field>
+        <field name="model">tier.type</field>
+        <field name="arch" type="xml">
+            <list string="Tier Types">
+               	<field name="tier"/>
+                <field name="code"/>
+                <field name="layer"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_tier_type_form" model="ir.ui.view">
+        <field name="name">tier.type.form</field>
+        <field name="model">tier.type</field>
+        <field name="arch" type="xml">
+            <form string="Tier Type">
+                <sheet>
+                    <group>
+                    	<group>
+                    		<field name="name"/>
+	                    	<field name="tier"/>
+	                        <field name="code"/>
+                    	</group>
+                    	<group>
+                    		<field name="layer"/>
+                        	<field name="parent_id" options="{'no_create': True, 'no_create_edit':True}" />    
+                    	</group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_tier_type" model="ir.actions.act_window">
+        <field name="name">Tier Types</field>
+        <field name="res_model">tier.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    
+    
+
+</odoo>

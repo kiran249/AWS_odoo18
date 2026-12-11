@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_inherit_bill_managment" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.advance</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+    
+
+            <xpath expr="//field[@name='default_code']" position="after">
+                <field name="is_pension"/>
+                <field name="is_contingent"/>
+                
+                
+                
+            </xpath>
+            <xpath expr="//field[@name='is_pension']" position="after">
+                <field name="payroll_component"/>              
+            </xpath>
+    
+        </field>
+    </record>
+</odoo>

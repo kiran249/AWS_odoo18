@@ -1,0 +1,44 @@
+<odoo>
+    <!-- Bulk-tagging helpers for the Off Budget flag on funding-source
+         analytic accounts.
+
+         The flag itself is not defined here: account.analytic.account already
+         carries `off_budget` from tbip_budget_control, which tbip_project
+         reaches through tbip_ifmis_procurement, and that module already puts
+         the checkbox on the form. Only the list column and the search filters
+         are added, so a whole funding plan can be reviewed and ticked in one
+         pass instead of one account at a time. -->
+
+    <!-- List: optional column on the core list, which is already multi_edit. -->
+    <record id="view_account_analytic_account_list_off_budget" model="ir.ui.view">
+        <field name="name">account.analytic.account.list.off.budget</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_list"/>
+        <field name="arch" type="xml">
+            <field name="plan_id" position="after">
+                <field name="off_budget" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Search: filter and group by the flag. -->
+    <record id="view_account_analytic_account_search_off_budget" model="ir.ui.view">
+        <field name="name">account.analytic.account.search.off.budget</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_search"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter string="Off Budget"
+                        name="off_budget"
+                        domain="[('off_budget', '=', True)]"/>
+                <separator/>
+            </filter>
+            <filter name="associatedpartner" position="after">
+                <filter string="Off Budget"
+                        name="group_off_budget"
+                        domain="[]"
+                        context="{'group_by': 'off_budget'}"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

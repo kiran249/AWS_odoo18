@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<record model="ir.ui.view" id="view_account_move_form_inherit_zb_journal_voucher">
+		<field name="name">account.move.form.inherit.zb.journal.voucher</field>
+		<field name="model">account.move</field>
+		<field name="inherit_id" ref="account.view_move_form" />
+		<field name="arch" type="xml">
+			
+			
+			<xpath expr="//group[@id='header_left_group']" position="inside">
+				<field name="journal_payment_type" invisible="1" />
+				<field name="debit_note_bool" invisible="1" />
+				<!-- <label for="partner_id" string="Partner" invisible="journal_payment_type not in ('payment','contra','receipt') or move_type not in ('entry')" style="font-weight:bold;" /> -->
+				<field name="partner_id" string="Partner" invisible="move_type not in ('entry') or journal_payment_type in ('contra')" readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}" domain="[('company_id','in',(False,company_id)),('parent_id','=',False)]"/>
+				<label for="pay_from" string="Pay From" invisible="journal_payment_type not in ('payment','contra')" style="font-weight:bold;" />
+				<label for="pay_from" string="Recieve To" invisible="journal_payment_type not in ('receipt')" style="font-weight:bold;" />
+				<field name="pay_from_ids" widget='many2many_tags'  invisible="1" force_save="1"/>
+				<field name="pay_from" invisible="journal_payment_type not in ['payment', 'receipt','contra']" readonly="state != 'draft'" required="journal_payment_type in ['payment', 'receipt']" nolabel="1" style="max-width: 100%;" options="{'no_create': True, 'no_create_edit': True}" domain="[('use_in_payments', '=', True)]"/>
+				<field name="sec_account_ids" widget='many2many_tags'  invisible="1" force_save="1"/>
+				<field name="sec_account_id" options="{'no_create': True, 'no_create_edit': True}" invisible="journal_payment_type not in ('contra','payment','receipt')" readonly="state != 'draft'" domain="[('id','in',sec_account_ids)]" string="Pay To"/>
+				<field name="amount" invisible="journal_payment_type not in ('contra','payment','receipt')" readonly="state != 'draft'" force_save="1"/>
+				<field name="cheque_details" invisible="1" />
+				<field name="currency_bool" invisible="1" />
+				<field name="allow_journal_entries" invisible="1" />
+				<field name="cheque_no" invisible="cheque_details == False" readonly="state != 'draft'"/>
+				<field name="cheque_date" invisible="cheque_details == False" readonly="state != 'draft'"/>
+				<field name="voucher" invisible="1" />
+				<!--<field name="show_matching"/>-->
+			</xpath>
+			<xpath expr="//field[@name='invoice_cash_rounding_id']" position="attributes">
+                    <attribute name='invisible'>context.get('default_move_type') in ('entry')</attribute>
+            </xpath>
+			
+			<!-- <xpath expr="//field[@name='currency_id']" position="attributes">
+				<attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+				<attribute name="attrs">{'readonly': [('move_type', '=', 'entry')]}</attribute>
+			</xpath> -->
+			
+			<xpath expr="//form/sheet/group/group[2]/field[@name='date']" position="after">
+				<field name="exchange_rate" readonly="state != 'draft'" invisible="currency_id == company_currency_id"/>
+			</xpath>
+			
+			
+			<xpath expr="//form/sheet/group/group[1]/field[@name='ref'][2]" position="attributes">
+				<attribute name='readonly'>state != 'draft'</attribute>
+			</xpath>
+			
+			<xpath expr="//form/sheet/group/group[2]/label[@for='journal_id']" position="attributes">
+				<attribute name='invisible'>context.get('default_move_type') in ('entry')</attribute>
+			</xpath>
+			<xpath expr="//form/sheet/group/group[2]/div[@name='journal_div']" position="attributes">
+				<attribute name='invisible'>context.get('default_move_type') in ('entry')</attribute>
+			</xpath>
+			<xpath expr="//form/sheet/group/group[2]/field[@name='date']" position="before">
+				<label for="journal_id" groups="account.group_account_readonly" invisible="context.get('default_move_type') not in ('entry')"/>
+                <div name="journal_div" class="d-flex" groups="account.group_account_readonly" invisible="context.get('default_move_type') not in ('entry')">
+                    <field name="journal_id" options="{'no_create': True, 'no_open': True}" readonly="posted_before"/>
+                    <span class="oe_inline o_form_label mx-3" groups="base.group_multi_currency" invisible="context.get('default_move_type') not in ('entry')"> in </span>
+                    <field name="currency_id" groups="base.group_multi_currency" invisible="context.get('default_move_type') not in ('entry')" readonly="state != 'draft'" options="{'no_create': True}" context="{'search_default_active': 1, 'search_default_inactive': 1}"/>
+                </div>
+			</xpath>
+			
+			<!--<xpath expr="//sheet/div[@name='button_box']" position="inside">
+                <button name="open_payment_matching_screen" type="object"
+                        string="Matching" class="oe_stat_button" icon="fa-dollar"
+                        groups="account.group_account_user"
+                        />
+            </xpath>-->
+			
+			<!--<xpath expr="//field[@name='analytic_tag_ids']" position="attributes">
+				<attribute name="invisible">1</attribute>
+			</xpath>-->
+			
+			<!-- <xpath expr="//field[@name='analytic_account_id']" position="attributes">
+				<attribute name="required">1</attribute>
+			</xpath> -->
+			
+			<!--<xpath expr="//field[@name='line_ids']/tree/field[@name='asset_category_id']" position="attributes">
+				<attribute name="invisible">1</attribute>
+			</xpath>-->
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='partner_id']" position="after">
+				<field name="type" column_invisible="1"/>
+				<field name="account_reconcile" column_invisible="True"/>
+				<!--<field name="account_reconcile" invisible="1" />-->
+				<field name="reconciled"  widget="boolean_favorite" invisible="reconciled != True" nolabel="1"/>
+				<field name="account_match_line_ids" column_invisible="1"/>
+				<field name="matched_debit_ids" column_invisible="1"/>
+				<field name="matched_credit_ids" column_invisible="1"/>
+				<field name="reconciled" column_invisible="1"/>
+				<field name="amount_residual" column_invisible="1"/>
+			
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='account_id']" position="after">
+				<button name="action_match" string="MATCH" type="object" class="oe_highlight" invisible= "partner_id == False or account_reconcile == False or reconciled == True" />
+				<button name="action_fully_reconciled" string="F" type="object" class="oe_highlight" invisible= "reconciled != True" />
+				<button name="action_partial_reconciled" string="P" type="object" class="oe_highlight" invisible= "reconciled == True or not matched_credit_ids or not matched_debit_ids" />
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='partner_id']" position="attributes">
+				<attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+				<!--<attribute name="required">type in ['payable', 'receivable']</attribute>-->
+			</xpath>
+			
+			<xpath expr="//field[@name='line_ids']/list/field[@name='account_id']" position="attributes">
+				<attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+			</xpath>
+			
+		<!--	<xpath expr="//notebook/page/field[@name='line_ids']/tree/field[@name='analytic_account_id']" position="attributes">
+				<attribute name="optional">show</attribute>
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/tree/field[@name='analytic_tag_ids']" position="attributes">
+				<attribute name="optional">hide</attribute>
+			</xpath>-->
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='amount_currency']" position="before">
+				<field name="is_same_currency" column_invisible="True"/>
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='amount_currency']" position="attributes">
+				<attribute name="optional">show</attribute>
+			</xpath>
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='amount_currency']" position="attributes">
+				<attribute name="force_save">1</attribute>
+			</xpath>
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='amount_currency']" position="after">
+				<field name="amount_currency" readonly="1" force_save="1" column_invisible="1"/>
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='tax_ids']" position="attributes">
+				<attribute name="optional">hide</attribute>
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']/list/field[@name='tax_tag_ids']" position="attributes">
+				<attribute name="optional">hide</attribute>
+			</xpath>
+			
+			<xpath expr="//notebook/page/field[@name='line_ids']" position="attributes">
+				<attribute name="context">{'default_move_type': context.get('default_move_type'), 'journal_id': journal_id, 'default_currency_id': currency_id or company_currency_id}</attribute>
+			</xpath>
+
+		</field>
+	</record>
+	
+	<record model="ir.ui.view" id="view_account_move_line_form_inherit_zb_journal_voucher_reconciled">
+		<field name="name">account.move.line.form.inherit.zb.journal.voucher.reconciled</field>
+		<field name="model">account.move.line</field>
+		<field name="inherit_id" ref="account.view_move_line_tree" />
+		<field name="arch" type="xml">
+			<xpath expr="//field[@name='amount_residual']" position="attributes">
+				<attribute name="optional">show</attribute>
+			</xpath>
+		</field>
+	</record>
+	
+	<record model="ir.ui.view" id="view_account_move_line_form_inherit_zb_journal_voucher">
+		<field name="name">account.move.line.form.inherit.zb.journal.voucher</field>
+		<field name="model">account.move.line</field>
+		<field name="inherit_id" ref="account.view_move_line_form" />
+		<field name="arch" type="xml">
+			<xpath expr="//page[2]" position="inside">
+				<field name="account_match_line_ids">
+					<list editable ="bottom">
+						<field name="move_line_id"/>
+						<field name="date"/>
+						<field name="reference"/>
+						<field name="amount_currency"/>
+						<field name="currency_id"/>
+						<field name="amount_residual_currency"/>
+						<field name="allocation_bool"/>	
+						<field name="allocation"/>
+					</list>
+				</field>
+			</xpath>
+		
+		</field>
+	</record>
+	
+	
+		
+	<record id="action_journal_entry_receipt_voucher" model="ir.actions.act_window">
+		<field name="name">Receipt Voucher</field>
+		<field name="res_model">account.move</field>
+		<field name="view_mode">list,kanban,form</field>
+		<field name="view_id" ref="account.view_move_tree" />
+		<field name="search_view_id" ref="account.view_account_move_filter" />
+		<field name="context">{'default_move_type': 'entry', 'search_default_misc_filter':1, 'view_no_maturity': True,'receipt_voucher' : True}</field>
+		<field name="domain">[('journal_payment_type', '=', 'receipt')]</field>
+	</record>
+	
+	<record id="action_journal_entry_payment_voucher" model="ir.actions.act_window">
+		<field name="name">Payment Voucher</field>
+		<field name="res_model">account.move</field>
+		<field name="view_mode">list,kanban,form</field>
+		<field name="view_id" ref="account.view_move_tree" />
+		<field name="search_view_id" ref="account.view_account_move_filter" />
+		<field name="context">{'default_move_type': 'entry', 'search_default_misc_filter':1, 'view_no_maturity': True , 'payment_voucher' : True}</field>
+		<field name="domain">[('journal_payment_type', '=', 'payment')]</field>
+	</record>
+	
+	<record id="action_journal_entry_contra_voucher" model="ir.actions.act_window">
+		<field name="name">Cash Transfer</field>
+		<field name="res_model">account.move</field>
+		<field name="view_mode">list,kanban,form</field>
+		<field name="view_id" ref="account.view_move_tree" />
+		<field name="search_view_id" ref="account.view_account_move_filter" />
+		<field name="context">{'default_move_type': 'entry', 'search_default_misc_filter':1, 'view_no_maturity': True , 'contra_voucher' : True}</field>
+		<field name="domain">[('journal_payment_type', '=', 'contra')]</field>
+	</record>
+	
+	<menuitem id="menu_receipt_voucher" name="Receipt Voucher"
+		action="tbip_journal_voucher.action_journal_entry_receipt_voucher" parent="account.menu_finance_receivables"
+		sequence="120" />
+		
+	<menuitem id="menu_payment_voucher" name="Payment Voucher"
+		action="tbip_journal_voucher.action_journal_entry_payment_voucher" parent="account.menu_finance_payables"
+		sequence="210" />
+		
+	<menuitem id="menu_contra_voucher" name="Cash Transfer"
+		action="tbip_journal_voucher.action_journal_entry_contra_voucher" parent="account.menu_finance_entries"
+		sequence="85" />
+	
+</odoo>

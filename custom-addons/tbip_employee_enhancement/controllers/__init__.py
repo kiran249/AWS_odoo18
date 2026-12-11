@@ -1,0 +1,1 @@
+from . import employee_master_data_template

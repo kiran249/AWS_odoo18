@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_budget_calendar_notify_overdue" model="ir.cron">
+        <field name="name">Budget Calendar: Notify Overdue Lines</field>
+        <field name="model_id" ref="model_budget_calendar_line"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_notify_overdue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

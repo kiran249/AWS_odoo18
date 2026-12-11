@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 TechnoBrain Group
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form (in tbip_spreadsheet_record)</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app
+                    data-string="Spreadsheet"
+                    string="Spreadsheet"
+                    name="tbip_spreadsheet_record"
+                    logo="/tbip_spreadsheet/static/description/icon.png"
+                    groups="base.group_system"
+                >
+                    <block title="Document Spreadsheets" name="spreadsheet_record_block">
+                        <setting
+                            id="spreadsheet_record_setting"
+                            string="Enable spreadsheets in models"
+                            help="Adds a 'Spreadsheets' smart button to the form view of the selected models, to create and open spreadsheets linked to each document."
+                        >
+                            <field name="spreadsheet_record_enabled" />
+                            <div class="content-group mt16" invisible="not spreadsheet_record_enabled">
+                                <field
+                                    name="spreadsheet_record_model_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}"
+                                    placeholder="Select models..."
+                                    class="w-100"
+                                />
+                                <div class="mt8">
+                                    <button
+                                        name="action_open_spreadsheet_record_configs"
+                                        type="object"
+                                        string="Templates and sharing"
+                                        icon="oi-arrow-right"
+                                        class="btn-link"
+                                    />
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================= Actions: Encumbrances ================= -->
+
+    <record id="action_encumbrance_general" model="ir.actions.act_window">
+        <field name="name">Commitments - General (PO / Contract)</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_encumbrance', '=', True), ('purchase_line_id', '!=', False)]</field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <record id="action_encumbrance_debt" model="ir.actions.act_window">
+        <field name="name">Commitments - Debt</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_encumbrance', '=', True), ('debt_schedule_id', '!=', False)]</field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <record id="action_encumbrance_salary" model="ir.actions.act_window">
+        <field name="name">Commitments - Salary and Allowance</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            [('is_encumbrance', '=', True),
+             ('salary_encumbrance_source_line_id.plan_id.commitment_type', '=', 'salary')]
+        </field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <record id="action_encumbrance_other_expenditure" model="ir.actions.act_window">
+        <field name="name">Commitments - Other Expenditure</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            [('is_encumbrance', '=', True),
+             ('salary_encumbrance_source_line_id.plan_id.commitment_type', '=', 'other')]
+        </field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+    <!-- ================= Actions: Commitments / Obligations ================= -->
+
+    <!--['&amp;', ('is_commitment', '=', True),
+             '|',
+               ('move_line_id.move_id.invoice_line_ids.purchase_line_id', '!=', False),
+               ('move_line_id.move_id.tax_cash_basis_origin_move_id.invoice_line_ids.purchase_line_id', '!=', False)]-->
+    <record id="action_commitment_general" model="ir.actions.act_window">
+        <field name="name">Obligations - General (PO / Contract)</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            ['&amp;', ('is_commitment', '=', True),
+             '|',
+               ('move_line_id.move_id.bill_type', 'in', ('contract_bill', 'contract_advance_bill')),
+               ('move_line_id.move_id.tax_cash_basis_origin_move_id.bill_type', 'in', ('contract_bill', 'contract_advance_bill'))]
+        </field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <record id="action_commitment_salary" model="ir.actions.act_window">
+        <field name="name">Obligations - Salary and Allowance</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            ['&amp;', ('is_commitment', '=', True),
+             '|',
+               ('move_line_id.move_id.bill_type', '=', 'payroll_bill'),
+               ('move_line_id.move_id.tax_cash_basis_origin_move_id.bill_type', '=', 'payroll_bill')]
+        </field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <record id="action_commitment_debt" model="ir.actions.act_window">
+        <field name="name">Obligations - Debt</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            ['&amp;', ('is_commitment', '=', True),
+             '|', '|', '|',
+               ('move_line_id.move_id.is_debt', '=', True),
+               ('move_line_id.move_id.bill_type', '=', 'debt_repayment'),
+               ('move_line_id.move_id.tax_cash_basis_origin_move_id.is_debt', '=', True),
+               ('move_line_id.move_id.tax_cash_basis_origin_move_id.bill_type', '=', 'debt_repayment')]
+        </field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <record id="action_commitment_other_expenditure" model="ir.actions.act_window">
+        <field name="name">Obligations - Other Expenditure</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            ['&amp;', ('is_commitment', '=', True),
+             '|',
+               ('move_line_id.move_id.bill_type', '=', 'disaster_bill'),
+               ('move_line_id.move_id.tax_cash_basis_origin_move_id.bill_type', '=', 'disaster_bill')]
+        </field>
+        <field name="context">{'create': False, 'show_parent_account' : True}</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+
+    <menuitem id="menu_commitment_root" name="Commitments / Obligations"
+              web_icon="tbip_commitment_management,static/description/commitment.png"
+              sequence="40"/>
+              
+    <menuitem id="menu_encumbrance_root" name="Commitments"
+              parent="menu_commitment_root" sequence="10"/>
+    <menuitem id="menu_encumbrance_general" name="General (PO / Contract)"
+              parent="menu_encumbrance_root"
+              action="action_encumbrance_general" sequence="10"/>
+    <menuitem id="menu_encumbrance_salary" name="Salary and Allowances"
+              parent="menu_encumbrance_root"
+              action="action_encumbrance_salary" sequence="15"/>
+    <menuitem id="menu_encumbrance_other_expenditure" name="Other Expenditure"
+              parent="menu_encumbrance_root"
+              action="action_encumbrance_other_expenditure" sequence="18"/>
+    <menuitem id="menu_encumbrance_debt" name="Debt"
+              parent="menu_encumbrance_root"
+              action="action_encumbrance_debt" sequence="20"/>
+
+    <menuitem id="menu_commitment_lines_root" name="Obligations"
+              parent="menu_commitment_root" sequence="20"/>
+    <menuitem id="menu_commitment_general" name="General (PO / Contract)"
+              parent="menu_commitment_lines_root"
+              action="action_commitment_general" sequence="10"/>
+    <menuitem id="menu_commitment_salary" name="Salary and Allowance"
+              parent="menu_commitment_lines_root"
+              action="action_commitment_salary" sequence="20"/>
+    <menuitem id="menu_commitment_debt" name="Debt"
+              parent="menu_commitment_lines_root"
+              action="action_commitment_debt" sequence="30"/>
+    <menuitem id="menu_commitment_other_expenditure" name="Other Expenditure"
+              parent="menu_commitment_lines_root"
+              action="action_commitment_other_expenditure" sequence="40"/>
+    
+    <menuitem id="menu_other_commitment_root"
+              name="Other Commitments"
+              parent="menu_commitment_root"
+              sequence="30"/>
+    <menuitem id="menu_salary_commitment_root"
+              name="Salary &amp; Allowances Commitments"
+              parent="menu_other_commitment_root"
+              sequence="1"/>
+    <menuitem id="menu_salary_allowance_encumbrance_tier1"
+              name="Tier 1"
+              parent="menu_salary_commitment_root"
+              action="tbip_cash_management.action_other_commitment_plan_salary_tier1"
+              sequence="10"/>
+    <menuitem id="menu_salary_allowance_encumbrance_tier2"
+              name="Tier 2"
+              parent="menu_salary_commitment_root"
+              action="tbip_cash_management.action_other_commitment_plan_salary_tier2"
+              sequence="20"/>
+    <menuitem id="menu_other_commitment_sub_root"
+              name="Other Commitments"
+              parent="menu_other_commitment_root"
+              sequence="2"/>
+    <menuitem id="menu_other_commitment_tier1"
+              name="Tier 1"
+              parent="menu_other_commitment_sub_root"
+              action="tbip_cash_management.action_other_commitment_plan_other_tier1"
+              sequence="10"/>
+    <menuitem id="menu_other_commitment_tier2"
+              name="Tier 2"
+              parent="menu_other_commitment_sub_root"
+              action="tbip_cash_management.action_other_commitment_plan_other_tier2"
+              sequence="20"/>
+    
+     <!--<menuitem id="menu_commitment_unified" name="Commitments / Obligations Register"
+              parent="menu_commitment_root"
+              action="action_commitment_entry" sequence="30"/>-->
+    <menuitem
+        id="menu_commitment_root_configuration"
+        name="Configuration"
+        sequence="100"
+        parent="menu_commitment_root"
+    />
+
+    <menuitem id="menu_commitment_settings"
+              name="Settings"
+              parent="menu_commitment_root_configuration"
+              action="tbip_cash_management.action_tbip_settings"
+              sequence="0"/> 
+
+</odoo>

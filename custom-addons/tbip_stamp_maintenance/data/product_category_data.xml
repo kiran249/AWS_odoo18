@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_fiscal_stamps" model="product.category">
+        <field name="name">Fiscal Stamps</field>
+        <field name="parent_id" ref="product.product_category_all"/>
+    </record>
+
+    <record id="stock_location_stamp_location" model="stock.location">
+        <field name="name">Stamp Locations</field>
+        <field name="usage">internal</field>
+    </record>
+</odoo>

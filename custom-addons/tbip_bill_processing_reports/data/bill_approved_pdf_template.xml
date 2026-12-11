@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default master template for the Approved Bills Report PDF.
+         Editable in ImpactPRO Configuration > PDF Templates. -->
+    <record id="pdf_template_bill_approved" model="pdf.template">
+        <field name="name">Approved Bills Report</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="tbip_bill_processing_reports.model_bill_approved_report_wizard"/>
+        <field name="body_html" type="html">
+            <div>
+                <div style="text-align: center;">
+                    <img src="/tbip_bill_processing_reports/static/img/ifmis_laos_logo.png" alt="Logo" style="width: 100px;"/>
+                </div>
+                <h3 style="text-align: center; font-weight: bold;">Approved Bills Report</h3>
+                <p style="font-size: 13px;"><i>{{object.filter_label}}</i></p>
+                <div>{{object.approved_bills_content}}</div>
+                <p style="font-size: 11px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.printed_by}}</b> on <b>{{object.printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+<odoo>
+
+<record id="group_allow_delegation" model="res.groups">
+        <field name="name">Allow Delegation</field>
+        <field name="category_id" ref="base.module_category_usability"/>
+    </record>
+    
+    
+</odoo>

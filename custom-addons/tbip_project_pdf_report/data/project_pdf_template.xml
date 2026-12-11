@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Standard project printout. Copy or change it in
+         ImpactPRO Configuration > PDF Templates; each project can also
+         change its own copy in the Print Layout tab. -->
+    <record id="pdf_template_project_profile" model="pdf.template">
+        <field name="name">Project Profile</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="body_html" type="html">
+            <div>
+                <div style="text-align: center;">
+                    <img src="/tbip_project_pdf_report/static/img/ifmis_laos_logo.png" alt="Logo" style="width: 90px;"/>
+                </div>
+                <h3 style="text-align: center; font-weight: bold; margin-bottom: 2px;">Project Profile</h3>
+                <p style="text-align: center; margin-top: 0;">{{object.project_code}} - {{object.name}}</p>
+                <p style="text-align: right; font-size: 10px;"><i>{{object.print_monetary_note}}</i></p>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">General Information</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Project Code</b></td><td style="width: 30%; padding: 3px;">{{object.project_code}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Status</b></td><td style="width: 30%; padding: 3px;">{{object.state}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Project Title</b></td><td style="padding: 3px;">{{object.name}}</td>
+                        <td style="padding: 3px;"><b>Fiscal Year</b></td><td style="padding: 3px;">{{object.fiscal_year_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Organization</b></td><td style="padding: 3px;">{{object.department_id}}</td>
+                        <td style="padding: 3px;"><b>Implementing Agency</b></td><td style="padding: 3px;">{{object.implementing_agency_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Ordonator</b></td><td style="padding: 3px;">{{object.ordinator_id}}</td>
+                        <td style="padding: 3px;"><b>Program</b></td><td style="padding: 3px;">{{object.program_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Opening Date</b></td><td style="padding: 3px;">{{object.opening_date}}</td>
+                        <td style="padding: 3px;"><b>Closing Date</b></td><td style="padding: 3px;">{{object.closing_date}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Type of Project</b></td><td style="padding: 3px;">{{object.type_of_project}}</td>
+                        <td style="padding: 3px;"><b>Payment Type</b></td><td style="padding: 3px;">{{object.payment_type}}</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Classification</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Category</b></td><td style="width: 30%; padding: 3px;">{{object.project_category_id}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Nature</b></td><td style="width: 30%; padding: 3px;">{{object.project_nature_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Project Output</b></td><td style="padding: 3px;">{{object.project_type_output_id}}</td>
+                        <td style="padding: 3px;"><b>Sub-Type</b></td><td style="padding: 3px;">{{object.project_sub_type_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Priority</b></td><td style="padding: 3px;">{{object.priority_classification}}</td>
+                        <td style="padding: 3px;"><b>Project Size</b></td><td style="padding: 3px;">{{object.project_size_id}}</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Financial Details</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Total Cost Estimate</b></td><td style="width: 30%; padding: 3px;">{{object.cost_estimate_total}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Funding Source Type</b></td><td style="width: 30%; padding: 3px;">{{object.funding_source_type}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Billed to Date</b></td><td style="padding: 3px;">{{object.billed_amount}}</td>
+                        <td style="padding: 3px;"><b>Payments Made</b></td><td style="padding: 3px;">{{object.payments_made}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Admin. Approval No.</b></td><td style="padding: 3px;">{{object.admin_approval_number}}</td>
+                        <td style="padding: 3px;"><b>Approval Date</b></td><td style="padding: 3px;">{{object.approval_date}}</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Year-Wise Cost Breakdown</h4>
+                <div>{{object.print_year_breakdown_table}}</div>
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Funding Sources</h4>
+                <div>{{object.print_funding_table}}</div>
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Budget Codes</h4>
+                <div>{{object.print_budget_code_table}}</div>
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Beneficiary Locations</h4>
+                <div>{{object.print_location_table}}</div>
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Milestones</h4>
+                <div>{{object.print_milestone_table}}</div>
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Description</h4>
+                <div>{{object.project_description}}</div>
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Approval History</h4>
+                <div>{{object.print_approval_table}}</div>
+
+                <p style="font-size: 10px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.print_printed_by}}</b> on <b>{{object.print_printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

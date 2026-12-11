@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_tbip_whatif" model="ir.module.category">
+        <field name="name">What-If Planning</field>
+        <field name="description">Driver-based what-if budget scenarios and sensitivity analysis.</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="group_tbip_whatif_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_tbip_whatif"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Build budget models, scenarios and sensitivity analyses.</field>
+    </record>
+
+    <record id="group_tbip_whatif_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_tbip_whatif"/>
+        <field name="implied_ids" eval="[(4, ref('group_tbip_whatif_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Also configures data sources and publishes them on any model.</field>
+    </record>
+
+    <data noupdate="1">
+        <record id="tbip_whatif_source_company_rule" model="ir.rule">
+            <field name="name">What-If Source: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_source"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="tbip_whatif_budget_company_rule" model="ir.rule">
+            <field name="name">What-If Budget: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_budget"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="tbip_whatif_budget_line_company_rule" model="ir.rule">
+            <field name="name">What-If Budget Line: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_budget_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="tbip_whatif_scenario_company_rule" model="ir.rule">
+            <field name="name">What-If Scenario: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_scenario"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="tbip_whatif_scenario_line_company_rule" model="ir.rule">
+            <field name="name">What-If Scenario Line: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_scenario_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="tbip_whatif_sensitivity_company_rule" model="ir.rule">
+            <field name="name">What-If Sensitivity: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_sensitivity"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="tbip_whatif_sensitivity_line_company_rule" model="ir.rule">
+            <field name="name">What-If Sensitivity Line: multi-company</field>
+            <field name="model_id" ref="model_tbip_whatif_sensitivity_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

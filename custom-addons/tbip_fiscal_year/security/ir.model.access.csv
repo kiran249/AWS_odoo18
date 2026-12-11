@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_fiscal_year_internal,account.fiscal.year view only,model_account_fiscal_year,base.group_user,1,0,0,0
+access_account_fiscal_year_manager,account.fiscal.year manager,model_account_fiscal_year,group_fiscal_year,1,1,1,1
+access_account_fiscal_period_internal,account.fiscal.period view only,model_account_fiscal_period,base.group_user,1,0,0,0
+access_account_fiscal_period_manager,account.fiscal.period manager,model_account_fiscal_period,group_fiscal_year,1,1,1,1
+access_account_fiscal_closing_preview_internal,account.fiscal.closing.preview view only,model_account_fiscal_closing_preview,base.group_user,1,0,0,0
+access_account_fiscal_closing_preview_manager,account.fiscal.closing.preview manager,model_account_fiscal_closing_preview,group_fiscal_year,1,1,1,1
+access_account_fiscal_audit_log_internal,account.fiscal.audit.log view only,model_account_fiscal_audit_log,base.group_user,1,0,0,0
+access_account_fiscal_audit_log_manager,account.fiscal.audit.log manager,model_account_fiscal_audit_log,group_fiscal_year,1,0,1,0
+access_fiscal_reason_wizard,fiscal.reason.wizard,model_fiscal_reason_wizard,group_fiscal_year,1,1,1,1
+access_fiscal_year_close_wizard,fiscal.year.close.wizard,model_fiscal_year_close_wizard,group_fiscal_year,1,1,1,1
+access_fiscal_period_close_wizard,fiscal.period.close.wizard,model_fiscal_period_close_wizard,group_fiscal_year,1,1,1,1

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_fund_form" model="ir.ui.view">
+        <field name="name">budget.fund.form</field>
+        <field name="model">budget.fund</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+
+                    <group>
+                        <field name="fiscal_year_id"/>
+                         <field name="name"/>
+                    </group>
+
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" readonly="1" column_invisible="1"/>
+
+                            <field name="fund_type" string="Fund Type"/>
+                            <field name="segment2" />
+                            <field name="account_id"/>
+                            <field name="debit_amount" readonly="1" sum="total"/>
+
+                            <button name="action_view_debit_items"
+                                    type="object"
+                                    icon="fa-arrow-down"
+                                    string="In"/>
+
+                            <field name="credit_amount" readonly="1" sum="total"/>
+
+                            <button name="action_view_credit_items"
+                                    type="object"
+                                    icon="fa-arrow-up"
+                                    string="Out"/>
+
+                            <field name="balance" readonly="1" sum="total"/>
+
+                            <field name="currency_id" readonly="1" column_invisible="1"/>
+                        </list>
+                    </field>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_fund_list" model="ir.ui.view">
+        <field name="name">budget.fund</field>
+        <field name="model">budget.fund</field>
+        <field name="arch" type="xml">
+            <list string="Budget Funds">
+                <field name="name"/>
+                <field name="fiscal_year_id" options="{'no_create': True, 'no_create_edit': True}"/>
+            </list>
+        </field>
+    </record>
+        <record id="action_budget_fund" model="ir.actions.act_window">
+            <field name="name">Budget Funds</field>
+            <field name="res_model">budget.fund</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+	<menuitem id="menu_budget_fund"
+	          name="Budget Funds"
+	          parent="tbip_budget_control.menu_budget_configuration"
+	          action="action_budget_fund"
+	          sequence="30"/>
+
+</odoo>

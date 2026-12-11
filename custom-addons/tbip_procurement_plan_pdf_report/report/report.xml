@@ -1,0 +1,30 @@
+<odoo>
+    <data>
+        <record id="paperformat_procurement_plan" model="report.paperformat">
+            <field name="name">Procurement Plan Authorization Document</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">52</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">10</field>
+            <field name="margin_right">10</field>
+            <field name="header_spacing">52</field>
+            <field name="css_margins" eval="True"/>
+            <field name="header_line" eval="False"/>
+            <field name="dpi">100</field>
+        </record>
+
+        <record id="action_procurement_plan_pdf_report" model="ir.actions.report">
+            <field name="name">Procurement Plan Authorization Document</field>
+            <field name="model">procurement.plan</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_procurement_plan_pdf_report.procurement_plan_pdf_report</field>
+            <field name="report_file">tbip_procurement_plan_pdf_report.procurement_plan_pdf_report</field>
+            <field name="binding_model_id" ref="tbip_ifmis_procurement.model_procurement_plan"/>
+            <field name="paperformat_id" ref="tbip_procurement_plan_pdf_report.paperformat_procurement_plan"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Procurement Plan - %s' % (object.name or 'New')</field>
+        </record>
+    </data>
+</odoo>

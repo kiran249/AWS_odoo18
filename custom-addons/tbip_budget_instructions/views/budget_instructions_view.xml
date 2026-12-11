@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_instructions_list" model="ir.ui.view">
+        <field name="name">budget.instructions.list</field>
+        <field name="model">budget.instructions</field>
+        <field name="arch" type="xml">
+            <list string="Budget Instructions">
+                <field name="name"/>
+                <field name="fiscal_year_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                <field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+
+            </list>
+        </field>
+    </record>
+
+    <record id="view_budget_instructions_form" model="ir.ui.view">
+        <field name="name">budget.instructions.form</field>
+        <field name="model">budget.instructions</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved"/>
+                    <button name="action_fetch_from_approved_budget"
+                            type="object"
+                            string="Fetch from Approved/Advance Budget"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_notify_ordinators"
+                            type="object"
+                            string="Notify Ordinators"
+                            class="btn-primary"
+                            invisible="state != 'approved'"/>
+                </header>
+
+                <sheet>
+                    <h1>
+                        <field name="name" readonly="1"/>
+                    </h1>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"
+                                   options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="completion_due_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Revenue Targets">
+                            <field name="instruction_revenue_line_ids" nolabel="1">
+                                <list create="false" delete="false" editable="bottom" open_form_view="0">
+                                    <field name="segment1" readonly="1"/>
+                                    <field name="budget_ceiling_type_id" readonly="1"/>
+                                    <field name="segment2" optional="hide" readonly="1"/>
+                                    <field name="segment3" optional="hide" readonly="1"/>
+                                    <field name="segment4" optional="hide" readonly="1"/>
+                                    <field name="segment5" optional="hide" readonly="1"/>
+                                    <field name="segment6" optional="hide" readonly="1"/>
+                                    <field name="segment7" optional="hide" readonly="1"/>
+                                    <field name="segment8" optional="hide" readonly="1"/>
+                                    <field name="segment9" optional="hide" readonly="1"/>
+                                    <field name="segment10" optional="hide" readonly="1"/>
+                                    <field name="account_id" optional="hide" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="planned_amount" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="approved_amount" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="reason_html" optional="hide"/>
+                                    <button name="action_open_reason_wizard"
+                                            type="object"
+                                            icon="fa-arrow-right"
+                                            title="View Remarks"
+                                            string="Remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Expenditure Ceilings">
+                            <field name="instruction_expenditure_line_ids" nolabel="1">
+                                <list create="false" delete="false" editable="bottom" open_form_view="0">
+                                    <field name="segment1" readonly="1"/>
+                                    <field name="budget_ceiling_type_id" readonly="1"/>
+                                    <field name="segment2" optional="hide" readonly="1"/>
+                                    <field name="segment3" optional="hide" readonly="1"/>
+                                    <field name="segment4" optional="hide" readonly="1"/>
+                                    <field name="segment5" optional="hide" readonly="1"/>
+                                    <field name="segment6" optional="hide" readonly="1"/>
+                                    <field name="segment7" optional="hide" readonly="1"/>
+                                    <field name="segment8" optional="hide" readonly="1"/>
+                                    <field name="segment9" optional="hide" readonly="1"/>
+                                    <field name="segment10" optional="hide" readonly="1"/>
+                                    <field name="account_id" optional="hide" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="planned_amount" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="approved_amount" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="reason_html" optional="hide"/>
+                                    <button name="action_open_reason_wizard"
+                                            type="object"
+                                            icon="fa-arrow-right"
+                                            title="View Remarks"
+                                            string="Remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Advance Budget">
+<!--                            <button name="action_fetch_advance_budget"-->
+<!--                                    type="object"-->
+<!--                                    string="Fetch from Advance Budget"-->
+<!--                                    class="btn-secondary"/>-->
+                            <field name="instruction_advance_line_ids" nolabel="1"
+                                   context="{'fiscal_year_id': fiscal_year_id}">
+                                <list create="false" delete="false" open_form_view="0">
+                                    <field name="segment1" readonly="1"/>
+                                    <field name="budget_ceiling_type_id" readonly="1"/>
+                                    <field name="account_id" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="advance_amount" readonly="1" sum="Total" widget="monetary"/>
+                                    <field name="advance_balance" readonly="1" sum="Total" widget="monetary"/>
+                                    <field name="advance_budget_id" readonly="1"
+                                           options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"
+                                           optional="hide"/>
+
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_budget_instructions" model="ir.actions.act_window">
+        <field name="name">Budget Instructions</field>
+        <field name="res_model">budget.instructions</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Budget Instructions
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_budget_instructions" name="Budget Instructions"
+              parent="tbip_budget_distribution.menu_budget_distribution_root" action="action_budget_instructions"
+              sequence="12"/>
+
+
+</odoo>

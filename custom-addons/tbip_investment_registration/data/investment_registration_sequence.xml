@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="seq_investment_registration" model="ir.sequence">
+        <field name="name">Investment Registration</field>
+        <field name="code">investment.registration</field>
+        <field name="prefix">INVR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_psu_government_agency" model="ir.sequence">
+        <field name="name">PSU / Government Agency</field>
+        <field name="code">psu.government.agency</field>
+        <field name="prefix">PSU/</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="view_account_payment_form_ifmis_customisation" model="ir.ui.view">
+        <field name="name">account.payment.form.ifmis.customisation</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+        
+            
+            <xpath expr="//group[@name='group1']/field[@name='partner_id'][2]" position="after">
+                <field name="segment1" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment2" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment3" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment4" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment5" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment6" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment7" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment8" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment9" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+                <field name="segment10" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+            </xpath>
+            
+            
+        </field>
+    </record>
+    
+</odoo>

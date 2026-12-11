@@ -1,0 +1,9 @@
+/* ===========================================================
+   Disable AI Copywriter — CSS Fallback
+   Hides the AI Copywriter button from all HTML editor toolbars.
+   The Translate button (name='translate') is intentionally kept.
+   =========================================================== */
+
+.o-we-toolbar .btn[name='chatgpt'] {
+    display: none !important;
+}

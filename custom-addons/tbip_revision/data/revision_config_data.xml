@@ -1,0 +1,42 @@
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<!--<odoo noupdate="1">-->
+
+<!--    &lt;!&ndash; =====================================================-->
+<!--         budget.planning-->
+<!--         ===================================================== &ndash;&gt;-->
+<!--    <record id="revision_config_budget_planning" model="revision.config">-->
+<!--        <field name="name">Budget Planning</field>-->
+<!--        <field name="model_id"-->
+<!--               search="[('model', '=', 'budget.planning')]"/>-->
+<!--        &lt;!&ndash; <field name="name_field">name</field> &ndash;&gt;-->
+<!--        <field name="enabled" eval="False"/>-->
+<!--    </record>-->
+
+<!--    <record id="revision_config_line_budget_planning_lines"-->
+<!--            model="revision.config.line">-->
+<!--        <field name="config_id" ref="revision_config_budget_planning"/>-->
+<!--        <field name="field_id"-->
+<!--               search="[('model', '=', 'budget.planning'),-->
+<!--                        ('name',  '=', 'planning_line_ids')]"/>-->
+<!--    </record>-->
+
+<!--    &lt;!&ndash; =====================================================-->
+<!--         budget.preparation-->
+<!--         ===================================================== &ndash;&gt;-->
+<!--    <record id="revision_config_budget_preparation" model="revision.config">-->
+<!--        <field name="name">Budget Preparation</field>-->
+<!--        <field name="model_id"-->
+<!--               search="[('model', '=', 'budget.preparation')]"/>-->
+<!--        &lt;!&ndash; <field name="name_field">name</field> &ndash;&gt;-->
+<!--        <field name="enabled" eval="False"/>-->
+<!--    </record>-->
+
+<!--    <record id="revision_config_line_budget_preparation_l1"-->
+<!--            model="revision.config.line">-->
+<!--        <field name="config_id" ref="revision_config_budget_preparation"/>-->
+<!--        <field name="field_id"-->
+<!--               search="[('model', '=', 'budget.preparation'),-->
+<!--                        ('name',  '=', 'preparation_l1_ids')]"/>-->
+<!--    </record>-->
+
+<!--</odoo>-->

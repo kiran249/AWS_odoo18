@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!--
+        Adds the Project Reference field to the asset form so the
+        officer can see, at a glance, which capital project produced
+        an auto-generated asset. Hidden when the asset was not
+        created from a project.
+    -->
+    <record id="view_eh_asset_form_project_reference"
+            model="ir.ui.view">
+        <field name="name">asset.asset.form.project.reference</field>
+        <field name="model">asset.asset</field>
+        <field name="inherit_id"
+               ref="tbip_account_assets.view_eh_asset_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="source_project_id"
+                       readonly="1"
+                       options="{'no_create': True}"
+                       invisible="not source_project_id"/>
+                <field name="project_reference"
+                       readonly="1"
+                       invisible="not source_project_id"/>
+            </xpath>
+            <xpath expr="//field[@name='acquisition_cost']" position="after">
+                <field name="maintenance_cost"
+                       readonly="1"
+                       />
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_linked_maintenance_projects"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-wrench"
+                        invisible="linked_maintenance_project_count == 0">
+                    <field name="linked_maintenance_project_count"
+                           widget="statinfo"
+                           string="Maintenance / Repair"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_iwt_transfer_form_cheque_fields" model="ir.ui.view">
+        <field name="name">stock.interwarehouse.transfer.form.cheque.fields</field>
+        <field name="model">stock.interwarehouse.transfer</field>
+        <field name="inherit_id" ref="tbip_stock_interwarehouse_transfer.stock_interwarehouse_transfer_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']" position="before">
+                <field name="has_cheque_lines" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_uom_qty']" position="before">
+                <field name="is_cheque_product" column_invisible="1"/>
+                <field name="cheque_transfer_location_id" column_invisible="1"/>
+                <field name="cheque_book_ids" widget="many2many_tags" optional="hide"
+                       column_invisible="not parent.has_cheque_lines"
+                       invisible="not is_cheque_product"
+                       readonly="parent.state in ('confirmed', 'in_transit', 'done', 'cancelled')"
+                       options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

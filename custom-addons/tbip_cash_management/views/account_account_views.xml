@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_account_view_form_cash_plan"
+        model="ir.ui.view">
+        <field name="name">account.account.view.form.cash.plan.method</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='tax_ids']" position="before">
+                <field name="bank_account_id"/>
+            </xpath>
+
+            <!-- Additional Settings tab with Commitment Configuration,
+                 matching the layout shown in the COA form mockup. -->
+            <xpath expr="//notebook" position="inside">
+                <page name="additional_settings" string="Additional Settings">
+                    <group string="Annual Cash Plan Configuration">
+                        <field name="acp_planning_method_expenditure"/>
+                        <field name="acp_planning_trend_years_expenditure" invisible="acp_planning_method_expenditure != 'previous_year'"/>
+                        <field name="acp_planning_growth_rate_expenditure" widget="percentage"
+                               invisible="acp_planning_method_expenditure != 'previous_year'"/>
+                        <field name="acp_planning_method_revenue"/>
+                        <field name="acp_planning_trend_years_revenue" invisible="acp_planning_method_revenue != 'previous_year'"/>
+                        <field name="acp_planning_growth_rate_revenue" widget="percentage"
+                               invisible="acp_planning_method_revenue != 'previous_year'"/>
+                    </group>
+                    <group string="Commitment Configuration">
+                        <field name="allow_manual_other_commitment"/>
+                        <field name="is_other_expenditure"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

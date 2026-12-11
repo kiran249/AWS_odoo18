@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <template id="budget_strategic_recurrent_l2_pdf_report">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-set="rdata"   t-value="doc._process_l2_report_content()"/>
+                    <t t-set="meta"    t-value="rdata['meta']"/>
+                    <t t-set="company" t-value="meta['company'] or user.company_id"/>
+                    <t t-call="web.basic_layout">
+                        <div class="budget_report">
+
+                            <!-- HEADER -->
+                            <div class="header">
+                                <div class="col-12 text-center">
+                                    <t t-if="company.logo">
+                                        <img t-att-src="image_data_uri(company.logo)"
+                                             width="140px" height="35px"
+                                             style="margin-bottom:4px;"/>
+                                        <br/>
+                                    </t>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <t t-if="company.name">
+                                        <strong style="font-size:15px;">
+                                            <span t-esc="company.name"/>
+                                        </strong><br/>
+                                    </t>
+                                    <t t-if="company.street">
+                                        <span t-esc="company.street"/><br/>
+                                    </t>
+                                    <t t-if="company.city">
+                                        <span t-esc="company.city"/><br/>
+                                    </t>
+                                </div>
+                                <div class="col-12 text-center"
+                                     style="margin-top:8px; margin-bottom:6px;">
+                                    <strong style="font-size:13px; text-transform:uppercase; letter-spacing:1px;">
+                                        Strategic Recurrent L2 Report
+                                    </strong>
+                                </div>
+                            </div>
+                            <!-- /HEADER -->
+
+                            <!-- PAGE BODY -->
+                            <div class="page" style="margin-top:0; padding-top:0;">
+                                <t t-raw="rdata['general_instructions_html']"/>
+                            </div>
+                            <!-- /PAGE BODY -->
+
+                            <!-- FOOTER -->
+                            <div class="footer">
+                                <div t-if="report_type == 'pdf'" class="text-muted"
+                                     style="text-align:center; font-size:9px;">
+                                    Page <span class="page"/> / <span class="topage"/>
+                                </div>
+                            </div>
+
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

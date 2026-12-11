@@ -1,0 +1,128 @@
+.o_cash_position_dashboard {
+    padding: 24px;
+    background: #fff;
+    height: 100%;
+    overflow: auto;
+
+    .o_cpd_header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+
+        .o_cpd_title {
+            h2 {
+                margin: 0;
+                font-weight: 600;
+            }
+
+            .o_cpd_subtitle {
+                color: #6c757d;
+                font-size: 0.9rem;
+            }
+        }
+
+        .o_cpd_actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
+
+    .o_cpd_loading,
+    .o_cpd_empty {
+        padding: 48px 16px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+    .o_cpd_error {
+        margin-top: 12px;
+    }
+
+    .o_cpd_table_wrap {
+        overflow-x: auto;
+    }
+
+    .o_cpd_table {
+        width: 100%;
+        min-width: 1000px;
+        margin-bottom: 0;
+
+        thead th {
+            background: #f1f1f1;
+            white-space: nowrap;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td,
+        th {
+            padding: 8px 12px;
+            vertical-align: middle;
+        }
+
+        .o_cpd_group_header {
+            cursor: pointer;
+            user-select: none;
+
+            td {
+                background: #e9ecef;
+                font-weight: 700;
+                border-top: 2px solid #dee2e6;
+            }
+
+            .o_cpd_caret {
+                width: 14px;
+                display: inline-block;
+                margin-right: 4px;
+            }
+
+            .o_cpd_group_count {
+                font-weight: 400;
+                color: #6c757d;
+                font-size: 0.85rem;
+                margin-left: 6px;
+            }
+
+            &:hover td {
+                background: #dfe3e6;
+            }
+        }
+
+        .o_cpd_grand_total td {
+            font-weight: 700;
+            background: #343a40;
+            color: #fff;
+            font-size: 1.05rem;
+        }
+
+        tbody tr:not(.o_cpd_group_header):hover {
+            background: #f8f9fa;
+        }
+    }
+}
+
+@media print {
+
+    .o_main_navbar,
+    .o_control_panel,
+    .o_cpd_actions {
+        display: none !important;
+    }
+
+    .o_cash_position_dashboard {
+        padding: 0;
+        overflow: visible;
+
+        .o_cpd_table_wrap {
+            overflow: visible;
+        }
+
+        .o_cpd_table {
+            min-width: 0;
+        }
+    }
+}

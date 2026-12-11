@@ -1,0 +1,35 @@
+<odoo>
+    <record id="view_tier_definition_form_inherit_segments_escalation" model="ir.ui.view">
+        <field name="name">tier.definition.form.inherit.segments.escalation</field>
+        <field name="model">tier.definition</field>
+        <field name="inherit_id" ref="tbip_base_tier_validation.tier_definition_view_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//notebook" position="inside">               
+                <page name="Escalation">
+	                <field name="review_escalation_ids" >
+		                <list editable="bottom">
+		                	<!-- <field name="seq" widget="handle"/> -->
+		                	<field name="sequence" widget="handle"/>
+							<field name="sequence" string="Sequence"/>
+			                <field name="user_id" required="1" options="{'no_create': True,'no_create_edit': True}"
+			                domain="user_domain"/>
+			                <field name="days"/>
+			                <field name="hours"/>			                
+			                <field name="minutes" optional="show" />
+			                <field name="seconds" optional="show" />
+			                <field name="comment" required="1"/>	
+		                </list>
+	                </field>
+                </page>
+                
+            </xpath>
+           
+            
+        </field>
+    </record>
+    
+    
+    
+    
+</odoo>

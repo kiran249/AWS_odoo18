@@ -1,0 +1,48 @@
+<odoo>
+    <data>
+
+        <record id="view_procurement_plan_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">procurement.plan.form.inherit.pdf</field>
+            <field name="model">procurement.plan</field>
+            <field name="inherit_id" ref="tbip_ifmis_procurement.view_procurement_plan_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//page[field[@name='document_record_ids']]" position="after">
+                    <field name="model_name" invisible="1"/>
+                    <page string="General Statement" name="general_statement">
+                        <group>
+                            <group>
+                                <field name="pdf_template_id" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <button name="action_reload_print_template" type="object" string="Reload Template"
+                                        class="btn-link" icon="fa-refresh" colspan="2"
+                                        confirm="Discard the changes made to this plan's General Statement and copy the template again?"/>
+                            </group>
+                        </group>
+						<field name="general_content" widget="html" nolabel="1" placeholder="General Content" options="{'codeview': true, 'dynamic_placeholder': true, 'disableVideo': true, 'dynamic_placeholder_model_reference_field': 'model_name', 'sanitize': False}" forcesave="1"/>
+                    </page>
+                </xpath>
+
+                <xpath expr="//field[@name='line_ids']" position="before">
+                    <button name="action_select_all_lines"
+                            string="Select All"
+                            type="object"
+                            class="btn-primary"
+                            invisible="show_deselect_all"/>
+
+                    <button name="action_select_all_lines"
+                            string="Deselect All"
+                            type="object"
+                            class="btn-primary"
+                            invisible="not show_deselect_all"/>
+                </xpath>
+
+                <xpath expr="//field[@name='line_ids']//field[@name='sequence']" position="before">
+                    <field name="include_in_plan_report" string="Print?"/>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

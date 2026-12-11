@@ -1,0 +1,349 @@
+<odoo>
+
+    <!-- Extend the standard vendor bill / vendor credit note form -->
+    <record id="view_move_form_tbip_payment_reversal" model="ir.ui.view">
+        <field name="name">account.move.form.tbip.payment.reversal</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Smart button: only visible once at least one payment
+                 reversal has been raised against this bill. -->
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_open_payment_reversal"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-undo"
+                        invisible="move_type != 'in_invoice' or state != 'posted' or reversal_count == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="reversal_count" nolabel="1"/>
+                        </span>
+                        <span class="o_stat_text">
+                            Payment Reversal
+                        </span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- Debit Note (in_refund): cancel only through the reason wizard -->
+            <xpath expr="//button[@name='button_cancel'][2]" position="attributes">
+                <attribute name="invisible">not id or state != 'draft' or move_type in ('entry', 'in_refund')</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_cancel'][2]" position="after">
+                <button name="action_open_debit_note_cancel_wizard" string="Cancel" type="object"
+                        groups="account.group_account_invoice"
+                        invisible="not id or state != 'draft' or move_type != 'in_refund'"/>
+            </xpath>
+
+            <xpath expr="//field[@name='ref'][1]" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+            
+            <xpath expr="//field[@name='is_move_sent']" position="before">
+                <field name="is_payment_reversal" invisible="1"/>
+                <field name="is_reversal_initiator_user" invisible="1"/>
+                <field name="reversal_count" invisible="1"/>
+            </xpath>
+
+            <!-- FIN 2.2.11.3: the reversal starts from the Payment Order;
+                 the user picks a paid bill in it and every detail is fetched
+                 from that bill. -->
+            <xpath expr="//sheet/group[1]" position="after">
+                <group invisible="move_type != 'in_refund' or not cancellation_reason">
+                    <field name="cancellation_reason"/>
+                </group>
+                <group string="Payment Details"
+                       invisible="not is_payment_reversal">
+                    <group>
+                        <field name="reversal_stage" invisible="1"/>
+                        <field name="reversal_order_id"
+                               string="Payment Order"
+                               required="is_payment_reversal"
+                               readonly="state != 'draft'"
+                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                        <!-- Auto-generated in background, so debug only. -->
+                        <field name="reversal_payment_request_id"
+                               string="Payment Request"
+                               invisible ="1"
+                               readonly="state != 'draft'"
+                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                        <field name="reversal_available_bill_ids" invisible="1"/>
+                        <field name="reversal_bill_id"
+                               string="Bill To Reverse"
+                               required="is_payment_reversal"
+                               readonly="state != 'draft'"
+                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                        <field name="reversal_payment_date"/>
+                        <field name="reversal_bill_serial"/>
+                        <field name="reversal_spending_unit_id"/>
+                    </group>
+                    <group>
+                        <field name="reversal_payment_reference"
+                            groups="base.group_no_one"
+                            invisible="not reversal_payment_reference"/>
+                        <field name="reversal_payment_amount" groups="base.group_no_one"/>
+                        <field name="reversal_expenditure_period"/>
+                        <field name="reversal_gross_amount"/>
+                        <field name="reversal_tax_amount"/>
+                        <field name="reversal_net_amount"/>
+                        
+                    </group>
+                </group>
+                <group string="Reversible Balance"
+                       invisible="not is_payment_reversal or not reversal_bill_id">
+                    <group>
+                        <field name="reversal_bill_amount_total" string="Billed"/>
+                        <field name="previously_reversed_amount" string="Already Reversed"/>
+                        <field name="remaining_reversible_amount" string="Balance to Reverse"/>
+                    </group>
+                    <group>
+                        <label for="reversal_amount"/>
+                        <div class="o_row">
+                            <field name="reversal_amount"
+                                   nolabel="1"
+                                   readonly="0"
+                                   force_save="1"/>
+                            <button name="action_apply_reversal_amount"
+                                    type="object"
+                                    string="Apply Amount"
+                                    class="btn-link"
+                                    icon="fa-calculator"
+                                    invisible="state != 'draft'"
+                                    help="Spread this amount across the bill lines pro-rata. Use it for a partial reversal that is not a whole number of units."/>
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- The core duplicate-document banner fires on every reversal -->
+            <xpath expr="//div[hasclass('alert-warning') and field[@name='duplicated_ref_ids']]" position="attributes">
+                <attribute name="invisible">state != 'draft' or not duplicated_ref_ids or is_payment_reversal</attribute>
+            </xpath>
+
+            <!-- Persistent warning banner -->
+            <xpath expr="//div[hasclass('alert-warning') and field[@name='duplicated_ref_ids']]" position="after">
+                <div class="alert alert-warning w-100 d-flex align-items-center gap-1"
+                     role="alert"
+                     invisible="not warning_message">
+                    <field name="warning_message" nolabel="1"/>
+                </div>
+            </xpath>
+
+            <!-- Hide original Bill Date label only for reversal -->
+            <xpath expr="//label[@for='invoice_date'][2]" position="attributes">
+                <attribute name="invisible">move_type not in ('in_invoice', 'in_refund', 'in_receipt') or is_payment_reversal</attribute>
+            </xpath>
+
+            <!-- Show Reversal Date label for reversal -->
+            <xpath expr="//label[@for='invoice_date'][2]" position="after">
+                <label for="invoice_date"
+                    string="Reversal Date"
+                    style="font-weight:bold;"
+                    invisible="not is_payment_reversal"/>
+            </xpath>
+
+            <!-- Copied lines must stay exactly as on the original bill on a payment reversal -->
+            <xpath expr="//field[@name='invoice_line_ids']/list//field[@name='quantity']" position="attributes">
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list//field[@name='quantity']" position="before">
+                <field name="remaining_qty_to_reverse" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list//field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">parent.is_payment_reversal</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+        </field>
+    </record>
+    
+    <record id="view_account_move_form_archived_ribbon" model="ir.ui.view">
+        <field name="name">account.move.form.archived.ribbon</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//form/sheet" position="inside">
+                <widget name="web_ribbon"
+                        text="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"/>
+            </xpath>
+
+            <xpath expr="//form/sheet" position="inside">
+                <field name="active" invisible="1"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_account_move_form_tags" model="ir.ui.view">
+        <field name="name">account.move.form.tags</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='invoice_date']" position="before">
+                <field name="correction_tag_ids"
+                    widget="many2many_tags"
+                    options="{'color_field': 'color'}"
+                    readonly="1"
+                    invisible="move_type != 'in_invoice'"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_move_form_reversal_segment1_optional" model="ir.ui.view">
+        <field name="name">account.move.form.reversal.segment1.optional</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id"
+               ref="tbip_bill_management.view_move_form_inherit_partner_label"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='segment1']" position="before">
+                <field name="is_payment_reversal" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='segment1']" position="attributes">
+                <!-- <attribute name="required">not is_payment_reversal and move_type != 'in_refund'</attribute> -->
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- <record model="ir.ui.view" id="account_invoice_form_inherit_payment_processing">
+        <field name="name">account.invoice.form.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="sale.account_invoice_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="readonly">is_downpayment or parent.is_payment_reversal</attribute>
+            </xpath>
+        </field>
+    </record> -->
+
+    <record id="view_account_move_form_tbip_base_inherit_tbip_payment_processing" model="ir.ui.view">
+        <field name="name">account.move.form.tbip.base.inherit.payment.reversal</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id"
+               ref="tbip_base.view_account_move_form_tbip_base"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='segment2']" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment3']" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment4']" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment5']" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment6']" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_payment_reversal</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Ribbons and badge colours for the reversal payment statuses. -->
+    <record id="view_move_form_reversal_payment_state" model="ir.ui.view">
+        <field name="name">account.move.form.reversal.payment.state</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Anchored on the button box: the base ribbons sit right after
+                 it, and @title cannot be used as an inheritance selector. -->
+            <xpath expr="//div[@name='button_box']" position="after">
+                <widget name="web_ribbon" title="Reversed"
+                        bg_color="text-bg-danger"
+                        invisible="payment_state != 'paid_reversed'"/>
+                <widget name="web_ribbon" title="Partial Reversed"
+                        bg_color="text-bg-warning"
+                        invisible="payment_state != 'partial_reversed'"/>
+                <widget name="web_ribbon" title="Paid &amp; Recover"
+                        bg_color="text-bg-success"
+                        invisible="payment_state != 'reversed_recovered'"/>
+                <widget name="web_ribbon" title="Partial &amp; Recover"
+                        bg_color="text-bg-warning"
+                        invisible="payment_state != 'partial_recovered'"/>
+            </xpath>
+
+            <!-- A bill still carrying a balance after a reversal was adjusted
+                 into it is no longer 'partial', so the standard Pay button and
+                 outstanding hints would disappear before it is settled. -->
+            <!-- in_payment: ribbon shown as "Paid" in amber (display only) -->
+            <xpath expr="//widget[@name='web_ribbon'][contains(@invisible, &quot;payment_state != 'in_payment'&quot;)]" position="attributes">
+                <attribute name="title">Paid</attribute>
+                <attribute name="bg_color">text-bg-warning</attribute>
+            </xpath>
+
+            <!-- paid: ribbon shown as "Paid & Reconciled" (display only, green unchanged) -->
+            <xpath expr="//widget[@name='web_ribbon'][contains(@invisible, &quot;payment_state != 'paid'&quot;)]" position="attributes">
+                <attribute name="title">Paid &amp; Reconciled</attribute>
+            </xpath>
+
+            <xpath expr="//button[@id='account_invoice_payment_btn']"
+                   position="attributes">
+                <attribute name="invisible">state != 'posted' or amount_residual == 0 or payment_state not in ('not_paid', 'partial', 'in_payment', 'partial_reversed', 'partial_recovered') or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'out_receipt', 'in_receipt') or invoice_has_outstanding</attribute>
+            </xpath>
+
+            <!-- Debit Note (in_refund): same Register Payment button, labelled Receipt -->
+            <xpath expr="//button[@id='account_invoice_payment_btn']" position="after">
+                <button name="action_register_payment" id="account_debit_note_receipt_btn"
+                        type="object" class="oe_highlight"
+                        invisible="state != 'posted' or amount_residual == 0 or payment_state not in ('not_paid', 'partial', 'in_payment', 'partial_reversed', 'partial_recovered') or move_type != 'in_refund' or invoice_has_outstanding"
+                        context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"
+                        string="Receipt" data-hotkey="g"
+                        groups="account.group_account_invoice"/>
+            </xpath>
+
+            <xpath expr="//button[@id='account_invoice_payment_secondary_btn']"
+                   position="attributes">
+                <attribute name="invisible">state != 'posted' or amount_residual == 0 or payment_state not in ('not_paid', 'partial', 'in_payment', 'partial_reversed', 'partial_recovered') or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'out_receipt', 'in_receipt') or not invoice_has_outstanding</attribute>
+            </xpath>
+
+            <!-- Debit Note (in_refund) with outstanding payments: Receipt label -->
+            <xpath expr="//button[@id='account_invoice_payment_secondary_btn']" position="after">
+                <button name="action_register_payment" id="account_debit_note_receipt_secondary_btn"
+                        type="object"
+                        invisible="state != 'posted' or amount_residual == 0 or payment_state not in ('not_paid', 'partial', 'in_payment', 'partial_reversed', 'partial_recovered') or move_type != 'in_refund' or not invoice_has_outstanding"
+                        context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"
+                        string="Receipt" data-hotkey="g"
+                        groups="account.group_account_invoice"/>
+            </xpath>
+
+            <xpath expr="//div[@role='alert'][contains(@invisible, 'in_invoice')][contains(@invisible, 'invoice_has_outstanding')]"
+                   position="attributes">
+                <attribute name="invisible">move_type not in ('in_invoice', 'in_receipt') or not invoice_has_outstanding or payment_state not in ('not_paid', 'partial', 'partial_reversed', 'partial_recovered')</attribute>
+            </xpath>
+
+            <xpath expr="//div[@role='alert'][contains(@invisible, 'in_refund')][contains(@invisible, 'invoice_has_outstanding')]"
+                   position="attributes">
+                <attribute name="invisible">move_type != 'in_refund' or not invoice_has_outstanding or payment_state not in ('not_paid', 'partial', 'partial_reversed', 'partial_recovered')</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_invoice_tree_reversal_payment_state" model="ir.ui.view">
+        <field name="name">account.move.list.reversal.payment.state</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='status_in_payment']"
+                   position="attributes">
+                <attribute name="decoration-warning">payment_state in ('partial', 'in_payment', 'partial_recovered')</attribute>
+                <attribute name="decoration-success">payment_state in ('paid', 'reversed_recovered')</attribute>
+                <attribute name="decoration-danger">(payment_state == 'not_paid' and invoice_date_due &lt; context_today().strftime('%Y-%m-%d')) or payment_state in ('paid_reversed', 'partial_reversed', 'reversed')</attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

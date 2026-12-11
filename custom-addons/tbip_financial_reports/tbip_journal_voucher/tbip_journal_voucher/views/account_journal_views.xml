@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_journal_form_inherit_zb_journal_voucher" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit.zb.journal.voucher</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form" />
+        <field name="arch" type="xml">
+
+           <xpath expr="//field[@name='account_control_ids']" position="after">
+                <field name="allow_journal_entries" />
+                <field name="cheque_details" invisible="allow_journal_entries == False"/>
+                <field name="payment_type"/>
+                
+            </xpath>
+            <!-- <xpath expr="//field[@name='restrict_mode_hash_table']" position="after">
+	            <field name="vendor_debit_note_bool" invisible="type != 'purchase'" />
+	            <field name="debit_note_bool" invisible="type != 'sale'" />
+	        </xpath> -->
+
+
+        </field>
+    </record>
+
+</odoo>

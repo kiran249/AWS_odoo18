@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Pension -->
+    <record id="product_product_pension" model="product.product">
+        <field name="name">Pension</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="is_pension" eval="True"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- Advance -->
+    <record id="product_product_advance" model="product.product">
+        <field name="name">Advance</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="is_advance" eval="True"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="product_product_contingent" model="product.product">
+        <field name="name">Contingent</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="standard_price">0.0</field>
+        <field name="is_contingent" eval="True"/>
+    </record>
+    <!-- Retention -->
+    <record id="product_product_retention" model="product.product">
+        <field name="name">Retention</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="is_retention" eval="True"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- Payroll - Gross Salary -->
+    <record id="product_payroll_gross_salary" model="product.product">
+        <field name="name">Gross Salary</field>
+        <field name="default_code">PAY_GROSS</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="payroll_component">gross_salary</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- Payroll - Employer Contribution Expense -->
+    <record id="product_payroll_employer_expense" model="product.product">
+        <field name="name">Employer Contribution Expense</field>
+        <field name="default_code">PAY_ER_EXP</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="payroll_component">employer_expense</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- Payroll - Tax Liability -->
+    <record id="product_payroll_tax" model="product.product">
+        <field name="name">Tax Liability</field>
+        <field name="default_code">PAY_TAX</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="payroll_component">tax_liability</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- Payroll - Employee Contribution -->
+    <record id="product_payroll_employee_contribution" model="product.product">
+        <field name="name">Employee Contribution</field>
+        <field name="default_code">PAY_EMP_CONT</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="payroll_component">employee_contribution</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- Payroll - Employer Contribution -->
+    <record id="product_payroll_employer_contribution" model="product.product">
+        <field name="name">Employer Contribution</field>
+        <field name="default_code">PAY_ER_CONT</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.0</field>
+        <field name="payroll_component">employer_contribution</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+</odoo>

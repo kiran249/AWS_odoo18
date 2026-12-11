@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_adjustment_t1_form" model="ir.ui.view">
+        <field name="name">budget.adjustment.t1.form</field>
+        <field name="model">budget.adjustment.t1</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                   <!--  <button name="action_approve" string="Approve"
+                            type="object" class="oe_highlight"
+                            invisible="1"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft"
+                            type="object"
+                            invisible="1"/> -->
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                            <field name="available_to_t1_ids" invisible="1"/>
+                            <field name="to_t1" widget="many2many_tags" domain="[('id', 'in', available_to_t1_ids)]"/>
+                            <field name="from_t1" widget="many2many_tags" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="total_receiving" invisible="1"/>
+                            <field name="total_giving" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_additional_budget_requested" widget="monetary"/>
+                            <field name="total_balance_on_budget_request" widget="monetary"/>
+                            <field name="total_amount_granted" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="to_items" string="To T1">
+                        <button name="action_load_to_lines"
+						        type="object"
+						        string="Load"
+						        class="btn-primary"
+						        />
+                            <field name="to_line_ids"
+                                   context="{'default_line_type': 'to'}">
+                                <list editable="bottom">
+                                    <field name="line_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1" domain="[('id', 'in', parent.to_t1)]"/>
+                                    <field name="budget_ceiling_type_id"
+                                           column_invisible="1"/>
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="budget_adjustment_t1_request_id" column_invisible="not parent.show_request"  options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="request_status" column_invisible="not parent.show_request" />
+                                    <field name="account_id"/>
+                                    <field name="distributed_budget" sum="total"  widget="monetary"/>
+                                    <field name="allocated_budget" sum="total"  widget="monetary"/>
+                                    <field name="budget_balance" sum="total"  widget="monetary"/>
+                                    <field name="additional_budget_requested" force_save="1" sum="total"/>
+                                    <field name="balance_on_budget_request" widget="monetary" sum="total"/>
+                                    <field name="surrendered_budget" sum="total"  widget="monetary"/>
+                                    <field name="contingency" sum="total"  widget="monetary"/>
+                                    <field name="approved_additional_financing" sum="total"  widget="monetary"/>
+                                    <field name="amount_granted" sum="total"  widget="monetary"/>
+                                    <field name="budget_adjustment_t1_request_line_id" optional="hide" /> 
+                                </list>
+                            </field>
+                        </page>
+                        <page name="from_items" string="From T1" invisible="1">
+                        <button name="action_load_from_lines"
+						        type="object"
+						        string="Load"
+						       class="btn-primary"
+						        />
+                            <field name="from_line_ids"
+                                   context="{'default_line_type': 'from'}">
+                                <list editable="bottom">
+                                    <field name="line_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1" domain="[('id', 'in', parent.from_t1)]"/>
+                                    <field name="budget_ceiling_type_id"
+                                           column_invisible="1"/>
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="account_id"/>
+                                    <field name="distributed_budget"/>
+                                    <field name="allocated_budget"/>
+                                    <field name="budget_balance"/>
+                                    <field name="additional_budget_requested" force_save="1"/>
+                                    <field name="surrendered_budget"/>
+                                    <field name="contingency"/>
+                                    <field name="approved_additional_financing"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_adjustment_t1_list" model="ir.ui.view">
+        <field name="name">budget.adjustment.t1.list</field>
+        <field name="model">budget.adjustment.t1</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="total_receiving" column_invisible="1"/>
+                <field name="total_giving" column_invisible="1"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_budget_adjustment_t1" model="ir.actions.act_window">
+        <field name="name">Budget Adjustment - T1</field>
+        <field name="res_model">budget.adjustment.t1</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+   <menuitem id="menu_budget_adjustment_t1"
+          name="Tier 1 Adjustments"
+          parent="menu_budget_adjustment_tier1_level_root"
+          action="action_budget_adjustment_t1"
+          sequence="20"/>
+
+</odoo>

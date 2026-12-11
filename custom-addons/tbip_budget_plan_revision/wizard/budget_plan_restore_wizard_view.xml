@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_plan_restore_wizard_form" model="ir.ui.view">
+        <field name="name">budget.plan.restore.wizard.form</field>
+        <field name="model">budget.plan.restore.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Restore Budget Plan">
+                <group>
+                    <field name="budget_plan_id" invisible="1"/>
+                    <field name="has_conflict" invisible="1"/>
+                    <div colspan="2" invisible="has_conflict">
+                        <p class="o_form_label">
+                            <i class="fa fa-info-circle"/> Are you sure you want to restore this budget plan
+                            and make it active again?
+                        </p>
+                    </div>
+                    <div colspan="2" invisible="not has_conflict">
+                        <field name="conflict_message" widget="html" nolabel="1" readonly="1"/>
+                    </div>
+                    <div colspan="2" invisible="not has_conflict">
+                        <field name="conflicting_plan_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="from_fiscal_year_id"/>
+                                <field name="to_fiscal_year"/>
+                                <field name="budget_plan_type_id"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </div>
+                    <field name="comment" placeholder="Enter reason for restore..." widget="text"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_restore" string="Confirm Restore" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<menuitem id="menu_budget_reporting" name="Reporting" parent="tbip_budget_control.menu_main_budgets" sequence="99"/>
+
+    <menuitem id="menu_tbip_budget_statement_report"
+              name="Budget Statement Report"
+              parent="tbip_budget_statement_report.menu_budget_reporting"
+              action="action_tbip_budget_statement_report_wizard"
+              sequence="90"/>
+
+</odoo>

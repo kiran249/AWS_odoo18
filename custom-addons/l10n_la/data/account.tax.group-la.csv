@@ -1,0 +1,9 @@
+"id","name","country_id","name@lao"
+"tax_group_vat","VAT 0%","base.la","ພາສີມູນຄ່າເພີ່ມ"
+"tax_group_profit","Profit Tax","base.la","ພາສີກຳໄລ"
+"tax_group_withholding","Withholding Tax","base.la","ພາສີຫັກ ณ ທີ່ຈ່າຍ"
+"tax_group_excise","Excise Tax","base.la","ພາສີສຸລາກອນ"
+
+tax_group_la_10,10%,LA,
+
+

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tbip_remove_data_add_models_form" model="ir.ui.view">
+        <field name="name">tbip.remove.data.add.models.form</field>
+        <field name="model">tbip.remove.data.add.models</field>
+        <field name="arch" type="xml">
+            <form string="Add Models from Modules">
+                <group>
+                    <field name="profile_id" readonly="1"/>
+                    <field name="module_ids" widget="many2many_tags"
+                           placeholder="e.g. tbip_budget_control"/>
+                    <field name="defined_only"/>
+                </group>
+                <div class="text-muted mb-2">
+                    Review the list: remove master and configuration models before adding.
+                </div>
+                <field name="model_ids">
+                    <list>
+                        <field name="model"/>
+                        <field name="name"/>
+                        <field name="modules" optional="hide"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Add Models" name="action_add" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

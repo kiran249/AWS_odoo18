@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+
+	<record id="account_journal_form_view_inherit_tbip_account_journal_tier_validation" model="ir.ui.view">
+			<field name="name">account.journal.form.inherit.tbip_account_journal_tier_validation</field>
+			<field name="model">account.journal</field>
+			<field name="inherit_id" ref="account.view_account_journal_form" />
+			<field name="arch" type="xml">
+				<xpath expr="//page[4]" position="after">
+				<page name="move_history" string="Approval History" invisible="not move_history_ids">
+		             <field name="move_history_ids" readonly="1">
+			             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+			             	<field name="sequence"/>
+					        <field name="requested_by"/>
+					        <field name="description"/>
+					        <field name="status"/>
+					        <field name="todo_by"/>
+					        <field name="done_by"/>
+					        <field name="validation_date_formatted"/>
+					        <field name="comment"/>					       
+			             </list>		           
+		             </field>
+	             </page>							
+				</xpath>
+				
+			
+				<xpath expr="//field[@name='type']" position="after">
+					<field name="validate_label" invisible="1"/>
+                    <field name="reject_label" invisible="1"/>
+                    <field name="forward_label" invisible="1"/>
+                    <field name="return_label" invisible="1"/>  
+                                  
+				</xpath>
+				
+				<xpath expr="//field[@name='state']" position="before">
+				    <button name="button_draft"
+				            type="object"
+				            string="Reset to Draft"
+				            class="btn-secondary"
+				            invisible="state != 'approved'"
+				            confirm="Are you sure want to reset to draft!"/>				
+				</xpath>
+				
+			</field>			
+	</record>
+	
+	
+	
+	<record id="action_set_to_draft" model="ir.actions.server">
+	    <field name="name">Set to Draft</field>
+	    <field name="model_id" ref="tbip_account_journal_tier_validation.model_account_journal"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.button_draft()
+	    </field>
+	</record>
+	
+	
+	 <record id="action_approved" model="ir.actions.server">
+	    <field name="name">Set to Approved</field>
+	    <field name="model_id" ref="tbip_account_journal_tier_validation.model_account_journal"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.action_approve()
+	    </field>
+	</record>
+	
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    
+</odoo>

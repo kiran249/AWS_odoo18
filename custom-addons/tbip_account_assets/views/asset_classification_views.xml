@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_asset_classification_list" model="ir.ui.view">
+        <field name="name">asset.classification.list</field>
+        <field name="model">asset.classification</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_asset_classification_form" model="ir.ui.view">
+        <field name="name">asset.classification.form</field>
+        <field name="model">asset.classification</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_asset_classification" model="ir.actions.act_window">
+        <field name="name">Asset Classifications</field>
+        <field name="res_model">asset.classification</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_eh_asset_classification"
+              name="Asset Classifications"
+              parent="menu_eh_assets_config"
+              action="action_asset_classification"
+              sequence="6"/>
+
+</odoo>

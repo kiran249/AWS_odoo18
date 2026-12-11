@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cash_denomination_wizard_form" model="ir.ui.view">
+        <field name="name">cash.denomination.wizard.form</field>
+        <field name="model">cash.denomination.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cash Denominations">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="cash_direction" readonly="1"/>
+                            <field name="currency_id" readonly="1" force_save="1"/>
+                            <field name="location_domain" invisible="1"/>
+                            <field name="location_id" domain="location_domain"/>
+                        </group>
+                        <group>
+                            <field name="expected_amount" readonly="1"/>
+                            <field name="computed_total"/>
+                            <field name="difference"
+                                   decoration-danger="difference != 0"
+                                   decoration-success="difference == 0"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" create="false" delete="false">
+                            <field name="variant_id" readonly="1" force_save="1"/>
+                            <field name="denomination_value" readonly="1" force_save="1"/>
+                            <field name="available" readonly="1" force_save="1"
+                                   column_invisible="parent.cash_direction == 'inbound'"/>
+                            <field name="count"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="subtotal" readonly="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

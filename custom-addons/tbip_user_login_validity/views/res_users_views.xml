@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_users_view_form_inherit_login_time" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.login.time</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='account_security']" position="after">
+                <page name="login_time_validation" string="User Time Based Login Restriction">
+                    <group>
+                        <field name="user_login_time_validation"/>
+                    </group>
+                    <group name="login_validation">
+                        <group>
+                            <field name="start_datetime" invisible="not user_login_time_validation "
+                                   required="user_login_time_validation"/>
+                            <field name="end_datetime" invisible="not user_login_time_validation"
+                                   required="user_login_time_validation"/>
+                            <field name="login_message" invisible="not user_login_time_validation"
+                                   required="user_login_time_validation"/>
+                        </group>
+                    </group>
+
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+.o_tbip_access_role_systray {
+    padding: 0 4px;
+    cursor: default;
+
+    .o_tbip_access_role_separator {
+        color: #fff;
+        font-weight: 500;
+        margin-right: 6px;
+        align-self: center;
+        line-height: 1;
+    }
+
+    .o_tbip_access_role_name {
+        max-width: 12rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #fff;
+    }
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_payment_order_form_cheque" model="ir.ui.view">
+        <field name="name">payment.order.form.cheque</field>
+        <field name="model">payment.order</field>
+        <field name="inherit_id" ref="tbip_payment_processing.view_payment_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- readonly cheque fields, right after the Amount Requested column -->
+            <xpath expr="//field[@name='payment_request_line_ids']//field[@name='amount']"
+                   position="after">
+                <field name="location_id" readonly="1"
+                       column_invisible="parent.payment_category != 'cheque'"/>
+                <field name="cheque_book_id" readonly="1"
+                       column_invisible="parent.payment_category != 'cheque'"/>
+                <field name="cheque_leaf_id" readonly="1"
+                       column_invisible="parent.payment_category != 'cheque'"/>
+                <field name="cheque_no" readonly="1"
+                       column_invisible="parent.payment_category != 'cheque'"/>
+            </xpath>
+
+            <!-- button among the existing line buttons -->
+            <xpath expr="//field[@name='payment_request_line_ids']//button[@name='action_open_payment_request']"
+                   position="after">
+                <button name="update_cheque_details"
+                        type="object"
+                        string="Update Cheque Details"
+                        icon="fa-pencil"
+                        class="btn-link btn-sm o_po_line_action"
+                        column_invisible="parent.state != 'approved' or parent.payment_category != 'cheque' or parent.sub_status_type == 'waiting' or payment_state == 'issued' or state == 'canceled' or payment_state == 'paid'"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

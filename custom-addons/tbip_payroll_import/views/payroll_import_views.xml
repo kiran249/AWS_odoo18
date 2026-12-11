@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree -->
+
+    <record id="view_payroll_import_tree" model="ir.ui.view">
+        <field name="name">payroll.import.tree</field>
+        <field name="model">payroll.import</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="month"/>
+                <field name="date"/>
+                <field name="segment1"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form -->
+
+    <record id="view_payroll_import_form" model="ir.ui.view">
+        <field name="name">payroll.import.form</field>
+        <field name="model">payroll.import</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                
+                <header>
+
+                    
+                    <button name="action_create_salary_bill"
+                    string="Create Salary Bill"
+                    type="object"
+                    class="btn-primary"
+                    invisible="state != 'approved'"/>
+
+                    <button name="action_reset_to_draft"
+                            type="object"
+                            string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_salary_bills"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o"
+                                invisible="salary_move_count == 0">
+                            <field name="salary_move_count"
+                                widget="statinfo"
+                                string="Salary"/>
+                        </button>
+
+                        <button name="action_view_tax_vouchers"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-money"
+                                invisible="tax_move_count == 0">
+                            <field name="tax_move_count"
+                                widget="statinfo"
+                                string="Tax"/>
+                        </button>
+
+                        <button name="action_view_sso_vouchers"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-building"
+                                invisible="sso_move_count == 0">
+                            <field name="sso_move_count"
+                                widget="statinfo"
+                                string="SSO"/>
+                        </button>
+                        <button name="action_view_loan_bills" type="object"
+        class="oe_stat_button" icon="fa-money"
+        invisible="loan_move_count == 0">
+    <field name="loan_move_count" widget="statinfo" string="Loan"/>
+</button>
+
+                    </div>
+                   
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" readonly="1" nolabel="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="month"/>
+                            <field name="date"/>
+                        </group>
+
+                        <group>
+                            <field name="segment1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Payroll Lines">
+                            <div class="o_row mb-3">
+
+                                <button name="action_open_export_template_wizard"
+                                        string="Export Template"
+                                        type="object"
+                                        class="btn-secondary"
+                                        invisible="state != 'draft'"/>
+
+                                <button name="action_open_payroll_import_wizard"
+                                        string="Import Template"
+                                        type="object"
+                                        class="btn-secondary"
+                                        invisible="state != 'draft'"/>
+
+                            </div>
+                            <field name="line_ids">
+
+                                <list editable="bottom">
+
+                                    <field name="fiscal_year_id"/>
+                                    <field name="date"/>
+                                    <field name="employee_id"/>
+
+                                    <field name="segment1" domain="segment1_domain" />
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+
+
+                                     <field name="allowed_account_ids" column_invisible="1" widget="many2many_tags"/>
+    <field name="component_json" column_invisible="1"/>
+    <field name="parent_state" column_invisible="1"/>
+    <field name="gross_pay" widget="payroll_components" readonly="1" sum="Gross pay"/>
+                                    <field name="tax_deduction" sum="Tax Deduction" widget="monetary" />
+                                    <field name="employee_contribution" sum="From Employee" widget="monetary"/>
+                                    <field name="employer_contribution" sum="From Employer" widget="monetary"/>
+                                    <field name="loan_repayment" sum="Loan Repayment" widget="monetary"/>
+                                    <field name="net_salary_payable" sum="Net Salary" widget="monetary"/>
+                                    <field name="bank_account_id"/>
+
+                                </list>
+
+                            </field>
+
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <!-- Action -->
+
+    <record id="action_payroll_import" model="ir.actions.act_window">
+        <field name="name">Payroll Import</field>
+        <field name="res_model">payroll.import</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_payroll_operation" name="Payroll Operations" parent="account.menu_finance" sequence="3"/>
+    <menuitem id="menu_payroll_import" name="Payroll Import" parent="menu_payroll_operation" 
+              action="action_payroll_import" sequence="1"/>
+</odoo>

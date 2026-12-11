@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+
+	<record id="purchase_order_form_inherit_tbip_purchase_tier_validation" model="ir.ui.view">
+			<field name="name">purchase.order.form.inherit.tbip_purchase_tier_validation</field>
+			<field name="model">purchase.order</field>
+			<field name="inherit_id" ref="purchase.purchase_order_form" />
+			<field name="arch" type="xml">
+				<xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+				<page name="move_history" string="Approval History" invisible="not move_history_ids">
+		             <field name="move_history_ids" readonly="1">
+			             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+			             	<field name="sequence"/>
+					        <field name="requested_by"/>
+					        <field name="description"/>
+					        <field name="status"/>
+					        <field name="todo_by"/>
+					        <field name="done_by"/>
+					        <field name="validation_date_formatted"/>
+					        <field name="comment"/>					       
+			             </list>		           
+		             </field>
+	             </page>							
+				</xpath>
+				
+				<xpath expr="//field[@name='partner_id']" position="attributes">
+					<attribute name="domain">partner_domain</attribute>
+				</xpath>
+				
+					
+				
+				<xpath expr="//field[@name='state']" position="attributes">
+				<attribute name="statusbar_visible">draft,pending_approval,approved,purchase</attribute>		
+				</xpath>	
+				
+				<xpath expr="//button[@name='button_confirm'][1]" position="attributes">	 
+				<attribute name="invisible">1</attribute>
+				</xpath>
+				<xpath expr="//button[@name='button_confirm'][2]" position="attributes">	 
+				<attribute name="invisible">not show_confirm_button</attribute>
+				<attribute name="class">oe_highlight</attribute>
+				</xpath>
+				
+				
+				<xpath expr="//field[@name='partner_id']" position="after">
+					<field name="validate_label" invisible="1"/>
+                    <field name="reject_label" invisible="1"/>
+                    <field name="forward_label" invisible="1"/>
+                    <field name="return_label" invisible="1"/>  
+                    <field name="partner_domain" invisible="1"/>                    
+				</xpath>
+				
+			</field>			
+	</record>
+	
+	
+	
+	<record id="action_set_to_draft" model="ir.actions.server">
+	    <field name="name">Set to Draft</field>
+	    <field name="model_id" ref="tbip_purchase_tier_validation.model_purchase_order"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.button_draft()
+	    </field>
+	</record>
+	
+	
+	 <record id="action_approved" model="ir.actions.server">
+	    <field name="name">Set to Approved</field>
+	    <field name="model_id" ref="tbip_purchase_tier_validation.model_purchase_order"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.action_approve()
+	    </field>
+	</record>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <record id="view_purchase_order_filter" model="ir.ui.view">
+        <field name="name">purchase.order.select - purchase_tier_validation</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter" />
+        <field name="arch" type="xml">
+            <filter name="order_date" position="after">
+                <separator />
+                <filter
+                    name="needs_review"
+                    string="Needs my Review"
+                    domain="[('reviewer_ids','in',uid), ('state', 'not in', ['done', 'cancel','to approve'])]"
+                    help="My Purchases to review"
+                />
+                <filter
+                    name="tier_validated"
+                    string="Validated"
+                    domain="[('validated', '=', True)]"
+                    help="POs validated and ready to be confirmed"
+                />
+            </filter>
+        </field>
+    </record>
+    <record id="purchase_order_kpis_tree" model="ir.ui.view">
+        <field name="name">purchase.order.inherit.purchase.order.list</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree" />
+        <field name="arch" type="xml">
+            <list position="inside">
+                <field
+                    name="validation_status"
+                    widget="badge"
+                    optional="hide"
+                    decoration-info="validation_status == 'pending'"
+                    decoration-danger="validation_status == 'rejected'"
+                    decoration-success="validation_status == 'validated'"
+                />
+            </list>
+        </field>
+    </record>
+    
+    
+    <record id="action_account_supplier_active" model="ir.actions.act_window">
+	    <field name="name">All Vendors</field>
+	    <field name="res_model">res.partner</field>
+	    <field name="view_mode">kanban,list,form</field>
+	    <field name="domain">[
+	        '|', ('parent_id', '=', False),
+	            ('is_company', '=', True),
+	            ('supplier_rank', '&gt;', 0)
+	    ]</field>
+	    <field name="context">{'default_supplier_rank': 1}</field>
+	</record>
+	
+	<menuitem id="menu_account_supplier_active"
+	          name="All Vendors"
+	          parent="purchase.menu_procurement_management"
+	          action="action_account_supplier_active"
+	          sequence="16"/> 
+    
+    
+    
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_metabase_config_admin,metabase.config admin,model_metabase_config,base.group_system,1,1,1,1
+access_metabase_config_user,metabase.config user,model_metabase_config,base.group_user,1,0,0,0
+access_metabase_dashboard_admin,metabase.dashboard admin,model_metabase_dashboard,base.group_system,1,1,1,1
+access_metabase_dashboard_user,metabase.dashboard user,model_metabase_dashboard,base.group_user,1,0,0,0
+access_metabase_dashboard_menu_admin,metabase.dashboard.menu admin,model_metabase_dashboard_menu,base.group_system,1,1,1,1
+access_metabase_dashboard_menu_user,metabase.dashboard.menu user,model_metabase_dashboard_menu,base.group_user,1,0,0,0

@@ -1,0 +1,91 @@
+<odoo>
+    <record id="view_approved_budget_summary_import_wizard_form" model="ir.ui.view">
+        <field name="name">approved.budget.summary.import.wizard.form</field>
+        <field name="model">approved.budget.summary.import.wizard</field>
+        <field name="arch" type="xml">
+
+            <form string="Import Approved Budget Summary">
+
+                <field name="state" invisible="1"/>
+
+                <!-- HEADER -->
+                <div class="mb-2">
+                    <span class="o_form_label">Approved Budget</span>
+                    <span class="ms-2">
+                        <field name="approved_budget_display_name" readonly="1" class="oe_inline"/>
+                    </span>
+                </div>
+
+                <!-- IMPORT CONTEXT BANNER -->
+                <div class="alert alert-info mb-3" role="alert" invisible="state != 'upload'">
+                    <strong>Importing:</strong>
+                    <span class="ms-1">Approved Amount — Summary lines</span>
+                    <br/>
+                    <small class="text-muted">
+                        Make sure the template was exported from this exact Approved Budget record.
+                        Use <strong>Export Template</strong> from the Summary page to get the correct file.
+                    </small>
+                </div>
+
+                <!-- UPLOAD -->
+                <group invisible="state != 'upload'">
+                    <field name="template" filename="template_name"/>
+                    <field name="template_name" invisible="1"/>
+                </group>
+
+                <!-- DESCRIPTION -->
+                <div invisible="state != 'upload'">
+                    <separator/>
+                    <p class="text-muted">
+                        Upload an Excel file (.xlsx) exported from the Summary page of this record.
+                        Org Code + Ceiling Type Code are used to match existing lines.
+                        Only numeric values are accepted in the Approved Amount column.
+                        Approved Amount must not exceed the Planned Amount on each line.
+                    </p>
+                </div>
+
+                <!-- ERROR BLOCK -->
+                <div invisible="state != 'error'">
+                    <div class="alert alert-danger text-center" role="alert">
+                        <strong>
+                            <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                            <field name="error_count" readonly="1" class="d-inline"/>
+                            validation error(s) found in the uploaded file.
+                        </strong>
+                        <p class="mb-0 mt-2">
+                            Download the error report below, fix the issues in your import file, and re-upload.
+                        </p>
+                    </div>
+
+                    <div class="text-center my-3">
+                        <field name="error_file"
+                               filename="error_file_name"
+                               widget="binary"
+                               class="d-inline-block"/>
+                        <field name="error_file_name" invisible="1"/>
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <footer>
+                    <button name="action_import"
+                            type="object"
+                            string="Import"
+                            class="btn-primary"
+                            invisible="state != 'upload'"/>
+
+                    <button name="action_back_to_upload"
+                            type="object"
+                            string="Re-upload File"
+                            class="btn-primary"
+                            invisible="state != 'error'"/>
+
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+</odoo>

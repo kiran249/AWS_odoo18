@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_cash_plan_dashboard" model="ir.actions.client">
+        <field name="name">Cash Flow Forecast Consolidation</field>
+        <field name="tag">tbip_cash_plan_dashboard.action</field>
+        <field name="target">main</field>
+    </record>
+
+    <menuitem id="menu_cash_plan_dashboard"
+              name="Cash Flow Forecast Consolidation"
+              parent="tbip_cash_management.menu_tresurey_operation"
+              action="action_cash_plan_dashboard"
+              sequence="1"/>
+</odoo>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <record id="rule_advance_budget_segment1" model="ir.rule">
+            <field name="name">Advance Budget: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_distribution.model_advance_budget"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+
+        <record id="rule_budget_ceiling_tier2_segment1" model="ir.rule">
+            <field name="name">Budget Ceiling Tier2: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_ceiling_tier2"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_preparation_segment1" model="ir.rule">
+            <field name="name">Budget Preparation: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_preparation"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_planning_segment1" model="ir.rule">
+            <field name="name">Budget Planning: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_planning"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_statement_segment1" model="ir.rule">
+            <field name="name">Budget Statement: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_statement"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_distribution_t1_segment1" model="ir.rule">
+            <field name="name">Budget Distribution T1: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_distribution.model_budget_distribution_t1"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_allocation_segment1" model="ir.rule">
+            <field name="name">Budget Allocation: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_allocation.model_budget_allocation"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_surrender_segment1" model="ir.rule">
+            <field name="name">Budget Surrender: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_funds.model_budget_surrender"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_contingency_segment1" model="ir.rule">
+            <field name="name">Budget Contingency: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_contingency.model_budget_contingency"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_surrender_savings_segment1" model="ir.rule">
+            <field name="name">Budget Surrender Savings: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_surrender_savings.model_budget_surrender_savings"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_adjustment_segment1" model="ir.rule">
+            <field name="name">Budget Adjustment: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_adjustments.model_budget_adjustment"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_adjustment_t1_request_segment1" model="ir.rule">
+            <field name="name">Budget Adjustment T1 Request: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_adjustments.model_budget_adjustment_t1_request"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_ceiling_tier1_detail_segment1" model="ir.rule">
+            <field name="name">Budget Ceiling Tier1 Detail: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_ceiling_tier1_detail"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="rule_budget_ceiling_tier1_detail_account_segment1" model="ir.rule">
+            <field name="name">Budget Ceiling Tier1 Detail Account: Segment 1 Access</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_ceiling_tier1_detail_account"/>
+            <field name="active">True</field>
+            <field name="global">True</field>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+
+    </data>
+</odoo>

@@ -1,0 +1,20 @@
+{
+    "name": "ImpactPRO Project PDF Report",
+    "version": "18.0.0.1",
+    "category": "Project",
+    "summary": "Project printout with editable PDF Templates",
+    "author": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    "license": "LGPL-3",
+    "depends": ["tbip_project", "tbip_project_tier_validation", "tbip_master_pdf_templates"],
+    "data": [
+        "report/project_pdf_report.xml",
+        "views/project_views.xml",
+        "data/project_pdf_template.xml",
+    ],
+    "pre_init_hook": "pre_init_hook",
+    "images": ["static/description/icon.png"],
+    "installable": True,
+    "application": False,
+    "auto_install": False,
+}

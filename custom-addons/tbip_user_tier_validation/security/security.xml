@@ -1,0 +1,10 @@
+<odoo>
+
+
+<record id="group_allow_user_archive" model="res.groups">
+        <field name="name">Allow Users Archive/Unarchive</field>
+        <field name="category_id" ref="base.module_category_usability"/>
+    </record>
+    
+    
+</odoo>

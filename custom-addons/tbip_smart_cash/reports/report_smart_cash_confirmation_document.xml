@@ -1,0 +1,88 @@
+<odoo>
+
+    <template id="report_smart_cash_confirmation_document">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="o">
+
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <h2 class="text-center">
+                            SMART CASH ACCOUNT OPENING CONFIRMATION
+                        </h2>
+
+                        <br/><br/>
+
+                        <p>
+                            <strong>To</strong><br/>
+                            The Director General – National Treasury<br/>
+                            Ministry of Finance
+                        </p>
+
+                        <br/>
+
+                        <p>
+                            <strong>Subject:</strong>
+                            Notification of Opening of Smart Cash Account for
+                            <strong>
+                                <span t-field="o.segment1"/>
+                            </strong>
+                        </p>
+
+                        <br/>
+
+                        <p>
+                            Dear Sir/Madam,
+                        </p>
+
+                        <p style="text-align: justify;">
+                            This is to notify you of the opening of the above
+                            account in line with your instructions dated
+                            <strong>
+                                <span t-field="o.request_date"/>
+                            </strong>
+                            and reference
+                            <strong>
+                                <span t-field="o.name"/>
+                            </strong>.
+                        </p>
+
+                        <p style="text-align: justify;">
+                            The Smart Cash Account has been successfully opened
+                            and activated for operational use in accordance with
+                            the approved Smart Cash Request and applicable Smart
+                            Cash operational procedures.
+                        </p>
+
+                        <p>
+                            Kindly take note of the above.
+                        </p>
+
+                        <br/><br/><br/>
+
+                        <p>
+                            Yours faithfully,
+                        </p>
+
+                        <br/><br/>
+
+                        <p>
+                            ___________________________<br/>
+                            <strong>Authorized Officer</strong><br/>
+                            <span t-field="o.bank_id"/>
+                        </p>
+
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

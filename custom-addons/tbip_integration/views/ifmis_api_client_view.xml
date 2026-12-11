@@ -1,0 +1,51 @@
+<odoo>
+    <record id="view_ifmis_api_client_form" model="ir.ui.view">
+        <field name="name">ifmis.api.client.form</field>
+        <field name="model">ifmis.api.client</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_generate_credentials" 
+                            type="object" string="Generate credentials" 
+                            class="btn-primary" 
+                            confirm="This will invalidate any previous secret for this client. Continue?"/>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="client_id" readonly="1"/>
+                        <field name="client_secret_plain" readonly="1"/>
+                        <field name="active"/>
+                        <field name="last_secret_generated_on" readonly="1"/>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        Click "Generate credentials" to create the secret.                   
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ifmis_api_client_list" model="ir.ui.view">
+        <field name="name">ifmis.api.client.list</field>
+        <field name="model">ifmis.api.client</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="active"/>
+                <field name="last_secret_generated_on"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ifmis_api_client" model="ir.actions.act_window">
+        <field name="name">IFMIS API Clients</field>
+        <field name="res_model">ifmis.api.client</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+
+
+</odoo>

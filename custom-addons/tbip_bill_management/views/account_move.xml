@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_partner_label"
+        model="ir.ui.view">
+
+    <field name="name">
+        account.move.form.inherit.partner.label
+    </field>
+
+    <field name="model">account.move</field>
+
+    <field name="inherit_id" ref="account.view_move_form"/>
+
+    <field name="arch" type="xml">
+
+
+        <xpath expr="//div[@name='button_box']"
+                   position="inside">
+
+                <button name="action_view_previous_bills"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="bill_count == 0 or bill_type != 'off_budget_bill'">
+
+                    <field name="bill_count"
+                           widget="statinfo"
+                           string="Bill Summary"/>
+
+                </button>
+
+        </xpath>
+        <xpath expr="//group[@id='header_right_group']/*[last()]" position="after">
+            
+            <field name="claim_type" invisible="bill_type != 'in_invoice'"/>
+        </xpath>
+        <xpath expr="//field[@name='bill_type_id']" position="attributes">
+            <attribute name="domain">bill_type_domain</attribute>
+        </xpath>
+        <xpath expr="//div[@class='oe_title']/span/field[@name='move_type']" position="replace">
+
+            <span class="o_form_label">
+                <!-- <field name="move_type" readonly="1" invisible="move_type == 'entry' or bill_type == 'pension_bill'" nolabel="1"/> -->
+                <field name="bill_type" readonly="1" invisible="move_type == 'entry'" nolabel="1"/>
+                
+            </span>
+
+       
+
+        </xpath>
+       
+        <xpath expr="//field[@name='ref']" position="after">
+            <field name="beneficiary_type_id" force_save="1" invisible="move_type != 'in_invoice'"/>
+        </xpath>
+        <!-- FIELD VISIBILITY AND DOMAIN WITH BILL TYPE -->
+        <xpath expr="//field[@name='segment1']" position="attributes">
+            <attribute name="required">1</attribute>
+        </xpath>
+        <xpath expr="//field[@name='bill_type_id']" position="attributes">
+            <attribute name="invisible">
+                move_type != 'in_invoice' 
+            </attribute>
+            <attribute name="required">1</attribute>
+        </xpath>
+        <xpath expr="//field[@name='partner_id']" position="attributes">
+            <attribute name="required">move_type in ('in_invoice','out_invoice','in_refund')</attribute>
+        </xpath>
+        <xpath expr="//field[@name='invoice_date']" position="attributes">
+            <attribute name="required">1</attribute>
+        </xpath>
+        <xpath expr="//field[@name='beneficiary_type']" position="attributes">
+            <attribute name="invisible">1</attribute>
+        </xpath>
+        <xpath expr="//field[@name='advance_category_id']" position="attributes">
+            <attribute name="invisible">
+               move_type != 'in_invoice' or bill_type not in ( 'advance_bill')
+            </attribute>
+        </xpath>
+        <xpath expr="//field[@name='advance_bill_ids']" position="attributes">
+            <attribute name="invisible">
+                bill_type != 'advance_settlement_bill'
+            </attribute>
+        </xpath>
+        <xpath expr="//field[@name='bill_type_id']" position="after">
+            <field name="requisition_category_id"
+                 domain="[('active', '=', True)]"
+                invisible="bill_type != 'disaster_bill'"
+                required="bill_type == 'disaster_bill'"/>
+            <field name="government_guarantee_id"
+                   invisible="bill_type != 'contingent_liability_bill'"/>
+        </xpath>
+         <xpath expr="//field[@name='contract_id']" position="attributes">
+            <attribute name="invisible">
+                bill_type not in ('contract_advance_bill', 'contract_bill', 'off_budget_bill','retention_bill')
+            </attribute>
+            <attribute name="domain">contract_domain</attribute>
+            
+        </xpath>
+        <xpath expr="//field[@name='milestone_id']" position="attributes">
+            <attribute name="invisible">
+                move_type == 'entry' or bill_type not in ('contract_bill','off_budget_bill')  or contract_doc_type_id != 'contract'
+               
+            </attribute>
+            
+        </xpath>
+       
+          
+            <!-- <label for="journal_id"
+                string="Journal"
+                style="font-weight:bold;"
+                invisible="revenue_type in ('receive', 'refund')"/>
+
+           
+            <label for="journal_id"
+                string="Revenue Source"
+                style="font-weight:bold;"
+                invisible="revenue_type not in ('receive', 'refund')"/> -->
+
+       
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="attributes">
+            <attribute name="domain">(context.get('default_move_type') in ('out_invoice','out_refund','out_receipt') and [('sale_ok','=',True)] or [('purchase_ok','=',True)]) + (parent.bill_type in ('advance_bill','contract_advance_bill') and [('is_advance','=',True)] or []) + (parent.bill_type == 'pension_bill' and [('is_pension','=',True)] or []) + (parent.bill_type == 'contingent_liability_bill' and [('is_contingent','=',True)] or [])</attribute>
+        </xpath>
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='budget_balance']"
+            position="attributes">
+<attribute name="column_invisible">parent.move_type != 'in_invoice' or parent.bill_type == 'off_budget_bill' or parent.bill_type == 'disaster_bill' or parent.bill_type == 'smart_cash_request_settlement_bill' or parent.bill_type == 'advance_settlement_bill'</attribute>        </xpath>
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='advance_amount']"
+            position="attributes">
+            <attribute name="column_invisible">
+                parent.bill_type not in (
+                   
+                    'contract_advance_bill',
+                    'advance_bill',
+                    
+                )
+            </attribute>
+        </xpath>
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='advance_bill_id']"
+            position="attributes">
+            <attribute name="column_invisible">
+                parent.bill_type not in ('contract_bill', 'advance_settlement_bill','off_budget_bill')
+            </attribute>
+            <attribute name="readonly">True</attribute>
+        </xpath>
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='advance_percentage']"
+            position="attributes">
+            <attribute name="column_invisible">
+                parent.bill_type != 'contract_advance_bill'
+            </attribute>
+        </xpath>
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='recoupment_rate']"
+            position="attributes">
+            <attribute name="column_invisible">
+                parent.bill_type not in ('contract_bill', 'off_budget_bill')
+            </attribute>
+        </xpath>
+        <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='budget_balance']"
+            position="after">
+            <field name="technical_revenue_amount" optional="show" column_invisible="parent.move_type != 'in_invoice' or parent.bill_type != 'technical_revenue_bill'"/>
+            <field name="technical_revenue_remaining" optional="show" column_invisible="parent.move_type != 'in_invoice' or parent.bill_type != 'technical_revenue_bill'"/>
+            <field name="cash_plan_amount" optional="show" column_invisible="parent.move_type != 'in_invoice' or parent.bill_type in ('off_budget_bill','disaster_bill')"/>
+            
+        </xpath>
+
+        <xpath expr="//group[2]" position="inside">
+         	 <field name="project_id" invisible="bill_type != 'off_budget_bill'" domain="project_domain" required="bill_type == 'off_budget_bill'"/>
+         	 <field name="project_code" invisible="not project_id"/>	
+			 <field name="donor_reference" invisible="not project_id"/>	
+			 <field name="project_period_start" invisible="not project_id"/>	
+			 <field name="project_period_end" invisible="not project_id"/>
+             <!-- <field name="available_budget_balance" invisible="not project_id" widget="monitory"/> -->
+             <field name="fund_agency_type_id" invisible="not project_id" />
+             <field name="total_allocation" invisible="not project_id" widget="monitory" string="Total Project Budget"/>
+             <field name="total_expended" invisible="not project_id" widget="monitory"/>
+             
+        </xpath>
+        <xpath expr="//field[@name='invoice_date']" position="after">
+            <field name="employee_id" invisible="1"/>
+
+            <field name="retirement_date"
+                readonly="1"
+                invisible="not employee_id or bill_type != 'pension_bill'"/>
+        </xpath>
+        <xpath expr="(//label[@for='partner_id'])[2]" position="replace">
+
+            <!-- Normal Vendor Label -->
+            <label for="partner_id" string="Vendor" style="font-weight:bold;" invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or bill_type == 'pension_bill'"/>
+
+            <!-- Prisoner Label -->
+            <label for="partner_id" string="Beneficiary" style="font-weight:bold;" invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or bill_type != 'pension_bill'"/>
+
+        </xpath>
+        <xpath expr="//sheet/notebook/page[1]" position="before">
+
+            <page string="Revenue Lines" invisible="revenue_type not in  ('receive','refund')">
+
+                <field name="revenue_line_ids">
+                    <list editable="bottom">
+                                     
+                        <field name="segment1" domain="domain_segment1"/>
+                        <field name="segment2"/>
+                        <field name="segment3"/>
+                        <field name="segment4"/>
+                        <field name="segment5"/>
+                        <field name="segment6"/>
+                        <field name="segment7"/>
+                        <field name="segment8"/>
+                        <field name="segment9"/>
+                        <field name="segment10"/>
+                        <field name="account_domain" column_invisible="1"/>
+                        <field name="account_id" domain="account_domain"/>            
+                        <field name="label"/>
+                        
+
+                        <field name="refund_reason"
+                            column_invisible="parent.revenue_type != 'refund'"
+                            required="parent.revenue_type == 'refund'"/>
+
+                        <field name="remarks"
+                            column_invisible="parent.revenue_type != 'refund'"
+                            required="parent.revenue_type == 'refund' and refund_reason == 'others'"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        
+                        <field name="amount" sum="Total"/>
+                    </list>
+                </field>
+
+            </page>
+
+        </xpath>
+
+        <xpath expr="//field[@name='invoice_outstanding_credits_debits_widget']"
+                position="attributes">
+                <attribute name="invisible">not invoice_has_outstanding</attribute>
+        </xpath>
+
+    </field>
+
+    </record>
+
+    <!-- Revenue operation -->
+    <record id="action_revenue_payment" model="ir.actions.act_window">
+        <field name="name">Revenue Payment</field>
+        <field name="res_model">account.move</field>
+
+        <!-- Copy these from account.action_move_journal_line -->
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="account.view_move_tree"/>
+        <field name="search_view_id" ref="account.view_account_move_filter"/>
+
+        <field name="domain">
+            [
+                ('move_type','=','entry'),
+                ('revenue_type','=','receive')
+            ]
+        </field>
+
+        <field name="context">
+            {
+                'default_move_type':'entry',
+                'default_revenue_type':'receive'
+            }
+        </field>
+    </record>
+        <record id="action_revenue_refund" model="ir.actions.act_window">
+        <field name="name">Revenue Refund</field>
+        <field name="res_model">account.move</field>
+
+        <!-- Same views as Journal Entries -->
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="account.view_move_tree"/>
+        <field name="search_view_id" ref="account.view_account_move_filter"/>
+
+        <field name="domain">
+            [
+                ('move_type', '=', 'entry'),
+                ('revenue_type', '=', 'refund')
+            ]
+        </field>
+
+        <field name="context">
+            {
+                'default_move_type': 'entry',
+                'default_revenue_type': 'refund'
+            }
+        </field>
+    </record>
+    <menuitem
+        id="menu_revenue_root"
+        name="Revenue Collection"
+        parent="account.menu_finance" 
+        sequence="4"
+       />
+
+    <menuitem
+        id="menu_revenue_payment"
+        name="Recieve"
+        parent="menu_revenue_root"
+        action="action_revenue_payment"
+        sequence="1"/>
+    <menuitem
+        id="menu_revenue_refund"
+        name="Refund"
+        parent="menu_revenue_root"
+        action="action_revenue_refund"
+        sequence="1"/>
+</odoo>

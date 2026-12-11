@@ -1,0 +1,106 @@
+<odoo>
+<record id="hr_employee_inherit_tbip_employee_tier_validation" model="ir.ui.view">
+        <field name="name">hr.employee.inherit.tbip_employee_tier_validation</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref='hr.view_employee_form' />
+        <field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="after">
+
+            <field name="state" invisible="1"/>
+            <field name="sub_status_type" invisible="1"/>
+
+            <widget name="web_ribbon"
+                    title="Suspended"
+                    bg_color="bg-danger"
+                    invisible="sub_status_type != 'suspended' or state != 'active'"/>
+
+            <widget name="web_ribbon"
+                    title="Retired"
+                    bg_color="bg-danger"
+                    invisible="sub_status_type != 'retired' or state != 'active'"/>
+
+        </xpath>
+           <xpath expr="//notebook" position="inside">
+             <page name="move_history" string="Approval History">
+	             <field name="move_history_ids" readonly="1">
+		             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		             	<field name="sequence"/>
+				        <field name="requested_by"/>
+				        <field name="description"/>
+				        <field name="status"/>
+				        <field name="todo_by"/>
+				        <field name="done_by"/>
+				        <field name="validation_date"/>
+				        <field name="comment"/>
+				       
+		             </list>
+	           
+	             </field>
+             </page>
+             </xpath>
+             
+              <xpath expr="//field[@name='coach_id']" position="after">
+              <field name="validate_label" invisible="1"/>
+           	<field name="reject_label" invisible="1"/>
+           	<field name="forward_label" invisible="1"/>
+           	<field name="return_label" invisible="1"/>
+              
+              </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_form_inherit_state" model="ir.ui.view">
+        <field name="name">hr.employee.form.state</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+<!--                <button-->
+<!--                 name="request_validation"-->
+<!--                 string="Request Validation"-->
+<!--                 type="object"-->
+<!--                 invisible="state != 'new'"-->
+<!--                 />-->
+<!--                <button-->
+<!--                 name="action_approve"-->
+<!--                 string="Approve"-->
+<!--                 type="object"-->
+<!--                 invisible="state != 'pending_approval'"-->
+<!--                 />-->
+<!--                <button-->
+<!--                 name="action_reset_to_draft"-->
+<!--                 string="Reject"-->
+<!--                 type="object"-->
+<!--                 invisible="state != 'pending_approval'"-->
+<!--                 />-->
+<!--                <button-->
+<!--                 name="restart_validation"-->
+<!--                 string="Restart Approval"-->
+<!--                 type="object"-->
+<!--                 invisible="state != 'pending_approval'"-->
+<!--                 />-->
+                <field name="state" widget="statusbar" statusbar_visible="new,pending_approval,active"/>
+            </header>
+        </field>
+    </record>
+
+     <record id="action_employee_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_employee_tier_validation.model_hr_employee"/>
+        <field name="state">code</field>
+        <field name="code">
+        if record:
+            record.action_approve()
+        </field>
+	</record>
+	
+    <record id="action_employee_draft" model="ir.actions.server">
+	    <field name="name">Set to Draft</field>
+	    <field name="model_id" ref="tbip_employee_tier_validation.model_hr_employee"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.action_reset_to_draft()
+	    </field>
+	</record>
+</odoo>

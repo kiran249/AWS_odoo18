@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_budget_ceiling_import_wizard_form" model="ir.ui.view">
+        <field name="name">budget.ceiling.import.wizard.form</field>
+        <field name="model">budget.ceiling.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Ceiling Details">
+                
+                <!-- Upload State -->
+                <group >
+                    <field name="ceiling_line_id" invisible="1"/>
+                    <field name="template" filename="template_name"/>
+                    <field name="template_name" invisible="1"/>
+                </group>
+    
+                
+                
+    
+                <footer>
+                    <!-- Upload State Buttons -->
+                    <button name="action_import"
+                            type="object"
+                            string="Import"
+                            class="btn-primary"
+                            />
+    
+                    
+    
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+    
+            </form>
+        </field>
+    </record>
+</odoo>

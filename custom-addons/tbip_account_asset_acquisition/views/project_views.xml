@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!--
+        Adds to the project form:
+          1. is_wip flow selector (checkbox), visible only when
+             the project nature type is capital.
+          2. closure_asset_category_id (Registry) field, visible only
+             for capital projects.
+          3. asset_cost_tracking_frozen indicator, visible only
+             for WIP projects that already have a generated
+             asset (i.e. only meaningful in WIP mode).
+          4. Header buttons - one per mode, only ever one
+             visible at a time:
+               - "Sync Asset from Payments" (WIP, until frozen)
+               - "Create Asset on Closure"  (non-WIP, until created)
+          5. Smart button linking to the generated asset.
+    -->
+    <record id="view_project_form_asset_registry_merged" model="ir.ui.view">
+        <field name="name">project.project.form.asset.registry.merged</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="tbip_project.view_project_form_ifmis"/>
+        <field name="arch" type="xml">
+
+            <!-- Header buttons - one per flow. -->
+            <xpath expr="//header" position="inside">
+                <!-- WIP: sync from payments (until frozen at closure). -->
+                <button name="action_sync_asset_from_payments_now" type="object" string="Sync Asset from Payments" class="btn-primary" invisible="not is_wip
+                                   or asset_cost_tracking_frozen
+                                   or state != 'approved'
+                                   or not project_nature_id
+                                   or project_nature_id.type != 'capital'
+                                   or not closure_asset_category_id"/>
+                <!-- Non-WIP: closure creation. -->
+                <button name="action_create_asset_from_closure_now" type="object" string="Create Asset on Closure" class="btn-primary" invisible="is_wip
+                                   or generated_asset_id
+                                   or state != 'approved'
+                                   or not project_nature_id
+                                   or project_nature_id.type != 'capital'
+                                   or status_type != 'closed'"/>
+            </xpath>
+
+            <!-- Parent Asset, beside Parent Project.
+
+                 An asset can be built up by more than one project, so the
+                 parent project does not reliably identify it: on a
+                 continuing project the officer names the asset directly.
+                 Offered for every category except New, and optional - a
+                 continuing project with neither parent is still valid. -->
+            <xpath expr="//field[@name='old_project_id']" position="after">
+                <field name="has_parent_asset"
+                       invisible="project_category_type == 'new'"/>
+                <field name="linked_asset_id"
+                       invisible="project_category_type == 'new' or not has_parent_asset"
+                       required="has_parent_asset"
+                       options="{'no_create': True, 'no_create_edit': True}"/>
+            </xpath>
+
+            <!-- Smart button. -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_generated_asset" type="object" class="oe_stat_button" icon="fa-cubes" invisible="generated_asset_count == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Generated Asset</span>
+                    </div>
+                </button>
+                <button name="action_view_linked_asset" type="object" class="oe_stat_button" icon="fa-link" invisible="linked_asset_count == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Linked Asset</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//page[@name='ifmis_assets']" position="after">
+                <page name="asset" string="Asset">
+                    <group>
+                        <field name="is_wip" invisible="1"/>
+                        <field name="closure_asset_category_id" options="{'no_create': True, 'no_create_edit': True}" />
+                        <field name="asset_cost_tracking_frozen" readonly="1" invisible="1" />
+                        <field name="generated_asset_id" invisible="1"/>
+                        <field name="generated_product_id" invisible="0"/>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='ifmis_basic']//group[1]/group[2]/field[@name='funding_agency_id']"
+                   position="after">
+                <field name="no_funding_agency" invisible="1"/>
+                <field name="funding_partner_id"
+                       invisible="funding_source_type != 'single' or no_funding_agency"
+                       options="{'no_quick_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='funding_ratio_ids']/list/field[@name='funding_agency_id']"
+                   position="after">
+                <field name="no_funding_agency" column_invisible="1"/>
+                <field name="funding_partner_id"
+                       readonly="no_funding_agency"
+                       options="{'no_quick_create': True}"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

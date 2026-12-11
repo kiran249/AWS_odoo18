@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_form_cheque_fields" model="ir.ui.view">
+        <field name="name">purchase.order.form.cheque.fields</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="before">
+                <field name="has_cheque_lines" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_qty']"
+                   position="before">
+                <field name="is_cheque_product" column_invisible="1"/>
+                <field name="bank_account_id"
+                       domain="[('partner_id', '=', parent.partner_id)]"
+                       column_invisible="not parent.has_cheque_lines"
+                       invisible="not is_cheque_product"
+                       required="is_cheque_product"/>
+                <field name="cheque_bank_id" optional="show"
+                       column_invisible="not parent.has_cheque_lines"
+                       invisible="not is_cheque_product"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

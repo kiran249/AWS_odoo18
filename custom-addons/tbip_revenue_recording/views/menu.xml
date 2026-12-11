@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_revenue_recording_root"
+            name="Revenue Recording"
+            parent="account.menu_finance"
+            sequence="15"/>
+
+    <!-- Treasury Direct Collection -->
+    <menuitem
+        id="menu_revenue_receipt_treasury"
+        name="Manual Treasury Collections"
+        parent="menu_revenue_recording_root"
+        action="action_revenue_receipt_treasury"
+        sequence="10"/>
+
+    <!-- TaxRIS / ASYCUDA -->
+    <menuitem
+        id="menu_revenue_receipt_tax"
+        name="TaxRIS / ASYCUDA Collections"
+        parent="menu_revenue_recording_root"
+        action="action_revenue_receipt_tax"
+        sequence="20"/>
+
+    <!-- Bank / Online -->
+    <menuitem
+        id="menu_revenue_receipt_bank"
+        name="Bank / Online Collections"
+        parent="menu_revenue_recording_root"
+        action="action_revenue_receipt_bank"
+        sequence="30"/>
+
+     <menuitem
+        id="menu_revenue_receipt_tax_import"
+        name="Import Revenue Receipts"
+        parent="menu_revenue_recording_root"
+        action="action_revenue_receipt_import_wizard"
+        sequence="40"/>
+    
+
+    <menuitem id="menu_revenue_bank_deposit"
+              name="Bank Deposits"
+              parent="menu_revenue_recording_root"
+              action="action_revenue_bank_deposit"
+              sequence="50"/>
+    
+    
+
+    <menuitem
+        id="menu_daily_collection_report"
+        name="Daily Collections Report"
+        parent="menu_revenue_recording_root"
+        action="action_daily_collection_report_wizard"
+        sequence="60"/>
+
+    <!-- <menuitem id="menu_revenue_bank_deposit_report"
+            name="Bank Deposit Report"
+            parent="menu_revenue_recording_root"
+            action="action_revenue_bank_deposit_report_wizard"
+            sequence="70"/> -->
+    
+    <menuitem id="menu_cash_deposit_report"
+              name="Cash Deposit Report"
+              parent="menu_revenue_recording_root"
+              action="action_cash_deposit_report_wizard"
+              sequence="70"/>
+
+    <menuitem id="menu_cheque_deposit_report"
+              name="Cheque Deposit Report"
+              parent="menu_revenue_recording_root"
+              action="action_cheque_deposit_report_wizard"
+              sequence="80"/>
+    
+
+     <menuitem id="menu_fund_management"
+            name="Fund Management"
+            parent="account.menu_finance"
+            sequence="20"/>
+    <menuitem
+        id="menu_revenue_receipt_fund_management"
+        name="Fund Management"
+        parent="menu_fund_management"
+        action="action_fund_management"
+        sequence="10"
+    />
+
+    
+
+    
+    
+</odoo>

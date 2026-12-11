@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="view_integration_configuration_list" model="ir.ui.view">
+        <field name="name">integration.configuration.list</field>
+        <field name="model">integration.configuration</field>
+        <field name="arch" type="xml">
+
+            <list>
+                <field name="name"/>
+                <field name="base_url"/>
+                <field name="last_connection_status"/>
+                <field name="last_connection_date"/>
+                <field name="active"/>
+            </list>
+
+        </field>
+    </record>
+
+
+    <!-- Form View -->
+
+    <record id="view_integration_configuration_form" model="ir.ui.view">
+        <field name="name">integration.configuration.form</field>
+        <field name="model">integration.configuration</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+
+                    <button
+                        name="action_test_connection"
+                        string="Get Access Token"
+                        type="object"
+                        class="btn-primary"/>
+
+                </header>
+
+                <sheet>
+
+                    <group>
+
+                        <group>
+
+                            <field name="name"/>
+
+                            <field name="active"/>
+
+                            <field name="base_url"/>
+
+                            <field name="token_url"/>
+
+                           <!-- <field name="finance_advisor_id"/> -->
+
+                        </group>
+
+                        <group>
+                            <field name="code"/>
+
+                            <field name="timeout_seconds"/>
+
+                            <field name="last_connection_status"
+                                   readonly="1"/>
+
+                            <field name="last_connection_date"
+                                   readonly="1"/>
+
+                        </group>
+
+                    </group>
+
+                    <notebook>
+
+                        <page string="Authentication">
+
+                            <group>
+
+                                <field name="client_id"/>
+
+                                <field name="client_secret"
+                                       password="True"/>
+
+                            </group>
+
+                        </page>
+
+                        <page string="Token Information">
+
+                            <group>
+
+                                <field name="access_token"
+                                       readonly="1"/>
+
+                                <field name="token_expiry"
+                                       readonly="1"/>
+
+                            </group>
+
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+
+    <!-- Action -->
+
+    <record id="action_integration_configuration" model="ir.actions.act_window">
+
+        <field name="name">Configuration</field>
+
+        <field name="res_model">integration.configuration</field>
+
+        <field name="view_mode">list,form</field>
+
+    </record>
+
+
+</odoo>

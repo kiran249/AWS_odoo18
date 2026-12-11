@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Standard Annual Procurement Plan printout. Copy or change it in
+         ImpactPRO Configuration > PDF Templates; each plan can also change
+         its own copy in the General Statement tab. -->
+    <record id="pdf_template_procurement_plan" model="pdf.template">
+        <field name="name">Annual Procurement Plan</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="tbip_ifmis_procurement.model_procurement_plan"/>
+        <field name="body_html" type="html">
+            <div>
+                <h3 style="text-align: center; font-weight: bold; margin-bottom: 2px;">Annual Procurement Plan</h3>
+                <p style="text-align: center; margin-top: 0;">{{object.name}} - {{object.fiscal_year}}</p>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Plan Details</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Reference</b></td><td style="width: 30%; padding: 3px;">{{object.name}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Status</b></td><td style="width: 30%; padding: 3px;">{{object.state}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Organization</b></td><td style="padding: 3px;">{{object.segment1}}</td>
+                        <td style="padding: 3px;"><b>Fiscal Year</b></td><td style="padding: 3px;">{{object.fiscal_year}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Planning Calendar</b></td><td style="padding: 3px;">{{object.planning_calendar_id}}</td>
+                        <td style="padding: 3px;"><b>Procurement Type</b></td><td style="padding: 3px;">{{object.procurement_type}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Planning From</b></td><td style="padding: 3px;">{{object.planning_calendar_date_from}}</td>
+                        <td style="padding: 3px;"><b>Planning To</b></td><td style="padding: 3px;">{{object.planning_calendar_date_to}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Ordonator</b></td><td style="padding: 3px;">{{object.ordinator_id}}</td>
+                        <td style="padding: 3px;"><b>HOD</b></td><td style="padding: 3px;">{{object.hod_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 3px;"><b>Prepared By</b></td><td style="padding: 3px;">{{object.created_by}}</td>
+                        <td style="padding: 3px;"><b>Total Value</b></td><td style="padding: 3px;">{{object.amount_total}}</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Plan Lines</h4>
+                <div>{{object.procurement_plan_line_content}}</div>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Approval History</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                    <tr style="background-color: #f0f0f0; font-weight: bold;">
+                        <td style="border: 1px solid #000; padding: 3px;">No</td>
+                        <td style="border: 1px solid #000; padding: 3px;">Approval Step</td>
+                        <td style="border: 1px solid #000; padding: 3px;">Status</td>
+                        <td style="border: 1px solid #000; padding: 3px;">Done By</td>
+                        <td style="border: 1px solid #000; padding: 3px;">Date</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #000; padding: 3px;">{{row_no}}</td>
+                        <td style="border: 1px solid #000; padding: 3px;">{{object.review_ids.name}}</td>
+                        <td style="border: 1px solid #000; padding: 3px;">{{object.review_ids.status}}</td>
+                        <td style="border: 1px solid #000; padding: 3px;">{{object.review_ids.done_by}}</td>
+                        <td style="border: 1px solid #000; padding: 3px;">{{object.review_ids.reviewed_date}}</td>
+                    </tr>
+                </table>
+
+                <p style="font-size: 10px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.print_printed_by}}</b> on <b>{{object.print_printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

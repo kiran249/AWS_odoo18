@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cash_denomination_config_settings" model="ir.ui.view">
+        <field name="name">cash.denomination.config.settings</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Inventory settings use <app name="stock"> containing blocks.
+                 Add a Cash Denomination block inside that app. -->
+            <xpath expr="//app[@name='stock']" position="inside">
+                <block title="Cash Denomination"
+                       name="cash_denomination_setting_container">
+                    <setting string="Treasury Location"
+                             help="Internal location holding cash on hand">
+                        <field name="treasury_location_id"/>
+                    </setting>
+                    <setting string="Counterpart Location"
+                             help="Internal virtual location for the other side of cash transfers">
+                        <field name="counterpart_location_id"/>
+                    </setting>
+                    <setting string="Cash Receipt Operation Type"
+                             help="Operation type for inbound cash transfers">
+                        <field name="receipt_picking_type_id"/>
+                    </setting>
+                    <setting string="Cash Payment Operation Type"
+                             help="Operation type for outbound cash transfers">
+                        <field name="payment_picking_type_id"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

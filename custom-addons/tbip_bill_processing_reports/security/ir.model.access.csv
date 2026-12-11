@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bill_treasury_status_report_wizard,bill.treasury.status.report.wizard,model_bill_treasury_status_report_wizard,base.group_user,1,1,1,1
+access_bill_authority_level_report_wizard,bill.authority.level.report.wizard,model_bill_authority_level_report_wizard,base.group_user,1,1,1,1
+access_bill_status_report_wizard,bill.status.report.wizard,model_bill_status_report_wizard,base.group_user,1,1,1,1
+access_bill_threshold_report_wizard,bill.threshold.report.wizard,model_bill_threshold_report_wizard,base.group_user,1,1,1,1
+access_bill_summary_report_wizard,bill.summary.report.wizard,model_bill_summary_report_wizard,base.group_user,1,1,1,1
+access_bill_advance_outstanding_report_wizard,bill.advance.outstanding.report.wizard,model_bill_advance_outstanding_report_wizard,base.group_user,1,1,1,1
+access_bill_audit_trail_report_wizard,bill.audit.trail.report.wizard,model_bill_audit_trail_report_wizard,base.group_user,1,1,1,1
+access_bill_authorized_users_report_wizard,bill.authorized.users.report.wizard,model_bill_authorized_users_report_wizard,base.group_user,1,1,1,1
+access_bill_priority_queue_report_wizard,bill.priority.queue.report.wizard,model_bill_priority_queue_report_wizard,base.group_user,1,1,1,1

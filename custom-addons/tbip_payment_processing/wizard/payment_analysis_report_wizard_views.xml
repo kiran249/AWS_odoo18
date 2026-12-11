@@ -1,0 +1,44 @@
+<odoo>
+    <record id="view_payment_analysis_report_wizard_form" model="ir.ui.view">
+        <field name="name">payment.analysis.report.wizard.form</field>
+        <field name="model">payment.analysis.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Payment Analysis Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="group_by"/>
+                    </group>
+                    <group>
+                        <field name="department_id"/>
+                        <field name="project_id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <group invisible="not report_file" string="Report">
+                    <field name="report_filename" invisible="1"/>
+                    <field name="report_file" filename="report_filename"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payment_analysis_report_wizard" model="ir.actions.act_window">
+        <field name="name">Payment Analysis Report</field>
+        <field name="res_model">payment.analysis.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- place next to your other report menus -->
+    <menuitem id="menu_payment_analysis_report"
+              name="Payment Analysis Report"
+              parent="menu_tbip_payment_reporting"
+              action="action_payment_analysis_report_wizard"
+              sequence="50"/>
+</odoo>

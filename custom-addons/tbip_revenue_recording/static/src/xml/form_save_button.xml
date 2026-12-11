@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="revenue.FormSaveButton">
+        <t t-if="show">
+            <button class="btn btn-primary" t-on-click="onSave">Save</button>
+            <button class="btn btn-secondary ms-2" t-on-click="onDiscard">Discard</button>
+        </t>
+    </t>
+</templates>

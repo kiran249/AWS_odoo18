@@ -1,0 +1,1020 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_lifecycle_dashboard.LifecycleDashboard">
+        <div class="o_lifecycle_dashboard d-flex flex-column h-100">
+
+            <!-- ============================================================
+                 Control bar
+                 ============================================================ -->
+            <div class="o_lifecycle_topbar d-flex flex-wrap align-items-center gap-3 px-3 py-2">
+                <div class="d-flex align-items-center gap-2 me-auto">
+                    <span class="o_lifecycle_title">Commitment &amp; Obligation Dashboard</span>
+                </div>
+                <t t-if="state.options">
+                    <select class="form-select form-select-sm o_lifecycle_fyselect"
+                            t-on-change="(ev) => this.onScopeChange('fiscalYearId', ev)">
+                        <option t-foreach="state.options.fiscal_years" t-as="fy" t-key="fy.id"
+                                t-att-value="fy.id"
+                                t-att-selected="fy.id === state.scope.fiscalYearId">
+                            <t t-esc="fy.name"/>
+                        </option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-primary"
+                            t-att-disabled="state.loading" t-on-click="() => this.applyScope(true)">
+                        <i class="fa fa-search me-1"/>Search
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            t-att-disabled="state.loading" t-on-click="clearScope"
+                            title="Reset every filter to its default">
+                        <i class="fa fa-eraser me-1"/>Clear
+                    </button>
+                    <div class="o_lifecycle_favpicker">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="toggleFavourites"
+                                title="Saved searches">
+                            <i class="fa fa-star me-1 o_lifecycle_star"/>Favourites
+                        </button>
+                        <div t-if="state.favOpen" class="o_lifecycle_favmenu">
+                            <div class="o_lifecycle_favhead">Saved searches</div>
+                            <div t-if="!state.favourites.length" class="o_lifecycle_favempty">No saved searches yet.</div>
+                            <div t-foreach="state.favourites" t-as="fav" t-key="fav.id" class="o_lifecycle_favitem">
+                                <button type="button" class="o_lifecycle_favapply" t-on-click="() => this.applyFavourite(fav)"
+                                        t-att-title="favouriteTitle(fav)">
+                                    <i t-attf-class="fa {{fav.shared ? 'fa-users' : 'fa-star'}} me-2"/>
+                                    <t t-esc="fav.name"/>
+                                </button>
+                                <button t-if="fav.mine" type="button" class="o_lifecycle_favdelete" title="Delete this favourite"
+                                        t-on-click="() => this.deleteFavourite(fav)"><i class="fa fa-trash-o"/></button>
+                            </div>
+                            <div class="o_lifecycle_favsave">
+                                <div class="o_lifecycle_favhead">Save current search</div>
+                                <input type="text" class="form-control form-control-sm" placeholder="Name, e.g. MoF – Salary – FY2026"
+                                       t-att-value="state.favName" t-on-input="onFavName" t-on-keyup="onFavName"/>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="o_lifecycle_favshared"
+                                           t-att-checked="state.favShared" t-on-change="onFavShared"/>
+                                    <label class="form-check-label" for="o_lifecycle_favshared">Share with all users</label>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-primary w-100 mt-2"
+                                        t-att-disabled="!state.favName.trim()" t-on-click="saveFavourite">
+                                    <i class="fa fa-floppy-o me-1"/>Save
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            t-att-disabled="state.loading or !state.data" t-on-click="takeSnapshot"
+                            t-att-title="snapshotTitle">
+                        <i class="fa fa-camera me-1"/>
+                        <t t-if="comparing">New Snapshot</t>
+                        <t t-else="">Snapshot</t>
+                    </button>
+                </t>
+            </div>
+
+            <!-- ============================================================
+                 Scope: which organisation, and which budget combination.
+                 Organization is separated from the other segments because it
+                 is the lens the whole screen is read through, and the only
+                 segment that carries a tier.
+                 ============================================================ -->
+            <t t-if="state.options">
+                <!-- Folded: a single line naming the scope, so the screen can
+                     give its height to the tables instead of to controls
+                     nobody is touching. -->
+                <div class="o_lifecycle_scopehead">
+                    <button type="button" class="o_lifecycle_scopetoggle"
+                            t-att-aria-expanded="state.scopeOpen ? 'true' : 'false'"
+                            t-on-click="toggleScope">
+                        <i t-attf-class="fa {{state.scopeOpen ? 'fa-chevron-up' : 'fa-chevron-down'}} me-2"/>
+                        <span class="o_lifecycle_scopetoggletext">Scope &amp; Combination</span>
+                    </button>
+                    <span t-if="!state.scopeOpen" class="o_lifecycle_scopeline">
+                        <t t-esc="scopeSummary"/>
+                    </span>
+                    <button t-if="!state.scopeOpen" type="button"
+                            class="btn btn-sm btn-link text-decoration-none ms-auto"
+                            t-on-click="toggleScope">
+                        Change
+                    </button>
+                </div>
+
+            <div t-if="state.scopeOpen" class="o_lifecycle_scopebar">
+                <section class="o_lifecycle_scopepanel">
+                    <h3 class="o_lifecycle_scopetitle o_org">Organization Scope</h3>
+                    <div class="o_lifecycle_scopegrid">
+                        <label class="o_lifecycle_scopefield"
+                               t-att-title="choiceLabel(tier1Choices, state.scope.tier1Id)">
+                            <span class="o_lifecycle_scopelabel">Parent Organization</span>
+                            <SelectMenu choices="tier1Choices"
+                                        value="state.scope.tier1Id"
+                                        onSelect="(val) => this.onScopeSelect('tier1Id', val)"
+                                        searchable="true"
+                                        class="'w-100'"/>
+                        </label>
+                        <label class="o_lifecycle_scopefield"
+                               t-att-title="choiceLabel(organisationChoices, state.scope.organisationId)">
+                            <span class="o_lifecycle_scopelabel">Organization</span>
+                            <SelectMenu choices="organisationChoices"
+                                        value="state.scope.organisationId"
+                                        onSelect="(val) => this.onScopeSelect('organisationId', val)"
+                                        searchable="true"
+                                        class="'w-100'"/>
+                        </label>
+                    </div>
+                    <p t-if="scope" class="o_lifecycle_includes">
+                        <i class="fa fa-university me-1"/>
+                        Includes: <strong><t t-esc="scope.includes.organisations"/></strong> Organizations,
+                        <strong><t t-esc="scope.includes.departments"/></strong> Departments
+                    </p>
+                </section>
+
+                <section class="o_lifecycle_scopepanel">
+                    <h3 class="o_lifecycle_scopetitle o_combo">Accounting Combination</h3>
+                    <div class="o_lifecycle_scopegrid o_three">
+                        <label t-foreach="state.options.segments" t-as="segment"
+                               t-key="segment.number" class="o_lifecycle_scopefield"
+                               t-att-title="choiceLabel(this.segmentChoices(segment), state.scope.segments[segment.number])">
+                            <span class="o_lifecycle_scopelabel"><t t-esc="segment.plan"/></span>
+                            <SelectMenu choices="this.segmentChoices(segment)"
+                                        value="state.scope.segments[segment.number]"
+                                        onSelect="(val) => this.onScopeSegmentSelect(segment.number, val)"
+                                        searchable="true"
+                                        class="'w-100'"/>
+                        </label>
+                        <label class="o_lifecycle_scopefield o_lifecycle_scopefield_wide"
+                               t-att-title="choiceLabel(accountChoices, state.scope.accountId)">
+                            <span class="o_lifecycle_scopelabel">Account</span>
+                            <SelectMenu choices="accountChoices"
+                                        value="state.scope.accountId"
+                                        onSelect="(val) => this.onScopeSelect('accountId', val)"
+                                        searchable="true"
+                                        class="'w-100'"/>
+                        </label>
+                    </div>
+                </section>
+
+                <aside t-if="scope" class="o_lifecycle_scopepanel o_lifecycle_scopesummary">
+                    <h3 class="o_lifecycle_scopetitle o_summary">Scope Summary</h3>
+                    <dl class="o_lifecycle_scopefacts">
+                        <div><dt>Parent Organization</dt><dd><t t-esc="scope.tier1.name"/></dd></div>
+                        <div><dt>Fiscal Year</dt><dd><t t-esc="scope.fiscal_year.name"/></dd></div>
+                        <div><dt>Segments</dt>
+                            <dd><t t-esc="scope.segment_count"/> segments and
+                                <t t-esc="scope.account_count"/> account(s)</dd></div>
+                        <div><dt>Data as of</dt><dd><t t-esc="formatDay(scope.as_of)"/></dd></div>
+                    </dl>
+                    <span class="o_lifecycle_scopeicon"><i class="fa fa-university"/></span>
+                </aside>
+            </div>
+            </t>
+
+            <div class="o_lifecycle_body flex-grow-1 overflow-auto p-3">
+
+                <!-- ========================================================
+                     Loading
+                     ======================================================== -->
+                <div t-if="state.loading" class="o_lifecycle_placeholder">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading…</span>
+                    </div>
+                    <div class="mt-3 text-muted">Tracing the lifecycle…</div>
+                </div>
+
+                <t t-else="">
+                    <!-- ====================================================
+                         Error
+                         ==================================================== -->
+                    <div t-if="state.error" class="o_lifecycle_placeholder">
+                        <i class="fa fa-exclamation-circle fa-3x text-warning mb-3"/>
+                        <div class="fs-5 fw-bold"><t t-esc="state.error"/></div>
+                    </div>
+
+                    <!-- ====================================================
+                         Nothing searched yet
+                         ==================================================== -->
+                    <!-- Segment Combination: only the filters until Search. -->
+                    <div t-elif="!state.data" class="o_lifecycle_placeholder">
+                        <i class="fa fa-filter fa-2x text-muted mb-2"/>
+                        <div class="text-muted">Choose a combination and press Search.</div>
+                    </div>
+
+                    <!-- ====================================================
+                         Results
+                         ==================================================== -->
+                    <t t-else="">
+
+                        <!-- ── Snapshot comparison banner ─────────────── -->
+                        <div t-if="comparing" class="o_lifecycle_comparebar mb-3">
+                            <i class="fa fa-camera me-2"/>
+                            <span class="fw-bold"><t t-esc="snapshotLabel"/></span>
+                            <span class="o_lifecycle_comparenote ms-2"><t t-esc="changesLabel"/></span>
+                            <button type="button" class="btn btn-sm btn-light border ms-auto"
+                                    t-att-disabled="state.loading" t-on-click="refresh"
+                                    title="Reload the figures and compare them with the snapshot">
+                                <i class="fa fa-refresh me-1"/>Refresh
+                            </button>
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none"
+                                    t-on-click="clearSnapshot" title="Stop comparing and forget the snapshot">
+                                <i class="fa fa-times me-1"/>Clear Snapshot
+                            </button>
+                        </div>
+
+                        <!-- ── Position rail: the cycle across the whole scope -->
+                        <div class="o_lifecycle_card mb-3">
+                            <div class="o_lifecycle_sectiontitle">
+                                Lifecycle
+                                <span class="o_lifecycle_sectionnote">
+                                    (Source → Commitment → Obligation → Settlement)
+                                </span>
+                            </div>
+                            <div class="o_lifecycle_rail">
+                                <t t-foreach="railNodes" t-as="node" t-key="node.key">
+                                    <span t-if="!node_first" class="o_lifecycle_arrow">
+                                        <i class="fa fa-long-arrow-right"/>
+                                    </span>
+                                    <div t-attf-class="o_lifecycle_node {{node.movements ? 'o_reached o_lifecycle_nodelive' : 'o_pending'}}"
+                                         t-att-role="node.movements ? 'button' : false"
+                                         t-att-tabindex="node.movements ? 0 : false"
+                                         t-att-title="node.movements ? 'Show the ' + node.label + ' movements' : false"
+                                         t-on-click="() => this.openStepMovements(node)"
+                                         t-on-keydown="(ev) => (ev.key === 'Enter' or ev.key === ' ') and this.openStepMovements(node)">
+                                        <span t-attf-class="o_lifecycle_icon o_lifecycle_icon_{{node.key}}">
+                                            <i t-attf-class="fa {{node.key === 'commitment' ? 'fa-shopping-cart' : node.key === 'commitment_release' ? 'fa-exchange' : node.key === 'obligation' ? 'fa-file-text-o' : 'fa-money'}}"/>
+                                        </span>
+                                        <span class="o_lifecycle_nodetitle"><t t-esc="node.label"/></span>
+                                        <span class="o_lifecycle_nodecount">
+                                            <t t-esc="node.documents"/> document(s) ·
+                                            <t t-esc="node.movements"/> movement(s)
+                                        </span>
+                                        <span t-attf-class="o_lifecycle_nodeamount o_lifecycle_tone_{{node.key}}">
+                                            <t t-esc="formatAmount(node.amount)"/>
+                                        </span>
+                                        <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'rail.' + node.key"/></t>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div t-foreach="warnings" t-as="warning" t-key="warning_index"
+                             class="alert alert-warning py-2 px-3 small mb-3">
+                            <i class="fa fa-exclamation-triangle me-1"/><t t-esc="warning"/>
+                        </div>
+
+                        <!-- ── Summary cards ───────────────────────────── -->
+                        <div class="o_lifecycle_summaries mb-3">
+
+                            <section class="o_lifecycle_card o_lifecycle_summary">
+                                <h3 class="o_lifecycle_summarytitle o_lifecycle_tone_commitment">
+                                    Commitment Summary
+                                </h3>
+                                <div class="o_lifecycle_summarybody">
+                                    <dl class="o_lifecycle_figures">
+                                        <div class="o_lifecycle_figurelive" role="button" tabindex="0"
+                                             title="Show the movements behind this figure"
+                                             t-on-click="() => this.openTypeMovements(['commitment'], 'Total Committed')"
+                                             t-on-keydown="(ev) => ev.key === 'Enter' and this.openTypeMovements(['commitment'], 'Total Committed')">
+                                            <dt>Total Committed</dt>
+                                            <dd><t t-esc="formatAmount(Math.abs(amounts.commitment))"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'commitment'"/></t>
+                                        </div>
+                                        <div class="o_lifecycle_figurelive" role="button" tabindex="0"
+                                             title="Show the movements behind this figure"
+                                             t-on-click="() => this.openTypeMovements(['commitment_release'], 'Released to Obligation')"
+                                             t-on-keydown="(ev) => ev.key === 'Enter' and this.openTypeMovements(['commitment_release'], 'Released to Obligation')">
+                                            <dt>Released to Obligation</dt>
+                                            <dd><t t-esc="formatAmount(Math.abs(amounts.commitment_released))"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'commitment_released'"/></t>
+                                        </div>
+                                        <div class="o_lifecycle_figure_key">
+                                            <dt>Commitment Open</dt>
+                                            <dd t-attf-class="o_lifecycle_{{amounts.commitment_open &lt; 0 ? 'out' : 'in'}}"><t t-esc="formatAmount(amounts.commitment_open)"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'commitment_open'"/></t>
+                                        </div>
+                                    </dl>
+                                    <t t-call="tbip_lifecycle_dashboard.Donut">
+                                        <t t-set="percent" t-value="commitmentOpenPct"/>
+                                        <t t-set="raised" t-value="amounts.commitment"/>
+                                        <t t-set="tone" t-value="'commitment'"/>
+                                        <t t-set="open_label" t-value="'Open'"/>
+                                        <t t-set="rest_label" t-value="'Released'"/>
+                                    </t>
+                                </div>
+                            </section>
+
+                            <section class="o_lifecycle_card o_lifecycle_summary">
+                                <h3 class="o_lifecycle_summarytitle o_lifecycle_tone_obligation">
+                                    Obligation Summary
+                                </h3>
+                                <div class="o_lifecycle_summarybody">
+                                    <dl class="o_lifecycle_figures">
+                                        <div class="o_lifecycle_figurelive" role="button" tabindex="0"
+                                             title="Show the movements behind this figure"
+                                             t-on-click="() => this.openTypeMovements(['obligation'], 'Total Obligated')"
+                                             t-on-keydown="(ev) => ev.key === 'Enter' and this.openTypeMovements(['obligation'], 'Total Obligated')">
+                                            <dt>Total Obligated</dt>
+                                            <dd><t t-esc="formatAmount(Math.abs(amounts.obligation))"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'obligation'"/></t>
+                                        </div>
+                                        <div class="o_lifecycle_figurelive" role="button" tabindex="0"
+                                             title="Show the movements behind this figure"
+                                             t-on-click="() => this.openTypeMovements(['obligation_settle'], 'Settled')"
+                                             t-on-keydown="(ev) => ev.key === 'Enter' and this.openTypeMovements(['obligation_settle'], 'Settled')">
+                                            <dt>Settled</dt>
+                                            <dd><t t-esc="formatAmount(Math.abs(amounts.obligation_settled))"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'obligation_settled'"/></t>
+                                        </div>
+                                        <div class="o_lifecycle_figure_key">
+                                            <dt>
+                                                <t t-if="amounts.over_settled">Over-settled</t>
+                                                <t t-else="">Obligation Open</t>
+                                            </dt>
+                                            <dd t-attf-class="{{amounts.over_settled ? 'o_lifecycle_out' : 'o_lifecycle_in'}}">
+                                                <t t-esc="formatAmount(amounts.obligation_open)"/>
+                                            </dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'obligation_open'"/></t>
+                                        </div>
+                                    </dl>
+                                    <t t-call="tbip_lifecycle_dashboard.Donut">
+                                        <t t-set="percent" t-value="obligationOpenPct"/>
+                                        <t t-set="raised" t-value="amounts.obligation"/>
+                                        <t t-set="tone" t-value="'obligation'"/>
+                                        <t t-set="open_label" t-value="'Open'"/>
+                                        <t t-set="rest_label" t-value="'Settled'"/>
+                                    </t>
+                                </div>
+                            </section>
+
+                            <section class="o_lifecycle_card o_lifecycle_summary o_lifecycle_position">
+                                <h3 class="o_lifecycle_summarytitle o_lifecycle_tone_position">
+                                    Overall Position
+                                </h3>
+                                <div class="o_lifecycle_summarybody">
+                                    <dl class="o_lifecycle_figures">
+                                        <div>
+                                            <dt>Commitment Open</dt>
+                                            <dd t-attf-class="o_lifecycle_{{amounts.commitment_open &lt; 0 ? 'out' : 'in'}}"><t t-esc="formatAmount(amounts.commitment_open)"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'commitment_open'"/></t>
+                                        </div>
+                                        <div>
+                                            <dt>Obligation Open</dt>
+                                            <dd t-attf-class="{{amounts.over_settled ? 'o_lifecycle_out' : 'o_lifecycle_in'}}">
+                                                <t t-esc="formatAmount(amounts.obligation_open)"/>
+                                            </dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'obligation_open'"/></t>
+                                        </div>
+                                        <div class="o_lifecycle_figure_key o_lifecycle_balance">
+                                            <dt>Balance (Open)</dt>
+                                            <dd><t t-esc="formatAmount(amounts.balance)"/></dd>
+                                            <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'balance'"/></t>
+                                        </div>
+                                    </dl>
+                                    <span class="o_lifecycle_bag"><i class="fa fa-money"/></span>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- ── Budget balance of the exact combination chosen
+                             in the filters (segments left on "All" must be
+                             blank on the budget line). Old card style. ── -->
+                        <!-- ── Movements created since the snapshot ─────── -->
+                        <div t-if="comparing and changes.length" class="o_lifecycle_card o_lifecycle_changes mb-3">
+                            <div class="o_lifecycle_cardhead">
+                                <span class="o_lifecycle_cardicon"><i class="fa fa-camera"/></span>
+                                <h3 class="o_lifecycle_cardtitle">
+                                    Changes since Snapshot
+                                    <span class="o_lifecycle_cardnote">(<t t-esc="changesLabel"/>)</span>
+                                </h3>
+                            </div>
+                            <t t-call="tbip_lifecycle_dashboard.MovementsTable">
+                                <t t-set="rows" t-value="changes"/>
+                                <t t-set="boxed" t-value="true"/>
+                                <t t-set="hideRunning" t-value="true"/>
+                            </t>
+                        </div>
+
+                        <section t-if="budget"
+                                 class="o_lifecycle_card o_lifecycle_budget mb-3">
+                            <h3 class="o_lifecycle_summarytitle o_lifecycle_tone_position">
+                                Budget Balance
+                                <span class="o_lifecycle_budgetnote">(this combination)</span>
+                            </h3>
+                            <div t-foreach="budget.warnings" t-as="warning" t-key="warning_index"
+                                 class="o_lifecycle_budgetwarn">
+                                <i class="fa fa-info-circle me-1"/><t t-esc="warning"/>
+                            </div>
+                            <dl class="o_lifecycle_figures">
+                                <div class="o_lifecycle_figure_key">
+                                    <dt>Budget Balance</dt>
+                                    <dd t-attf-class="{{budget.available &lt; 0 ? 'o_lifecycle_out' : 'o_lifecycle_in'}}">
+                                        <t t-esc="formatAmount(budget.available)"/>
+                                    </dd>
+                                    <t t-call="tbip_lifecycle_dashboard.Delta"><t t-set="key" t-value="'budget_available'"/></t>
+                                </div>
+                            </dl>
+                        </section>
+
+                        <!-- ── Commitments grouped by Source of Fund, over the
+                             selected year and scope. A row narrows the
+                             Source of Fund filter to it. ──────────────── -->
+                        <section t-if="funds.segment"
+                                 class="o_lifecycle_card o_lifecycle_future mb-3">
+                            <div class="o_lifecycle_futurehead">
+                                <h3 class="o_lifecycle_futuretitle">
+                                    Commitments by Source of Fund
+                                    <span class="o_lifecycle_futurenote">
+                                        (selected fiscal year and scope)
+                                    </span>
+                                </h3>
+                            </div>
+                            <div t-if="funds.count" class="table-responsive">
+                                <table class="table table-sm align-middle mb-0 o_lifecycle_futuretable">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-3">Source of Fund</th>
+                                            <th class="text-end">Committed</th>
+                                            <th class="text-end">Utilized</th>
+                                            <th class="text-end">Commitment Open</th>
+                                            <th class="text-end">Obligated</th>
+                                            <th class="text-end">Obligation Open</th>
+                                            <th class="text-end">Balance (Open)</th>
+                                            <th class="text-end">Movements</th>
+                                            <th class="pe-3 o_lifecycle_noprint"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="funds.rows" t-as="row" t-key="row.id"
+                                            class="o_lifecycle_fundrow" title="Show the movements of this Source of Fund"
+                                            t-on-click="() => this.openFundMovements(row)">
+                                            <td class="ps-3 fw-bold"><t t-esc="row.name"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(row.committed)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(row.released)"/></td>
+                                            <td t-attf-class="text-end text-nowrap o_lifecycle_{{row.commitment_open &lt; 0 ? 'out' : 'in'}}"><t t-esc="formatAmount(row.commitment_open)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(row.obligated)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(row.obligation_open)"/></td>
+                                            <td class="text-end text-nowrap fw-bold"><t t-esc="formatAmount(row.balance)"/></td>
+                                            <td class="text-end"><t t-esc="row.movements"/></td>
+                                            <td class="pe-3 text-end text-nowrap o_lifecycle_noprint">
+                                                <button type="button" class="btn btn-link btn-sm p-0"
+                                                        title="Show the movements of this Source of Fund"
+                                                        t-on-click.stop="() => this.openFundMovements(row)">
+                                                    View
+                                                </button>
+                                                <button t-if="funds.count > 1" type="button"
+                                                        class="btn btn-link btn-sm p-0 ms-2"
+                                                        title="Narrow the scope to this Source of Fund"
+                                                        t-on-click.stop="() => this.drillFund(row)">
+                                                    Filter
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot t-if="funds.count > 1">
+                                        <tr class="o_lifecycle_futuretotal">
+                                            <td class="ps-3">Total</td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(funds.total.committed)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(funds.total.released)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(funds.total.commitment_open)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(funds.total.obligated)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(funds.total.obligation_open)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(funds.total.balance)"/></td>
+                                            <td class="text-end"><t t-esc="funds.total.movements"/></td>
+                                            <td class="o_lifecycle_noprint"/>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <p t-else="" class="o_lifecycle_futureempty">
+                                No commitments in this scope.
+                            </p>
+                        </section>
+
+                        <!-- ── Outstanding in future fiscal years: what multi-year
+                             contracts (and other plans) have already committed
+                             in the years after the selected one, in the same
+                             scope. The cards above stay on the selected year. ── -->
+                        <section
+                                 class="o_lifecycle_card o_lifecycle_future mb-3">
+                            <div class="o_lifecycle_futurehead">
+                                <h3 class="o_lifecycle_futuretitle">
+                                    Outstanding in Future Years
+                                    <span class="o_lifecycle_futurenote">
+                                        (commitments dated after the selected fiscal year)
+                                    </span>
+                                </h3>
+                                <button t-if="future.count" type="button"
+                                        class="btn btn-link btn-sm p-0 o_lifecycle_noprint"
+                                        t-on-click="() => this.openFutureMovements()">
+                                    View All Future Movements <i class="fa fa-expand ms-1"/>
+                                </button>
+                            </div>
+                            <div t-if="future.count" class="table-responsive">
+                                <table class="table table-sm align-middle mb-0 o_lifecycle_futuretable">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-3">Fiscal Year</th>
+                                            <th class="text-end">Committed</th>
+                                            <th class="text-end">Released</th>
+                                            <th class="text-end">Commitment Open</th>
+                                            <th class="text-end">Obligated</th>
+                                            <th class="text-end">Obligation Open</th>
+                                            <th class="text-end">Balance (Open)</th>
+                                            <th class="text-end">Movements</th>
+                                            <th class="pe-3 o_lifecycle_noprint"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="future.rows" t-as="row" t-key="row.id">
+                                            <td class="ps-3 fw-bold"><t t-esc="row.name"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(Math.abs(row.committed))"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(Math.abs(row.released))"/></td>
+                                            <td t-attf-class="text-end text-nowrap o_lifecycle_{{row.commitment_open &lt; 0 ? 'out' : 'in'}}"><t t-esc="formatAmount(row.commitment_open)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(Math.abs(row.obligated))"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(row.obligation_open)"/></td>
+                                            <td class="text-end text-nowrap fw-bold"><t t-esc="formatAmount(row.balance)"/></td>
+                                            <td class="text-end"><t t-esc="row.movements"/></td>
+                                            <td class="pe-3 text-end o_lifecycle_noprint">
+                                                <button type="button" class="btn btn-link btn-sm p-0"
+                                                        t-on-click="() => this.openFutureMovements(row)">
+                                                    View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot t-if="future.count > 1">
+                                        <tr class="o_lifecycle_futuretotal">
+                                            <td class="ps-3">Total</td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(Math.abs(future.total.committed))"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(Math.abs(future.total.released))"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(future.total.commitment_open)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(Math.abs(future.total.obligated))"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(future.total.obligation_open)"/></td>
+                                            <td class="text-end text-nowrap"><t t-esc="formatAmount(future.total.balance)"/></td>
+                                            <td class="text-end"><t t-esc="future.total.movements"/></td>
+                                            <td class="o_lifecycle_noprint"/>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <p t-else="" class="o_lifecycle_futureempty">
+                                No commitments in future fiscal years for this scope.
+                            </p>
+                        </section>
+
+                        <!-- ── Two columns, because both sides run to hundreds
+                             of rows: the scope broken down by organisation on
+                             the left, the newest movements on the right. Each
+                             scrolls and pages within its own column rather than
+                             pushing the other off the screen. ─────────────── -->
+                        <div class="o_lifecycle_twocol mb-3">
+
+                        <div class="o_lifecycle_card o_lifecycle_col">
+                            <div class="o_lifecycle_cardhead">
+                                <span class="o_lifecycle_cardicon"><i class="fa fa-users"/></span>
+                                <h3 class="o_lifecycle_cardtitle">
+                                    Organization Summary
+                                    <span class="o_lifecycle_cardnote">(within selected Parent Organization)</span>
+                                </h3>
+                                <button type="button" class="btn btn-sm btn-link text-decoration-none ms-auto o_lifecycle_noprint"
+                                        t-on-click="openOrganisations">
+                                    View All <i class="fa fa-external-link ms-1"/>
+                                </button>
+                            </div>
+                            <t t-call="tbip_lifecycle_dashboard.OrgTable">
+                                <t t-set="rows" t-value="pagedOrganisations"/>
+                                <t t-set="offset" t-value="orgOffset"/>
+                                <t t-set="compact" t-value="true"/>
+                            </t>
+                            <div class="o_lifecycle_orgfoot">
+                                <span class="text-muted small">
+                                    <i class="fa fa-info-circle me-1"/>
+                                    Click an organisation to narrow the scope to it; the arrow shows the organisations under it.
+                                </span>
+                                <div t-if="organisations.pages > 1" class="o_lifecycle_pager">
+                                    <span class="text-muted small me-2">
+                                        <t t-esc="organisations.count"/> organisations
+                                    </span>
+                                    <button type="button" class="btn btn-sm btn-light border"
+                                            t-att-disabled="organisations.page &lt;= 1"
+                                            t-on-click="() => this.goToPage(organisations.page - 1)">
+                                        <i class="fa fa-angle-left"/>
+                                    </button>
+                                    <button t-foreach="pageNumbers" t-as="p" t-key="p"
+                                            type="button"
+                                            t-attf-class="btn btn-sm {{p === organisations.page ? 'btn-primary' : 'btn-light border'}}"
+                                            t-on-click="() => this.goToPage(p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border"
+                                            t-att-disabled="organisations.page >= organisations.pages"
+                                            t-on-click="() => this.goToPage(organisations.page + 1)">
+                                        <i class="fa fa-angle-right"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right column: newest movements. Capped at ten until
+                             asked otherwise — the scope can hold thousands and
+                             the browser has to draw every row. -->
+                        <div class="o_lifecycle_card o_lifecycle_col">
+                            <div class="o_lifecycle_cardhead">
+                                <span class="o_lifecycle_cardicon"><i class="fa fa-file-text-o"/></span>
+                                <h3 class="o_lifecycle_cardtitle">
+                                    Recent Movements
+                                    <span class="o_lifecycle_cardnote">
+                                        (showing <t t-esc="movements.length"/> of
+                                        <t t-esc="state.data.movement_count"/>)
+                                    </span>
+                                </h3>
+                                <button type="button" class="btn btn-sm btn-link text-decoration-none ms-auto o_lifecycle_noprint"
+                                        t-on-click="openMovements">
+                                    View All Movements <i class="fa fa-external-link ms-1"/>
+                                </button>
+                            </div>
+                            <t t-call="tbip_lifecycle_dashboard.MovementsTable">
+                                <t t-set="rows" t-value="movements"/>
+                                <t t-set="boxed" t-value="true"/>
+                            </t>
+                        </div>
+
+                        </div>
+
+                        <!-- ── Movements (bill view; the position view has its
+                             own list in the two-column row above) ─────────── -->
+
+                        <!-- ── Scope totals bar ────────────────────────── -->
+                        <div class="o_lifecycle_card o_lifecycle_totalsbar mt-3">
+                            <div class="o_lifecycle_totalitem">
+                                <span class="o_lifecycle_totalicon o_commitment"><i class="fa fa-shopping-cart"/></span>
+                                <div>
+                                    <span class="o_lifecycle_fact_label">Total Commitments</span>
+                                    <span class="o_lifecycle_totalfig o_lifecycle_tone_commitment">
+                                        <t t-esc="formatAmount(Math.abs(amounts.commitment))"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_lifecycle_totalitem">
+                                <span class="o_lifecycle_totalicon o_obligation"><i class="fa fa-file-text-o"/></span>
+                                <div>
+                                    <span class="o_lifecycle_fact_label">Total Obligations</span>
+                                    <span class="o_lifecycle_totalfig o_lifecycle_tone_obligation">
+                                        <t t-esc="formatAmount(Math.abs(amounts.obligation))"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_lifecycle_totalitem">
+                                <span class="o_lifecycle_totalicon o_settle"><i class="fa fa-money"/></span>
+                                <div>
+                                    <span class="o_lifecycle_fact_label">Total Settlements</span>
+                                    <span class="o_lifecycle_totalfig o_lifecycle_tone_settle">
+                                        <t t-esc="formatAmount(Math.abs(amounts.obligation_settled))"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_lifecycle_totalitem">
+                                <span class="o_lifecycle_totalicon o_position"><i class="fa fa-balance-scale"/></span>
+                                <div>
+                                    <span class="o_lifecycle_fact_label">Balance (Open)</span>
+                                    <span class="o_lifecycle_totalfig o_lifecycle_tone_position">
+                                        <t t-esc="formatAmount(amounts.balance)"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_lifecycle_totalitem">
+                                <t t-call="tbip_lifecycle_dashboard.Donut">
+                                    <t t-set="percent" t-value="obligationOpenPct"/>
+                                    <t t-set="raised" t-value="amounts.obligation"/>
+                                    <t t-set="tone" t-value="'obligation'"/>
+                                    <t t-set="open_label" t-value="'Open'"/>
+                                    <t t-set="rest_label" t-value="'Settled'"/>
+                                </t>
+                                <div>
+                                    <span class="o_lifecycle_fact_label">Status</span>
+                                    <span class="o_lifecycle_totalfig o_lifecycle_tone_position">
+                                        <t t-esc="amounts.status_label"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </t>
+                </t>
+            </div>
+
+            <!-- ============================================================
+                 Expanded table. Both lists run to hundreds of rows, so either
+                 opens over the page with everything in view and scrolls inside
+                 the dialog. Plain Bootstrap markup rather than the Dialog
+                 component, so the two tables above can be reused verbatim
+                 instead of duplicated into a child component.
+                 ============================================================ -->
+            <t t-if="state.dialog">
+                <div class="modal o_lifecycle_modal d-block" tabindex="-1" role="dialog"
+                     aria-modal="true" t-on-click="closeDialog">
+                    <div class="modal-dialog modal-xl modal-dialog-scrollable"
+                         t-on-click.stop="() => {}">
+                        <div class="modal-content">
+                            <div class="modal-header gap-3">
+                                <h5 class="modal-title text-nowrap"><t t-esc="dialogTitle"/></h5>
+                                <!-- Narrows the rows in the dialog, on any shown text:
+                                     document, reference, organisation, source, account… -->
+                                <label t-if="state.dialog !== 'organisations'"
+                                       class="d-flex align-items-center gap-2 ms-auto mb-0 o_lifecycle_groupby">
+                                    <span class="text-muted small text-nowrap">Group by</span>
+                                    <select class="form-select form-select-sm"
+                                            t-model="state.groupBy">
+                                        <option t-foreach="groupByChoices" t-as="choice" t-key="choice.value"
+                                                t-att-value="choice.value">
+                                            <t t-esc="choice.label"/>
+                                        </option>
+                                    </select>
+                                </label>
+                                <div t-attf-class="input-group input-group-sm {{state.dialog === 'organisations' ? 'ms-auto' : ''}} o_lifecycle_dialogsearch">
+                                    <span class="input-group-text"><i class="fa fa-search"/></span>
+                                    <input type="text" class="form-control" placeholder="Search…"
+                                           aria-label="Search the rows"
+                                           t-model="state.dialogQuery"/>
+                                    <button t-if="state.dialogQuery" type="button"
+                                            class="btn btn-light border" title="Clear search"
+                                            t-on-click="() => this.state.dialogQuery = ''">
+                                        <i class="fa fa-times"/>
+                                    </button>
+                                </div>
+                                <button type="button" class="btn-close ms-0" aria-label="Close"
+                                        t-on-click="closeDialog"/>
+                            </div>
+                            <div class="modal-body p-0">
+                                <p t-if="state.dialogQuery and !dialogRows.length"
+                                   class="text-muted text-center my-4">
+                                    No row matches "<t t-esc="state.dialogQuery"/>".
+                                </p>
+                                <t t-elif="state.dialog === 'organisations'"
+                                   t-call="tbip_lifecycle_dashboard.OrgTable">
+                                    <t t-set="rows" t-value="dialogRows"/>
+                                    <t t-set="offset" t-value="0"/>
+                                    <t t-set="compact" t-value="false"/>
+                                </t>
+                                <t t-else="" t-call="tbip_lifecycle_dashboard.MovementsTable">
+                                    <t t-set="rows" t-value="dialogRows"/>
+                                    <t t-set="boxed" t-value="false"/>
+                                    <!-- Future-year lines are outside the position:
+                                         no running balance for them. -->
+                                    <t t-set="hideRunning" t-value="state.dialog === 'future' or state.dialogTypes or state.dialogFund or state.groupBy"/>
+                                    <t t-set="grouped" t-value="true"/>
+                                </t>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-sm btn-secondary"
+                                        t-on-click="closeDialog">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-backdrop show"/>
+            </t>
+        </div>
+    </t>
+
+    <!-- Open-share donut, shared by the Commitment and Obligation summaries.
+         The circle is sized so its circumference is 100, which lets the dash
+         array be a plain percentage. -->
+    <!-- Open-share donut, shared by the Commitment and Obligation summaries.
+         The circle is sized so its circumference is 100, which lets the dash
+         array be a plain percentage.
+
+         `raised` is what makes the empty case honest. With nothing raised there
+         is no share to show: reporting 0% open would imply 100% cleared, when
+         in fact nothing was ever put on the position. -->
+    <t t-name="tbip_lifecycle_dashboard.Donut">
+        <div class="o_lifecycle_donutwrap">
+            <t t-if="!raised">
+                <svg class="o_lifecycle_donut o_empty" viewBox="0 0 40 40" role="img"
+                     aria-label="Nothing raised">
+                    <circle class="o_lifecycle_donut_track" cx="20" cy="20" r="15.915"/>
+                    <text class="o_lifecycle_donut_text" x="20" y="20">—</text>
+                </svg>
+                <div class="o_lifecycle_donutkey o_empty">
+                    <span>Nothing raised</span>
+                </div>
+            </t>
+            <t t-else="">
+                <svg class="o_lifecycle_donut" viewBox="0 0 40 40" role="img"
+                     t-att-aria-label="open_label + ' ' + formatPercent(percent)">
+                    <circle class="o_lifecycle_donut_track" cx="20" cy="20" r="15.915"/>
+                    <circle t-attf-class="o_lifecycle_donut_value o_lifecycle_donut_{{tone}}"
+                            cx="20" cy="20" r="15.915"
+                            t-att-stroke-dasharray="dash(percent)"
+                            stroke-dashoffset="25"/>
+                    <text class="o_lifecycle_donut_text" x="20" y="20">
+                        <t t-esc="formatPercent(percent)"/>
+                    </text>
+                </svg>
+                <div class="o_lifecycle_donutkey">
+                    <span>
+                        <i t-attf-class="o_lifecycle_dot o_lifecycle_dot_{{tone}}"/>
+                        <t t-out="open_label"/> (<t t-esc="formatPercent(percent)"/>)
+                    </span>
+                    <span>
+                        <i class="o_lifecycle_dot o_lifecycle_dot_rest"/>
+                        <t t-out="rest_label"/> (<t t-esc="formatPercent(100 - percent)"/>)
+                    </span>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <!-- Organisation summary rows. Written once and used twice: paged inside
+         the card, and in full inside the expanded view. -->
+    <t t-name="tbip_lifecycle_dashboard.OrgTable">
+                            <div t-if="rows.length" class="table-responsive o_lifecycle_scrollbox">
+                                <table class="table o_lifecycle_table o_lifecycle_orgtable align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th class="o_lifecycle_orgtoggle"/>
+                                            <th class="ps-0">#</th>
+                                            <th>Organization</th>
+                                            <th class="text-end">Total Committed</th>
+                                            <th class="text-end">Total Obligated</th>
+                                            <th class="text-end">Settled</th>
+                                            <th class="text-end">Open (Commitment)</th>
+                                            <t t-if="!compact">
+                                                <th class="text-end">Open (Obligation)</th>
+                                                <th class="text-end">Balance (Open)</th>
+                                                <th class="pe-3">Status</th>
+                                            </t>
+                                        </tr>
+                                    </thead>
+                                    <tbody t-foreach="rows" t-as="row" t-key="row.id or 'none'">
+                                        <t t-set="expanded" t-value="isOrgExpanded(row)"/>
+                                        <tr t-attf-class="o_lifecycle_orgrow {{expanded ? 'o_expanded' : ''}}"
+                                            t-on-click="() => this.drillInto(row.id)">
+                                            <td class="o_lifecycle_orgtoggle">
+                                                <button t-if="row.children.length" type="button"
+                                                        class="btn btn-link btn-sm p-0"
+                                                        t-att-aria-expanded="expanded ? 'true' : 'false'"
+                                                        t-att-title="expanded ? 'Hide the organisations under it' : 'Show the organisations under it'"
+                                                        t-on-click.stop="() => this.toggleOrg(row)">
+                                                    <i t-attf-class="fa {{expanded ? 'fa-chevron-down' : 'fa-chevron-right'}}"/>
+                                                </button>
+                                            </td>
+                                            <td class="ps-0 text-muted"><t t-esc="offset + row_index + 1"/></td>
+                                            <td class="o_lifecycle_orgname">
+                                                <span t-if="row.code" class="o_lifecycle_orgcode"><t t-esc="row.code"/></span>
+                                                <span class="fw-bold"><t t-esc="row.short_name"/></span>
+                                            </td>
+                                            <td class="text-end o_lifecycle_running fw-bold"><t t-esc="formatAmount(Math.abs(row.committed))"/></td>
+                                            <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(row.obligated))"/></td>
+                                            <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(row.settled))"/></td>
+                                            <td class="text-end o_lifecycle_running fw-bold"><t t-esc="formatAmount(row.commitment_open)"/></td>
+                                            <t t-if="!compact">
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(row.obligation_open)"/></td>
+                                                <td class="text-end o_lifecycle_running fw-bold"><t t-esc="formatAmount(row.balance)"/></td>
+                                                <td class="pe-3">
+                                                    <span t-attf-class="o_lifecycle_pill o_lifecycle_pill_{{row.status}}">
+                                                        <t t-esc="row.status_label"/>
+                                                    </span>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                        <t t-if="expanded">
+                                            <tr t-foreach="row.children" t-as="child" t-key="child.id or 'none'"
+                                                class="o_lifecycle_orgrow o_lifecycle_orgchild"
+                                                t-on-click="() => this.drillInto(child.id)">
+                                                <td class="o_lifecycle_orgtoggle"/>
+                                                <td class="ps-0 text-muted text-nowrap">
+                                                    <t t-esc="offset + row_index + 1"/>.<t t-esc="child_index + 1"/>
+                                                </td>
+                                                <td class="o_lifecycle_orgname"><t t-esc="child.short_name"/></td>
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(child.committed))"/></td>
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(child.obligated))"/></td>
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(child.settled))"/></td>
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(child.commitment_open)"/></td>
+                                                <t t-if="!compact">
+                                                    <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(child.obligation_open)"/></td>
+                                                    <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(child.balance)"/></td>
+                                                    <td class="pe-3">
+                                                        <span t-attf-class="o_lifecycle_pill o_lifecycle_pill_{{child.status}}">
+                                                            <t t-esc="child.status_label"/>
+                                                        </span>
+                                                    </td>
+                                                </t>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="o_lifecycle_totalrow">
+                                            <td class="o_lifecycle_orgtoggle"/>
+                                            <td class="ps-0"/>
+                                            <td class="fw-bold">Total</td>
+                                            <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(organisations.total.commitment))"/></td>
+                                            <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(organisations.total.obligation))"/></td>
+                                            <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(Math.abs(organisations.total.obligation_settled))"/></td>
+                                            <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(organisations.total.commitment_open)"/></td>
+                                            <t t-if="!compact">
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(organisations.total.obligation_open)"/></td>
+                                                <td class="text-end o_lifecycle_running"><t t-esc="formatAmount(organisations.total.balance)"/></td>
+                                                <td class="pe-3">
+                                                    <span t-attf-class="o_lifecycle_pill o_lifecycle_pill_{{organisations.total.status}}">
+                                                        <t t-esc="organisations.total.status_label"/>
+                                                    </span>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <div t-else="" class="text-center text-muted py-4">
+                                No organisation has movements in this scope.
+                            </div>
+    </t>
+
+    <!-- Movement rows, likewise. `boxed` caps the height inside the card; the
+         expanded view lets the dialog do the scrolling. -->
+    <!-- Change of one figure since the snapshot: shown only while comparing
+         and when the figure moved. ``key``: a kpi key, or rail.<step>. -->
+    <t t-name="tbip_lifecycle_dashboard.Delta">
+        <t t-set="change" t-value="delta(key)"/>
+        <span t-if="change" t-attf-class="o_lifecycle_delta {{change &gt; 0 ? 'o_up' : 'o_down'}}"
+              t-att-title="beforeTitle(key)">
+            <i t-attf-class="fa {{change &gt; 0 ? 'fa-caret-up' : 'fa-caret-down'}} me-1"/>
+            <t t-esc="deltaLabel(change)"/>
+        </span>
+    </t>
+
+    <t t-name="tbip_lifecycle_dashboard.MovementsTable">
+                            <div t-if="rows.length" t-attf-class="table-responsive {{boxed ? 'o_lifecycle_scrollbox' : ''}}">
+                                <table class="table o_lifecycle_table o_lifecycle_compact align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-3">Date</th>
+                                            <th>Document</th>
+                                            <th>Source / Type</th>
+                                            <th>Movement</th>
+                                            <th>Description</th>
+                                            <th class="text-end">Amount</th>
+                                            <th t-if="!hideRunning" class="text-end">Running Balance</th>
+                                            <th class="o_lifecycle_actions pe-3"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody t-foreach="movementGroups(rows, grouped)" t-as="group" t-key="group.key">
+                                        <tr t-if="group.label" class="o_lifecycle_grouprow">
+                                            <td colspan="5" class="ps-3">
+                                                <t t-esc="group.label"/>
+                                                <span class="o_lifecycle_groupcount">(<t t-esc="group.count"/>)</span>
+                                            </td>
+                                            <td t-attf-class="text-end text-nowrap {{amountClass(group.total)}}">
+                                                <t t-esc="formatAmount(group.total)"/>
+                                            </td>
+                                            <td t-if="!hideRunning"/>
+                                            <td class="o_lifecycle_actions pe-3"/>
+                                        </tr>
+                                        <tr t-foreach="group.rows" t-as="item" t-key="item.id">
+                                            <td class="ps-3 text-nowrap"><t t-esc="formatDay(item.date)"/></td>
+                                            <td class="text-nowrap">
+                                                <a t-if="item.document_model" href="#"
+                                                   class="fw-bold text-decoration-none"
+                                                   t-on-click.prevent="() => this.openDocument(item.document_model, item.document_id)">
+                                                    <t t-esc="item.document"/>
+                                                </a>
+                                                <span t-else="" class="fw-bold"><t t-esc="item.document"/></span>
+                                            </td>
+                                            <td class="text-nowrap">
+                                                <t t-esc="item.source.display || item.source.label"/>
+                                            </td>
+                                            <td class="text-nowrap">
+                                                <span t-attf-class="o_lifecycle_movepill o_lifecycle_movepill_{{item.type}}">
+                                                    <i t-attf-class="o_lifecycle_dot o_lifecycle_dot_{{item.type}}"/>
+                                                    <t t-esc="typeLabel(item.type)"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="o_lifecycle_desc text-truncate"
+                                                      t-att-title="item.label"><t t-esc="item.label"/></span>
+                                            </td>
+                                            <td t-attf-class="text-end text-nowrap fw-bold {{amountClass(item.signed_amount)}}">
+                                                <t t-esc="formatAmount(item.signed_amount)"/>
+                                            </td>
+                                            <td t-if="!hideRunning" class="text-end text-nowrap o_lifecycle_running">
+                                                <t t-esc="formatAmount(item.running_balance)"/>
+                                            </td>
+                                            <td class="o_lifecycle_actions text-center pe-3">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-link o_lifecycle_openitem py-0"
+                                                        title="Open analytic item"
+                                                        aria-label="Open analytic item"
+                                                        t-on-click="() => this.openDocument('account.analytic.line', item.id)">
+                                                    <i class="fa fa-external-link"/>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div t-else="" class="text-center text-muted py-4">
+                                No movement in this scope.
+                            </div>
+    </t>
+
+</templates>
+

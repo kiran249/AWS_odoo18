@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- settle open Debit Notes on the last day of the financial
+         year (31 December). 15:00 UTC = 22:00 Laos time (UTC+7). -->
+    <record id="ir_cron_auto_settle_year_end_debit_notes" model="ir.cron">
+        <field name="name">Debit Notes: Automatic Settlement at Financial Year End</field>
+        <field name="model_id" ref="model_debit_note_year_end_log"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_auto_settle_year_end_debit_notes()</field>
+        <field name="interval_number">12</field>
+        <field name="interval_type">months</field>
+        <field name="nextcall" eval="DateTime.now().replace(month=12, day=31, hour=15, minute=0, second=0, microsecond=0)"/>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

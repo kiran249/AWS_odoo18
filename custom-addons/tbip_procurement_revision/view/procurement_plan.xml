@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_procurement_plan_search_revision" model="ir.ui.view">
+        <field name="name">procurement.plan.search.revision</field>
+        <field name="model">procurement.plan</field>
+        <field name="inherit_id" ref="tbip_ifmis_procurement.view_procurement_plan_search" />
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="current_revision_id" invisible="1" />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_form_revision" model="ir.ui.view">
+        <field name="name">procurement.plan.form.revision</field>
+        <field name="model">procurement.plan</field>
+        <field name="inherit_id" ref="tbip_ifmis_procurement.view_procurement_plan_form" />
+        <field name="priority">15</field>
+        <field name="arch" type="xml">
+
+            <!-- Cancelled / superseded revision banner -->
+            <xpath expr="//header" position="after">
+                <div class="alert alert-warning d-flex align-items-center gap-2"
+                     role="alert" invisible="state != 'cancel'">
+                    <i class="fa fa-ban fa-lg"/>
+                    <span>
+                        This revision has been <strong>cancelled</strong> and superseded
+                        by a newer revision. Use <strong>Restore</strong> to bring it
+                        back — it will re-enter approval.
+                    </span>
+                </div>
+            </xpath>
+
+            <!-- Header: revision button -->
+            <xpath expr="//header" position="inside">
+                <field name="is_fiscal_year_budget_approved" invisible="1" />
+                <field name="active" invisible="1" />
+                <button
+                    name="create_revision"
+                    invisible="not (state == 'approved' and is_fiscal_year_budget_approved)"
+                    string="New Revision of Plan"
+                    type="object"
+                />
+                <button
+                    name="action_restore_procurement_plan"
+                    invisible="active"
+                    string="Restore"
+                    type="object"
+                    class="btn-warning"
+                />
+            </xpath>
+
+            <!-- Stat button for previous revisions (into the existing box) -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_view_revisions"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-history"
+                    invisible="revision_count == 0"
+                >
+                    <field
+                        name="revision_count"
+                        widget="statinfo"
+                        string="Revisions"
+                    />
+                </button>
+            </xpath>
+
+            <!-- Revision fields -->
+            <field name="sub_status_id" position="before">
+                <field name="current_revision_id" invisible="not current_revision_id" />
+                <field name="has_old_revisions" invisible="1" />
+            </field>
+
+            <!-- Override line_ids readonly: remove budget_approved so revision drafts are editable -->
+            <xpath expr="//field[@name='line_ids']" position="attributes">
+                <attribute name="readonly">state != 'draft' or is_readonly</attribute>
+            </xpath>
+
+            <!-- Add is_carried_over as invisible column so per-row readonly expressions work -->
+            <xpath expr="//field[@name='line_ids']//field[@name='segment6']" position="before">
+                <field name="is_carried_over" column_invisible="1" />
+            </xpath>
+
+            <!-- Segments readonly for carried-over lines -->
+            <xpath expr="//field[@name='line_ids']//field[@name='segment6']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment3']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment4']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment5']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment2']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment7']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment8']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment9']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='segment10']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+
+            <!-- category, categ_id, description readonly for carried-over lines -->
+            <xpath expr="//field[@name='line_ids']//field[@name='category']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='categ_id']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='description']" position="attributes">
+                <attribute name="readonly">is_carried_over</attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

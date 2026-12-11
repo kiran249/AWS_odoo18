@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Parent-record states in which the O2M toolbar's editing tools (import,
+         paste, bulk edit, duplicate, delete) are available.
+         Comma-separated; empty = no restriction. Filter, export, hierarchy and
+         line selection are always available. Records without a `state` field are not
+         restricted. -->
+    <record id="config_edit_states" model="ir.config_parameter" forcecreate="True">
+        <field name="key">tbip_web_o2m_enhanced.edit_states</field>
+        <field name="value">draft</field>
+    </record>
+</odoo>

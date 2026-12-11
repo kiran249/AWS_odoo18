@@ -1,0 +1,8 @@
+<odoo>
+
+	<record id="group_override_budget_check" model="res.groups">
+	        <field name="name">Override Budget Check</field>
+	        <field name="category_id" ref="base.module_category_usability"/>
+	</record>
+    
+</odoo>

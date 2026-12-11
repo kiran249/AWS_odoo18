@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fiscal_check_list" model="ir.actions.report">
+        <field name="name">Closing Checklist</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_fiscal_year.report_fiscal_check_list</field>
+        <field name="report_file">tbip_fiscal_year.report_fiscal_check_list</field>
+        <field name="print_report_name">'Closing Checklist - %s' % object.name</field>
+    </record>
+
+    <!-- one table; called once per area -->
+    <template id="report_fiscal_check_table">
+        <t t-if="lines">
+            <h5 class="mt-4" t-out="title"/>
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th style="width:24%">Issue</th>
+                        <th style="width:11%">System Action</th>
+                        <th style="width:8%" class="text-end">Count</th>
+                        <th style="width:10%">Result</th>
+                        <th>Recommended User Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="lines" t-as="line">
+                        <td><span t-field="line.name"/></td>
+                        <td><span t-field="line.action"/></td>
+                        <td class="text-end"><span t-field="line.count"/></td>
+                        <td t-att-class="{'block': 'text-danger fw-bold', 'warning': 'text-warning fw-bold', 'ok': 'text-success'}.get(line.result, '')">
+                            <span t-field="line.result"/>
+                        </td>
+                        <td><span t-field="line.recommended_action"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+    </template>
+
+    <template id="report_fiscal_check_list">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Closing Checklist</h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Fiscal Year:</strong> <span t-field="o.name"/><br/>
+                                <strong>Period:</strong>
+                                <span t-field="o.date_from"/> - <span t-field="o.date_to"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Company:</strong> <span t-field="o.company_id"/><br/>
+                                <span t-field="o.checklist_summary"/>
+                            </div>
+                        </div>
+
+                        <t t-call="tbip_fiscal_year.report_fiscal_check_table">
+                            <t t-set="title" t-value="'Fiscal Year Checks'"/>
+                            <t t-set="lines" t-value="o.check_year_ids"/>
+                        </t>
+                        <t t-call="tbip_fiscal_year.report_fiscal_check_table">
+                            <t t-set="title" t-value="'A. Outstanding (Open) Bills'"/>
+                            <t t-set="lines" t-value="o.check_bills_ids"/>
+                        </t>
+                        <t t-call="tbip_fiscal_year.report_fiscal_check_table">
+                            <t t-set="title" t-value="'B. Open Projects'"/>
+                            <t t-set="lines" t-value="o.check_project_ids"/>
+                        </t>
+                        <t t-call="tbip_fiscal_year.report_fiscal_check_table">
+                            <t t-set="title" t-value="'C. Open Purchase Orders'"/>
+                            <t t-set="lines" t-value="o.check_purchase_ids"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,56 @@
+<odoo>
+    <data>
+        <template id="consolidated_cash_plan_pdf_report">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-set="company" t-value="doc.company_id or user.company_id"/>
+                    <t t-call="web.basic_layout">
+                        <div class="cash_plan_report">
+                            <div class="header" style="padding-bottom: 35px;">
+                                <div class="col-12 text-center">
+                                    <t t-if="company.logo">
+                                        <img t-att-src="image_data_uri(company.logo)"
+                                            style="max-width:175px; max-height:60px; width:auto; height:auto; margin-bottom: 5px;"/>
+                                        <br/>
+                                    </t>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <t t-if="company.name">
+                                        <strong style="font-size: 16px;"><span t-esc="company.name"/></strong><br/>
+                                    </t>
+                                    <t t-if="company.street"><span t-esc="company.street"/><br/></t>
+                                    <t t-if="company.street2"><span t-esc="company.street2"/><br/></t>
+                                    <t t-if="company.city or company.zip">
+                                        <span>
+                                            <t t-esc="company.city or ''"/>
+                                            <t t-if="company.city and company.zip">, </t>
+                                            <t t-esc="company.zip or ''"/>
+                                        </span><br/>
+                                    </t>
+                                    <t t-if="company.state_id"><span t-esc="company.state_id.name"/><br/></t>
+                                    <t t-if="company.country_id"><span t-esc="company.country_id.name"/></t>
+                                </div>
+                            </div>
+
+                            <div class="page" style="padding-top: 40px;">
+                                <h2 style="text-align:center; margin-top: 0; margin-bottom: 15px;">
+                                    <span t-esc="doc._get_report_title()"/>
+                                </h2>                                
+                                <t t-if="doc.cash_plan_content">
+                                    <t t-set="processed_content" t-value="doc._process_cash_plan_report_content()"/>
+                                    <t t-raw="processed_content"/>
+                                </t>
+                            </div>
+
+                            <div class="footer">
+                                <div t-if="report_type == 'pdf'" style="text-align:center;">
+                                    Page <span class="page"/> / <span class="topage"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

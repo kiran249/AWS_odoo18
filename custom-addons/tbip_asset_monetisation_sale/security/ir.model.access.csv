@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_asset_monetisation_document_user,asset.monetisation.document.user,model_asset_monetisation_document,base.group_user,1,1,1,1
+access_rental_order_contract_user,rental.order.contract.user,model_rental_order_contract,base.group_user,1,1,1,1
+access_asset_payment_schedule_user,asset.payment.schedule.user,model_asset_payment_schedule,base.group_user,1,1,1,1
+access_asset_monetise_wizard_user,asset.monetise.wizard.user,model_asset_monetise_wizard,base.group_user,1,1,1,1

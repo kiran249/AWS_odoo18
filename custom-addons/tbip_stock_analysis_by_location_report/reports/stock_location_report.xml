@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--Paper format with room for the company header and page-number footer-->
+    <record id="paperformat_stock_location_report" model="report.paperformat">
+        <field name="name">Stock Location Report</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">52</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">52</field>
+        <field name="css_margins" eval="True"/>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">100</field>
+    </record>
+
+    <!--Report action for stock analysis by location-->
+     <record id="stock_by_location_report" model="ir.actions.report">
+         <field name="name">Stock Location Report</field>
+         <field name="model">stock.move</field>
+         <field name="report_type">qweb-pdf</field>
+         <field name="report_name">tbip_stock_analysis_by_location_report.report_stock_loc</field>
+         <field name="report_file">tbip_stock_analysis_by_location_report.report_stock_loc</field>
+         <field name="paperformat_id" ref="tbip_stock_analysis_by_location_report.paperformat_stock_location_report"/>
+         <field name="print_report_name">'Stock Location Report - %s'</field>
+         <field name="binding_type">report</field>
+     </record>
+</odoo>

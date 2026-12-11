@@ -1,0 +1,16 @@
+.o_translation_dialog {
+    .o_translation_wysiwyg_container {
+        min-height: 150px;
+        border: 1px solid var(--o-input-border-color, #{$border-color});
+        border-radius: var(--border-radius, #{$border-radius});
+
+        .odoo-editor-editable {
+            min-height: 120px;
+            padding: 0.375rem 0.75rem;
+        }
+
+        & + input.o_field_char {
+            display: none;
+        }
+    }
+}

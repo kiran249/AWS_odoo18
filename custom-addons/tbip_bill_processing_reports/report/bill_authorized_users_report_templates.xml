@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- T4609 Bill Execution Authorized Users -->
+    <record id="action_report_bill_authorized_users" model="ir.actions.report">
+        <field name="name">Bill Execution Authorized Users</field>
+        <field name="model">bill.authorized.users.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_bill_processing_reports.report_bill_authorized_users_document</field>
+        <field name="report_file">tbip_bill_processing_reports.report_bill_authorized_users_document</field>
+        <field name="print_report_name">'Bill_Execution_Authorized_Users'</field>
+        <field name="paperformat_id" ref="paperformat_bill_report_landscape"/>
+    </record>
+
+    <template id="report_bill_authorized_users_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="tbip_bill_processing_reports.report_bill_layout">
+                    <!-- Body = master PDF template with the report in
+                         {{object.authorized_users_content}}. -->
+                    <div class="page" style="font-size: 11px;">
+                        <t t-out="doc._get_print_html()"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

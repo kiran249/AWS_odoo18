@@ -1,0 +1,26 @@
+<odoo>
+    <record id="view_debit_note_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">debit.note.cancel.wizard.form</field>
+        <field name="model">debit.note.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel Debit Note">
+                <field name="move_id" invisible="1"/>
+
+                <div class="mb-2">
+                    <strong>Cancel Debit Note</strong> - Please provide the reason for cancelling this Debit Note.
+                </div>
+
+                <group>
+                    <field name="reason" nolabel="1"
+                           placeholder="Enter the reason for cancellation..."/>
+                </group>
+
+                <footer>
+                    <button name="action_confirm_cancel" type="object"
+                            string="Confirm" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

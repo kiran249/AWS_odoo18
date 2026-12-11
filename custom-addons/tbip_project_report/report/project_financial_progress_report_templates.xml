@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_project_report_landscape" model="report.paperformat">
+        <field name="name">Project Reports A4 Landscape</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">42</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">36</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_project_financial_progress" model="ir.actions.report">
+        <field name="name">Project Financial Progress</field>
+        <field name="model">project.financial.progress.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_project_report.report_project_financial_progress_document</field>
+        <field name="report_file">tbip_project_report.report_project_financial_progress_document</field>
+        <field name="print_report_name">'Project_Financial_Progress_%s' % object.fiscal_year_id.name</field>
+        <field name="paperformat_id" ref="paperformat_project_report_landscape"/>
+    </record>
+
+    <!-- Header with company logo and address, page numbers in the footer
+         (same look as the budget allocation report). -->
+    <template id="report_project_layout">
+        <t t-set="company" t-value="company or res_company"/>
+        <div class="header">
+            <div class="row align-items-center" style="border-bottom: 1px solid #ccc; padding-bottom: 6px;">
+                <div class="col-5">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                         alt="Logo" style="max-height: 110px; max-width: 360px;"/>
+                </div>
+                <div class="col-7 text-end" style="font-size: 14px;">
+                    <div style="font-size: 18px; font-weight: bold;" t-out="company.name"/>
+                    <div t-field="company.partner_id"
+                         t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'/>
+                </div>
+            </div>
+        </div>
+        <div class="article o_report_layout_standard">
+            <t t-out="0"/>
+        </div>
+        <div class="footer">
+            <div class="text-center" style="border-top: 1px solid #ccc; font-size: 12px;">
+                Page <span class="page"/> / <span class="topage"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_project_financial_progress_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="tbip_project_report.report_project_layout">
+                    <!-- Body = master PDF template (ImpactPRO Configuration >
+                         PDF Templates) with the report table in
+                         {{object.financial_progress_content}}. -->
+                    <div class="page" style="font-size: 11px;">
+                        <t t-out="doc._get_print_html()"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

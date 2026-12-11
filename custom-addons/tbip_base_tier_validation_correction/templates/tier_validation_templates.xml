@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="tier_validation_label_forward" inherit_id="tbip_base_tier_validation.tier_validation_label">
+        <p position="inside">
+            <button name="view_tier_correction" type="object" string="Change Reviewer" class="oe_right" icon="fa-male" groups="tbip_base_tier_validation_correction.group_tier_correction" context="{'default_active_id': id}" />
+        </p>
+    </template>
+
+</odoo>

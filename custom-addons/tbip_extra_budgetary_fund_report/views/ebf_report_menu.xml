@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_tbip_ebf_report"
+              name="Extra Budgetary Fund Report"
+              parent="tbip_budget_statement_report.menu_budget_reporting"
+              action="action_tbip_ebf_report_wizard"
+              sequence="91"/>
+
+</odoo>

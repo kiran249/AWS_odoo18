@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== FORM ===================== -->
+    <record id="view_revenue_bank_deposit_form" model="ir.ui.view">
+        <field name="name">revenue.bank.deposit.form</field>
+        <field name="model">revenue.bank.deposit</field>
+        <field name="arch" type="xml">
+            <form string="Bank Deposit">
+                <header>
+                    <button name="action_open_payment_wizard" type="object"
+                            string="Deposit Amount" class="oe_highlight"
+                            invisible="state != 'approved' or deposit_type != 'cash' or deposit_status == 'deposited'" groups="tbip_revenue_recording.group_deposit_creation"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state == 'cancelled' or move_count"
+                            confirm="Cancel this deposit form? The receipts will be freed for a new deposit form."/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                    <widget name="form_save_button"/>
+                    
+                </header>
+                <sheet>
+                   
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_journal_entry" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Journal Entries"/>
+                        </button>
+                        <button name="action_view_receipts" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not receipt_count">
+                            <field name="receipt_count" widget="statinfo" string="Receipts"/>
+                        </button>
+                    </div>
+                    <!-- <widget name="web_ribbon" title="Deposited" bg_color="text-bg-success"
+                            invisible="deposit_status != 'deposited'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/> -->
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Deposit">
+                            <field name="deposit_type" required="1"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id" required="1"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="receipt_ids" required="1" widget="many2many_tags"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"
+                                   domain="[('state', '=', 'approved'),
+                                            ('source_type', '=', 'treasury'),
+                                            ('deposit_id', '=', False),
+                                            ('currency_id', '=', currency_id),
+                                            ('payment_mode_id.payment_category', '=', deposit_type),
+                                            '|', ('payment_mode_id.payment_category', '=', 'cash'),
+                                                 ('cheque_status', '=', 'pending')]"/>
+                            <field name="date" required="1" readonly="state != 'draft'"/>
+                            <field name="bank_journal_id" required="1"
+                                   readonly="state != 'draft'"
+                                   domain="[('type', '=', 'bank'), ('company_id', '=', company_id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="bank_account_id"/>
+                            <field name="company_id" invisible="1" required="1"/>
+                        </group>
+                        <group string="Amount" invisible="not receipt_ids">
+                            <field name="receipt_count" string="No. of Receipts" invisible="1"/>
+                            <field name="amount_total" class="fw-bold"/>
+                            <field name="amount_paid"/>
+                            <field name="amount_remaining"/>
+                            <field name="deposit_status" widget="badge"
+                                   decoration-success="deposit_status == 'deposited'"
+                                   decoration-warning="deposit_status == 'partially_deposited'"
+                                   decoration-muted="deposit_status == 'not_deposited'"/>
+                        </group>
+                    </group>
+                    <!-- <div class="text-muted" invisible="deposit_type != 'cheque' or state != 'approved'">
+                        Cheques are sent to the bank. Mark each cheque as Cleared or Bounced
+                        from its receipt (Receipts button). Revenue is posted when a cheque is cleared.
+                    </div> -->
+                    <notebook>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== LIST ===================== -->
+    <record id="view_revenue_bank_deposit_list" model="ir.ui.view">
+        <field name="name">revenue.bank.deposit.list</field>
+        <field name="model">revenue.bank.deposit</field>
+        <field name="arch" type="xml">
+            <list string="Bank Deposits" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="receipt_ids" widget="many2many_tags" optional="show"/>
+                <field name="receipt_count" string="Receipts" optional="hide"/>
+                <field name="deposit_type"/>
+                <field name="bank_journal_id"/>
+                <field name="bank_account_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="amount_paid" sum="Total" optional="show"/>
+                <field name="amount_remaining" sum="Total" optional="show"/>
+                <field name="deposit_status" widget="badge" optional="show"
+                       decoration-success="deposit_status == 'deposited'"
+                       decoration-warning="deposit_status == 'partially_deposited'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state in ('draft', 'pending_approval')"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== SEARCH ===================== -->
+    <record id="view_revenue_bank_deposit_search" model="ir.ui.view">
+        <field name="name">revenue.bank.deposit.search</field>
+        <field name="model">revenue.bank.deposit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="receipt_ids" string="Receipt"/>
+                <field name="bank_journal_id"/>
+                <filter name="cash" string="Cash" domain="[('deposit_type', '=', 'cash')]"/>
+                <filter name="cheque" string="Cheque" domain="[('deposit_type', '=', 'cheque')]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="pending" string="Pending Approval" domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="not_deposited" string="Not Deposited"
+                        domain="[('deposit_status', '=', 'not_deposited')]"/>
+                <filter name="partially_deposited" string="Partially Deposited"
+                        domain="[('deposit_status', '=', 'partially_deposited')]"/>
+                <filter name="deposited" string="Deposited"
+                        domain="[('deposit_status', '=', 'deposited')]"/>
+                <separator/>
+                <filter name="filter_date" string="Deposit Date" date="date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_bank" string="Bank" context="{'group_by': 'bank_journal_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'deposit_type'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_deposit_status" string="Deposit Status"
+                            context="{'group_by': 'deposit_status'}"/>
+                    <filter name="group_date" string="Deposit Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ===================== ACTION ===================== -->
+    <record id="action_revenue_bank_deposit" model="ir.actions.act_window">
+        <field name="name">Bank Deposits</field>
+        <field name="res_model">revenue.bank.deposit</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_revenue_bank_deposit_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a bank deposit</p>
+            <p>Select approved Treasury receipts (cash, or received cheques) and the bank they are deposited into.</p>
+        </field>
+    </record>
+
+</odoo>

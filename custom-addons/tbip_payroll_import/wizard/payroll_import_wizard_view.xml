@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_payroll_import_wizard_form" model="ir.ui.view">
+        <field name="name">payroll.import.wizard.form</field>
+        <field name="model">payroll.import.wizard</field>
+        <field name="arch" type="xml">
+
+            <form string="Import Payroll">
+
+    <field name="state" invisible="1"/>
+
+    <!-- Upload -->
+    <group invisible="state != 'upload'">
+        <field name="payroll_import_id" invisible="1"/>
+        <field name="template" filename="template_name"/>
+        <field name="template_name" invisible="1"/>
+    </group>
+
+    <div invisible="state != 'upload'">
+        <separator/>
+        <p class="text-muted">
+            Upload the Payroll Import template.
+            Employee No and Segment values must already exist in the system.
+        </p>
+    </div>
+
+    <!-- Error -->
+    <div invisible="state != 'error'">
+
+        <div class="alert alert-danger text-center">
+
+            <strong>
+                <i class="fa fa-exclamation-triangle"/>
+                <field name="error_count"
+                       readonly="1"
+                       class="oe_inline"/>
+                validation error(s) found.
+            </strong>
+
+            <p class="mt-2">
+                Download the error report, correct the data and upload again.
+            </p>
+
+        </div>
+
+        <div class="text-center my-3">
+
+            <field name="error_file"
+                   filename="error_file_name"
+                   widget="binary"/>
+
+            <field name="error_file_name"
+                   invisible="1"/>
+
+        </div>
+
+    </div>
+
+    <footer>
+
+        <button name="action_import"
+                type="object"
+                string="Import"
+                class="btn-primary"
+                invisible="state != 'upload'"/>
+
+        <button name="action_back_to_upload"
+                type="object"
+                string="Re-upload File"
+                class="btn-primary"
+                invisible="state != 'error'"/>
+
+        <button string="Cancel"
+                special="cancel"/>
+
+    </footer>
+
+</form>
+
+        </field>
+    </record>
+
+</odoo>

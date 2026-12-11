@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+
+        <!-- Acquisition section inside the Assets and Leases root app -->
+        <menuitem id="menu_acquisition"
+                  name="Acquisition"
+                  parent="tbip_account_assets.menu_eh_assets_root"
+                  sequence="5"/>
+
+        <menuitem id="menu_asset_acquisition_request"
+                  name="Acquisition Requests"
+                  parent="menu_acquisition"
+                  action="action_asset_acquisition_request"
+                  sequence="10"/>
+
+        <menuitem id="menu_acquisition_method"
+                  name="Acquisition Methods"
+                  parent="tbip_account_assets.menu_eh_assets_config"
+                  action="action_acquisition_method"
+                  sequence="30"/>
+        
+        <menuitem id="menu_acquisition_method_type"
+                  name="Acquisition Method Types"
+                  parent="tbip_account_assets.menu_eh_assets_config"
+                  action="action_acquisition_method_type"
+                  sequence="31"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── Form ── -->
+    <record id="view_stock_adjustment_request_form" model="ir.ui.view">
+        <field name="name">stock.adjustment.request.form</field>
+        <field name="model">stock.adjustment.request</field>
+        <field name="arch" type="xml">
+            <form string="Stock Adjustment Request">
+                <header>
+                    <button name="action_submit"
+                            string="Submit"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <!--                    <button name="action_reset_to_draft"-->
+                    <!--                            string="Reset to Draft"-->
+                    <!--                            type="object"-->
+                    <!--                            invisible="state == 'draft'"-->
+                    <!--                            groups="stock.group_stock_manager"/>-->
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <field name="applied" invisible="1"/>
+                    </group>
+
+                    <group>
+                        <group>
+                            <field name="date"
+                                   readonly="state != 'draft'"/>
+                            <field name="responsible_id"
+                                   readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment1" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment2" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment3" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment4" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment5" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment6" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment7" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment8" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment9" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="segment10" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                        </group>
+                        <group>
+                            <field name="note"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page name="lines" string="Adjustment Lines">
+                            <field name="line_ids"
+                                   readonly="state != 'draft'">
+                                <list editable="bottom"
+                                      decoration-warning="exceeds_wastage_limit">
+                                    <field name="product_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="location_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="uom_id" column_invisible="1" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="current_qty" readonly="1"
+                                           force_save="1"/>
+                                    <field name="adjustment_type"/>
+                                    <field name="quantity"/>
+                                    <field name="resulting_qty" readonly="1"/>
+                                    <field name="reason_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="reason_is_wastage"
+                                           column_invisible="1"/>
+                                    <field name="wastage_percent" readonly="1"
+                                           optional="show"
+                                           invisible="not reason_is_wastage"/>
+                                    <field name="allowed_wastage_qty" readonly="1"
+                                           optional="show"
+                                           invisible="not reason_is_wastage"/>
+                                    <field name="exceeds_wastage_limit"
+                                           column_invisible="1"/>
+                                    <field name="has_justification"
+                                           column_invisible="1"/>
+                                    <button name="action_open_justification_wizard"
+                                            type="object"
+                                            string="Justification"
+                                            icon="fa-pencil-square-o"
+                                            title="View/Add Justification"
+                                            class="btn-link"
+                                            invisible="not reason_is_wastage"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!--                    <page name="segments" string="Segments">-->
+                        <!--                        <group>-->
+                        <!--                            <group>-->
+                        <!--                                <field name="segment1" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment2" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment3" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment4" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment5" readonly="state != 'draft'"/>-->
+                        <!--                            </group>-->
+                        <!--                            <group>-->
+                        <!--                                <field name="segment6" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment7" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment8" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment9" readonly="state != 'draft'"/>-->
+                        <!--                                <field name="segment10" readonly="state != 'draft'"/>-->
+                        <!--                            </group>-->
+                        <!--                        </group>-->
+                        <!--                    </page>-->
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── List ── -->
+    <record id="view_stock_adjustment_request_list" model="ir.ui.view">
+        <field name="name">stock.adjustment.request.list</field>
+        <field name="model">stock.adjustment.request</field>
+        <field name="arch" type="xml">
+            <list string="Stock Adjustment Requests"
+                  decoration-muted="state == 'draft'"
+                  decoration-info="state == 'pending_approval'"
+                  decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="responsible_id"/>
+                <field name="line_count" string="Lines"/>
+                <field name="state"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Search ── -->
+    <record id="view_stock_adjustment_request_search" model="ir.ui.view">
+        <field name="name">stock.adjustment.request.search</field>
+        <field name="model">stock.adjustment.request</field>
+        <field name="arch" type="xml">
+            <search string="Stock Adjustment Requests">
+                <field name="name"/>
+                <field name="responsible_id"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="pending" string="Pending Approval"
+                        domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_responsible" string="Responsible"
+                            context="{'group_by': 'responsible_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── Action ── -->
+    <record id="action_stock_adjustment_request" model="ir.actions.act_window">
+        <field name="name">Stock Adjustment Requests</field>
+        <field name="res_model">stock.adjustment.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_stock_adjustment_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a stock adjustment request
+            </p>
+            <p>
+                Select products and locations, specify the increase or decrease,
+                and submit for approval. Stock is updated automatically once
+                approved.
+            </p>
+        </field>
+    </record>
+
+</odoo>

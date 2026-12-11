@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inject the tier-validation buttons and widget into the adjustment
+         form defined in tbip_inventory_base. All tier UI lives here. -->
+    <record id="view_picking_form_adjustment_tier" model="ir.ui.view">
+        <field name="name">stock.picking.form.adjustment.tier</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id"
+               ref="tbip_inventory_base.view_picking_form_adjustment"/>
+        <field name="arch" type="xml">
+
+            <!-- Submit for Approval before the adjustment Validate button -->
+            <xpath expr="//header/button[@name='action_adjustment_validate']"
+                   position="before">
+                <button name="request_validation" string="Request Approval"
+                        type="object" class="btn-primary"
+                        invisible="state != 'draft' or not move_ids_without_package"/>
+<!--                <button name="validate_tier" string="Approve"-->
+<!--                        type="object" class="btn-success"-->
+<!--                        invisible="not can_review"/>-->
+<!--                <button name="reject_tier" string="Reject"-->
+<!--                        type="object" class="btn-danger"-->
+<!--                        invisible="not can_review"/>-->
+            </xpath>
+
+            <!-- Reset to Draft + tier widget/fields after the statusbar -->
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_reset_to_draft"
+                        string="Restart Approval" type="object"
+                        invisible="state not in ('pending_approval','approved','rejected')"
+                        groups="stock.group_stock_manager"/>
+                <field name="review_ids" widget="tier_validation"
+                       options="{'no_open': True}" invisible="1"/>
+                <field name="can_review" invisible="1"/>
+                <field name="need_validation" invisible="1"/>
+                <field name="validation_status" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

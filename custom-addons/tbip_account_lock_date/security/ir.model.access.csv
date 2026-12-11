@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_update_lock_to_date,Full access on account.update.lock_to_date,model_account_update_lock_to_date,account.group_account_invoice,1,1,1,1
+access_account_journal_type_master_data_user,access.account.journal.type.master.data.user,model_account_journal_type_master_data,base.group_user,1,1,1,1
+access_account_hard_lock_user,account.hard.lock user,model_account_hard_lock,base.group_user,1,1,1,1
+access_hard_lock_audit_document_wizard_user,hard.lock.audit.document.wizard user,model_hard_lock_audit_document_wizard,base.group_user,1,1,1,1

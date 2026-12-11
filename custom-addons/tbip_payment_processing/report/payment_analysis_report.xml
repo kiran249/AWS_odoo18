@@ -1,0 +1,89 @@
+<odoo>
+    <template id="report_payment_analysis_document">
+        <t t-call="web.external_layout">
+            <t t-set="data" t-value="o._get_report_data()"/>
+            <t t-set="ncol" t-value="4 if data['group_by'] == 'head_of_account' else 3"/>
+            <div class="page">
+                <div class="text-center mb-4">
+                    <h2 style="margin-bottom:0;">Payment Analysis Report</h2>
+                    <h4 style="color:#1f4e79;"><span t-esc="data['group_by_label']"/></h4>
+                    <p>
+                        Period
+                        <span t-out="data['date_from']" t-options='{"widget": "date"}'/>
+                        &#8594;
+                        <span t-out="data['date_to']" t-options='{"widget": "date"}'/>
+                    </p>
+                </div>
+
+                <t t-foreach="data['groups']" t-as="g">
+                    <h5 style="background:#1f4e79;color:#fff;padding:4px 8px;margin-top:14px;">
+                        <span t-esc="g['name']"/>
+                    </h5>
+                    <table class="table table-sm o_main_table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Vendor</th>
+                                <th>Bill</th>
+                                <th t-if="data['group_by'] == 'head_of_account'">Account</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="g['lines']" t-as="l">
+                                <td><span t-out="l['date']" t-options='{"widget": "date"}'/></td>
+                                <td><span t-esc="l['partner']"/></td>
+                                <td><span t-esc="l['bill']"/></td>
+                                <td t-if="data['group_by'] == 'head_of_account'"><span t-esc="l['account']"/></td>
+                                <td class="text-end">
+                                    <span t-esc="l['amount']"
+                                          t-options='{"widget": "monetary", "display_currency": data["currency"]}'/>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td t-att-colspan="ncol" class="text-end"><strong>Subtotal</strong></td>
+                                <td class="text-end">
+                                    <strong><span t-esc="g['subtotal']"
+                                          t-options='{"widget": "monetary", "display_currency": data["currency"]}'/></strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </t>
+
+                <div class="row mt-4">
+                    <div class="col-5 offset-7">
+                        <table class="table table-sm">
+                            <tr style="border-top:2px solid #1f4e79;">
+                                <td class="text-end"><strong>Grand Total</strong></td>
+                                <td class="text-end">
+                                    <strong><span t-esc="data['grand_total']"
+                                          t-options='{"widget": "monetary", "display_currency": data["currency"]}'/></strong>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_payment_analysis">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="tbip_payment_processing.report_payment_analysis_document"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_payment_analysis" model="ir.actions.report">
+        <field name="name">Payment Analysis Report</field>
+        <field name="model">payment.analysis.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_payment_processing.report_payment_analysis</field>
+        <field name="report_file">tbip_payment_processing.report_payment_analysis</field>
+        <field name="print_report_name">'Payment Analysis Report'</field>
+    </record>
+</odoo>

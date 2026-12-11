@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!-- =====================================================
+         LIST VIEW
+    ====================================================== -->
+
+    <record id="view_audit_tree" model="ir.ui.view">
+        <field name="name">audit.log.list</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <list string="API Audit Logs" create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="timestamp"/>
+                <field name="integration"/>
+                <field name="direction"/>
+                <field name="api_name"/>
+                <field name="http_method"/>
+                <field name="api_endpoint"/>
+                <field name="trace_id"/>
+                <field name="status_code"/>
+                <field name="response_time_ms"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- =====================================================
+         FORM VIEW
+    ====================================================== -->
+
+    <record id="view_audit_log_form" model="ir.ui.view">
+
+        <field name="name">audit.log.form</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <form string="API Audit Log" create="false" edit="false" delete="false">
+
+                <sheet>
+
+                    <div class="oe_title">
+
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <group>
+
+                        <group>
+
+                            <field name="integration"/>
+                            <field name="direction"/>
+                            <field name="api_name"/>
+
+                            <field name="http_method"/>
+                            <field name="api_endpoint"/>
+
+                            <field name="state"/>
+                            <field name="status_code"/>
+
+                        </group>
+
+
+                        <group>
+
+                            <field name="timestamp"/>
+                            <field name="completed_at"/>
+
+                            <field name="response_time_ms"/>
+
+                            <field name="trace_id"/>
+                            <field name="idempotency_key"/>
+
+                            <field name="request_ip"/>
+                            <field name="token_present"/>
+
+                        </group>
+
+                    </group>
+
+
+                    <!-- RELATED RECORD -->
+
+                    <group string="Related Business Record">
+
+                        <field name="model_name"/>
+                        <field name="record_id"/>
+                        <field name="record_reference"/>
+
+                    </group>
+
+
+                    <!-- REQUEST -->
+
+                    <notebook>
+
+                        <page string="Request">
+                            <group>
+                                <group>
+                                    <field name="request_headers" widget="text" nolabel="1"/>
+                                </group>
+                                <group>
+                                 </group>
+                            </group>
+                            <group>
+                                <group>
+                                    <field name="request_payload" widget="text" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- RESPONSE -->
+
+                        <page string="Response">
+
+                            <group>                    
+                                <group>
+                                    <field name="response_headers" widget="text" nolabel="1"/>
+                                </group>
+                                <group>                                   
+                                    <field name="response_payload" widget="text" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+
+                        <!-- ERROR -->
+
+                        <page string="Error">
+                            <field name="error_message" widget="text" nolabel="1"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- =====================================================
+         SEARCH VIEW
+    ====================================================== -->
+
+    <record id="view_audit_log_search" model="ir.ui.view">
+        <field name="name">audit.log.search</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <search string="API Audit Logs">
+                <field name="name"/>
+                <field name="integration"/>
+                <field name="direction"/>
+                <field name="api_name"/>
+                <field name="api_endpoint"/>
+                <field name="trace_id"/>
+                <field name="idempotency_key"/>
+                <field name="state"/>
+
+                <filter name="successful" string="Successful" domain="[('state','=','success')]"/>
+
+                <filter name="failed" string="Failed" domain="[('state','=','failed')]"/>
+
+                <filter name="inbound" string="Inbound" domain="[('direction','=','inbound')]"/>
+
+                <filter name="outbound" string="Outbound" domain="[('direction','=','outbound')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_integration" string="Integration" context="{'group_by':'integration'}"/>
+                    <filter name="group_direction" string="Direction" context="{'group_by':'direction'}"/>
+                    <filter name="group_api" string="API" context="{'group_by':'api_name'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by':'state'}"/>
+                </group>
+
+            </search>
+
+        </field>
+
+    </record>
+
+
+    <!-- =====================================================
+         ACTION
+    ====================================================== -->
+
+    <record id="action_audit_log" model="ir.actions.act_window">
+        <field name="name">API Audit Logs</field>
+        <field name="res_model">audit.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_audit_log_search"/>
+        <field name="help" type="html">
+            <p>
+                This screen contains inbound and outbound
+                API integration audit logs.
+            </p>
+        </field>
+    </record>
+
+
+    <!-- =====================================================
+         MENU
+    ====================================================== -->
+
+    <menuitem
+        id="menu_api_audit_logs"
+        name="API Audit Logs"
+        parent="menu_tbip_configuration"
+        action="action_audit_log"
+        sequence="3"
+    />
+
+</odoo>

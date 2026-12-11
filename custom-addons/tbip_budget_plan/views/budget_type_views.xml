@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Budget Type List -->
+    <record id="view_budget_plan_type_tree" model="ir.ui.view">
+        <field name="name">budget.plan.type.tree</field>
+        <field name="model">budget.plan.type</field>
+        <field name="arch" type="xml">
+            <list string="Budget Types">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Budget Type Form -->
+    <record id="view_budget_plan_type_form" model="ir.ui.view">
+        <field name="name">budget.plan.type.form</field>
+        <field name="model">budget.plan.type</field>
+        <field name="arch" type="xml">
+            <form string="Budget Type">
+                <header>
+                    <button name="action_set_active" type="object"
+                            string="Activate" class="btn-primary"
+                            invisible="1"/>
+                    <button name="action_set_draft" type="object"
+                            string="Set to Draft" class="btn-secondary"
+                            invisible="1"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="sequence_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rows" name="row_items">
+                            <field name="row_item_ids" readonly="state == 'active'"
+                                   context="{'default_budget_plan_type_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="parent_id"
+                                           domain="[('budget_plan_type_id', '=', parent.id)]"/>
+                                    <field name="is_computed"/>
+                                    <field name="formula"
+                                           placeholder="e.g. (A+B)*C"
+                                           readonly="is_computed == True"/>
+                                    <field name="row_color" widget="color"/>
+                                    <field name="text_style"/>
+                                    <field name="level" readonly="1"
+                                           optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Columns" name="columns">
+                            <field name="column_ids" readonly="state == 'active'"
+                                   context="{'default_budget_plan_type_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_budget_type" model="ir.actions.act_window">
+        <field name="name">Budget Plan Types</field>
+        <field name="res_model">budget.plan.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first budget type
+            </p>
+            <p>
+                Define row items and columns that will form the
+                budget matrix grid.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="budget_plan_matrix" model="ir.actions.server">
+        <field name="name">Regenerate Matrix</field>
+        <field name="model_id" ref="tbip_budget_plan.model_budget_plan"/>
+        <field name="binding_model_id" ref="tbip_budget_plan.model_budget_plan"/>
+        <field name="binding_type">action</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+            for rec in records:
+                rec.action_regenerate_matrix()
+        </field>
+    </record>
+</odoo>

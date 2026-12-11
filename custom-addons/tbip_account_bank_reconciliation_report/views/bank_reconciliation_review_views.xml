@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Minimal, safe form for the source journal entry, used by the review
+         drill-down. Shows only standard fields so that broken custom fields on
+         the default account.move form cannot break rendering. -->
+    <record id="view_source_move_form_safe" model="ir.ui.view">
+        <field name="name">bank.recon.source.move.form.safe</field>
+        <field name="model">account.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Journal Entry">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ref" />
+                            <field name="date" />
+                            <field name="journal_id" />
+                            <field name="state" />
+                        </group>
+                        <group>
+                            <field name="partner_id" />
+                            <field name="amount_total" />
+                            <field name="company_id"
+                                   groups="base.group_multi_company" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Journal Items">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="account_id" />
+                                    <field name="partner_id" optional="hide" />
+                                    <field name="name" />
+                                    <field name="debit" />
+                                    <field name="credit" />
+                                    <field name="date_maturity" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Minimal, safe form for the source bank statement line. -->
+    <record id="view_source_statement_line_form_safe" model="ir.ui.view">
+        <field name="name">bank.recon.source.statement.line.form.safe</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Bank Statement Line">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="payment_ref" />
+                            <field name="date" />
+                            <field name="journal_id" />
+                            <field name="partner_id" />
+                        </group>
+                        <group>
+                            <field name="amount" />
+                            <field name="amount_currency" optional="hide" />
+                            <field name="is_reconciled" />
+                            <field name="company_id"
+                                   groups="base.group_multi_company" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Review line list (opened when a section is clicked) -->
+    <record id="view_recon_review_line_list" model="ir.ui.view">
+        <field name="name">bank.reconciliation.review.line.list</field>
+        <field name="model">bank.reconciliation.review.line</field>
+        <field name="arch" type="xml">
+            <list string="Section Lines" create="false" edit="false">
+                <field name="company_currency_id" column_invisible="1" />
+                <field name="category_label" />
+                <field name="reference" />
+                <field name="amount_fc" optional="hide" sum="Total" />
+                <field name="amount" sum="Total" />
+                <field name="date" />
+                <field name="remark" />
+                <button name="action_open_source" type="object"
+                        string="Details" icon="fa-external-link"
+                        invisible="not source_res_id" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_recon_review_line_form" model="ir.ui.view">
+        <field name="name">bank.reconciliation.review.line.form</field>
+        <field name="model">bank.reconciliation.review.line</field>
+        <field name="arch" type="xml">
+            <form string="Section Line" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="category_label" />
+                            <field name="reference" />
+                            <field name="date" />
+                            <field name="remark" />
+                        </group>
+                        <group>
+                            <field name="amount" />
+                            <field name="amount_fc" />
+                            <field name="source_model" invisible="1" />
+                            <field name="source_res_id" invisible="1" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="action_open_source" type="object"
+                                string="Details" class="btn-primary"
+                                invisible="not source_res_id" />
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Review form -->
+    <record id="view_recon_review_form" model="ir.ui.view">
+        <field name="name">bank.reconciliation.review.form</field>
+        <field name="model">bank.reconciliation.review</field>
+        <field name="arch" type="xml">
+            <form string="Bank Reconciliation Review" create="false">
+                <header>
+                    <button name="action_confirm_reconciled" type="object"
+                            string="Confirm" class="btn-primary"
+                            invisible="not approved or reconciled_confirmed" />
+                    <field name="approved" invisible="1" />
+                    <field name="reconciled_confirmed" invisible="1" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <field name="reconciled_confirmed_date" readonly="1"
+                               invisible="not reconciled_confirmed" />
+                    </group>
+                    <group>
+                        <group>
+                            <field name="date" readonly="1" />
+                            <field name="journal_id" readonly="1" />
+                            <field name="foreign_currency" invisible="1" />
+                            <field name="prepared_by_id" readonly="1" />
+                            <field name="approved_by_id" readonly="1" />
+                        </group>
+                        <group>
+                            <field name="company_id" readonly="1"
+                                   groups="base.group_multi_company" />
+                            <field name="company_currency_id" invisible="1" />
+                            <field name="pdf_file" filename="pdf_filename" />
+                            <field name="pdf_filename" invisible="1" />
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Summary">
+                            <group>
+                                <group string="Bank Side">
+                                    <field name="bank_balance" readonly="1" />
+                                    <label for="deposit_in_transit_total" />
+                                    <div class="o_row">
+                                        <field name="deposit_in_transit_total" readonly="1" nolabel="1" class="oe_inline" />
+                                        <button name="action_open_deposit_in_transit" type="object"
+                                                icon="fa-external-link" title="Open Deposit in Transit records"
+                                                class="btn-link" />
+                                    </div>
+                                    <label for="check_outstanding_total" />
+                                    <div class="o_row">
+                                        <field name="check_outstanding_total" readonly="1" nolabel="1" class="oe_inline" />
+                                        <button name="action_open_check_outstanding" type="object"
+                                                icon="fa-external-link" title="Open Check Outstanding records"
+                                                class="btn-link" />
+                                    </div>
+                                    <label for="payment_not_in_bank_total" />
+                                    <div class="o_row">
+                                        <field name="payment_not_in_bank_total" readonly="1" nolabel="1" class="oe_inline" />
+                                        <button name="action_open_payment_not_in_bank" type="object"
+                                                icon="fa-external-link" title="Open Payment not recorded in Bank St. records"
+                                                class="btn-link" />
+                                    </div>
+                                    <field name="bank_adjusted" readonly="1" />
+                                </group>
+                                <group string="Book Side">
+                                    <field name="book_balance" readonly="1" />
+                                    <field name="amount_to_be_cleared" readonly="1" />
+                                    <label for="deposit_not_in_gl_total" />
+                                    <div class="o_row">
+                                        <field name="deposit_not_in_gl_total" readonly="1" nolabel="1" class="oe_inline" />
+                                        <button name="action_open_deposit_not_in_gl" type="object"
+                                                icon="fa-external-link" title="Open Deposit not recorded in G/L records"
+                                                class="btn-link" />
+                                    </div>
+                                    <label for="payment_not_in_gl_total" />
+                                    <div class="o_row">
+                                        <field name="payment_not_in_gl_total" readonly="1" nolabel="1" class="oe_inline" />
+                                        <button name="action_open_payment_not_in_gl" type="object"
+                                                icon="fa-external-link" title="Open Payment not recorded in G/L records"
+                                                class="btn-link" />
+                                    </div>
+                                    <field name="book_adjusted" readonly="1" />
+                                </group>
+                            </group>
+                            <group>
+                                <field name="difference" readonly="1"
+                                       class="oe_inline" />
+                            </group>
+                        </page>
+                        <page string="Sections">
+                            <p class="text-muted">
+                                Click a button to open that section's frozen
+                                snapshot lines. From there, open any line's
+                                source record.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <button name="action_open_deposit_in_transit" type="object"
+                                        class="btn-secondary" string="Deposit in Transit" />
+                                <button name="action_open_check_outstanding" type="object"
+                                        class="btn-secondary" string="Check Outstanding" />
+                                <button name="action_open_payment_not_in_bank" type="object"
+                                        class="btn-secondary" string="Payment not recorded in Bank St." />
+                                <button name="action_open_deposit_not_in_gl" type="object"
+                                        class="btn-secondary" string="Deposit not recorded in G/L" />
+                                <button name="action_open_payment_not_in_gl" type="object"
+                                        class="btn-secondary" string="Payment not recorded in G/L" />
+                            </div>
+                            <field name="line_ids" readonly="1">
+                                <list create="false" edit="false">
+                                    <field name="category" />
+                                    <field name="category_label" />
+                                    <field name="reference" />
+                                    <field name="amount" />
+                                    <field name="date" />
+                                    <field name="remark" />
+                                    <button name="action_open_source" type="object"
+                                            string="Details" icon="fa-external-link"
+                                            invisible="not source_res_id" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Review list -->
+    <record id="view_recon_review_list" model="ir.ui.view">
+        <field name="name">bank.reconciliation.review.list</field>
+        <field name="model">bank.reconciliation.review</field>
+        <field name="arch" type="xml">
+            <list string="Bank Reconciliation Reviews" create="false">
+                <field name="name" />
+                <field name="date" />
+                <field name="journal_id" />
+                <field name="bank_adjusted" />
+                <field name="book_adjusted" />
+                <field name="difference" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_recon_review" model="ir.actions.act_window">
+        <field name="name">Reconciliation Reviews</field>
+        <field name="res_model">bank.reconciliation.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <menuitem
+        id="menu_recon_review"
+        name="Reconciliation Reviews"
+        action="action_recon_review"
+        parent="menu_tbip_bank_reconciliation_root"
+        groups="account.group_account_invoice,account.group_account_readonly,account.group_account_user,account.group_account_manager"
+        sequence="20"
+    />
+</odoo>

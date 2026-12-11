@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--Templates for the stock location report-->
+    <template id="report_stock_loc">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="res_company or user.company_id"/>
+            <t t-call="web.basic_layout">
+
+                <!-- ═══════════════════════════════════════
+                     HEADER — company logo + name + address
+                ═══════════════════════════════════════ -->
+                <div class="header">
+
+                    <div class="col-12 text-center">
+                        <t t-if="company.logo">
+                            <img t-att-src="image_data_uri(company.logo)"
+                                 width="175px" height="40px"
+                                 style="margin-bottom: 5px;"/>
+                            <br/>
+                        </t>
+                    </div>
+
+                    <div class="col-12 text-center">
+                        <t t-if="company.name">
+                            <strong style="font-size: 16px;">
+                                <span t-esc="company.name"/>
+                            </strong><br/>
+                        </t>
+
+                        <t t-if="company.street">
+                            <span t-esc="company.street"/><br/>
+                        </t>
+                        <t t-if="company.street2">
+                            <span t-esc="company.street2"/><br/>
+                        </t>
+                        <t t-if="company.city or company.zip">
+                            <span>
+                                <t t-esc="company.city or ''"/>
+                                <t t-if="company.city and company.zip">, </t>
+                                <t t-esc="company.zip or ''"/>
+                            </span><br/>
+                        </t>
+                        <t t-if="company.state_id">
+                            <span t-esc="company.state_id.name"/><br/>
+                        </t>
+                        <t t-if="company.country_id">
+                            <span t-esc="company.country_id.name"/>
+                        </t>
+                    </div>
+
+                    <!--  Report title  -->
+                    <div class="col-12 text-center" style="margin-top:10px; margin-bottom:8px;">
+                        <strong style="font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+                            Stock Location Report
+                        </strong><br/>
+                    </div>
+
+                </div>
+                <!-- /HEADER -->
+
+                <!-- ═══════════════════════════════════════
+                     PAGE BODY
+                ═══════════════════════════════════════ -->
+                <div class="page" style="font-size: 12px; margin-top:0px; padding-top:0px;">
+                    <div style="margin-bottom: 10px;">
+                        <strong>Report Date:</strong>
+                        <span t-esc="datetime.datetime.now().strftime('%d/%m/%Y')"/>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #D3D3D3;">
+                                <th style="border: 1px solid #000; padding: 5px; text-align: left;">Product Name</th>
+                                <th style="border: 1px solid #000; padding: 5px; text-align: left;">Location</th>
+                                <th style="border: 1px solid #000; padding: 5px; text-align: right;">On Hand Qty</th>
+                                <th style="border: 1px solid #000; padding: 5px; text-align: right;">Incoming Qty</th>
+                                <th style="border: 1px solid #000; padding: 5px; text-align: right;">Outgoing Qty</th>
+                                <th style="border: 1px solid #000; padding: 5px; text-align: right;">Forecast Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="grouped_data.items()" t-as="group">
+                                <t t-set="product_name" t-value="group[0]"/>
+                                <t t-set="product_data" t-value="group[1]"/>
+                                <t t-foreach="product_data" t-as="data">
+                                    <tr style="page-break-inside: avoid;">
+                                        <td style="border: 1px solid #000; padding: 4px;">
+                                            <t t-esc="product_name"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 4px;">
+                                            <t t-esc="data['location']"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                            <t t-esc="'{:,.2f}'.format(data['on_hand_qty'] or 0)"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                            <t t-esc="'{:,.2f}'.format(data['qty_incoming'] or 0)"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                            <t t-esc="'{:,.2f}'.format(data['qty_outgoing'] or 0)"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                            <t t-esc="'{:,.2f}'.format(data['forecast_qty'] or 0)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr style="background-color: #F2F2F2; font-weight: bold; page-break-inside: avoid;">
+                                    <td colspan="2" style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                        Total:
+                                    </td>
+                                    <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                        <t t-esc="'{:,.2f}'.format(sum((x['on_hand_qty'] or 0) for x in product_data))"/>
+                                    </td>
+                                    <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                        <t t-esc="'{:,.2f}'.format(sum((x['qty_incoming'] or 0) for x in product_data))"/>
+                                    </td>
+                                    <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                        <t t-esc="'{:,.2f}'.format(sum((x['qty_outgoing'] or 0) for x in product_data))"/>
+                                    </td>
+                                    <td style="border: 1px solid #000; padding: 4px; text-align: right;">
+                                        <t t-esc="'{:,.2f}'.format(sum((x['forecast_qty'] or 0) for x in product_data))"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- /PAGE BODY -->
+
+                <!-- ═══════════════════════════════════════
+                     FOOTER — page numbers
+                ═══════════════════════════════════════ -->
+                <div class="footer">
+                    <div t-if="report_type == 'pdf'" class="text-muted"
+                         style="text-align:center; font-size:9px;">
+                        Page <span class="page"/> / <span class="topage"/>
+                    </div>
+                </div>
+
+            </t>
+        </t>
+    </template>
+</odoo>

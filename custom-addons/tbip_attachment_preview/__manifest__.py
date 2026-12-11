@@ -1,0 +1,32 @@
+
+{
+    "name": "ImpactPRO Preview attachments",
+    "version": "18.0.0.3",
+    "author": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    "license": "AGPL-3",
+    "summary": "Preview attachments",
+    "description":"""Allows users to preview attachments directly within the authorization document.""",
+    "category": "Knowledge Management",
+    "depends": ["web", "mail"],
+    "data": [],
+    "qweb": [],
+    "assets": {
+        "web._assets_primary_variables": [],
+        "web.assets_backend": [
+            "tbip_attachment_preview/static/src/js/attachmentPreviewWidget.esm.js",
+            "tbip_attachment_preview/static/src/js/utils.esm.js",
+            "tbip_attachment_preview/static/src/js/mail_core/attachment_list.esm.js",
+            "tbip_attachment_preview/static/src/js/web_views/fields/binary_field.esm.js",
+            "tbip_attachment_preview/static/src/js/web_views/form/form_compiler.esm.js",
+            "tbip_attachment_preview/static/src/js/web_views/form/form_controller.esm.js",
+            "tbip_attachment_preview/static/src/js/web_views/form/form_renderer.esm.js",
+            "tbip_attachment_preview/static/src/scss/attachment_preview.scss",
+            "tbip_attachment_preview/static/src/xml/attachment_preview.xml",
+        ],
+    },
+    'images': "tbip_attachment_preview/static/description/icon.png",
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

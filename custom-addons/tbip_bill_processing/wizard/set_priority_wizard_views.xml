@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--  ── Set Priority wizard form ──  -->
+    <record id="view_set_priority_wizard_form" model="ir.ui.view">
+        <field name="name">set.priority.wizard.form</field>
+        <field name="model">set.priority.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Set Priority">
+                <group>
+                    <field name="priority_type_id"/>
+                </group>
+                <footer>
+                    <button name="action_apply"
+                            type="object"
+                            string="Apply"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!--  ── Single "Set Priority" server action (account.move only) ──  -->
+    <record id="server_action_set_priority" model="ir.actions.server">
+        <field name="name">Set Priority</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(4, ref('tbip_bill_processing.group_treasury_inspection_officer')),
+        (4, ref('tbip_bill_processing.group_central_treasury')),(4, ref('tbip_bill_processing.group_provincial_treasury')),
+        (4, ref('tbip_bill_processing.group_district_treasury')),(4, ref('tbip_bill_processing.group_self_processing'))]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = {
+    "type": "ir.actions.act_window",
+    "name": "Set Priority",
+    "res_model": "set.priority.wizard",
+    "view_mode": "form",
+    "target": "new",
+    "context": {
+        "active_ids": records.ids,
+        "active_model": "account.move",
+    },
+}
+        ]]></field>
+    </record>
+
+</odoo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="tier_definition_view_form_hold" model="ir.ui.view">
+        <field name="name">tier.definition.form.hold</field>
+        <field name="model">tier.definition</field>
+        <field name="inherit_id" ref="tbip_base_tier_validation.tier_definition_view_form" />
+        <field name="arch" type="xml">
+            <field name="reject_button_label" position="after">
+                <field name="has_hold" />
+                <field name="hold_button_label" placeholder="Rename Hold Button" invisible="not has_hold" />
+            </field>
+        </field>
+    </record>
+</odoo>

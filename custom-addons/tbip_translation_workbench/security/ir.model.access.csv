@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_translation_task_translator,translation.task.translator,model_translation_task,group_translator,1,0,0,0
+access_translation_task_manager,translation.task.manager,model_translation_task,group_translation_manager,1,1,1,1
+access_translation_line_translator,translation.line.translator,model_translation_line,group_translator,1,1,0,0
+access_translation_line_manager,translation.line.manager,model_translation_line,group_translation_manager,1,1,1,1
+access_translation_load_wizard_manager,translation.load.wizard.manager,model_translation_load_wizard,group_translation_manager,1,1,1,1

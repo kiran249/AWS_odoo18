@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_surrender_savings,access_budget_surrender_savings,model_budget_surrender_savings,base.group_user,1,1,1,1
+access_surrender_savings_line,access_surrender_savings_line,model_surrender_savings_line,base.group_user,1,1,1,1

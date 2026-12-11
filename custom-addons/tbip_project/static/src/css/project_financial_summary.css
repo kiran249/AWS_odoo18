@@ -1,0 +1,146 @@
+/* Financial summary strip — project Financial Details tab.
+   Self-contained: no variables or classes borrowed from other tbip modules. */
+
+.o_tbip_fin_summary {
+    padding: 12px 0 18px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.o_tbip_cards {
+    display: grid;
+    gap: 12px;
+    /* Fill the tab width so the cards line up with the bar beneath them.
+       The ring is kept beside its figure by .o_tbip_row, not by capping the
+       card, so widening these does not strand it on the right. */
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    margin-bottom: 16px;
+}
+
+.o_tbip_card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 16px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+}
+
+.o_tbip_label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+
+.o_tbip_value {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_tbip_sub {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.o_tbip_warn {
+    color: #b45309;
+    font-weight: 600;
+}
+
+.o_tbip_row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+/* ── rings ─────────────────────────────────────────────────────────── */
+
+.o_tbip_ring {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    transform: rotate(-90deg);
+}
+
+.o_tbip_ring_bg {
+    fill: none;
+    stroke: #e5e7eb;
+    stroke-width: 4;
+}
+
+.o_tbip_ring_fg {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.o_tbip_ring_paid    { stroke: #059669; }
+.o_tbip_ring_pending { stroke: #f59e0b; }
+
+.o_tbip_ring_txt {
+    transform: rotate(90deg);
+    transform-origin: 20px 20px;
+    text-anchor: middle;
+    font-size: 11px;
+    font-weight: 600;
+    fill: #374151;
+}
+
+/* ── stacked bar ───────────────────────────────────────────────────── */
+
+.o_tbip_bar {
+    display: flex;
+    height: 14px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #e5e7eb;
+}
+
+.o_tbip_seg { height: 100%; }
+
+.o_tbip_seg_paid     { background: #059669; }
+.o_tbip_seg_pending  { background: #f59e0b; }
+.o_tbip_seg_unbilled { background: #d1d5db; }
+
+.o_tbip_legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.o_tbip_dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.o_tbip_dot_paid     { background: #059669; }
+.o_tbip_dot_pending  { background: #f59e0b; }
+.o_tbip_dot_unbilled { background: #d1d5db; }
+
+.o_tbip_base {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Dark mode: Odoo stamps the theme on the document root. */
+[data-bs-theme="dark"] .o_tbip_card { background: #1f2937; border-color: #374151; }
+[data-bs-theme="dark"] .o_tbip_value { color: #f3f4f6; }
+[data-bs-theme="dark"] .o_tbip_ring_bg { stroke: #374151; }
+[data-bs-theme="dark"] .o_tbip_ring_txt { fill: #d1d5db; }
+[data-bs-theme="dark"] .o_tbip_bar { background: #374151; }
+[data-bs-theme="dark"] .o_tbip_seg_unbilled { background: #4b5563; }
+[data-bs-theme="dark"] .o_tbip_fin_summary { border-bottom-color: #374151; }

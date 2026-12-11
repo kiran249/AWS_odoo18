@@ -1,0 +1,38 @@
+<odoo>
+    <data>
+
+        <record id="paperformat_budget_compact_planning" model="report.paperformat">
+            <field name="name">Budget Compact Planning</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">52</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_spacing">52</field>
+            <field name="css_margins" eval="True"/>
+            <field name="header_line" eval="False"/>
+            <field name="dpi">100</field>
+        </record>
+
+        <!--
+            The one and only report: the standard Print cog item.
+            Its live domain + group-by are injected client-side just before it
+            runs (see static/src/js/planning_print_current_view.js), so this
+            single printer-icon menu respects the searchable x2many's active
+            search / filter / group-by. No separate client-action menu needed.
+        -->
+        <record id="action_budget_planning_pdf_report" model="ir.actions.report">
+            <field name="name">Budget Planinng Report</field>
+            <field name="model">budget.planning</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_budget_planning_pdf_report.budget_planning_pdf_report</field>
+            <field name="report_file">tbip_budget_planning_pdf_report.budget_planning_pdf_report</field>
+            <field name="binding_model_id" ref="tbip_budget_control.model_budget_planning"/>
+            <field name="paperformat_id" ref="tbip_budget_planning_pdf_report.paperformat_budget_compact_planning"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

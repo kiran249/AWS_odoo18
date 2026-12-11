@@ -1,0 +1,29 @@
+.o_tbip_dupe_autocomplete {
+
+    .o_tbip_dupe_dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 320px;
+        overflow-y: auto;
+        margin-top: 2px;
+    }
+
+    .o_tbip_dupe_option {
+        padding: 6px 12px;
+        cursor: pointer;
+        white-space: normal;
+
+        small {
+            font-size: 0.8em;
+        }
+
+        &:hover,
+        &:focus {
+            background-color: var(--dropdown-link-hover-bg, #e9ecef);
+            text-decoration: none;
+        }
+    }
+}

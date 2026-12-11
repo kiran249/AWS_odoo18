@@ -1,0 +1,30 @@
+<odoo>
+    <data>
+        <record id="view_cash_limit_release_plan_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">cash.limit.release.plan.form.inherit.pdf</field>
+            <field name="model">cash.limit.release.plan</field>
+            <field name="inherit_id" ref="tbip_cash_management.view_cash_limit_release_plan_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[1]" position="after">
+                    <page string="Cash Release Plan Content">
+                        <group>
+                            <field name="model_name" invisible="1"/>
+                            <field name="cash_plan_content"
+                                widget="html"
+                                nolabel="1"
+                                placeholder="Cash Release Plan Content"
+                                options="{
+                                    'codeview': true,
+                                    'dynamic_placeholder': true,
+                                    'disableVideo': true,
+                                    'dynamic_placeholder_model_reference_field': 'model_name',
+                                    'sanitize': false
+                                }"
+                                forcesave="1"/>
+                            </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_adjustment_request_user,stock.adjustment.request user,model_stock_adjustment_request,stock.group_stock_user,1,1,1,0
+access_stock_adjustment_request_manager,stock.adjustment.request manager,model_stock_adjustment_request,stock.group_stock_manager,1,1,1,1
+access_stock_adjustment_request_line_user,stock.adjustment.request.line user,model_stock_adjustment_request_line,stock.group_stock_user,1,1,1,1
+access_stock_adjustment_request_line_manager,stock.adjustment.request.line manager,model_stock_adjustment_request_line,stock.group_stock_manager,1,1,1,1
+access_stock_adjustment_line_justification_wizard_user,stock.adjustment.line.justification.wizard user,model_stock_adjustment_line_justification_wizard,stock.group_stock_user,1,1,1,1
+access_stock_adjustment_reason_user,stock.adjustment.reason user,model_stock_adjustment_reason,stock.group_stock_user,1,0,0,0
+access_stock_adjustment_reason_manager,stock.adjustment.reason manager,model_stock_adjustment_reason,stock.group_stock_manager,1,1,1,1

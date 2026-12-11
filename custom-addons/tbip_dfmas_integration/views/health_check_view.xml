@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_health_check_tree" model="ir.ui.view">
+        <field name="name">health.check.list</field>
+        <field name="model">health.check</field>
+        <field name="arch" type="xml">
+
+            <list>
+
+                <field name="endpoint_id"/>
+                <field name="check_time"/>
+                <field name="http_code"/>
+                <field name="response_time_ms"/>
+                <field name="status"/>
+
+            </list>
+
+        </field>
+    </record>
+
+    <record id="view_health_check_form" model="ir.ui.view">
+        <field name="name">health.check.form</field>
+        <field name="model">health.check</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <sheet>
+
+                    <group>
+
+                        <group>
+                            <field name="endpoint_id"/>
+                            <field name="check_time"/>
+                            <field name="status"/>
+                        </group>
+
+                        <group>
+                            <field name="http_code"/>
+                            <field name="response_time_ms"/>
+                        </group>
+
+                    </group>
+
+                    <group>
+
+                        <field name="correlation_id"/>
+
+                    </group>
+
+                    <group>
+
+                        <field name="message"/>
+
+                    </group>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <record id="action_health_check" model="ir.actions.act_window">
+	    <field name="name">Health Check</field>
+	    <field name="res_model">health.check</field>
+	    <field name="view_mode">list,form</field>
+	    <field name="domain"></field>
+	    <field name="context"></field>
+	    <field name="help" type="html">
+	        <p class="o_view_nocontent_smiling_face">
+	        </p>
+	    </field>
+	</record>
+
+</odoo>

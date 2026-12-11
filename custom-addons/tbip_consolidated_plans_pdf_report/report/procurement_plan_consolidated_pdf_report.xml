@@ -1,0 +1,62 @@
+<odoo>
+    <data>
+
+        <template id="procurement_plan_consolidated_pdf_report">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-set="company" t-value="user.company_id"/>
+
+                    <t t-call="web.basic_layout">
+
+                        <div class="procurement_plan_consolidated_report">
+                            <!-- HEADER -->
+                            <div class="header">
+
+                                <div class="col-12 text-center">
+                                    <t t-if="company.logo">
+                                        <img t-att-src="image_data_uri(company.logo)" width="175px" height="40px" style="margin-bottom: 5px;"/>
+                                        <br/>
+                                    </t>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <t t-if="company.name">
+                                        <strong style="font-size: 16px;">
+                                            <span t-esc="company.name"/>
+                                        </strong><br/>
+                                    </t>
+                                    <strong style="font-size: 13px;">Consolidated Procurement Plan - Authorization Document</strong><br/>
+                                </div>
+
+                            </div>
+
+                            <!-- BODY -->
+                            <div class="page">
+
+                                <t t-if="doc.general_content or doc._get_plan_template_body()">
+                                    <t t-set="processed_content" t-value="doc._process_consolidated_content()"/>
+                                    <t t-raw="processed_content"/>
+                                </t>
+                                <t t-else="">
+                                    <p style="color:#888; font-style:italic; text-align:center;">
+                                        No authorization document content has been composed for this consolidated plan yet.
+                                    </p>
+                                </t>
+
+                            </div>
+
+                            <!-- FOOTER -->
+                            <div class="footer">
+                                <div t-if="report_type == 'pdf'" style="text-align:center;">
+                                    Page <span class="page"/> / <span class="topage"/>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

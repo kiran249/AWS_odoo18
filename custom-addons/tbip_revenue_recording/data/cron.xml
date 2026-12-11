@@ -1,0 +1,39 @@
+<odoo>
+
+    <record id="ir_cron_zero_balance_fund_transfer" model="ir.cron">
+        <field name="name">Zero Balance Fund End of Day Transfer</field>
+        <field name="model_id" ref="model_revenue_receipt"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_create_zero_balance_transfer()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+
+    </record>
+    <record id="ir_cron_transfer_paid_invoice_payments_to_treasury"
+            model="ir.cron">
+
+        <field name="name">
+            Transfer Paid Invoice Payments to Central Treasury
+        </field>
+
+        <field name="model_id"
+               ref="account.model_account_payment"/>
+
+        <field name="state">code</field>
+
+        <field name="code">
+            model._cron_transfer_paid_invoice_payments_to_treasury()
+        </field>
+
+        <!-- Run once every day -->
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+
+        <!-- Keep running -->
+        <field name="active">True</field>
+
+    </record>
+
+
+</odoo>

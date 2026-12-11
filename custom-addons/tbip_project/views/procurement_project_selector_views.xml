@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Project selector pop-up -->
+    <record id="view_procurement_project_selector_form" model="ir.ui.view">
+        <field name="name">procurement.project.selector.form</field>
+        <field name="model">procurement.project.selector</field>
+        <field name="arch" type="xml">
+            <form string="Select Combination">
+                <group>
+                    <field name="line_id" invisible="1"/>
+                    <field name="project_id" readonly="1" options="{'no_open': True}"/>
+                </group>
+                <div class="alert alert-info" role="alert" invisible="combo_line_ids">
+                    All of this project's budget combinations are already on the plan -
+                    there are no more to add. Delete a line to free its combination.
+                </div>
+                <separator string="Tick the combination(s) to pull onto the plan"
+                           invisible="not combo_line_ids"/>
+                <field name="combo_line_ids" nolabel="1" invisible="not combo_line_ids">
+                    <list editable="bottom" create="false" delete="false" class="o_combo_selector_list">
+                        <field name="combination_id" column_invisible="1"/>
+                        <field name="selected" string="" widget="boolean" nolabel="1"/>
+                        <field name="fiscal_year_id" string="Fiscal Year" readonly="1"/>
+                        <field name="account_id" string="Project" readonly="1"/>
+                        <field name="department_id" string="Organization" readonly="1"/>
+                        <field name="program_id" string="Program" readonly="1"/>
+                        <field name="geo_segment_id" string="Geo-Location" readonly="1"/>
+                        <field name="funding_agency_id" string="Source of Fund" readonly="1"/>
+                        <field name="budget_code_id" string="Budget Code" readonly="1"/>
+                        <field name="percentage" string="%" readonly="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="amount" string="Amount" readonly="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Apply" name="action_apply" type="object"
+                            class="btn-primary" invisible="not combo_line_ids"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- "Select Project" button on the plan line list (inside the plan form) -->
+    <record id="view_procurement_plan_form_project_selector" model="ir.ui.view">
+        <field name="name">procurement.plan.form.project.selector</field>
+        <field name="model">procurement.plan</field>
+        <field name="inherit_id" ref="tbip_ifmis_procurement.view_procurement_plan_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']/list/field[@name='project_ref_id']" position="after">
+                <button name="action_open_project_selector"
+                        type="object"
+                        string="Select Combination"
+                        icon="fa-search-plus"
+                        class="project_selector_btn"
+                        title="Pull the project's source-of-fund combination(s) onto the line"
+                        invisible="not project_ref_id and not adhoc_project_id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

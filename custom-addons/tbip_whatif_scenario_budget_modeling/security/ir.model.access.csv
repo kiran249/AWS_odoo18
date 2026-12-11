@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tbip_whatif_source_user,tbip.whatif.source user,model_tbip_whatif_source,group_tbip_whatif_user,1,0,0,0
+access_tbip_whatif_source_manager,tbip.whatif.source manager,model_tbip_whatif_source,group_tbip_whatif_manager,1,1,1,1
+access_tbip_whatif_budget_user,tbip.whatif.budget user,model_tbip_whatif_budget,group_tbip_whatif_user,1,1,1,0
+access_tbip_whatif_budget_manager,tbip.whatif.budget manager,model_tbip_whatif_budget,group_tbip_whatif_manager,1,1,1,1
+access_tbip_whatif_budget_line_user,tbip.whatif.budget.line user,model_tbip_whatif_budget_line,group_tbip_whatif_user,1,1,1,1
+access_tbip_whatif_scenario_user,tbip.whatif.scenario user,model_tbip_whatif_scenario,group_tbip_whatif_user,1,1,1,1
+access_tbip_whatif_scenario_line_user,tbip.whatif.scenario.line user,model_tbip_whatif_scenario_line,group_tbip_whatif_user,1,1,1,1
+access_tbip_whatif_sensitivity_user,tbip.whatif.sensitivity user,model_tbip_whatif_sensitivity,group_tbip_whatif_user,1,1,1,1
+access_tbip_whatif_sensitivity_line_user,tbip.whatif.sensitivity.line user,model_tbip_whatif_sensitivity_line,group_tbip_whatif_user,1,1,1,1
+access_tbip_whatif_load_wizard_user,tbip.whatif.load.wizard user,model_tbip_whatif_load_wizard,group_tbip_whatif_user,1,1,1,1

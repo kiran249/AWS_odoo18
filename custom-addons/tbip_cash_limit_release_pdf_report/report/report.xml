@@ -1,0 +1,28 @@
+<odoo>
+    <data>
+        <record id="paperformat_cash_limit_release_plan_portrait" model="report.paperformat">
+            <field name="name">Cash Limit Release Plan Portrait</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">45</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">40</field>
+            <field name="dpi">90</field>
+        </record>
+        <record id="action_cash_limit_release_plan_pdf_report" model="ir.actions.report">
+            <field name="name">Cash Limit Release Plan Report</field>
+            <field name="model">cash.limit.release.plan</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_cash_limit_release_pdf_report.cash_limit_release_plan_pdf_report</field>
+            <field name="report_file">tbip_cash_limit_release_pdf_report.cash_limit_release_plan_pdf_report</field>
+            <field name="print_report_name">'%s - %s' % (object._get_report_title(), object.name)</field>
+            <field name="binding_model_id" ref="model_cash_limit_release_plan"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="paperformat_cash_limit_release_plan_portrait"/>
+        </record>
+    </data>
+</odoo>

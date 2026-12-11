@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_revision_request_approve_wizard_form" model="ir.ui.view">
+        <field name="name">revision.request.approve.wizard.form</field>
+        <field name="model">revision.request.approve.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Approve &amp; Create Revision">
+                <group>
+                    <div class="text-muted" colspan="2">
+                        Approving this revision request will finalise its
+                        approval and automatically create a revision on the
+                        source record: the existing record will be archived and
+                        a new draft revision (a copy of the data with -NN
+                        appended to the reference) will be created.
+                        Do you want to proceed?
+                    </div>
+                    <field name="revision_request_ids" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Approve &amp; Create Revision"
+                            type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

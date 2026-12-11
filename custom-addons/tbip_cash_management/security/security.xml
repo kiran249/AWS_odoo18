@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="annual_cash_plan_segment_rule" model="ir.rule">
+            <field name="name">Annual Cash Plan - Allowed Organisations</field>
+            <field name="model_id" ref="model_annual_cash_plan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="monthly_cash_plan_segment_rule" model="ir.rule">
+            <field name="name">Monthly Cash Plan - Allowed Organisations</field>
+            <field name="model_id" ref="model_monthly_cash_plan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="consolidated_cash_plan_segment_rule" model="ir.rule">
+            <field name="name">Consolidated Cash Plan - Allowed Organisations</field>
+            <field name="model_id" ref="model_consolidated_cash_plan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+         <record id="monthly_consolidated_cash_plan_segment_rule" model="ir.rule">
+            <field name="name">Monthly Consolidated Cash Plan - Allowed Organisations</field>
+            <field name="model_id" ref="model_monthlly_consolidated_cash_plan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+
+        <record id="cash_limit_release_plan_segment_rule" model="ir.rule">
+            <field name="name">Cash Limit Release Plan - Allowed Organisations</field>
+            <field name="model_id" ref="model_cash_limit_release_plan"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                ['|',
+                ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+                ] if user.allowed_segment1_ids else [(1, '=', 1)]
+            </field>
+        </record>
+    
+    </data>
+</odoo>

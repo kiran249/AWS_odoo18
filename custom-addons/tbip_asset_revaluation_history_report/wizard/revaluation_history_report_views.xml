@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_revaluation_history_report_form" model="ir.ui.view">
+        <field name="name">asset.revaluation.history.report.form</field>
+        <field name="model">asset.revaluation.history.report</field>
+        <field name="arch" type="xml">
+            <form string="Asset Revaluation History">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="asset_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="direction"/>
+                        <field name="group_by"/>
+                        <field name="include_pending"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view_report" type="object" string="View Report" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_revaluation_history_report" model="ir.actions.act_window">
+        <field name="name">Asset Revaluation History</field>
+        <field name="res_model">asset.revaluation.history.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_revaluation_history_report"
+              name="Revaluation History Report"
+              parent="tbip_account_assets.menu_asset_reporting"
+              action="action_revaluation_history_report"
+              sequence="80"/>
+</odoo>

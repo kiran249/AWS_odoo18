@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_type_user,budget.plan.type,model_budget_plan_type,,1,0,0,0
+access_budget_type_manager,budget.plan.type,model_budget_plan_type,,1,1,1,1
+access_budget_row_item_user,budget.row.item.user,model_budget_row_item,,1,0,0,0
+access_budget_row_item_manager,budget.row.item.manager,model_budget_row_item,,1,1,1,1
+access_budget_column_user,budget.column.user,model_budget_column,,1,0,0,0
+access_budget_column_manager,budget.column.manager,model_budget_column,,1,1,1,1
+access_budget_plan_user,budget.plan.user,model_budget_plan,,1,0,0,0
+access_budget_plan_manager,budget.plan.manager,model_budget_plan,,1,1,1,1
+access_budget_plan_import_wizard,budget.plan.import.wizard,model_budget_plan_import_wizard,,1,1,1,1

@@ -1,0 +1,13 @@
+<templates id="template" xml:space="preserve">
+    <t t-name="form_label_custom" t-inherit="web.FormLabel" t-inherit-mode="extension">
+        <xpath expr="//label" position="inside">
+            <span t-if="props.fieldInfo.required"
+                  class="required-field-marker"
+                  t-att-style="'color: ' + (requiredColor || 'red')">
+
+                <t t-esc="requiredMarker || ''"/>
+
+            </span>
+        </xpath>
+    </t>
+</templates>

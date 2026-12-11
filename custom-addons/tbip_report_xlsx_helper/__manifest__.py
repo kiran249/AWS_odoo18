@@ -1,0 +1,17 @@
+{
+    'name': 'ImpactPRO Report XLSX Helpers',
+    'version': '18.0.0.0.1',
+    'summary': 'Report xlsx helper utilities',
+    'description': """Report xlsx helper utilities""",
+    'category': 'Reporting',
+    'author': 'Techno Brain Group',
+    'company': 'Techno Brain Shared Services Private Limited',
+    'maintainer': 'Techno Brain Group',
+    'website': 'https://www.technobraingroup.com',
+    'depends': ['tbip_report_xlsx'],
+    'data': [],
+    'license': 'LGPL-3',
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

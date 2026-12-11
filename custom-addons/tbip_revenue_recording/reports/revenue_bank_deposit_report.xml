@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_revenue_bank_deposit_landscape" model="report.paperformat">
+        <field name="name">A4 Landscape - Deposit Report</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">55</field>
+        <field name="margin_bottom">25</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">50</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_revenue_bank_deposit_report_pdf" model="ir.actions.report">
+        <field name="name">Revenue Deposit Report</field>
+        <field name="model">revenue.bank.deposit.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_revenue_recording.revenue_bank_deposit_report</field>
+        <field name="report_file">tbip_revenue_recording.revenue_bank_deposit_report</field>
+        <field name="paperformat_id" ref="paperformat_revenue_bank_deposit_landscape"/>
+        <field name="binding_model_id" ref="model_revenue_bank_deposit_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="revenue_bank_deposit_report_body">
+        <t t-set="cell" t-value="'border:1px solid #000; padding:5px;'"/>
+
+        <!-- Title -->
+        <div style="text-align:center; margin-bottom:15px;">
+            <div style="font-size:20px;"><strong t-esc="report_title"/></div>
+            <div style="font-size:13px; margin-top:4px;">
+                <strong>Period:</strong>
+                <span t-esc="date_from.strftime('%d/%m/%Y') if date_from else ''"/>
+                to
+                <span t-esc="date_to.strftime('%d/%m/%Y') if date_to else ''"/>
+            </div>
+        </div>
+
+        <!-- Filters + collapsed (common) column values: split left / right -->
+        <t t-set="half" t-value="(len(header_info) + 1) // 2"/>
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:15px;">
+            <tr>
+                <td style="width:50%; vertical-align:top; text-align:left; border:none; padding:0;">
+                    <t t-foreach="header_info[:half]" t-as="info">
+                        <div style="line-height:24px;">
+                            <strong t-esc="info[0] + ':'"/>
+                            <span t-esc="info[1]"/>
+                        </div>
+                    </t>
+                </td>
+                <td style="width:50%; vertical-align:top; text-align:right; border:none; padding:0;">
+                    <t t-foreach="header_info[half:]" t-as="info">
+                        <div style="line-height:24px;">
+                            <strong t-esc="info[0] + ':'"/>
+                            <span t-esc="info[1]"/>
+                        </div>
+                    </t>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Lines -->
+        <table style="width:100%; border-collapse:collapse; font-size:11px;">
+            <thead>
+                <tr style="background-color:#f2f2f2;">
+                    <t t-foreach="visible_columns" t-as="col">
+                        <th t-att-style="cell + 'text-align:%s;' % col['align']" t-esc="col['label']"/>
+                    </t>
+                </tr>
+            </thead>
+            <tbody>
+                <t t-if="rows">
+                    <t t-foreach="rows" t-as="row">
+                        <tr style="page-break-inside:avoid;">
+                            <t t-foreach="visible_columns" t-as="col">
+                                <td t-att-style="cell + 'text-align:%s;' % col['align']
+                                                 + ('white-space:nowrap;' if col['numeric'] else 'word-wrap:break-word;')"
+                                    t-esc="row[col['key']]"/>
+                            </t>
+                        </tr>
+                    </t>
+                </t>
+                <t t-else="">
+                    <tr>
+                        <td t-att-colspan="len(visible_columns)"
+                            t-att-style="cell + 'text-align:center; padding:8px;'">
+                            No records found.
+                        </td>
+                    </tr>
+                </t>
+            </tbody>
+
+            <tfoot t-if="totals">
+                <t t-foreach="totals.items()" t-as="tot">
+                    <t t-set="cur" t-value="tot[0]"/>
+                    <t t-set="vals" t-value="tot[1]"/>
+                    <tr style="background-color:#f2f2f2;">
+                        <td t-att-colspan="amount_index" t-att-style="cell + 'text-align:right; padding:7px;'">
+                            <strong t-esc="'Total (%s)' % cur.name if len(totals) &gt; 1 else 'Total'"/>
+                        </td>
+                        <td t-att-style="cell + 'text-align:right; white-space:nowrap;'">
+                            <strong t-esc="'{:,.2f} {}'.format(vals['amount'], cur.symbol or '')"/>
+                        </td>
+                        <td t-if="trailing_cols" t-att-colspan="trailing_cols" t-att-style="cell"/>
+                    </tr>
+                </t>
+            </tfoot>
+        </table>
+    </template>
+
+    <template id="revenue_bank_deposit_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="tbip_revenue_recording.revenue_bank_deposit_report_body"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="revenue_bank_deposit_report_preview">
+        <div class="container-fluid" style="overflow-x:auto;">
+            <t t-call="tbip_revenue_recording.revenue_bank_deposit_report_body"/>
+        </div>
+    </template>
+
+</odoo>

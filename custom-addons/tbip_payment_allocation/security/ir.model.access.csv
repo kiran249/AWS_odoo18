@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_payment_line,access_account_payment_line,model_account_payment_line,account.group_account_invoice,1,1,1,0
+access_account_payment_line_manager,access_account_payment_line_manager,model_account_payment_line,account.group_account_manager,1,1,1,1
+access_writeoff_details,access_writeoff_details,model_writeoff_details,account.group_account_manager,1,1,1,1
+access_writeoff_details_sales_billing,access_writeoff_details_sales_billing,model_writeoff_details,account.group_account_invoice,1,1,1,0
+access_match_invoices_wiz,access_match_invoices_wiz,model_match_invoices_wiz,base.group_user,1,1,1,1
+access_match_invoices_line,access_match_invoices_line,model_match_invoices_line,base.group_user,1,1,1,1

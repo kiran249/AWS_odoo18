@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tier_definition_form_inherit_revision_request" model="ir.ui.view">
+        <field name="name">tier.definition.form.inherit.revision.request</field>
+        <field name="model">tier.definition</field>
+        <field name="inherit_id" ref="tbip_base_tier_validation.tier_definition_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add the Allow Revision Request boolean, hidden for the
+                 revision.request tier definition itself (RR cannot allow nested RRs) -->
+            <xpath expr="//field[@name='allow_write_for_reviewer']" position="after">
+                <field name="allow_revision_request"
+                       invisible="model == 'revision.request'"/>
+                <field name="auto_create_revision_on_approval"
+                       invisible="model == 'revision.request' or not allow_revision_request"/>
+            </xpath>
+
+            <!-- For the revision.request tier definition the reviewer is
+                 always taken from the Requested To field on the RR itself.
+                 Hide the reviewer-mechanics so users don't have to think about them. -->
+            <xpath expr="//field[@name='review_type']" position="attributes">
+                <attribute name="invisible">model == 'revision.request'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='reviewer_id']" position="attributes">
+                <attribute name="invisible">review_type != 'individual' or model == 'revision.request'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='reviewer_group_id']" position="attributes">
+                <attribute name="invisible">review_type != 'group' or model == 'revision.request'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='reviewer_field_id']" position="attributes">
+                <attribute name="invisible">review_type != 'field' or model == 'revision.request'</attribute>
+            </xpath>
+
+            <!-- Friendly explanation shown only on the revision.request tier definition -->
+            <xpath expr="//field[@name='reviewer_field_id']" position="after">
+                <div colspan="2"
+                     class="alert alert-info mb-0"
+                     role="alert"
+                     invisible="model != 'revision.request'">
+                    <i class="fa fa-info-circle me-1"/>
+                    The reviewer of each revision request is the user set in its
+                    <b>Requested To</b> field. No reviewer configuration is needed here.
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

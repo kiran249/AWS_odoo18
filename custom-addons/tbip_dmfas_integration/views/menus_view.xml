@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Root -->
+
+
+
+    <menuitem
+        id="menu_dmfas_root"
+        name="Debt Management"
+        parent="tbip_integration.menu_tbip_integration"
+        sequence="1"/>
+
+        
+        <menuitem
+            id="menu_staging_root"
+            name="Debt Commitments"
+            parent="menu_dmfas_root"
+            sequence="1"
+        />
+        
+            <menuitem
+                id="menu_debt_commitment_lender_granter"
+                name="Lender/Granter"
+                parent="menu_staging_root"
+                action="action_debt_commitment_lender_granter"
+                sequence="1"/>
+
+            <menuitem
+                id="menu_debt_commitment_schedule"
+                name="Debt Schedules"
+                parent="menu_staging_root"
+                action="action_debt_commitment_schedule"
+                sequence="3"/>
+            
+
+            <menuitem
+                id="menu_debt_commitment_disbursement_schedule"
+                name="Disbursement Schedules"
+                parent="menu_staging_root"
+                action="action_debt_commitment_disbursement_schedule"
+                sequence="4"/>
+
+            <menuitem
+                id="menu_debt_commitment_deposit_notification"
+                name="Deposit Notifications"
+                parent="menu_staging_root"
+                action="action_debt_commitment_deposit_notification"
+                sequence="5"
+            />
+
+            <menuitem
+                id="menu_debt_commitment_payment_request"
+                name="Draft Loan Repayment Bill"
+                parent="menu_staging_root"
+                action="action_debt_commitment_payment_request"
+                sequence="6"
+            />
+
+        
+    
+
+    <menuitem
+        id="menu_dmfas_uploads"
+        name="Uploads"
+        parent="menu_dmfas_root"
+        sequence="2"
+        groups="group_technical_officer,group_pdmd"/>
+
+        <menuitem
+            id="menu_dmfas_upload_file"
+            name="Upload File"
+            parent="menu_dmfas_uploads"
+            action="action_dmfas_upload_wizard"
+            sequence="1"/> 
+    
+    
+    
+    <menuitem
+        id="menu_dmfas_reports"
+        name="Reports"
+        parent="menu_dmfas_root"
+        sequence="5"
+        />
+
+        <menuitem id="menu_public_debt_report"
+              name="Public Debt Report"
+              parent="tbip_dmfas_integration.menu_dmfas_reports"
+              action="tbip_dmfas_integration.action_public_debt_report_wizard"
+              sequence="1"/>
+
+    
+
+    <!-- Templates -->
+    <!-- 
+    <menuitem
+        id="menu_dmfas_templates"
+        name="Templates"
+        parent="menu_dmfas_root"
+        sequence="3"/>
+
+        <menuitem
+            id="menu_templates"
+            name="Templates"
+            parent="menu_dmfas_templates"
+            action="action_debt_templates"
+            sequence="1"/>
+
+        <menuitem
+            id="menu_template_download"
+            name="Template Download"
+            parent="menu_dmfas_templates"
+            action="action_template_download_wizard"
+            sequence="2"/>
+    -->
+
+    <!-- <menuitem
+            id="menu_dmfas_audit_log"
+            name="Audit Log Entry"
+            parent="menu_dmfas_root"
+            action="action_auit_log_entry"
+            sequence="4"/>
+
+    -->
+
+
+
+</odoo>

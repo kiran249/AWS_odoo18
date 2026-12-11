@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════
+         FORM VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_cash_limit_release_plan_form" model="ir.ui.view">
+        <field name="name">cash.limit.release.plan.form</field>
+        <field name="model">cash.limit.release.plan</field>
+        <field name="arch" type="xml">
+            <form string="Cash Limit Release Plan">
+
+                <header>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_monthly_cash_plan"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-calendar-check-o"
+                                invisible="not monthly_cash_plan_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="month_display"/>
+                                </span>
+                                <span class="o_stat_text">Monthly Plan</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"
+                                   readonly="state != 'draft'"
+                                   domain="[('date_to','&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                            <field name="segment1"
+                                   domain="segment1_domain"
+                                   readonly="state != 'draft'"/>
+                            <field name="segment1_domain" invisible="1"/>
+                            <field name="month_selection"/>
+                        </group>
+                        <group>
+                            <field name="monthly_cash_plan_id"
+                                   domain="monthly_cash_plan_domain"
+                                   readonly="1" force_save="1"/>
+                            <field name="monthly_cash_plan_domain" invisible="1"/>
+                            <field name="month_display" readonly="1" invisible="1"/>
+                            <field name="tier" invisible="1"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to"   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <group string="Amounts">
+                        <group>
+                            <field name="monthly_planned_amount" string="Monthly Planned Amount"/>
+                            <field name="utilised_amount" string="Previous Release Amount"/>
+                            <field name="variance_amount" string="Unreleased Amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="previous_pending_amount" string="Previous Plan Carry Forward"/>
+                            <field name="release_amount" string="Original Release Amount"/>
+                            <field name="total_adjustment_amount" string="Total Adjustment Amount"/>
+                            <field name="adjusted_release_amount" string="Adjusted Release Amount"/>
+                            <field name="weekly_utilized_amount" string="Utilized Amount"/>
+                            <field name="weekly_balance" string="Available Balance for Payment"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Adjustments">
+                            <field name="adjustment_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="adjustment_type"/>
+                                    <field name="adjustment_amount"/>
+                                    <field name="state" widget="badge" 
+                                           decoration-info="state in ('draft', 'pending')" 
+                                           decoration-success="state == 'approved'" 
+                                           decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Authorization Documents">
+                                <field name="document_record_ids" domain="[('res_model', '=', 'procurement.plan'), ('res_id', '=', id)]" context="{                                     'default_res_model': 'procurement.plan',                                     'default_res_id': id                                 }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                        <field name="sequence" string="#" readonly="1"/>
+
+                                        <field name="res_model" column_invisible="1"/>
+                                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                        <field name="description" readonly="1"/>
+                                        <field name="required" readonly="1"/>
+
+                                        <field name="expiry_track" column_invisible="1"/>
+                                        <field name="validity_days" column_invisible="1"/>
+
+                                        <field name="file_type"/>
+
+                                        <field name="file" widget="binary" filename="file_name"/>
+
+                                        <field name="file_name" column_invisible="1"/>
+
+                                        <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                        <field name="validity_days" readonly="1"/>
+                                        <field name="expires_in" readonly="1"/>
+                                        <field name="res_model" column_invisible="1" default="'procurement.plan'"/>
+                                    </list>
+                                </field>
+                            </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         LIST VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_cash_limit_release_plan_list" model="ir.ui.view">
+        <field name="name">cash.limit.release.plan.list</field>
+        <field name="model">cash.limit.release.plan</field>
+        <field name="arch" type="xml">
+            <list string="Cash Limit Release Plans">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="tier" optional="show"/>
+                <field name="segment1" string="Organisation"/>
+                <field name="month_selection" string="Month"/>
+                <field name="monthly_cash_plan_id"    string="Monthly Plan"/>
+                <field name="release_amount"
+                       sum="Total Release"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         SEARCH VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_cash_limit_release_plan_search" model="ir.ui.view">
+        <field name="name">cash.limit.release.plan.search</field>
+        <field name="model">cash.limit.release.plan</field>
+        <field name="arch" type="xml">
+            <search string="Search Cash Limit Release Plans">
+                <field name="name"   string="Reference"/>
+                <field name="fiscal_year_id"/>
+                <field name="segment1" string="Organisation"/>
+                <field name="monthly_cash_plan_id" string="Monthly Plan"/>
+                
+
+                <filter string="Draft"            name="filter_draft"     domain="[('state','=','draft')]"/>
+                <filter string="Pending Approval" name="filter_pending"   domain="[('state','=','pending_approval')]"/>
+                <filter string="Approved"         name="filter_approved"  domain="[('state','=','approved')]"/>
+                <filter string="Cancelled"        name="filter_cancelled" domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter string="Tier 1"           name="filter_tier1"     domain="[('tier','=','tier1')]"/>
+                <filter string="Tier 2"           name="filter_tier2"     domain="[('tier','=','tier2')]"/>
+                <separator/>
+                <filter string="Over Planned"     name="filter_over"      domain="[('variance_amount','&lt;',0)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Fiscal Year"   name="group_fiscal_year" context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter string="Tier"          name="group_tier"        context="{'group_by': 'tier'}"/>
+                    <filter string="Organisation"  name="group_segment1"    context="{'group_by': 'segment1'}"/>
+                    <filter string="Month"         name="group_month"       context="{'group_by': 'month_selection'}"/>
+                    <filter string="Status"        name="group_state"       context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         WINDOW ACTIONS  — one per tier
+    ════════════════════════════════════════════════ -->
+
+    <!-- Tier 1 -->
+    <!-- <record id="action_cash_limit_release_plan_t1" model="ir.actions.act_window">
+        <field name="name">Cash Limit Release Plans (T1)</field>
+        <field name="res_model">cash.limit.release.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier1')]</field>
+        <field name="context">{'default_tier': 'tier1'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Tier 1 Cash Limit Release Plan
+            </p>
+        </field>
+    </record> -->
+
+    <!-- Tier 2 -->
+    <!-- <record id="action_cash_limit_release_plan_t2" model="ir.actions.act_window">
+        <field name="name">Cash Limit Release Plans (T2)</field>
+        <field name="res_model">cash.limit.release.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier2')]</field>
+        <field name="context">{'default_tier': 'tier2'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Tier 2 Cash Limit Release Plan
+            </p>
+        </field>
+    </record> -->
+
+
+
+    <!-- Expense - Tier 1 -->
+    <record id="action_cash_limit_release_plan_expense_t1" model="ir.actions.act_window">
+        <field name="name">Expense Cash Limit Release Plans (T1)</field>
+        <field name="res_model">cash.limit.release.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier1'), ('type','=','expenditure')]</field>
+        <field name="context">
+            {'default_tier': 'tier1', 'default_type': 'expenditure','search_default_group_month': 1}
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Expense Tier 1 Cash Limit Release Plan
+            </p>
+        </field>
+    </record>
+
+    <!-- Expense - Tier 2 -->
+    <record id="action_cash_limit_release_plan_expense_t2" model="ir.actions.act_window">
+        <field name="name">Expense Cash Limit Release Plans (T2)</field>
+        <field name="res_model">cash.limit.release.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier2'), ('type','=','expenditure')]</field>
+        <field name="context">
+            {'default_tier': 'tier2', 'default_type': 'expenditure','search_default_group_month': 1}
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Expense Tier 2 Cash Limit Release Plan
+            </p>
+        </field>
+    </record>
+
+    <!-- Revenue - Tier 1 -->
+    <record id="action_cash_limit_release_plan_revenue_t1" model="ir.actions.act_window">
+        <field name="name">Revenue Cash Limit Release Plans (T1)</field>
+        <field name="res_model">cash.limit.release.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier1'), ('type','=','revenue')]</field>
+        <field name="context">
+            {'default_tier': 'tier1', 'default_type': 'revenue','search_default_group_month': 1}
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Revenue Tier 1 Cash Limit Release Plan
+            </p>
+        </field>
+    </record>
+
+    <!-- Revenue - Tier 2 -->
+    <record id="action_cash_limit_release_plan_revenue_t2" model="ir.actions.act_window">
+        <field name="name">Revenue Cash Limit Release Plans (T2)</field>
+        <field name="res_model">cash.limit.release.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier2'), ('type','=','revenue')]</field>
+        <field name="context">
+            {'default_tier': 'tier2', 'default_type': 'revenue','search_default_group_month': 1}
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Revenue Tier 2 Cash Limit Release Plan
+            </p>
+        </field>
+    </record>
+
+</odoo>

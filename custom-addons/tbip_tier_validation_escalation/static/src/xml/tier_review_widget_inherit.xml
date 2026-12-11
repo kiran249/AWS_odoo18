@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-inherit="tbip_base_tier_validation.Collapse" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if=&quot;review.status == 'rejected'&quot;]" position="after">
+            <t
+                t-if="review.status == 'escalated'"
+                t-set="status_class"
+                t-value=""
+            />
+        </xpath>
+
+    </t>
+
+</templates>

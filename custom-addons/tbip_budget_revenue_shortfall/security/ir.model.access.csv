@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_revenue_shortfall,access_budget_revenue_shortfall,model_budget_revenue_shortfall,base.group_user,1,1,1,1
+access_revenue_shortfall_lines,access_revenue_shortfall_lines,model_revenue_shortfall_lines,base.group_user,1,1,1,1
+access_expenditure_adjustment_lines,access_expenditure_adjustment_lines,model_expenditure_adjustment_lines,base.group_user,1,1,1,1
+access_revenue_shortfall_finance_line,access_revenue_shortfall_finance_line,model_revenue_shortfall_finance_line,base.group_user,1,1,1,1

@@ -1,0 +1,72 @@
+.sticky-column {
+    position: sticky !important;
+    background-color: white;
+    z-index: 2;
+}
+.o_list_view .o_list_table td.sticky-column {
+    z-index: 4;
+    background-color: white;
+}
+.o_list_view .o_list_table thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: white;
+}
+.o_list_view .o_list_table th.sticky-column {
+    z-index: 4;
+    background-color: white;
+}
+.o_account_reports_page .table-responsive {
+    overflow-x: auto;
+    overflow-y: visible;
+}
+// .table-responsive {
+//     overflow: visible;
+// }
+
+// .o_action_manager > .o_view_controller .o_list_view > .table-responsive {
+//     overflow: visible;
+// }
+.o_list_view .table-responsive .table thead {
+    z-index: 5;
+}
+.o_list_renderer .o_list_table thead {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+}
+th.sticky-column::before {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 100%;
+    background: white;
+    top: 0;
+    left: -4px;
+}
+.fa-thumb-tack {
+    display: none;
+}
+
+th:hover .fa-thumb-tack,
+th.clicked-header .fa-thumb-tack {
+    display: block;
+}
+
+/* One2mnany header freeze */
+/* Give the One2many field a fixed height and its own scroll */
+.o_field_one2many .o_list_renderer.table-responsive {
+    max-height: 75vh;
+    overflow: auto !important;
+}
+
+/* Now sticky works because the direct scroll parent is the table-responsive div */
+.o_field_one2many .o_list_renderer thead tr th,
+.o_field_many2many .o_list_renderer thead tr th {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background-color: #f8f9fa;
+    box-shadow: 0 1px 0 #dee2e6;
+}

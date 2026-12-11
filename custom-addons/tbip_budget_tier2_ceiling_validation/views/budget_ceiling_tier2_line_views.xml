@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Add no_open="1" on all three organization lists (current/fy1/fy2)
+        inside the tier2 line detail forms.
+        This removes the row-click View button so users cannot navigate
+        into the standalone organization form at all.
+    -->
+
+    <!-- Current FY line form -->
+    <record id="view_tier2_line_current_org_no_open" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.line.current.org.no_open</field>
+        <field name="model">budget.ceiling.tier2.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier2_line_form_current"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='organization_detail_ids']/list" position="attributes">
+                <attribute name="no_open">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FY+1 line form -->
+    <record id="view_tier2_line_fy1_org_no_open" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.line.fy1.org.no_open</field>
+        <field name="model">budget.ceiling.tier2.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier2_line_form_fy1"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='organization_fy1_ids']/list" position="attributes">
+                <attribute name="no_open">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FY+2 line form -->
+    <record id="view_tier2_line_fy2_org_no_open" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.line.fy2.org.no_open</field>
+        <field name="model">budget.ceiling.tier2.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier2_line_form_fy2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='organization_fy2_ids']/list" position="attributes">
+                <attribute name="no_open">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

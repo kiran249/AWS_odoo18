@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_translation_task_list" model="ir.ui.view">
+        <field name="name">translation.task.list</field>
+        <field name="model">translation.task</field>
+        <field name="arch" type="xml">
+            <list string="Translation Tasks">
+                <field name="module_id"/>
+                <field name="lang_id"/>
+                <field name="done_count"/>
+                <field name="total_count"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'completed'"
+                       decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_translation_task_form" model="ir.ui.view">
+        <field name="name">translation.task.form</field>
+        <field name="model">translation.task</field>
+        <field name="arch" type="xml">
+            <form string="Translation Task">
+                <header>
+                    <button name="action_load_strings" type="object"
+                            string="Load / Refresh Strings" class="btn-primary"
+                            groups="tbip_translation_workbench.group_translation_manager"/>
+                    <button name="action_apply_translations" type="object"
+                            string="Apply Translations" class="btn-primary"
+                            groups="tbip_translation_workbench.group_translator"/>
+                    <button name="action_download_po" type="object"
+                            string="Download PO" class="btn-secondary"
+                            groups="tbip_translation_workbench.group_translation_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="module_id" readonly="id"
+                                   options="{'no_create': True}"/>
+                            <field name="lang_id" readonly="id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="total_count"/>
+                            <field name="done_count"/>
+                            <field name="pending_count" string="Remaining"/>
+                            <field name="progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Translations">
+                            <field name="line_ids">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="location_label" readonly="1"/>
+                                    <field name="source_term" readonly="1"/>
+                                    <field name="value"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state == 'todo'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_translation_task" model="ir.actions.act_window">
+        <field name="name">Translation Tasks</field>
+        <field name="res_model">translation.task</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

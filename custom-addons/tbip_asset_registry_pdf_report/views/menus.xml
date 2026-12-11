@@ -1,0 +1,14 @@
+<odoo>
+
+    <menuitem id="menu_asset_registry_reporting"
+              name="Reporting"
+              parent="tbip_account_assets.menu_eh_assets_root"
+              sequence="80"/>
+
+    <menuitem id="menu_asset_registry_report"
+              name="Asset Registry Report Template"
+              parent="menu_asset_registry_reporting"
+              action="action_asset_registry_report"
+              sequence="10"/>
+
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_financial_progress_report_wizard,project.financial.progress.report.wizard,model_project_financial_progress_report_wizard,project.group_project_user,1,1,1,1
+access_project_profile_list_report_wizard,project.profile.list.report.wizard,model_project_profile_list_report_wizard,project.group_project_user,1,1,1,1
+access_project_approval_ageing_report_wizard,project.approval.ageing.report.wizard,model_project_approval_ageing_report_wizard,project.group_project_user,1,1,1,1
+access_project_rollover_report_wizard,project.rollover.report.wizard,model_project_rollover_report_wizard,project.group_project_user,1,1,1,1
+access_project_grant_financed_report_wizard,project.grant.financed.report.wizard,model_project_grant_financed_report_wizard,project.group_project_user,1,1,1,1
+access_project_pip_list_report_wizard,project.pip.list.report.wizard,model_project_pip_list_report_wizard,project.group_project_user,1,1,1,1

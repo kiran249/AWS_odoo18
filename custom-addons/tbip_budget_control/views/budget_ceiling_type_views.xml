@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_budget_ceiling_type_tree" model="ir.ui.view">
+        <field name="name">budget.ceiling.type.list</field>
+        <field name="model">budget.ceiling.type</field>
+        <field name="arch" type="xml">
+            <list string="Budget Ceiling Types">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_type_form" model="ir.ui.view">
+        <field name="name">budget.ceiling.type.form</field>
+        <field name="model">budget.ceiling.type</field>
+        <field name="arch" type="xml">
+            <form string="Budget Ceiling Type">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="type"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_budget_ceiling_type" model="ir.actions.act_window">
+        <field name="name">Ceiling Types</field>
+        <field name="res_model">budget.ceiling.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_budget_ceiling_type"
+              name="Ceiling Types"
+              parent="tbip_budget_control.menu_budget_configuration"
+              action="action_budget_ceiling_type"
+              sequence="15"/>
+
+</odoo>

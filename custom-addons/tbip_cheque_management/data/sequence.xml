@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_cheque_management" model="ir.sequence">
+        <field name="name">Cheque Management</field>
+        <field name="code">cheque.management</field>
+        <field name="prefix">CM/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

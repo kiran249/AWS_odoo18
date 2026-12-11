@@ -1,0 +1,31 @@
+{
+    "name": "ImpactPRO Metabase Connector",
+    "version": "18.0.1.0.1",
+    "sequence": 100,
+    "summary": "Embed Metabase dashboards inside Odoo",
+    "description": "Embed and manage Metabase dashboards directly within the Odoo backend.",
+    "category": "Reporting",
+    "author": "Techno Brain Group",
+    "company": "Techno Brain Shared Services Private Limited",
+    "maintainer": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    "depends": ["base", "web"],
+    "data": [
+        "security/ir.model.access.csv",
+        "views/metabase_config_views.xml",
+        "views/metabase_dashboard_views.xml",
+        "views/metabase_menus.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "tbip_metabase_connector/static/src/css/metabase.css",
+            "tbip_metabase_connector/static/src/js/metabase_dashboard.xml",
+            "tbip_metabase_connector/static/src/js/metabase_dashboard.js",
+        ],
+    },
+    "images": "tbip_metabase_connector/static/description/icon.png",
+    "license": "AGPL-3",
+    "installable": True,
+    "auto_install": False,
+    "application": True,
+}

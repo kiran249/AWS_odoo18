@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_journal_form_inherit_financial_limit" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit.financial.limit</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='account_control_ids']" position="after">
+
+                <field name="financial_limit" readonly="1" invisible="not is_smart_cash"/>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

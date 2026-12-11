@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <menuitem id="menu_asset_dispose"
+                  name="Disposals"
+                  parent="tbip_account_assets.menu_eh_assets_operations"
+                  action="action_asset_dispose"
+                  sequence="55"/>
+    </data>
+</odoo>

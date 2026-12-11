@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_accounting_ifmis" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.accounting.ifmis</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            
+            <xpath expr="//label[@for='account_cash_basis_base_account_id']" position="attributes">
+                <attribute name="string">Interim Expense Account</attribute>
+            </xpath>
+
+            <xpath expr="//div[@class='row mt16'][field[@name='account_cash_basis_base_account_id']]" position="after">
+
+                <div class="row mt16">
+                    <label for="interim_payable_account_id" class="col-lg-3 o_light_label"/>
+                    <field name="interim_payable_account_id"/>
+                </div>
+
+                <div class="row mt16">
+                    <label for="interim_receivable_account_id" class="col-lg-3 o_light_label"/>
+                    <field name="interim_receivable_account_id"/>
+                </div>
+
+            </xpath>
+            <xpath expr="//setting[@id='tax_exigibility']" position="replace"/>
+
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Accounting Method" id="accounting_method_block">
+                    <setting string="Accounting Method" help="Select how accounting is managed for this company." company_dependent="1">
+                        <field name="accounting_method"/>
+                    </setting>
+
+
+                    <setting id="tax_exigibility"
+                         company_dependent="1"
+                         help="Allow configuring taxes using cash basis accounting."
+                         title="Cash Basis Configuration"
+                         invisible= "accounting_method == 'accrual_basis'"
+                         documentation="/applications/finance/accounting/taxation/taxes/cash_basis_taxes.html">
+                    <field name="tax_exigibility"/>
+                    
+                    <div class="content-group"
+                         invisible="not tax_exigibility"
+                         groups="account.group_account_user">
+
+                        <div class="row mt16" invisible= "accounting_method == 'accrual_basis'">
+                            <label for="tax_cash_basis_journal_id" class="col-lg-3 o_light_label"/>
+                            <field name="tax_cash_basis_journal_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                        </div>
+
+                        <div class="row mt16" invisible= "accounting_method == 'accrual_basis' or accounting_method == 'modified_cash'">
+                            <label for="interim_income_account_id" class="col-lg-3 o_light_label"/>
+                            <field name="interim_income_account_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                        </div>
+
+                        <div class="row mt16" invisible= "accounting_method == 'accrual_basis' or accounting_method == 'modified_accrual'">
+                            <label for="account_cash_basis_base_account_id" class="col-lg-3 o_light_label"/>
+                            <field name="account_cash_basis_base_account_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                        </div>
+
+                        <div class="row mt16" invisible= "accounting_method == 'accrual_basis' or accounting_method == 'modified_accrual'">
+                            <label for="interim_payable_account_id" class="col-lg-3 o_light_label"/>
+                            <field name="interim_payable_account_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                        </div>
+
+                        <div class="row mt16" invisible= "accounting_method == 'accrual_basis' or accounting_method == 'modified_cash'">
+                            <label for="interim_receivable_account_id" class="col-lg-3 o_light_label"/>
+                            <field name="interim_receivable_account_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                        </div>
+
+                    </div>
+                </setting>
+
+                </block>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

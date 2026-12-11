@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!-- Add Asset Category field to the product form -->
+    <record id="view_product_template_form_asset_category"
+            model="ir.ui.view">
+        <field name="name">product.template.form.asset.category</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id"
+               ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <field name="categ_id" position="after">
+                <field name="is_asset"/>
+                <field name="asset_category_id" invisible="not is_asset" required='is_asset == 1'/>
+            </field>
+        </field>
+    </record>
+
+    <!-- List of products that have an asset category mapped -->
+    <record id="view_asset_product_list" model="ir.ui.view">
+        <field name="name">product.template.asset.list</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list string="Asset Products" sample="1">
+                <field name="name"/>
+                <field name="default_code" optional="show"/>
+                <field name="is_asset" optional="hide"/>
+                <field name="asset_category_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="type" optional="hide"/>
+                <field name="list_price" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_asset_products" model="ir.actions.act_window">
+        <field name="name">Fixed Assets</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_asset', '=', True)]</field>
+        <field name="context">{'default_is_asset': True}</field>
+        <field name="view_id" ref="view_asset_product_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No products marked as assets yet
+            </p>
+            <p>
+                Products flagged as "Is Asset" are shown here.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_asset_products"
+              name="Fixed Assets"
+              parent="menu_eh_assets_operations"
+              action="action_asset_products"
+              sequence="60"/>
+
+</odoo>

@@ -1,0 +1,58 @@
+<odoo>
+    <data>
+        <record id="view_budget_circular_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">budget.circular.form.inherit.pdf</field>
+            <field name="model">budget.circular</field>
+            <field name="inherit_id" ref="tbip_budget_control.view_budget_circular_form"/>
+            <field name="arch" type="xml">
+
+                <!-- ── General Instructions: dynamic placeholder editor ── -->
+                <xpath expr="//field[@name='general_instructions']" position="replace">
+                    <field name="model_name" invisible="1"/>
+                    <group>
+                        <field name="pdf_template_id"/>
+                    </group>
+                    <field name="annex_revenue_content"     invisible="1"/>
+                    <field name="annex_expenditure_content" invisible="1"/>
+                    <field name="annex_2_content"           invisible="1"/>
+                    <field name="annex_3_content"           invisible="1"/>
+                    <field name="general_instructions"
+                           widget="html"
+                           nolabel="1"
+                           placeholder="General Instructions"
+                           options="{
+                               'codeview': true,
+                               'dynamic_placeholder': true,
+                               'disableVideo': true,
+                               'dynamic_placeholder_model_reference_field': 'model_name',
+                               'sanitize': false
+                           }"
+                           forcesave="1"/>
+                </xpath>
+
+                <!--
+                    Annex-Revenue: switch tree_view_ref to our own list view
+                    that includes the Print? column. This preserves the
+                    tbip_one2many_searchable widget (Search bar + Group By)
+                    while adding the Print? checkbox.
+                -->
+                <xpath expr="//field[@name='revenue_detail_ids']" position="replace">
+                    <field name="revenue_detail_ids" nolabel="1" mode="list"
+                           context="{'tree_view_ref': 'tbip_budget_circular_pdf_report.view_circular_tier1_detail_list'}"/>
+                </xpath>
+
+                <!-- Annex-Expenditure: same -->
+                <xpath expr="//field[@name='expenditure_detail_ids']" position="replace">
+                    <field name="expenditure_detail_ids" nolabel="1" mode="list"
+                           context="{'tree_view_ref': 'tbip_budget_circular_pdf_report.view_circular_tier1_detail_list'}"/>
+                </xpath>
+
+                <!-- Annex-3: Print? column on the inline list -->
+                <xpath expr="//field[@name='document_record_ids']//list/field[1]" position="before">
+                    <field name="include_in_circular_report" string="Print?"/>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

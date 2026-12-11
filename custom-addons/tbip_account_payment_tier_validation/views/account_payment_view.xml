@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_account_payment_search" model="ir.ui.view">
+        <field name="name">account.payment.search</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search" />
+        <field name="arch" type="xml">
+            <filter name="reconciled" position="after">
+                <separator />
+                <filter
+                    name="needs_review"
+                    string="Needs my Review"
+                    domain="[('reviewer_ids','in',uid), ('state', '=', 'draft')]"
+                    help="My Payments to review"
+                />
+                <filter
+                    name="tier_validated"
+                    string="Validated"
+                    domain="[('validated', '=', True)]"
+                    help="Payments validated and ready to be confirmed"
+                />
+            </filter>
+        </field>
+    </record>
+    
+    
+    <record id="view_account_payment_form_tbip_account_payment_tier_validation" model="ir.ui.view">
+        <field name="name">account.payment.form.tbip_account_payment_tier_validation</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+        
+         <xpath expr="//field[@name='memo']" position="after">             
+            <field name="show_post_button" invisible="1"/>  
+            <field name="validate_label" invisible="1"/>
+           	<field name="reject_label" invisible="1"/>
+           	<field name="forward_label" invisible="1"/>
+           	<field name="return_label" invisible="1"/> 
+           	<field name="partner_domain" invisible="1"/>          
+         </xpath>
+         
+         <xpath expr="//field[@name='state']" position="attributes"> 
+           <attribute name="statusbar_visible">draft,pending_approval,approved,paid</attribute>
+         </xpath>
+         
+         <xpath expr="//button[@name='action_post']" position="attributes"> 
+           <attribute name="invisible">not show_post_button</attribute>
+         </xpath>
+            
+         <xpath expr="//button[@name='action_draft']" position="attributes"> 
+            <attribute name="invisible">state not in ('paid','canceled')</attribute>
+         </xpath>
+         
+         <xpath expr="//notebook" position="inside">
+             <page name="move_history" string="Approval History" invisible="not move_history_ids">
+	             <field name="move_history_ids" readonly="1">
+		             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		             	<field name="sequence"/>
+				        <field name="requested_by"/>
+				        <field name="description"/>
+				        <field name="status"/>
+				        <field name="todo_by"/>
+				        <field name="done_by"/>
+				        <field name="validation_date" column_invisible="1"/>
+				        <field name="validation_date_formatted"/>
+				        <field name="comment"/>
+				       
+		             </list>
+	           
+	             </field>
+             </page>
+             </xpath>
+             
+             <xpath expr="//field[@name='partner_id'][1]" position="attributes">
+                <attribute name="domain">partner_domain</attribute>
+            </xpath>
+             <xpath expr="//field[@name='partner_id'][2]" position="attributes">
+                <attribute name="domain">partner_domain</attribute>
+            </xpath>
+         
+         
+        
+        </field>
+        </record>
+        
+
+    <record id="view_account_payment_tree" model="ir.ui.view">
+        <field name="name">account.payment.list</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree" />
+        <field name="arch" type="xml">
+            <list position="inside">
+                <field
+                    name="validation_status"
+                    widget="badge"
+                    optional="hide"
+                    decoration-info="validation_status == 'pending'"
+                    decoration-danger="validation_status == 'rejected'"
+                    decoration-success="validation_status == 'validated'"
+                />
+            </list>
+            
+            
+            <xpath expr="//header" position="inside">
+                <button name="action_batch_validate_tier"
+                        string="Validate Tier"
+                        type="object"
+                        class="oe_button btn-success"/>
+
+                <button name="action_batch_reject_tier"
+                        string="Reject Tier"
+                        type="object"
+                        class="oe_button btn-danger"/>
+            </xpath>
+            
+        </field>
+    </record>
+    
+    
+    <record id="action_account_payment_approved" model="ir.actions.server">
+        <field name="name">Set to Approved</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="state">code</field>
+        <field name="code">
+        if record:
+            record.action_approve()
+        </field>
+	</record>
+    <record id="action_account_payment_draft" model="ir.actions.server">
+    <field name="name">Set to Draft</field>
+    <field name="model_id" ref="account.model_account_payment"/>
+    <field name="state">code</field>
+    <field name="code">
+        if record:
+            record.action_reset_to_draft()
+    </field>
+	</record>
+    
+    
+    
+    
+</odoo>

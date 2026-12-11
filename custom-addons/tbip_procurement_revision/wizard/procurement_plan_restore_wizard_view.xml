@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_procurement_plan_restore_wizard_form" model="ir.ui.view">
+        <field name="name">procurement.plan.restore.wizard.form</field>
+        <field name="model">procurement.plan.restore.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Restore Procurement Plan">
+                <group>
+                    <field name="plan_id" invisible="1"/>
+                    <field name="has_conflict" invisible="1"/>
+                    <div colspan="2" invisible="has_conflict">
+                        <p class="o_form_label">
+                            <i class="fa fa-info-circle"/> Are you sure you want to restore this
+                            procurement plan and make it active again?
+                        </p>
+                    </div>
+                    <div colspan="2" invisible="not has_conflict">
+                        <field name="conflict_message" widget="html" nolabel="1" readonly="1"/>
+                    </div>
+                    <div colspan="2" invisible="not has_conflict">
+                        <field name="conflicting_plan_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="fiscal_year"/>
+                                <field name="segment1"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </div>
+                    <field name="comment" placeholder="Enter reason for restore..." widget="text"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_restore" string="Confirm Restore" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

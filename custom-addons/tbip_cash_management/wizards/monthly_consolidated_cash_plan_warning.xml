@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_monthly_consolidated_cash_plan_missing_t2_wizard_form" model="ir.ui.view">
+        <field name="name">monthly.consolidated.cash.plan.missing.t2.wizard.form</field>
+        <field name="model">monthly.consolidated.cash.plan.missing.t2.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Missing Tier II Monthly Cash Plans">
+                <p>
+                    The following Tier II Organisation(s) do not have an
+                    <strong>Approved</strong> Monthly Cash Plan for this month:
+                </p>
+                <field name="missing_segment_names" readonly="1"/>
+                <p>
+                    You may proceed with consolidation without them, or cancel
+                    and wait for their Monthly Cash Plans to be approved.
+                </p>
+                <footer>
+                    <button name="action_proceed_anyway" type="object"
+                            string="Proceed And Notify Anyway" class="btn-primary"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

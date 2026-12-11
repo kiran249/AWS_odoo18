@@ -1,0 +1,20 @@
+<odoo>
+
+
+    <record id="group_control_system_defined_accounts" model="res.groups">
+        <field name="name">Control System Defined Accounts</field>
+        <field name="category_id" ref="base.module_category_usability"/>
+    </record>
+    <record id="account_move_segment_rule" model="ir.rule">
+        <field name="name">Account Move - Restrict by Segments</field>
+        <field name="model_id" ref="model_account_move"/>    
+        <field name="domain_force">['|',('segment1', '=', False),('segment1', 'child_of', user.allowed_segment1_ids.ids)] if user.allowed_segment1_ids else [(1, '=', 1)]</field>   
+    </record>
+
+    <record id="account_payment_segment_rule" model="ir.rule">
+        <field name="name">Account Payment - Restrict by Segments</field>
+        <field name="model_id" ref="model_account_payment"/>    
+        <field name="domain_force">['|',('segment1', '=', False),('segment1', 'child_of', user.allowed_segment1_ids.ids)] if user.allowed_segment1_ids else [(1, '=', 1)]</field>   
+    </record>
+    
+</odoo>

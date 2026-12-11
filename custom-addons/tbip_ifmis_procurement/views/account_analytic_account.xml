@@ -1,0 +1,31 @@
+<odoo>
+
+    <record id="view_account_analytic_account_form_inherit_ordinator" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.inherit.ordinator</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='parent_id']" position="after">
+				
+                <field name="ordinator_id" readonly="parent_id != False" 
+                force_save="1"  domain="ordinator_domain" invisible="segments != 'segment1'"/>
+
+                <field name="ordinator_employee" readonly="1" invisible="1"/>
+               <!--  <field name="ordinator_employee_id" invisible="not ordinator_id or segments != 'segment1'"/> -->
+                <field name="ordinator_barcode" readonly="1" invisible="not ordinator_id or segments != 'segment1'"/>
+
+                <field name="hod_id" invisible="parent_id == False or segments != 'segment1'" 
+                domain="hod_domain"/>
+
+                <field name="hod_employee" invisible="1" readonly="1"/>
+                    
+                 <!-- <field name="hod_employee_id" invisible="parent_id == False or not hod_id or segments != 'segment1'"/>  -->
+                    
+                <field name="hod_barcode" invisible="parent_id == False or not hod_id or segments != 'segment1'"/>
+
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

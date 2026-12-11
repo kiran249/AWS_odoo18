@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+
+		<record id="substatus_list_view" model="ir.ui.view">
+            <field name="name">substatus.list</field>
+            <field name="model">sub.status</field>
+            <field name="arch" type="xml">
+                <list default_order="sequence asc">
+                	<field name="sequence" widget="handle"/>
+                    <field name="name"/>
+
+                    <field name="model_ids" widget="many2many_tags"/>
+                    <field name="status_type"/>
+                </list>
+            </field>
+        </record>
+
+		<record id="substatus_form_view" model="ir.ui.view">
+			<field name="name">substatus.form</field>
+			<field name="model">sub.status</field>
+			<field name="arch" type="xml">
+				<form>
+				<sheet>
+				<group>
+				<group>
+					<field name="name" required="1"/>
+
+					<field name="model_ids" widget="many2many_tags"/>
+					<field name="is_new" invisible="1"/>
+					<field name="is_edit" invisible="1"/>
+					<field name="is_active" invisible="1"/>
+					<field name="is_inactive" invisible="1"/>
+					<field name="is_suspended" invisible="1"/>
+					<field name="is_blacklisted" invisible="1"/>
+					<field name="status_type"/>
+
+
+
+				</group>
+					<group>
+
+					</group>
+				</group>
+				</sheet>
+				</form>
+			</field>
+		</record>
+
+		<record id="sub_status_view_search" model="ir.ui.view">
+        <field name="name">sub.status.search</field>
+        <field name="model">sub.status</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="state"/>
+                <field name="model_ids"/>
+           		 <field name="status_type"/>
+
+                <separator />
+                <filter string="Sub Status Type" name="status_type"/>
+                 <filter string="Model" name="model_ids"/>
+
+
+               <group expand="0" string="Group By">
+                <filter string="Sub Status Type"
+                        name="status_type"
+                        context="{'group_by': 'status_type'}"/>
+
+
+                <filter string="Model"
+                        name="model"
+                        context="{'group_by': 'model_ids'}"/>
+            </group>
+            </search>
+        </field>
+    </record>
+
+
+
+<!--		<record id="action_substatus" model="ir.actions.act_window">-->
+<!--			<field name="name">Sub Status</field>-->
+<!--			<field name="res_model">sub.status</field>-->
+<!--			<field name="view_mode">list,form</field>		-->
+<!--        	<field name="context">{'search_default_model': 1}</field>-->
+<!--		</record>-->
+<!--		-->
+<!--		-->
+<!--		<menuitem id="menu_sub_status"-->
+<!--        action="action_substatus"-->
+<!--        name="Sub Status" parent="contacts.res_partner_menu_config"-->
+<!--        sequence="4"/>-->
+
+</data>
+</odoo>

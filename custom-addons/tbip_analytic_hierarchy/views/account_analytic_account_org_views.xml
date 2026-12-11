@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!--
+            Org Chart view for Analytic Accounts.
+        -->
+        <record id="account_analytic_account_view_org" model="ir.ui.view">
+            <field name="name">account.analytic.account.view.org</field>
+            <field name="model">account.analytic.account</field>
+            <field name="arch" type="xml">
+                <org title_field="name"
+                     tooltip_field="code"
+                     child_field="child_ids"
+                     icon="fa-sitemap"
+                     node_width="200"
+                     node_height="80"
+                     padding="20"
+                     default_order="code"
+                >
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="color"/>
+
+                    <templates>
+                        <t t-name="org-box">
+                            <div class="o_org_analytic_box w-100 h-100 d-flex flex-column align-items-center justify-content-center rounded p-1"
+                                 t-attf-style="background-color: {{ getKanbanColor(record.data.color) }};">
+                                <div class="o_org_node_title">
+                                    <field name="name"/>
+                                </div>
+                                <div class="o_org_node_subtitle">
+                                    <small>
+                                        <field name="code"/>
+                                    </small>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </org>
+            </field>
+        </record>
+
+        <!-- Make the Org Chart view available from the standard Analytic
+             Accounts view switcher, alongside List, Kanban, Form (and the
+             existing Hierarchy view, if tbip_analytic_hierarchy is also
+             installed). -->
+        <record id="analytic.action_account_analytic_account_form" model="ir.actions.act_window">
+            <field name="view_mode">list,kanban,form,hierarchy,org</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_asset_dispose_form_inherit_tier" model="ir.ui.view">
+        <field name="name">asset.dispose.form.inherit.tier.validation</field>
+        <field name="model">asset.dispose</field>
+        <field name="inherit_id"
+               ref="tbip_account_asset_disposal.view_asset_dispose_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_dispose_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id"
+               ref="tbip_account_asset_disposal.model_asset_dispose"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_dispose_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id"
+               ref="tbip_account_asset_disposal.model_asset_dispose"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+</odoo>

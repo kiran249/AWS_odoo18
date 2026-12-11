@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_contingency,access_budget_contingency,model_budget_contingency,base.group_user,1,1,1,1
+access_budget_contingency_to_line,access_budget_contingency_to_line,model_budget_contingency_to_line,base.group_user,1,1,1,1
+access_budget_contingency_from_line,access_budget_contingency_from_line,model_budget_contingency_from_line,base.group_user,1,1,1,1

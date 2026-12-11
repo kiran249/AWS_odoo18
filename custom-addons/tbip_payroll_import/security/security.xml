@@ -1,0 +1,9 @@
+<odoo>
+    <record id="payroll_import_segment1_rule" model="ir.rule">
+        <field name="name">Payroll Import - Restrict by Organization</field>
+        <field name="model_id" ref="model_payroll_import"/>
+        <field name="domain_force">
+            [(1, '=', 1) if not user.allowed_segment1_ids else ('segment1', 'child_of', user.allowed_segment1_ids.ids)]
+        </field>
+    </record>
+</odoo>

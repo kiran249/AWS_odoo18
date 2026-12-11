@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--  ── Bill Type form — priority field ──  -->
+    <record id="view_bill_type_form_inherit_bp" model="ir.ui.view">
+        <field name="name">bill.type.form.inherit.bp</field>
+        <field name="model">bill.type</field>
+        <field name="inherit_id" ref="tbip_base.view_bill_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bill_type']" position="after">
+                <field name="priority"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--  ── Bill Type list — priority column ──  -->
+    <record id="view_bill_type_list_inherit_bp" model="ir.ui.view">
+        <field name="name">bill.type.list.inherit.bp</field>
+        <field name="model">bill.type</field>
+        <field name="inherit_id" ref="tbip_base.view_bill_type_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="priority"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--  ── Vendor Bill form — bill_type_id ──  -->
+    <record id="view_account_move_form_inherit_bill_type" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.bill.type</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="bill_type_priority" invisible="1"/>
+                <field name="bill_type_name" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='bill_type_id']" position="after">
+
+                <field name="priority_type_id" invisible="state not in ('approved', 'posted')" />
+                <field name="payment_mode" string="Payment Mode"/>
+
+            </xpath>
+        </field>
+    </record>
+
+    <!--  ── Vendor Bill form field ──  -->
+    <record id="view_account_move_form_inherit_treasury_type" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.treasury.type</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='segment1']" position="after">
+                <field name="treasury_type" invisible="move_type != 'in_invoice'"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!--  ── Search view ──  -->
+    <record id="view_move_bill_processing_search" model="ir.ui.view">
+        <field name="name">account.move.bill.processing.search</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Bill Reference"/>
+                <field name="partner_id" string="Vendor"/>
+                <field name="bill_type_id" string="Bill Type"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_by_bill_type" string="Bill Type" context="{'group_by': 'bill_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+
+
+    <record id="invoice_tree_inherit_tbip_account_move_tier_Validation" model="ir.ui.view">
+        <field name="name">in.invoice.list.inherit.tbip.account.move.tier.validation</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='status_in_payment']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='status_in_payment']" position="after">
+                <field name="sub_status_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_bill_processing_kanban" model="ir.ui.view">
+        <field name="name">account.move.kanban.bill.processing</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_move_kanban"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <!-- Show Bill Type instead of the Status badge -->
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="bill_type_id" class="float-end fw-bold"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--  ── Bill Processing action ──  -->
+    <record id="action_move_bill_processing" model="ir.actions.act_window">
+        <field name="name">Bill Processing</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_move_bill_processing_search"/>
+        <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'list',   'view_id': False}),
+        (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_move_bill_processing_kanban')}),
+        (0, 0, {'view_mode': 'form',   'view_id': False}),
+    ]"/>
+    </record>
+    <!--  ── Menu ──  -->
+
+    <!-- Actions: one per treasury type -->
+    <record id="action_bills_district" model="ir.actions.act_window">
+        <field name="name">District Treasury Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('move_type','=','in_invoice'),('treasury_type','=','district_treasury')]</field>
+        <field name="context">{'default_move_type':'in_invoice','default_treasury_type':'district_treasury'}</field>
+        <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'list',   'view_id': False}),
+        (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_move_bill_processing_kanban')}),
+        (0, 0, {'view_mode': 'form',   'view_id': False}),
+    ]"/>
+    </record>
+
+    <record id="action_bills_provincial" model="ir.actions.act_window">
+        <field name="name">Provincial Treasury Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('move_type','=','in_invoice'),('treasury_type','=','provincial_treasury')]</field>
+        <field name="context">{'default_move_type':'in_invoice','default_treasury_type':'provincial_treasury'}</field>
+        <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'list',   'view_id': False}),
+        (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_move_bill_processing_kanban')}),
+        (0, 0, {'view_mode': 'form',   'view_id': False}),
+    ]"/>
+    </record>
+
+    <record id="action_bills_central" model="ir.actions.act_window">
+        <field name="name">Central Treasury Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('move_type','=','in_invoice'),('treasury_type','=','central_treasury')]</field>
+        <field name="context">{'default_move_type':'in_invoice','default_treasury_type':'central_treasury'}</field>
+        <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'list',   'view_id': False}),
+        (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_move_bill_processing_kanban')}),
+        (0, 0, {'view_mode': 'form',   'view_id': False}),
+    ]"/>
+    </record>
+
+    <record id="action_bills_self" model="ir.actions.act_window">
+        <field name="name">Self Procesing Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('move_type','=','in_invoice'),('treasury_type','=','self_processing')]</field>
+        <field name="context">{'default_move_type':'in_invoice','default_treasury_type':'self_processing'}</field>
+        <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'list',   'view_id': False}),
+        (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_move_bill_processing_kanban')}),
+        (0, 0, {'view_mode': 'form',   'view_id': False}),
+    ]"/>
+    </record>
+
+    <menuitem id="menu_bill_processing" name="Bill Processing" parent="account.menu_finance_payables" 
+    groups="tbip_bill_processing.group_district_treasury,tbip_bill_processing.group_provincial_treasury,tbip_bill_processing.group_central_treasury,tbip_bill_processing.group_treasury_inspection_officer"
+     sequence="2" />
+
+    <!-- Child menus: groups= controls visibility -->
+
+    <!-- District menu: district users + provincial + central (all three can read district) -->
+    <menuitem id="menu_bills_district"
+        name="District Treasury"
+        parent="menu_bill_processing"
+        action="action_bills_district"
+        groups="tbip_bill_processing.group_district_treasury,tbip_bill_processing.group_provincial_treasury,tbip_bill_processing.group_central_treasury,tbip_bill_processing.group_treasury_inspection_officer"
+        sequence="30"/>
+
+    <!-- Provincial menu: provincial users + central (both can read provincial) -->
+    <menuitem id="menu_bills_provincial"
+        name="Provincial Treasury"
+        parent="menu_bill_processing"
+        action="action_bills_provincial"
+        groups="tbip_bill_processing.group_provincial_treasury,tbip_bill_processing.group_central_treasury,tbip_bill_processing.group_treasury_inspection_officer"
+        sequence="20"/>
+
+    <!-- Central menu: central users only (only they read national) -->
+    <menuitem id="menu_bills_national"
+        name="State Treasury"
+        parent="menu_bill_processing"
+        action="action_bills_central"
+        groups="tbip_bill_processing.group_central_treasury,tbip_bill_processing.group_treasury_inspection_officer"
+        sequence="10"/>
+
+    <!-- Self Processing menu: Self Processing enabled users only (only they read national) -->
+    <menuitem id="menu_bills_self"
+        name="Self Processing Bills"
+        parent="menu_bill_processing"
+        action="action_bills_self"
+        groups="tbip_bill_processing.group_self_processing,tbip_bill_processing.group_treasury_inspection_officer"
+        sequence="50"/>
+
+</odoo>

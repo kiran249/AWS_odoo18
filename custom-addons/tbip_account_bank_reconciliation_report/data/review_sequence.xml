@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<odoo>
+    <record id="seq_bank_reconciliation_review" model="ir.sequence">
+        <field name="name">Bank Reconciliation Review</field>
+        <field name="code">bank.reconciliation.review</field>
+        <field name="prefix">BRR/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False" />
+    </record>
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    
+    <record id="view_public_deposit_convert_wizard_form" model="ir.ui.view">
+        <field name="name">public.deposit.convert.wizard.form</field>
+        <field name="model">public.deposit.convert.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Convert Deposit to Revenue">
+
+                <group>
+                    <field name="deposit_id" readonly="1"/>
+                    <field name="currency_id" invisible="1"/>
+
+                    <field name="available_amount"
+                           readonly="1"
+                           widget="monetary"/>
+
+                    <field name="convert_amount"
+                           widget="monetary"
+                           required="1"/>
+
+                    
+                </group>
+
+                <footer>
+                    <button name="action_confirm"
+                            string="Convert"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+
+</odoo>

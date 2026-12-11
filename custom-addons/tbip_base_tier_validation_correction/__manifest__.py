@@ -1,0 +1,25 @@
+{
+    "name": "ImpactPRO Base Tier Validation Correction",
+    "summary": "Correct tier.review data after it has been created.",
+    "version": "18.0.0.0.2",
+    "category": "Tools",
+    "author": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    "depends": ["tbip_base_tier_validation"],
+    "data": [
+        "security/correction_groups.xml",
+        "security/ir.model.access.csv",
+        "data/mail_data.xml",
+        "data/cron_data.xml",
+        "templates/tier_validation_templates.xml",
+        "wizards/affected_tier_reviews.xml",
+        "wizards/reassign_user_view.xml",
+        "views/tier_correction_view.xml",
+        "views/res_users_views.xml",
+        'views/tier_review_view.xml'
+    ],
+    'images': "tbip_base_tier_validation_correction/static/description/icon.png",
+    "license": "AGPL-3",
+    "application": False,
+    "installable": True,
+}

@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_historical_payment_contract_report_pdf" model="ir.actions.report">
+        <field name="name">Historical Payments Against Contract</field>
+        <field name="model">historical.payment.contract.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_accounting_reports.hist_payment_contract</field>
+        <field name="report_file">tbip_accounting_reports.hist_payment_contract</field>
+        <field name="binding_model_id" ref="model_historical_payment_contract_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="hist_payment_contract">
+
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <h2 class="text-center">
+                            Historical Payments Against Contract
+                        </h2>
+
+                        <br/>
+
+                        <div style="font-size:13px;line-height:24px;margin-bottom:20px;">
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Date From:</strong>
+                                    <span t-esc="wizard.date_from.strftime('%d/%m/%Y') if wizard.date_from else ''"/>
+                                </div>
+
+                                <div class="col-6" style="padding-left: 120px;">
+                                    <strong>Date To:</strong>
+                                    <span t-esc="wizard.date_to.strftime('%d/%m/%Y') if wizard.date_to else ''"/>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Vendor:</strong>
+                                    <span t-esc="wizard.partner_id.name if wizard.partner_id else 'All'"/>
+                                </div>
+
+                                <div class="col-6" style="padding-left: 120px;">
+                                    <strong>Contract:</strong>
+                                    <span t-esc="wizard.contract_id.name if wizard.contract_id else 'All'"/>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Organization:</strong>
+                                    <span t-esc="wizard.segment1.display_name if wizard.segment1 else 'All'"/>
+                                </div>
+
+                                <div class="col-6" style="padding-left: 120px;">
+                                    <strong>Status:</strong>
+                                    <span t-esc="dict(wizard._fields['state'].selection).get(wizard.state, '') if wizard.state else 'All'"/>
+                                </div>
+                            </div>
+
+                            <!-- <div class="row">
+                                <div class="col-6">
+                                    <strong>Total Records:</strong>
+                                    <span t-esc="len(payments)"/>
+                                </div>
+                            </div> -->
+
+                        </div>
+
+                        <br/>
+
+                        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; page-break-inside:avoid;">
+
+                            <thead>
+                                <tr>
+
+                                    <th style="border:1px solid #000 !important; padding:6px; width:5%; text-align:center;">
+                                        Sl No
+                                    </th>
+
+                                    <th style="border:1px solid #000 !important; padding:6px; width:12%; text-align:left;">
+                                        Payment Date
+                                    </th>
+                                    <th style="border:1px solid #000 !important; padding:6px; width:18%; text-align:left;">
+                                        Contract
+                                    </th>
+                                    <th style="border:1px solid #000 !important; padding:6px; width:15%; text-align:left;">
+                                        Vendor Bill
+                                    </th>
+                                    <th style="border:1px solid #000 !important; padding:6px; width:16%; text-align:left;">
+                                        Vendor
+                                    </th>
+                                    <th style="border:1px solid #000 !important; padding:6px; width:16%; text-align:left;">
+                                        Organization
+                                    </th>
+                                    <th style="border:1px solid #000 !important; padding:6px; width:10%; text-align:left;">
+                                        Status
+                                    </th>
+                                    <th style="border:1px solid #000 !important; padding:6px; width:13%; text-align:right;">
+                                        Payment Amount
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <t t-if="payments">
+                                    <t t-foreach="payments" t-as="payment" t-foreach-index="payment_index">
+
+                                        <tr>
+
+                                            <td style="border:1px solid #000 !important; padding:6px; text-align:center;">
+                                                <span t-esc="payment_index + 1"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px;">
+                                                <span t-esc="payment.date.strftime('%d/%m/%Y') if payment.date else ''"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px; word-wrap:break-word;">
+                                                <span t-esc="payment.bill_id.contract_id.name or ''"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px;">
+                                                <span t-esc="payment.bill_id.name or ''"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px; word-wrap:break-word;">
+                                                <span t-esc="payment.partner_id.name or ''"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px; word-wrap:break-word;">
+                                                <span t-esc="payment.bill_id.segment1.display_name or ''"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px;">
+                                                <span t-esc="dict(payment._fields['state'].selection).get(payment.state, payment.state or '')"/>
+                                            </td>
+
+                                            <td style="border:1px solid #000 !important; padding:6px; text-align:right; white-space:nowrap;">
+                                                
+                                                <span t-esc="'{:,.2f}'.format(payment.amount)"/>
+                                                <span t-esc="payment.currency_id.symbol or ''"/>
+                                            </td>
+                                        </tr>
+
+                                    </t>
+                                </t>
+
+                                <t t-else="">
+                                    <tr>
+                                        <td colspan="8" style="border:1px solid #000 !important; padding:8px; text-align:center;">
+                                            No payment records found.
+                                        </td>
+                                    </tr>
+                                </t>
+
+                            </tbody>
+
+                            <tfoot>
+                                <tr>
+                                    <td colspan="7" style="border:1px solid #000 !important; padding:8px; text-align:right;">
+                                        <strong>Total Amount</strong>
+                                    </td>
+
+                                    <td style="border:1px solid #000 !important; padding:8px; text-align:right; white-space:nowrap;">
+                                        <strong>
+                                            
+                                            <span t-esc="'{:,.2f}'.format(total_amount)"/>
+                                            <span t-esc="payments[0].currency_id.symbol if payments else ''"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+
+                    </div>
+
+                </t>
+            </t>
+        </t>
+
+    </template>
+
+
+    <template id="historical_payment_contract_report_preview">
+
+        <div class="container-fluid">
+
+            <div class="text-center mb-4">
+                <div style="font-size:22px;">
+                    <strong>
+                        Historical Payments Against Contract
+                    </strong>
+                </div>
+            </div>
+
+            <div style="font-size:13px;line-height:24px;margin-bottom:20px;">
+
+                <div class="row">
+                    <div class="col-6">
+                        <strong>Date From:</strong>
+                        <span t-esc="date_from.strftime('%d/%m/%Y') if date_from else ''"/>
+                    </div>
+
+                    <div class="col-6" style="padding-left: 120px;">
+                        <strong>Date To:</strong>
+                        <span t-esc="date_to.strftime('%d/%m/%Y') if date_to else ''"/>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <strong>Vendor:</strong>
+                        <span t-esc="partner_id.name if partner_id else 'All'"/>
+                    </div>
+
+                    <div class="col-6" style="padding-left: 120px;">
+                        <strong>Contract:</strong>
+                        <span t-esc="contract_id.name if contract_id else 'All'"/>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <strong>Organization:</strong>
+                        <span t-esc="segment1.display_name if segment1 else 'All'"/>
+                    </div>
+
+                    <div class="col-6" style="padding-left: 120px;">
+                        <strong>Status:</strong>
+                        <span t-esc="dict(docs._fields['state'].selection).get(state, '') if state else 'All'"/>
+                    </div>
+                </div>
+
+                <!-- <div class="row">
+                    <div class="col-6">
+                        <strong>Total Records:</strong>
+                        <span t-esc="len(payments)"/>
+                    </div>
+                </div> -->
+
+            </div>
+
+            <table class="table table-sm table-bordered">
+
+                <thead>
+                    <tr>
+                        <th >Sl No</th>
+                        <th>Payment Date</th>
+                        <th>Contract</th>
+                        <th class="text-end">Contract Amount</th>
+                        <th>Vendor Bill</th>
+                        <th>Vendor</th>
+                        <th>Organization</th>
+                        <th>Status</th>
+                        <th class="text-end">Payment Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <t t-if="payments">
+                        <t t-foreach="payments" t-as="payment" t-foreach-index="payment_index">
+
+                            <tr>
+
+                                <td >
+                                    <span t-esc="payment_index + 1"/>
+                                </td>
+
+                                <td>
+                                    <span t-esc="payment.date.strftime('%d/%m/%Y') if payment.date else ''"/>
+                                </td>
+
+                                <td>
+                                    <span t-esc="payment.bill_id.contract_id.name or ''"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <span t-esc="'{:,.2f}'.format(payment.bill_id.contract_id.contract_amount or 0.0)"/>
+                                    <span t-esc="payment.bill_id.contract_id.currency_id.symbol or ''"/>
+                                </td>
+
+                                <td>
+                                    <span t-esc="payment.bill_id.name or ''"/>
+                                </td>
+
+                                <td>
+                                    <span t-esc="payment.partner_id.name or ''"/>
+                                </td>
+
+                                <td>
+                                    <span t-esc="payment.bill_id.segment1.display_name or ''"/>
+                                </td>
+
+                                <td>
+                                    <span t-esc="dict(payment._fields['state'].selection).get(payment.state, payment.state or '')"/>
+                                </td>
+
+                                <td class="text-end">
+                                    <span t-esc="'{:,.2f}'.format(payment.amount)"/>
+                                    <span t-esc="payment.currency_id.symbol or ''"/>
+                                </td>
+                            </tr>
+
+                        </t>
+                    </t>
+
+                    <t t-else="">
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">
+                                No payment records found.
+                            </td>
+                        </tr>
+                    </t>
+
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="8" style="padding:8px; text-align:right;">
+                            <strong>Total Amount</strong>
+                        </td>
+
+                        <td style="padding:8px; text-align:right; white-space:nowrap;">
+                            <strong>
+                                
+                                <span t-esc="'{:,.2f}'.format(total_amount)"/>
+                                <span t-esc="payments[0].currency_id.symbol if payments else ''"/>
+                            </strong>
+                        </td>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </template>
+
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_commitment_entry,commitment.entry,model_commitment_entry,,1,1,1,1
+access_commitment_entry_line,commitment.entry.line,model_commitment_entry_line,,1,1,1,1

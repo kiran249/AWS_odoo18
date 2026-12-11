@@ -1,0 +1,173 @@
+<odoo>
+
+
+    <record id="view_budget_circular_tree" model="ir.ui.view">
+        <field name="name">budget.circular.tree</field>
+        <field name="model">budget.circular</field>
+        <field name="arch" type="xml">
+            <list>
+                <!-- <field name="sequence"/> -->
+                <field name="name" />
+                <field name="budget_year_id"/>
+                <field name="type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_budget_circular_form" model="ir.ui.view">
+        <field name="name">budget.circular.form</field>
+        <field name="model">budget.circular</field>
+        <field name="arch" type="xml">
+
+            <form string="Budget Circular">
+                <header>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="budget_year_id"/>
+                        </group>
+                        <group>
+                            <field name="type"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="General Instructions">
+                            <field name="general_instructions" widget="html"/>
+                        </page>
+
+                        <!-- =================================================
+                             ANNEX - REVENUE
+                        ================================================== -->
+                        <page string="Annex-Revenue" invisible="type == 'capital'">
+
+                            <button name="action_fetch_revenue_from_tier1" string="Fetch Data" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                            <button name="action_notify_ordinators" string="Notify Ordinators" type="object" class="btn-primary ms-2" invisible="state != 'approved'" />
+                            <field name="revenue_detail_ids" nolabel="1" mode="list" context="{
+							           'tree_view_ref':
+							           'tbip_budget_control.view_budget_ceiling_tier1_detail_list'
+							       }"/>
+
+                        </page>
+
+
+                        <!-- =================================================
+                             ANNEX - EXPENDITURE
+                        ================================================== -->
+                        <page string="Annex-Expenditure">
+
+                            <button name="action_fetch_expenditure_from_tier1" string="Fetch Data" type="object" class="btn-primary" invisible="state != 'draft'"/>
+
+                            <!-- <field name="expenditure_detail_ids" nolabel="1" mode="list" context="{
+							           'tree_view_ref':
+							           'tbip_budget_control.view_budget_ceiling_tier1_detail_list'
+							       }"/> -->
+                            <field name="expenditure_detail_ids" domain="[('ceiling_type_code', '=', 'capital_expenditure')] if type == 'capital' else [('ceiling_type_code', 'in', ['recurrent_expenditure', 'centrally_managed_expenses'])]" nolabel="1" mode="list" context="{'tree_view_ref': 'tbip_budget_control.view_budget_ceiling_tier1_detail_list'}"/>
+
+
+                        </page>
+
+
+
+                        <!-- <page string="Annex-2"/> -->
+
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids" domain="[('res_model', '=', 'budget.circular'), ('res_id', '=', id)]" context="{
+					           'default_res_model': 'budget.circular',
+					           'default_res_id': id
+					       }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="validity_days" column_invisible="1"/>
+
+                                    <field name="file_type"/>
+
+                                    <field name="file" widget="binary" filename="file_name"/>
+
+                                    <field name="file_name" column_invisible="1"/>
+
+                                    <field name="expiry_date" required="expiry_track" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1" default="'budget.planning'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+
+            </form>
+
+        </field>
+    </record>
+
+
+    <!-- ACTION -->
+
+    <!-- CAUTION/Warning dont use this action any where or dont map this action to any menu -->
+    <!-- =================================xxxxxxxxx==================================== -->
+    <record id="action_budget_circular" model="ir.actions.act_window">
+        <field name="name">Budget Circular</field>
+        <field name="res_model">budget.circular</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <!-- =================================xxxxxxxxx==================================== -->
+
+
+    <record id="action_budget_circular_recurrent" model="ir.actions.act_window">
+        <field name="name">Budget Circular - Recurrent Expenditure</field>
+        <field name="res_model">budget.circular</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type','=','recurrent')]</field>
+    </record>
+
+    <record id="action_budget_circular_capital" model="ir.actions.act_window">
+        <field name="name">Budget Circular - Capital Expenditure</field>
+        <field name="res_model">budget.circular</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type','=','capital')]</field>
+    </record>
+
+
+    <!-- MENU -->
+    <!-- dont do any modification here for the menu menu_budget_circular and action for making inactive. -->
+    <menuitem id="menu_budget_circular" name="Budget Circular" parent="tbip_budget_control.menu_planning" sequence="300" />
+
+    <record id="menu_budget_circular" model="ir.ui.menu">
+        <field name="name">Budget Circular</field>
+        <field name="parent_id" ref="tbip_budget_control.menu_planning"/>
+        <field name="sequence">50</field>
+        <field name="active" eval="False"/>
+    </record>
+
+
+    <!-- MENU -->
+
+    <menuitem id="menu_budget_circular_parent" name="Budget Circular" parent="tbip_budget_control.menu_planning" sequence="50"/>
+
+    <menuitem id="menu_budget_circular_recurrent_expenditure" name="Recurrent Revenue / Expenditure" parent="tbip_budget_control.menu_budget_circular_parent" action="action_budget_circular_recurrent" sequence="10"/>
+
+    <menuitem id="menu_budget_circular_capital_expenditure" name="Capital Expenditure" parent="tbip_budget_control.menu_budget_circular_parent" action="action_budget_circular_capital" sequence="20"/>
+</odoo>

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="tbip_budget_statement_report.Report">
+<div class="o_action o_tbip_bsr">
+<Layout display="display">
+<div class="o_tbip_bsr_page">
+<t t-if="!state.loaded">
+<div class="text-center text-muted py-5">
+<i class="fa fa-spinner fa-spin"/>
+Loading…
+</div>
+</t>
+<t t-elif="state.error">
+<div class="alert alert-warning m-3" role="alert" t-esc="state.error"/>
+</t>
+<t t-elif="state.empty">
+<div class="alert alert-warning m-3" role="alert"> No Budget Statement data found for the selected criteria. </div>
+</t>
+<t t-else="">
+<!--   Report actions: below the control panel, above the title   -->
+<div class="o_tbip_bsr_toolbar d-flex flex-wrap align-items-center gap-1 mb-3" role="toolbar" aria-label="Report actions">
+<button type="button" class="btn btn-primary" t-att-disabled="state.busy" t-on-click="unfoldAll">
+<i t-if="state.busy" class="fa fa-spinner fa-spin me-1"/>
+Unfold All
+</button>
+<button type="button" class="btn btn-secondary" t-att-disabled="state.busy" t-on-click="foldAll">Fold All</button>
+<button t-if="!isOrganisationView" type="button" class="btn btn-primary ms-2" t-att-disabled="state.busy" t-on-click="onClickPrintPdf">
+<i class="fa fa-file-pdf-o me-1"/>
+Print PDF
+</button>
+<button type="button" class="btn btn-primary" t-att-disabled="state.busy" t-on-click="onClickPrintXlsx">
+<i class="fa fa-file-excel-o me-1"/>
+Print XLSX
+</button>
+<!--   Organisation matrix: show all years or a single year   -->
+<div t-if="isOrganisationView" class="btn-group ms-2" role="group" aria-label="Year">
+<button type="button" class="btn btn-secondary" t-att-class="{ active: state.yearIndex === null }" t-on-click="() => this.setYear(null)">All Years</button>
+<button type="button" class="btn btn-secondary" t-foreach="state.context.year_labels" t-as="label" t-key="label_index" t-att-class="{ active: state.yearIndex === label_index }" t-on-click="() => this.setYear(label_index)">
+<t t-esc="label"/>
+</button>
+</div>
+</div>
+<div class="o_tbip_bsr_filters">
+<span>
+<i>
+Budget Year:
+<b t-esc="budgetYearLabel"/>
+</i>
+</span>
+<span t-if="isOrganisationView">
+<i>
+Organisation:
+<b t-esc="state.context.organisation"/>
+</i>
+</span>
+<span>
+<i>
+Economic Segment Level:
+<b t-esc="state.context.coa_level_label"/>
+</i>
+</span>
+<span>
+<i>
+View Type:
+<b t-esc="state.context.view_type_label"/>
+</i>
+</span>
+</div>
+<t t-if="isOrganisationView" t-call="tbip_budget_statement_report.OrgMatrixTable"/>
+<t t-else="" t-call="tbip_budget_statement_report.AccountTable"/>
+</t>
+</div>
+</Layout>
+</div>
+</t>
+<!--   View Type = Account / Economic Segment   -->
+<t t-name="tbip_budget_statement_report.AccountTable">
+<div class="table-responsive">
+<table class="o_list_table table table-sm table-hover table-striped o_tbip_bsr_table">
+<thead>
+<tr>
+<th class="o_tbip_bsr_code">Code</th>
+<th>Account</th>
+<th class="text-end" t-foreach="state.context.year_labels" t-as="label" t-key="label_index">
+<t t-esc="label"/>
+</th>
+</tr>
+</thead>
+<tbody>
+<t t-call="tbip_budget_statement_report.Lines">
+<t t-set="lines" t-value="state.lines"/>
+</t>
+</tbody>
+<tfoot>
+<tr class="o_tbip_bsr_total">
+<td colspan="2">Total</td>
+<td class="text-end" t-foreach="amountKeys" t-as="key" t-key="key">
+<t t-esc="formatAmount(state.totals[key])"/>
+</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</t>
+<!--   View Type = Organisation: Organisations as rows, accounts as columns   -->
+<t t-name="tbip_budget_statement_report.OrgMatrixTable">
+<div class="table-responsive o_tbip_bsr_matrix_wrap">
+<table class="o_list_table table table-sm table-hover table-striped o_tbip_bsr_table o_tbip_bsr_matrix">
+<thead>
+<tr>
+<th class="o_tbip_bsr_code o_tbip_bsr_sticky_code" rowspan="2">Organisation Code</th>
+<th class="o_tbip_bsr_orgname o_tbip_bsr_sticky_name" rowspan="2">Organisation</th>
+<th t-foreach="state.columns" t-as="col" t-key="col.id" class="text-center o_tbip_bsr_colhead" t-att-colspan="visibleYears.length">
+<div class="o_tbip_bsr_colname" t-esc="col.label or col.name"/>
+<div t-if="col.subtitle" class="o_tbip_bsr_colsub" t-esc="col.subtitle"/>
+</th>
+</tr>
+<tr class="o_tbip_bsr_yearrow">
+<t t-foreach="state.columns" t-as="col" t-key="col.id">
+<th t-foreach="visibleYears" t-as="y" t-key="y" class="text-end" t-att-class="{ o_tbip_bsr_groupstart: y_first }">
+<t t-esc="state.context.year_labels[y]"/>
+</th>
+</t>
+</tr>
+</thead>
+<tbody>
+<t t-call="tbip_budget_statement_report.OrgMatrixLines">
+<t t-set="lines" t-value="state.lines"/>
+</t>
+</tbody>
+<tfoot>
+<tr class="o_tbip_bsr_total">
+<td class="o_tbip_bsr_sticky_code">Total</td>
+<td class="o_tbip_bsr_sticky_name"/>
+<t t-foreach="state.columns" t-as="col" t-key="col.id">
+<td t-foreach="visibleYears" t-as="y" t-key="y" class="text-end o_tbip_bsr_amount" t-att-class="{ o_tbip_bsr_groupstart: y_first }">
+<t t-esc="formatAmount((state.columnTotals[col_index] || [])[y])"/>
+</td>
+</t>
+</tr>
+</tfoot>
+</table>
+</div>
+</t>
+<!--   Recursive Organisation matrix rows   -->
+<t t-name="tbip_budget_statement_report.OrgMatrixLines">
+<t t-foreach="lines" t-as="line" t-key="line.id">
+<tr t-att-class="{ 'o_tbip_bsr_orgrow': line.unfoldable or line.level === 1, 'o_tbip_bsr_leaf': !line.unfoldable and line.level !== 1, 'o_tbip_bsr_root': line.level === 1 }">
+<td class="o_tbip_bsr_code o_tbip_bsr_sticky_code" t-att-style="indentStyle(line)">
+<t t-call="tbip_budget_statement_report.Caret"/>
+<t t-esc="line.code"/>
+</td>
+<td class="o_tbip_bsr_orgname o_tbip_bsr_sticky_name" t-att-title="line.name">
+<i class="fa fa-fw fa-building-o me-1"/>
+<t t-esc="line.name"/>
+</td>
+<t t-foreach="state.columns" t-as="col" t-key="col.id">
+<t t-foreach="visibleYears" t-as="y" t-key="y">
+<t t-set="value" t-value="colAmount(line, col_index, y)"/>
+<td class="text-end o_tbip_bsr_amount" t-att-class="[amountClass(value), y_first ? 'o_tbip_bsr_groupstart' : ''].join(' ')">
+<t t-esc="formatAmount(value)"/>
+</td>
+</t>
+</t>
+</tr>
+<t t-if="!line.isFolded and line.lines.length" t-call="tbip_budget_statement_report.OrgMatrixLines">
+<t t-set="lines" t-value="line.lines"/>
+</t>
+</t>
+</t>
+<!--   Caret shared by account and makeup rows   -->
+<t t-name="tbip_budget_statement_report.Caret">
+<span t-if="line.unfoldable" class="o_tbip_bsr_caret" role="button" tabindex="0" t-att-aria-expanded="line.isFolded ? 'false' : 'true'" t-on-click="() => this.toggleLine(line)" t-on-keydown="(ev) => this.onCaretKeydown(ev, line)">
+<i t-if="line.loading" class="fa fa-fw fa-spinner fa-spin"/>
+<i t-else="" class="fa fa-fw" t-att-class="line.isFolded ? 'fa-caret-right' : 'fa-caret-down'" t-att-title="line.isFolded ? 'Unfold' : 'Fold'"/>
+</span>
+<span t-else="" class="o_tbip_bsr_nocaret"/>
+</t>
+<!--   Recursive line renderer   -->
+<t t-name="tbip_budget_statement_report.Lines">
+<t t-foreach="lines" t-as="line" t-key="line.id">
+<tr t-att-class="{ 'o_tbip_bsr_parent': line.unfoldable and !isMakeup(line), 'o_tbip_bsr_leaf': !line.unfoldable and !isMakeup(line), 'o_tbip_bsr_root': line.level === 1, 'o_tbip_bsr_orgrow': line.kind === 'organisation', 'o_tbip_bsr_makeup_org': line.kind === 'org', 'o_tbip_bsr_makeup_dim': line.kind === 'dim', }">
+<t t-if="isMakeup(line)">
+<td colspan="2" class="o_tbip_bsr_makeup" t-att-style="indentStyle(line)">
+<t t-call="tbip_budget_statement_report.Caret"/>
+<i t-att-class="line.kind === 'org' ? 'fa fa-fw fa-building-o me-1' : 'fa fa-fw fa-tag me-1'"/>
+<t t-esc="line.name"/>
+</td>
+</t>
+<t t-else="">
+<td class="o_tbip_bsr_code" t-att-style="indentStyle(line)">
+<t t-call="tbip_budget_statement_report.Caret"/>
+<t t-esc="line.code"/>
+</td>
+<td>
+<i t-if="line.kind === 'organisation'" class="fa fa-fw fa-building-o me-1"/>
+<t t-esc="line.name"/>
+</td>
+</t>
+<td class="text-end o_tbip_bsr_amount" t-foreach="amountKeys" t-as="key" t-key="key">
+<t t-esc="formatAmount(line[key])"/>
+</td>
+</tr>
+<t t-if="!line.isFolded and line.lines.length" t-call="tbip_budget_statement_report.Lines">
+<t t-set="lines" t-value="line.lines"/>
+</t>
+</t>
+</t>
+</templates>

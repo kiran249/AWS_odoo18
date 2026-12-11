@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════
+         LINE FORM VIEW (used inside o2m widget)
+    ════════════════════════════════════════════════ -->
+    <record id="view_annual_cash_plan_line_form" model="ir.ui.view">
+        <field name="name">annual.cash.plan.line.form</field>
+        <field name="model">annual.cash.plan.line</field>
+        <field name="arch" type="xml">
+            <form string="Cash Plan Line">
+                <sheet>
+                    <group>
+                        <group string="Account">
+                            <field name="account_id" required="1"/>
+                            <field name="planning_method" readonly="1"/>
+                            <field name="approved_budget"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Segments">
+                            <field name="segment1"/>
+                            <field name="segment2"/>
+                            <field name="segment3"/>
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                            <field name="segment7"/>
+                            <field name="segment8"/>
+                            <field name="segment9"/>
+                            <field name="segment10"/>
+                        </group>
+                    </group>
+
+                    <group string="Monthly Budget">
+                        <group>
+                            <field name="month_01" readonly="planning_method != 'manual'"/>
+                            <field name="month_02" readonly="planning_method != 'manual'"/>
+                            <field name="month_03" readonly="planning_method != 'manual'"/>
+                            <field name="month_04" readonly="planning_method != 'manual'"/>
+                            <field name="month_05" readonly="planning_method != 'manual'"/>
+                            <field name="month_06" readonly="planning_method != 'manual'"/>
+                        </group>
+                        <group>
+                            <field name="month_07" readonly="planning_method != 'manual'"/>
+                            <field name="month_08" readonly="planning_method != 'manual'"/>
+                            <field name="month_09" readonly="planning_method != 'manual'"/>
+                            <field name="month_10" readonly="planning_method != 'manual'"/>
+                            <field name="month_11" readonly="planning_method != 'manual'"/>
+                            <field name="month_12" readonly="planning_method != 'manual'"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="total_months" readonly="1"/>
+                    </group>
+
+                    <field name="month_label_01" invisible="1"/>
+                    <field name="month_label_02" invisible="1"/>
+                    <field name="month_label_03" invisible="1"/>
+                    <field name="month_label_04" invisible="1"/>
+                    <field name="month_label_05" invisible="1"/>
+                    <field name="month_label_06" invisible="1"/>
+                    <field name="month_label_07" invisible="1"/>
+                    <field name="month_label_08" invisible="1"/>
+                    <field name="month_label_09" invisible="1"/>
+                    <field name="month_label_10" invisible="1"/>
+                    <field name="month_label_11" invisible="1"/>
+                    <field name="month_label_12" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         LINE LIST VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_annual_cash_plan_line_list" model="ir.ui.view">
+        <field name="name">annual.cash.plan.line.list</field>
+        <field name="model">annual.cash.plan.line</field>
+        <field name="arch" type="xml">
+            <list string="Cash Plan Lines">
+                <field name="plan_id"/>
+                <field name="account_chapter_id" string="Sub Group"/>
+                <field name="account_id"/>
+                <field name="segment1"/>
+                <field name="approved_budget" widget="monetary"/>
+                <field name="month_01" widget="monetary"/>
+                <field name="month_02" widget="monetary"/>
+                <field name="month_03" widget="monetary"/>
+                <field name="month_04" widget="monetary"/>
+                <field name="month_05" widget="monetary"/>
+                <field name="month_06" widget="monetary"/>
+                <field name="month_07" widget="monetary"/>
+                <field name="month_08" widget="monetary"/>
+                <field name="month_09" widget="monetary"/>
+                <field name="month_10" widget="monetary"/>
+                <field name="month_11" widget="monetary"/>
+                <field name="month_12" widget="monetary"/>
+                <field name="total_months" widget="monetary"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

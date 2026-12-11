@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbip_whatif_budget_view_list" model="ir.ui.view">
+        <field name="name">tbip.whatif.budget.list</field>
+        <field name="model">tbip.whatif.budget</field>
+        <field name="arch" type="xml">
+            <list string="Budget Models" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="source_ids" widget="many2many_tags" optional="show"/>
+                <field name="base_revenue" sum="Total"/>
+                <field name="base_cost" sum="Total"/>
+                <field name="base_net" sum="Total"/>
+                <field name="scenario_count" optional="show"/>
+                <field name="best_scenario_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_budget_view_form" model="ir.ui.view">
+        <field name="name">tbip.whatif.budget.form</field>
+        <field name="model">tbip.whatif.budget</field>
+        <field name="arch" type="xml">
+            <form string="Budget Model">
+                <header>
+                    <button name="action_load_from_sources" type="object" string="Load From Sources"
+                            class="btn-primary" invisible="state != 'draft' or not source_ids"/>
+                    <button name="action_compute_scenarios" type="object" string="Compute All Scenarios"
+                            invisible="not scenario_ids"/>
+                    <button name="action_open_comparison" type="object" string="Compare Scenarios"
+                            invisible="not scenario_ids"/>
+                    <button name="action_confirm" type="object" string="Confirm" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_scenarios" type="object" class="oe_stat_button" icon="fa-random">
+                            <field name="scenario_count" widget="statinfo" string="Scenarios"/>
+                        </button>
+                        <button name="action_view_sensitivities" type="object" class="oe_stat_button" icon="fa-sliders">
+                            <field name="sensitivity_count" widget="statinfo" string="Sensitivity"/>
+                        </button>
+                        <button name="action_open_comparison" type="object" class="oe_stat_button"
+                                icon="fa-bar-chart" string="Comparison" invisible="not scenario_ids"/>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. FY2027 Operating Budget"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="source_ids" widget="many2many_tags" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="best_scenario_id"/>
+                            <field name="worst_scenario_id"/>
+                        </group>
+                    </group>
+                    <group string="Baseline">
+                        <group>
+                            <field name="base_revenue"/>
+                            <field name="base_cost"/>
+                            <field name="base_net" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Baseline Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="line_type"/>
+                                    <field name="is_variable"/>
+                                    <field name="amount"/>
+                                    <field name="signed_amount" sum="Net" optional="show"/>
+                                    <field name="source_id" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Scenarios" name="scenarios">
+                            <field name="scenario_ids" context="{'default_budget_id': id}">
+                                <list editable="bottom" decoration-muted="state == 'draft'"
+                                      decoration-warning="is_outdated">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="growth_percent"/>
+                                    <field name="price_percent"/>
+                                    <field name="cost_percent"/>
+                                    <field name="total_revenue"/>
+                                    <field name="total_cost"/>
+                                    <field name="net_result"/>
+                                    <field name="delta_net"/>
+                                    <field name="delta_net_percent"/>
+                                    <field name="rank_label" widget="badge"
+                                           decoration-success="rank_label == 'best'"
+                                           decoration-danger="rank_label == 'worst'"
+                                           decoration-info="rank_label == 'only'"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'computed'"/>
+                                    <field name="is_outdated" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_apply_drivers" type="object" icon="fa-calculator"
+                                            title="Apply Drivers"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_budget_view_search" model="ir.ui.view">
+        <field name="name">tbip.whatif.budget.search</field>
+        <field name="model">tbip.whatif.budget</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="source_ids"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter name="date_from" string="Period Start" date="date_from"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_budget_action" model="ir.actions.act_window">
+        <field name="name">Budget Models</field>
+        <field name="res_model">tbip.whatif.budget</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first what-if budget model</p>
+            <p>Enter baseline revenue and cost lines manually, or load them from any Odoo model
+               through a data source, then build scenarios on volume growth, price and cost.</p>
+        </field>
+    </record>
+</odoo>

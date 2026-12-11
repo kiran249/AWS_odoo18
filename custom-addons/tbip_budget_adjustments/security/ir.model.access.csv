@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_adjustment_user,budget.adjustment.user,model_budget_adjustment,base.group_user,1,1,1,1
+access_budget_adjustment_line_user,budget.adjustment.line.user,model_budget_adjustment_line,base.group_user,1,1,1,1
+access_budget_adjustment_t1_user,budget.adjustment.t1.user,model_budget_adjustment_t1,base.group_user,1,1,1,1
+access_budget_adjustment_t1_line_user,budget.adjustment.t1.line.user,model_budget_adjustment_t1_line,base.group_user,1,1,1,1
+access_budget_adjustment_t1_request_user,budget.adjustment.t1.request.user,model_budget_adjustment_t1_request,base.group_user,1,1,1,1
+access_budget_adjustment_t1_request_line_user,budget.adjustment.t1.request.line.user,model_budget_adjustment_t1_request_line,base.group_user,1,1,1,1

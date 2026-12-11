@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      
+  <record id="view_res_company_form_inherit_partner_tbip_partner_tier_validation" model="ir.ui.view">
+    <field name="name">res.company.form.inherit.partner.tbip_partner_tier_validation</field>
+    <field name="model">res.company</field>
+    <field name="inherit_id" ref="base.view_company_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//page[@name='general_info']/group[1]" position="after">
+            <!-- <field name="partner_reference_sequence"/>
+            <field name="vendor_reference_sequence"/>            -->
+            <group string="Partner Reference Sequences">
+
+                <group string="Customer Sequences">
+                    <field name="company_customer_sequence"/>
+                    <field name="individual_customer_sequence"/>
+                </group>
+
+                <group string="Vendor Sequences">
+                    <field name="company_vendor_sequence"/>
+                    <field name="individual_vendor_sequence"/>
+                </group>
+
+            </group>
+        </xpath>
+    </field>
+  </record>
+    
+</odoo>

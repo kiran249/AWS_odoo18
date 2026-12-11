@@ -1,0 +1,30 @@
+<odoo>
+    <record id="view_processed_bills_list" model="ir.ui.view">
+        <field name="name">account.move.processed.bills.list</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <list string="Processed Bills" create="false">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="invoice_date"/>
+                <field name="sub_status_id"/>
+                <field name="state"/>
+                <field name="amount_total" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_processed_bills" model="ir.actions.act_window">
+        <field name="name">Processed Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_processed_bills_list"/>
+        <field name="domain">[
+            ('state', '=', 'approved'),
+            ('active', '=', True),
+            ('sub_status_id.status_type', '=', 'active'),
+            ('sub_status_id.model_ids.model', '=', 'account.move'),
+        ]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+</odoo>

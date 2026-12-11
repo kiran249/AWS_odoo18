@@ -1,0 +1,49 @@
+<odoo>
+    <data>
+
+        <record id="view_budget_instruction_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">budget.instructions.form.inherit.pdf</field>
+            <field name="model">budget.instructions</field>
+            <field name="inherit_id" ref="tbip_budget_instructions.view_budget_instructions_form"/>
+            <field name="arch" type="xml">
+
+                <!-- Hidden helper field for the dynamic-placeholder picker -->
+             
+                <!-- Add new page AFTER the page that contains instruction_line_ids -->
+                <xpath expr="//notebook" position="inside">
+               
+                    <field name="model_name" invisible="1"/>
+                    <page string="General Instructions">
+                    
+                        <group>
+                         <field name="pdf_template_id"/>
+                            <field name="general_content"
+                                   widget="html"
+                                   nolabel="1"
+                                   placeholder="General Content"
+                                   options="{'codeview': true, 'dynamic_placeholder': true, 'disableVideo': true, 'dynamic_placeholder_model_reference_field': 'model_name', 'sanitize': false}"
+                                   forcesave="1"/>
+                        </group>
+                    </page>
+                </xpath>
+
+
+                <!-- Print? column on Revenue / Expenditure / Advance lines -->
+                <xpath expr="//field[@name='instruction_revenue_line_ids']/list/field[1]" position="before">
+                    <field name="include_in_instructions_report" string="Print?" optional="show" widget="boolean_toggle"/>
+                </xpath>
+                <xpath expr="//field[@name='instruction_expenditure_line_ids']/list/field[1]" position="before">
+                    <field name="include_in_instructions_report" string="Print?" optional="show" widget="boolean_toggle"/>
+                </xpath>
+                <!-- Advance list is not editable (row click opens the form),
+                     so use boolean_toggle: it toggles in place without opening the record -->
+                <xpath expr="//field[@name='instruction_advance_line_ids']/list/field[1]" position="before">
+                    <field name="include_in_instructions_report" string="Print?" optional="show"
+                           widget="boolean_toggle"/>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

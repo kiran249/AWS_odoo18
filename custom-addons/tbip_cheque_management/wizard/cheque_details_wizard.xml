@@ -1,0 +1,28 @@
+<odoo>
+<record id="view_cheque_details_wizard_form" model="ir.ui.view">
+    <field name="name">cheque.details.wizard.form</field>
+    <field name="model">cheque.details.wizard</field>
+    <field name="arch" type="xml">
+        <form string="Update Cheque Details">
+            <group>
+                <field name="payment_id" invisible="1"/>
+                <field name="segment1" invisible="1"/>
+                <field name="treasury_type" invisible="1"/>
+
+                <field name="location_id" options="{'no_create': True}"
+                    domain="[('segment1', '=', segment1), ('treasury_type', '=', treasury_type)]"/>
+                <field name="cheque_book_id" options="{'no_create': True}"
+                    domain="[('location_id', '=', location_id), ('state', '=', 'approved')]"/>
+                <field name="cheque_leaf_id" options="{'no_create': True}"
+                    domain="[('cheque_book_id', '=', cheque_book_id), ('state', '=', 'draft')]"/>
+                <!-- <field name="cheque_management_id" options="{'no_create': True}"/> -->
+                <field name="cheque_no"/>
+            </group>
+            <footer>
+                <button name="action_confirm" type="object" string="Issue Cheque" class="btn-primary"/>
+                <button string="Cancel" special="cancel"/>
+            </footer>
+        </form>
+    </field>
+</record>
+</odoo>

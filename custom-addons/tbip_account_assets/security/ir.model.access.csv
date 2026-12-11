@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_eh_asset_category_user,eh.asset.category user,model_asset_category,,1,0,0,0
+access_eh_asset_category_manager,eh.asset.category manager,model_asset_category,,1,1,1,1
+access_eh_asset_classification_user,eh.asset.classification user,model_asset_classification,,1,0,0,0
+access_eh_asset_classification_manager,eh.asset.classification manager,model_asset_classification,,1,1,1,1
+access_eh_asset_user,eh.asset user,model_asset_asset,,1,1,1,0
+access_eh_asset_manager,eh.asset manager,model_asset_asset,,1,1,1,1
+access_eh_asset_depreciation_line_user,eh.asset.depreciation.line user,model_asset_depreciation_line,,1,1,0,0
+access_eh_asset_depreciation_line_manager,eh.asset.depreciation.line manager,model_asset_depreciation_line,,1,1,1,1
+access_eh_asset_dispose_wizard_user,eh.asset.dispose.wizard user,model_asset_dispose_wizard,,1,1,1,1
+access_eh_asset_revalue_wizard_user,eh.asset.revalue.wizard user,model_asset_revalue_wizard,,1,1,1,1
+access_eh_asset_lvp_pool_user,eh.asset.lvp.pool user,model_asset_lvp_pool,,1,1,1,0
+access_eh_asset_lvp_pool_manager,eh.asset.lvp.pool manager,model_asset_lvp_pool,,1,1,1,1
+access_eh_asset_lvp_pool_line_user,eh.asset.lvp.pool.line user,model_asset_lvp_pool_line,,1,1,1,0
+access_eh_asset_lvp_pool_line_manager,eh.asset.lvp.pool.line manager,model_asset_lvp_pool_line,,1,1,1,1

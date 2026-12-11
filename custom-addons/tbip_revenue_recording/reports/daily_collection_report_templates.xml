@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="daily_collection_report_template">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="wizard">
+
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <h2 class="text-center">
+                            Daily Collections Report
+                        </h2>
+
+                        <br/>
+
+
+
+                        <table class="table table-sm table-borderless"
+                               style="width:100%;">
+
+                            <tr>
+
+                                <td>
+                                    <strong>Date From :</strong>
+                                    <span t-field="wizard.date_from"/>
+                                </td>
+
+                                <td>
+                                    <strong>Date To :</strong>
+                                    <span t-field="wizard.date_to"/>
+                                </td>
+
+                            </tr>
+
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>Source Type :</strong>
+
+                                    <t t-if="wizard.source_type">
+
+                                        <span>
+                                            <t t-esc="dict(wizard._fields['source_type'].selection).get(wizard.source_type)"/>
+                                        </span>
+
+                                    </t>
+
+                                    <t t-else="">
+                                        All
+                                    </t>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong>Status :</strong>
+
+                                    <t t-if="wizard.state">
+
+                                        <span>
+                                            <t t-esc="dict(wizard._fields['state'].selection).get(wizard.state)"/>
+                                        </span>
+
+                                    </t>
+
+                                    <t t-else="">
+                                        All
+                                    </t>
+
+                                </td>
+
+                            </tr>
+
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>Receipt Mode :</strong>
+
+                                    <span t-esc="
+                                        wizard.payment_mode_id.name
+                                        if wizard.payment_mode_id
+                                        else 'All'
+                                    "/>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong>Organization :</strong>
+
+                                    <span t-esc="
+                                        wizard.segment1.name
+                                        if wizard.segment1
+                                        else 'All'
+                                    "/>
+
+                                </td>
+
+                            </tr>
+
+                        </table>
+
+
+                        <br/>
+
+
+                        <!-- GROUPS -->
+
+                        <t t-foreach="groups" t-as="group">
+
+
+                            <h4>
+
+                                <span t-esc="group['name']"/>
+
+                            </h4>
+
+
+
+                            <table class="table table-sm table-bordered">
+
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Receipt No</th>
+                                        <th>Date</th>
+                                        <th>Payer</th>
+                                        <th>Organization</th>
+                                        <th>Receipt Mode</th>
+                                        <th>Collection Type</th>
+                                        <th>Receipt Source</th>
+                                        <th>Status</th>
+
+                                        <th class="text-end">
+                                            Amount
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+
+                                <tbody>
+
+
+                                    <t t-foreach="group['lines']"
+                                       t-as="line">
+
+
+                                        <tr>
+
+
+                                            <td>
+                                                <span t-esc="line['receipt_no']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['date']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['payer']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['department']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['payment_method']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['bank']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['source_type']"/>
+                                            </td>
+
+
+                                            <td>
+                                                <span t-esc="line['state']"/>
+                                            </td>
+
+
+
+                                            <!-- AMOUNT WITH CURRENCY -->
+
+                                            <td class="text-end">
+
+                                                <span t-esc="line['currency_symbol']"/>
+
+                                                <span t-esc="
+                                                    '{:,.2f}'.format(
+                                                        line['amount']
+                                                    )
+                                                "/>
+
+                                            </td>
+
+
+
+                                        </tr>
+
+
+                                    </t>
+
+
+                                </tbody>
+
+
+
+                            
+
+
+
+                            </table>
+
+
+
+                            <br/>
+
+
+
+                        </t>
+
+
+
+
+
+                        <!-- GRAND TOTAL -->
+
+
+                        <table class="table table-bordered"
+                               style="width:40%; float:right;">
+
+
+
+                            <tr>
+
+
+                                <th>
+                                    Total Receipts
+                                </th>
+
+
+                                <td class="text-end">
+
+
+                                    <span t-esc="len(receipts)"/>
+
+
+                                </td>
+
+
+                            </tr>
+
+
+
+
+                            <!-- GRAND TOTAL BY CURRENCY -->
+
+
+                            <t t-foreach="currency_totals"
+                               t-as="currency">
+
+
+
+                                <tr>
+
+
+                                    <th>
+
+
+                                        Grand Total (
+                                        <span t-esc="currency['currency_name']"/>
+                                        )
+
+
+                                    </th>
+
+
+
+                                    <td class="text-end">
+
+
+                                        <strong>
+
+
+                                            <span t-esc="currency['currency_symbol']"/>
+
+
+                                            <span t-esc="
+                                                '{:,.2f}'.format(
+                                                    currency['total']
+                                                )
+                                            "/>
+
+
+                                        </strong>
+
+
+                                    </td>
+
+
+                                </tr>
+
+
+
+                            </t>
+
+
+
+                        </table>
+
+
+
+
+                    </div>
+
+
+                </t>
+
+
+            </t>
+
+
+        </t>
+
+
+    </template>
+
+
+</odoo>

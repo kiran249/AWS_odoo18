@@ -1,0 +1,238 @@
+<odoo>
+    <record id="view_procurement_plan_line_list" model="ir.ui.view">
+        <field name="name">procurement.plan.line.list</field>
+        <field name="model">procurement.plan.line</field>
+        <field name="arch" type="xml">
+            <list string="Procurement Plan Lines">
+                <field name="plan_id"/>
+                <field name="category"/>
+                <field name="product_id"/>
+                <field name="description"/>
+                <field name="uom_id"/>
+                <field name="qty" sum="Total"/>
+                <field name="price_unit"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="total" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_line_list_in_consolidated_view" model="ir.ui.view">
+        <field name="name">procurement.plan.line.list.in.consolidated</field>
+        <field name="model">procurement.plan.line</field>
+        <field name="arch" type="xml">
+            <list string="Procurement Plan Lines">
+                <field name="plan_id"/>
+                <field name="category"/>
+                <field name="product_id"/>
+                <field name="description"/>
+                <field name="uom_id"/>
+                <field name="qty" sum="Total"/>
+                <field name="price_unit"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="total" sum="Total"/>
+                <field name="estimated_amounts" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_line_form" model="ir.ui.view">
+        <field name="name">procurement.plan.line.form</field>
+        <field name="model">procurement.plan.line</field>
+        <field name="arch" type="xml">
+            <form string="Plan Line">
+                <sheet>
+                    <div class="alert alert-info py-2 mb-2" role="status"
+                         invisible="categ_id or context.get('show_tab') != 'plan'">
+                        No Sub-Category on this line: Expense shows all products of the line's Category.
+                        Set the Sub-Category on the plan line to narrow the list.
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="category" readonly="1"/>
+                            <field name="procurement_plan_item_id" readonly="1" string="Procurement Line ID"/>
+                        </group>
+                        <group>
+                            <field name="categ_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="budget_code_id" readonly="1" options="{'no_create': True,'no_open':True,'no_create_edit':True}"/>
+                            <!-- <field name="approved_budget_amount"/> -->
+                            <field name="readonly_fields" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                    <page string="Est. L2 Details" name="product_details" invisible="context.get('show_tab') != 'plan'">
+                    
+                    <field name="product_detail_ids" readonly="readonly_fields or budget_approved or is_readonly">
+                        <list editable="bottom">
+                        	<field name="sequence" widget="handle"/>
+                            <field name="sequence" string="Sequence"/>
+                            <field name="product_id"
+                                domain="[('categ_id','child_of', parent.categ_id)] if parent.categ_id else ([('type','=', parent.category)] if parent.category in ('consu', 'service') else [])" required="1"/>
+                            <field name="procurement_method" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="objective" required="1"/>
+                            <field name="segment1"/>
+                            <field name="segment2"/>
+                            <field name="segment3"/>
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                            <field name="segment7"/>
+                            <field name="segment8"/>
+                            <field name="segment9"/>
+                            <field name="segment10"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="budget_code_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <!-- <field name="procurement_category" readonly="1" optional="hide"/> -->
+                            <field name="lots" readonly="procurement_category != 'consu'" force_save="1"/>
+                            <field name="est_unit_price" string="Est. Unit Price" sum="total" widget="monetary"/>
+                            <!-- <field name="est_total_amount" string="Total Est. Amount" readonly="1" sum="total"/> -->
+                            <field name="estimated_amounts" sum="total" string="Amount Total" widget="monetary"/>
+                            <!-- <button name="add_details" type="object" string="Details" icon="fa-arrow-right"/> -->
+                            
+                        </list>
+                    </field>
+                    </page>
+                    
+                    <page string="Approved L2 Details" name="product_approved" invisible="context.get('show_tab') != 'approved'">
+                    <field name="product_approved_ids" readonly="readonly_fields or is_readonly">
+                        <list editable="bottom">
+                        	<field name="sequence" widget="handle"/>
+                            <field name="sequence" string="Sequence"/>
+                            <field name="product_id"
+                                domain="[('categ_id','child_of', parent.categ_id)]"/>
+                            <field name="procurement_method"/>
+                            <field name="objective"/>
+                            <field name="segment1" readonly="1"/>
+                            <field name="segment2" readonly="1"/>
+                            <field name="segment3" readonly="1"/>
+                            <field name="segment4" readonly="1"/>
+                            <field name="segment5" readonly="1"/>
+                            <field name="segment6" readonly="1"/>
+                            <field name="segment7" readonly="1"/>
+                            <field name="segment8" readonly="1"/>
+                            <field name="segment9" readonly="1"/>
+                            <field name="segment10" readonly="1"/>
+                            <!-- <field name="budget_code_id"/> -->
+                            <field name="currency_id" column_invisible="1"/>
+        
+
+                            <field name="estimated_amounts" sum="total" string="Amount Total"/>
+                            <button name="action_segments_approved" type="object" string="Details" icon="fa-arrow-right"/>
+                        </list>
+                    </field>
+                    </page>
+				</notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_procurement_product_detail_form" model="ir.ui.view">
+        <field name="name">procurement.product.detail.form</field>
+        <field name="model">procurement.plan.product.detail</field>
+        <field name="arch" type="xml">
+            <form string="Product Detail">
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="1" options="{'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="procurement_method" readonly="1" options="{'no_open': True}"/>
+                            <field name="readonly_fields" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Est. L3 Details">
+                            <field name="segment_detail_ids" readonly="readonly_fields or budget_approved or is_readonly">
+                                <list editable="bottom">
+                                	<field name="sequence" widget="handle"/>
+                           			 <field name="sequence" string="Sequence"/>
+                                    <field name="segment1"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <!-- <field name="budget_code_id" readonly="1" force_save="1"/>
+                                    <field name="approved_budget_amount" readonly="1" force_save="1"/> -->
+                                    <field name="procurement_category" readonly="1" optional="hide"/>
+                                    <field name="lots" readonly="procurement_category != 'consu'" force_save="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="est_unit_price" string="Est. Unit Price" sum="total" widget="monetary"/>
+                                    <field name="est_total_amount" string="Total Est. Amount" readonly="1" sum="total" widget="monetary"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    
+    <record id="view_procurement_product_approved_form" model="ir.ui.view">
+        <field name="name">procurement.product.approved.form</field>
+        <field name="model">procurement.plan.product.approved</field>
+        <field name="arch" type="xml">
+            <form string="Product Detail">
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="1" options="{'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="procurement_method" readonly="1" options="{'no_open': True}"/>
+                            <field name="readonly_fields" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Est. L3 Details">
+                            <field name="product_segments_ids" readonly="readonly_fields or is_readonly">
+                                <list editable="bottom">
+                                	<field name="sequence" widget="handle"/>
+                            		<field name="sequence" string="Sequence"/>
+                                    <field name="segment1"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="date_from" required="1"/>
+                                    <field name="date_to" required="1"/>
+                                    <!-- <field name="budget_code_id" readonly="1" force_save="1"/>
+                                    <field name="approved_budget_amount" readonly="1" force_save="1"/> -->
+                                    <field name="procurement_category" readonly="1" optional="hide"/>
+                                    <field name="lots" readonly="procurement_category != 'consu'" force_save="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="est_unit_price" string="Est. Unit Price" sum="total" widget="monetary"/>
+                                    <field name="est_total_amount" string="Total Est. Amount" readonly="1" sum="total" widget="monetary"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+</odoo>

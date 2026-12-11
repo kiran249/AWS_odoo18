@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <!-- <record id="view_payment_request_form" model="ir.ui.view">
+        <field name="name">payment.request.form</field>
+        <field name="model">account.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payment Request">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="treasury_type" required="1"/>
+                            <field name="bill_id"
+                                    domain="[('treasury_type', '=', treasury_type),
+                                                ('move_type', '=', 'in_invoice'),
+                                                ('sub_status_id.status_type', '!=', 'blacklisted'),
+                                                ('state', '=', 'posted')]"/>
+                            <field name="partner_id" string="Vendor"/>
+                            <field name="purchase_id"/>
+                            <field name="payment_type" widget="radio"/>
+                            <field name="amount"/>
+                            <field name="date"/>
+                            <field name="partner_type"/>
+                            <field name="memo"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="journal_id"/>
+                            <field name="payment_method_line_id"/>
+                            <field name="partner_bank_id" string="Vendor Bank Account"/>
+                            <field name="segment1"/>
+                            <field name="segment3"/>
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record> -->
+
+    <record id="view_invoice_list_view_inherit_payment_request" model="ir.ui.view">
+        <field name="name">account.move.payment.request.list</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside" >
+                <field name="segment1" string="Organisation" optional="hide"/>
+                <field name="partner_id" string="Vendor" optional="hide"/>
+                <field name="invoice_date" optional="hide"/>
+                <field name="bill_type" optional="hide"/>
+                <field name="bill_type_priority" string="Bill Type Priority" optional="hide"/>
+                <field name="sequence" widget="handle"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="view_account_payment_request_list" model="ir.ui.view">
+        <field name="name">account.payment.request.list</field>
+        <field name="model">account.payment</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Payment Requests" default_order="priority asc">
+                <field name="sequence" widget="handle"/>
+                <field name="date"/>
+                <field name="name" optional="hide"/>
+                <field name="voucher_number"/>
+                <field name="journal_id" string="Bank/Cash" optional="hide"/>
+                <field name="payment_method_line_id"/>
+                <field name="partner_id" string="Vendor"/>
+                <field name="state"/>
+                <field name="payment_state"
+                       widget="badge"
+                       decoration-success="payment_state == 'paid'"
+                       decoration-warning="payment_state == 'waiting'"
+                       decoration-danger="payment_state == 'rejected'"
+                       decoration-info="payment_state == 'on_hold'"/>
+                <field name="amount_signed"/>
+                <field name="amount_company_currency_signed"/>
+                <field name="treasury_type" optional="hide"/>
+                <field name="bill_id" optional="hide"/>
+                <field name="bill_type" optional="hide"/>
+                <field name="bill_date" optional="hide"/>
+                <field name="priority" optional="hide"/>
+                <field name="segment1" string="Organisation" optional="hide"/>
+                <field name="state"/>
+                <field name="currency_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+
+
+    <record id="view_account_payment_form_treasury" model="ir.ui.view">
+        <field name="name">account.payment.form.treasury</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_cancel_wizard" type="object"
+                        string="Cancel &amp; Notify" class="btn-danger"
+                        invisible="payment_state != 'rejected' or not context.get('is_payment_request') or state != 'approved'"/>
+                <field name="is_cash_journal" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_post']" position="attributes">
+                <attribute name="invisible">not show_post_button or (context.get('is_payment_request') and not is_cash_journal) or (context.get('is_payment_request') and is_cash_journal and state != 'approved')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment_type']" position="before">
+                <field name="sub_status_id"
+                    invisible="not context.get('is_payment_request')" />
+                <field name="treasury_type"
+                    invisible="not context.get('is_payment_request')" required="1"/>
+                <field name="bill_id"
+                    invisible="not context.get('is_payment_request')"
+                    domain="[('treasury_type', '=', treasury_type),
+                                                ('move_type', '=', 'in_invoice'),
+                                                ('sub_status_id.status_type', '=', 'active'),
+                                                ('state', '=', 'posted'),('payment_state', '!=', 'paid')]" required="1"/>
+                <field name="voucher_number"
+                    invisible="not context.get('is_payment_request')" />                    
+            </xpath>
+            <!-- <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="required">treasury_type == 'self_processing'</attribute>
+                <attribute name="domain">[('treasury_type', '=', treasury_type)]</attribute>
+            </xpath> -->
+            <!-- Payment Request -> Payment Reversal traceability -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_payment_reversals"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-undo"
+                        invisible="payment_reversal_count == 0">
+                    <field name="payment_reversal_count"
+                           widget="statinfo"
+                           string="Payment Reversals"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='journal_id']" position="before">
+                <field name="is_payment_request" invisible="1"/>
+                <label for="journal_id" string="Bank/Cash" invisible="not is_payment_request"/>
+                <label for="journal_id" string="Journal" invisible="is_payment_request"/>
+            </xpath>
+            <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="nolabel">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='journal_id']" position="after">
+                <field name="payment_mode"
+                    invisible="not context.get('is_payment_request')"/>
+                <field name="payment_release_type"
+                    invisible="not context.get('is_payment_request')"/>
+                <field name="payment_state"
+                    invisible="not context.get('is_payment_request') or payment_mode.payment_category == 'cash'"/>
+            </xpath>
+            <!-- <xpath expr="//field[@name='payment_method_line_id']" position="attributes">
+                <attribute name="required">treasury_type == 'self_processing'</attribute>
+            </xpath> -->
+            <xpath expr="//field[@name='payment_method_line_id']" position="attributes">
+                <attribute name="invisible">context.get('is_payment_request')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='memo']" position="attributes">
+                <attribute name="invisible">context.get('is_payment_request')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='salesperson_id']" position="attributes">
+                <attribute name="invisible">context.get('is_payment_request')</attribute>
+            </xpath>
+            <xpath expr="//div[contains(@class, 'oe_title')]/h1[2]" position="attributes">
+                <attribute name="invisible">
+                    state == 'draft' and not context.get('is_payment_request')
+                </attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_bank_id']" position="after">
+                <field name="correction_tag_ids"
+                    widget="many2many_tags"
+                    options="{'color_field': 'color'}"
+                    readonly="1"
+                    invisible="not context.get('is_payment_request')"/>
+            </xpath>
+            <xpath expr="//notebook/page[1]" position="before">
+                <page string="Payment Orders" name="payment_orders"
+                    invisible="not context.get('is_payment_request')">
+                    <group>
+                        <group string="Current Status">
+                            <field name="active_order_id" readonly="1"/>
+                            <field name="paid_order_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="All Orders Included"/>
+                    <field name="all_order_ids" readonly="1">
+                        <list>
+                            <field name="name" string="Payment Order"/>
+                            <field name="date" widget="date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <!-- <xpath expr="//notebook" position="inside">
+                <page name="rejection_handling"
+                    string="Rejected"
+                    invisible="payment_state != 'rejected' or not context.get('is_payment_request')">
+
+                    <group>
+                        <field name="cancellation_reason"
+                            placeholder="Enter the reason for cancellation..."/>
+                    </group>
+
+                    <div class="mt-2">
+                        <button name="action_payment_cancel"
+                                type="object"
+                                string="Cancel Payment Request"
+                                class="btn-secondary"/>
+
+                        <button name="action_cancel_and_notify"
+                                type="object"
+                                string="Cancel Payment &amp; Notify Spending Unit"
+                                class="btn-primary ms-2"/>
+                    </div>
+
+                </page>
+            </xpath> -->
+        </field>
+    </record>
+
+    <!-- Action -->
+    <!-- <record id="action_payment_request" model="ir.actions.act_window">
+        <field name="name">Payment Request</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_payment_request_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_payment_request_form')})]"/>
+        <field name="domain">[('treasury_type', '!=', False)]</field>
+        <field name="context">{'default_payment_type': 'outbound'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Payment Request
+            </p>
+        </field>
+    </record> -->
+
+    <record id="action_account_payments_request" model="ir.actions.act_window">
+        <field name="name">Payment Request</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('treasury_type', '!=', False)]</field>
+        <field name="context">{'is_payment_request': True, 'default_payment_type': 'outbound', 'default_partner_type': 'supplier', 'search_default_outbound_filter': 1, 'search_default_group_by_payment_state': 1, 'default_is_payment_request': True}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_account_payment_request_list')})]"/>
+    </record>
+
+    <record id="view_account_payment_search_payment_request" model="ir.ui.view">
+        <field name="name">account.payment.search.payment.request</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+                <filter name="group_by_payment_state"
+                        string="Payment Status"
+                        context="{'group_by': 'payment_state'}"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Menu -->
+
+    <menuitem id="menu_tbip_payment_processing_root"
+              name="Payment Processing"
+              parent="account.menu_finance"
+              sequence="3"
+              groups="tbip_bill_processing.group_treasury_operation_officers"
+    />
+
+    <menuitem id="menu_payment_request"
+          name="Payment Request"
+          parent="menu_tbip_payment_processing_root"
+          action="action_account_payments_request"
+          sequence="10"/>
+
+    <record id="view_account_payment_form_debit_note_justification" model="ir.ui.view">
+        <field name="name">account.payment.form.debit.note.justification</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']" position="after">
+                <group name="group_other_info">
+                    <field name="debit_note_justification" invisible="not debit_note_justification" colspan="2" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+    
+</odoo>

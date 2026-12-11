@@ -1,0 +1,83 @@
+<odoo>
+    <record id="view_mass_sso_collection_list" model="ir.ui.view">
+        <field name="name">mass.sso.collection.list</field>
+        <field name="model">mass.sso.collection</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <!-- <field name="segment1"/> -->
+                <field name="fiscal_year_id"/>
+                <field name="total_employer_contribution" sum="Total"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mass_sso_collection_form" model="ir.ui.view">
+        <field name="name">mass.sso.collection.form</field>
+        <field name="model">mass.sso.collection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_fetch_payrolls" string="Fetch Payrolls" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_bill" string="Create Mass SSO Bill" type="object"
+                            class="btn-primary" invisible="state != 'draft' or not line_ids"
+                            confirm="Create the pension bill for the total employer contribution?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bill" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" invisible="not bill_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Bill</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <!-- <field name="segment1" readonly="state != 'draft'"/> -->
+                            <field name="fiscal_year_id" readonly="state != 'draft'"/>
+                            <field name="month" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="sso_type"/>
+                            <field name="total_employer_contribution"/>
+                            <field name="bill_id" invisible="not bill_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payroll Lines">
+                            <field name="line_ids" readonly="1">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="payroll_import_id"/>
+                                    <field name="employee_id"/>
+                                    <field name="segment1" string="Organization"/>
+                                    <field name="employer_contribution" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mass_sso_collection" model="ir.actions.act_window">
+        <field name="name">Mass SSO Collection</field>
+        <field name="res_model">mass.sso.collection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_mass_sso_collection" name="Mass SSO Collection"
+              parent="menu_payroll_operation" action="action_mass_sso_collection" sequence="2"/>
+
+    <record id="seq_mass_sso_collection" model="ir.sequence">
+        <field name="name">Mass SSO Collection</field>
+        <field name="code">mass.sso.collection</field>
+        <field name="prefix">MSSO/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

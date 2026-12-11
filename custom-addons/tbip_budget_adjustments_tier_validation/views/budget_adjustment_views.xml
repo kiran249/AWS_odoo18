@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Form view: inject tier-label fields and Approval History tab.
+         Base form structure (tbip_budget_adjustments):
+           <form>
+             <header>  ← state field lives here
+             <sheet>
+               <div class="oe_title">
+               <group>   ← outer group (contains two sub-groups)
+               <notebook>
+                 <page name="receiving_items">
+                 <page name="giving_items">
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="budget_adjustment_inherit_tbip_budget_adjustments_tier_validation" model="ir.ui.view">
+        <field name="name">budget.adjustment.inherit.tbip_budget_adjustments_tier_validation</field>
+        <field name="model">budget.adjustment</field>
+        <field name="inherit_id" ref="tbip_budget_adjustments.view_budget_adjustment_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Hidden tier-label fields — placed inside the existing outer group -->
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//sheet/div[1]" position="before">
+                <widget name="web_ribbon"
+                        title="Rejected"
+                        bg_color="text-bg-danger"
+                        invisible="state != 'reject'"/>
+            </xpath>
+
+            <!-- Approval History tab — appended to the existing notebook -->
+            <xpath expr="//notebook" position="inside">
+            <page string="Authorization Documents">
+                            <field name="document_record_ids"
+                                   domain="[('res_model', '=', 'budget.adjustment'), ('res_id', '=', id)]"
+                                   context="{'default_res_model': 'budget.adjustment', 'default_res_id': id}"
+                                   options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom"
+                                      options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id"
+                                           options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1" string="Min Validity"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"
+                                           default="'budget.adjustment'"/>
+                                </list>
+                            </field>
+             </page>
+
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="readonly">state == 'reject'</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         List view: batch Validate / Reject Tier buttons
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="budget_adjustment_list_inherit_tbip_budget_adjustments_tier_validation" model="ir.ui.view">
+        <field name="name">budget.adjustment.list.inherit.tbip_budget_adjustments_tier_validation</field>
+        <field name="model">budget.adjustment</field>
+        <field name="inherit_id" ref="tbip_budget_adjustments.view_budget_adjustment_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Server actions referenced by tier.definition seed data
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="action_budget_adjustment_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_budget_adjustments.model_budget_adjustment"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_budget_adjustment_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="tbip_budget_adjustments.model_budget_adjustment"/>
+        <field name="state">code</field>
+        <field name="code">
+if record and record.state == 'pending_approval':
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+</odoo>

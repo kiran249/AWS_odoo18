@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_eh_asset_form_inherit_acquisition" model="ir.ui.view">
+        <field name="name">asset.asset.form.inherit.acquisition</field>
+        <field name="model">asset.asset</field>
+        <field name="inherit_id" ref="tbip_account_assets.view_eh_asset_form"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="acquisition_request_id" readonly="1"/>
+                <field name="source" readonly="1"/>
+                <field name="acquisition_method_id" readonly="1"/>
+                <field name="is_manual_registry" invisible="1"/>
+            </field>
+        </field>
+       
+    </record>
+    <record id="tbip_account_assets.action_eh_asset" model="ir.actions.act_window">
+        <field name="context">{'default_is_manual_registry': True}</field>
+    </record>
+</odoo>

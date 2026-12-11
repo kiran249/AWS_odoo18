@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+  <record id="check_bill_not_posted" model="account.fiscal.check.rule">
+        <field name="sequence">8</field>
+        <field name="name">Bill not posted</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="rule_type">domain</field>
+        <field name="rule_domain">[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt')), ('state', '=', 'draft')]</field>
+        <field name="date_field">date</field>
+        <field name="date_mode">in_period</field>
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+    </record>
+    <record id="check_unpaid_bill_vs_obligation" model="account.fiscal.check.rule">
+        <field name="sequence">9</field>
+        <field name="name">Total unpaid bill Balance is not equal to Obligation Balance</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">unpaid_bill_vs_obligation</field> -->
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+        <field name="tolerance">0.01</field>
+    </record>
+    <record id="check_bill_on_hold" model="account.fiscal.check.rule">
+        <field name="sequence">10</field>
+        <field name="name">Bill is on hold</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="rule_type">domain</field>
+        <field name="rule_domain">[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt')), ('payment_state', '=', 'blocked')]</field>
+        <field name="date_field">date</field>
+        <field name="date_mode">in_period</field>
+        <field name="scope">period</field>
+        <field name="severity">warning</field>
+    </record>
+    <record id="check_bill_not_paid" model="account.fiscal.check.rule">
+        <field name="sequence">11</field>
+        <field name="name">Bill not paid</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="rule_type">domain</field>
+        <field name="rule_domain">[('move_type', 'in', ('in_invoice', 'in_receipt')), ('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial'))]</field>
+        <field name="date_field">invoice_date_due</field>
+        <field name="date_mode">to_end</field>
+        <field name="description">Posted bills due by period end that are not fully paid.</field>
+        <field name="scope">period</field>
+        <field name="severity">warning</field>
+    </record>
+    <record id="check_tax_journal_not_posted" model="account.fiscal.check.rule">
+        <field name="sequence">12</field>
+        <field name="name">Tax Journal is not Posted</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">tax_journal_not_posted</field> -->
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+    </record>
+    <record id="check_po_pending_approval" model="account.fiscal.check.rule">
+        <field name="sequence">4</field>
+        <field name="name">Purchase orders pending approval</field>
+        <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
+        <field name="rule_type">domain</field>
+        <field name="rule_domain">[('state', '=', 'to approve')]</field>
+        <field name="date_field">date_order</field>
+        <field name="date_mode">to_end</field>
+        <field name="scope">period</field>
+        <field name="severity">warning</field>
+    </record>
+    <record id="check_bill_not_on_contract" model="account.fiscal.check.rule">
+        <field name="sequence">5</field>
+        <field name="name">Bill Balance is not reflected on contract</field>
+        <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">bill_not_on_contract</field> -->
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+    </record>
+    <record id="check_grn_not_done" model="account.fiscal.check.rule">
+        <field name="sequence">6</field>
+        <field name="name">GRN not done</field>
+        <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">grn_not_done</field> -->
+        <field name="scope">period</field>
+        <field name="severity">warning</field>
+    </record>
+    <record id="check_unbilled_po_vs_commitment" model="account.fiscal.check.rule">
+        <field name="sequence">7</field>
+        <field name="name">Total Unbilled PO is not equal to Commitment Balance</field>
+        <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">unbilled_po_vs_commitment</field> -->
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+        <field name="description">Select the commitment account(s) (e.g. PO commitment / GRNI) in Accounts. Shows N/A until configured.</field>
+    </record>
+    <record id="check_project_draft" model="account.fiscal.check.rule">
+        <field name="sequence">1</field>
+        <field name="name">Project is Draft/Pending Approval</field>
+        <field name="model_id" search="[('model', '=', 'project.project')]"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">project_draft</field> -->
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+        <field name="description">Uses the project "state" field if your project app has one (values in State Values). Otherwise set an Extra Domain, e.g. [('stage_id.name', 'in', ['Draft', 'Pending Approval'])].</field>
+    </record>
+    <record id="check_project_cost_not_imported" model="account.fiscal.check.rule">
+        <field name="sequence">2</field>
+        <field name="name">Supplier costs not imported from PO/Bill</field>
+        <field name="model_id" search="[('model', '=', 'project.project')]"/>
+        <field name="rule_type">method</field>
+        <!-- <field name="check_code">project_cost_not_imported</field> -->
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+        <field name="description">Posted vendor bill lines of the period without analytic (project) distribution. Restrict to specific expense accounts with the Accounts field.</field>
+    </record>
+   
+    <!-- <record id="check_third_party_import_errors" model="account.fiscal.check.rule">
+        <field name="sequence">3</field>
+        <field name="name">Transaction import errors from third party system</field>
+        <field name="rule_type">domain</field>
+        <field name="scope">period</field>
+        <field name="severity">block</field>
+        <field name="description">Set the model that holds your import log, its date field and a domain for the failed rows. Shows N/A until configured.</field>
+    </record>  -->
+</odoo>

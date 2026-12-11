@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_calendar,access_budget_calendar,model_budget_calendar,base.group_user,1,1,1,1
+access_budget_calendar_line,access_budget_calendar_line,model_budget_calendar_line,base.group_user,1,1,1,1
+

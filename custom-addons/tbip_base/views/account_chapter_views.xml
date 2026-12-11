@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+		<record id="account_chapter_form_view" model="ir.ui.view">
+			<field name="name">account.chapter.form</field>
+			<field name="model">account.chapter</field>
+			<field name="arch" type="xml">
+				<form string="Account Chapter">
+					
+						<group>
+								<field name="sequence"/>
+								<field name="name" required="1" />
+								<field name="code"/>
+								<field name="parent_id" options="{'no_create': True, 'no_create_edit':True}" />
+							
+
+						</group>
+						
+						 <notebook>
+	                    <page string="Accounts" invisible="1">
+	                        <field name="account_ids">
+	                            <list>
+	                            	<!-- <field name="code"/> -->	                            
+	                                <field name="name"/>
+	                            </list>
+	                        </field>
+	                    </page>
+	                </notebook>
+					
+
+				</form>
+			</field>
+
+		</record>
+
+		<record id="account_chapter_tree_view" model="ir.ui.view">
+			<field name="name">account.chapter.list</field>
+			<field name="model">account.chapter</field>
+			<field name="arch" type='xml'>
+				<list>
+					<field name="sequence" widget="handle"/>
+					<field name="sequence" string="Sequence"/>
+					<field name="name" />
+					<field name="code" />
+					<field name="parent_id" />
+
+				</list>
+			</field>
+		</record>
+
+
+
+
+
+		<record id="action_account_chapter" model="ir.actions.act_window">
+			<field name="name">Account Groups</field>
+			<field name="res_model">account.chapter</field>
+			<field name="view_mode">list,form</field>
+			
+		</record>
+
+
+		<menuitem id="menu_account_chapter" name="Account Groups"
+			parent="account.account_management_menu"
+			action="action_account_chapter" sequence="20" />
+
+	</data>
+</odoo>
+
+
+

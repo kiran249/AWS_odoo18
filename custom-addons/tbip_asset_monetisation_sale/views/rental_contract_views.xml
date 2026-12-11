@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_rental_order_contract_list" model="ir.ui.view">
+        <field name="name">rental.order.contract.list</field>
+        <field name="model">rental.order.contract</field>
+        <field name="arch" type="xml">
+            <list decoration-success="contract_status == 'confirmed'"
+                  decoration-muted="contract_status == 'cancel'"
+                  decoration-warning="contract_status == 'expired'">
+                <field name="reference_no"/>
+                <field name="partner_id"/>
+                <field name="asset_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="security_amount" widget="monetary"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="contract_status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rental_order_contract_form" model="ir.ui.view">
+        <field name="name">rental.order.contract.form</field>
+        <field name="model">rental.order.contract</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm_contract" type="object"
+                            string="Confirm" class="btn-primary"
+                            invisible="contract_status != 'new'"/>
+                    <button name="action_reset_contract" type="object"
+                            string="Reset to New"
+                            invisible="contract_status == 'new'"/>
+                    <button name="action_cancel_contract" type="object"
+                            string="Cancel"
+                            invisible="contract_status in ('new','cancel')"/>
+                    <field name="contract_status" widget="statusbar"
+                           statusbar_visible="new,confirmed,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="reference_no" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="asset_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                            <field name="security_amount" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="periodicity_unit"/>
+                            <field name="sale_order_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rental_order_contract" model="ir.actions.act_window">
+        <field name="name">Rental Contracts</field>
+        <field name="res_model">rental.order.contract</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

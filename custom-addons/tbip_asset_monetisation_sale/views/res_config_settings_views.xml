@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--
+        Monetisation settings are injected into the shared Asset Management
+        settings app (defined in tbip_account_assets) so they appear on the
+        one common Settings page rather than a separate app block.
+    -->
+    <record id="res_config_settings_view_form_monetisation" model="ir.ui.view">
+        <field name="name">res.config.settings.form.monetisation</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id"
+               ref="tbip_account_assets.res_config_settings_view_form_eh_assets_pro"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='tbip_account_assets']" position="inside">
+                <block title="Monetisation" name="eh_block_monetisation"
+                       id="eh_block_monetisation">
+                    <setting string="Rental Contract Creation"
+                             help="How rental contracts are created for asset rentals.">
+                        <field name="rental_contract_creation"/>
+                    </setting>
+                    <setting string="Lease Contract Creation"
+                             help="How lease contracts are created for asset leases.">
+                        <field name="lease_contract_creation"/>
+                    </setting>
+                    <setting string="Asset Sale Payment Reminder"
+                             help="Days before an invoice's due date to email the salesperson if the asset sale invoice is not paid. 0 sends it on the due date.">
+                        <field name="asset_reminder_days_before"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

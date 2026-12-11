@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_adjustment_t1_request_form" model="ir.ui.view">
+        <field name="name">budget.adjustment.t1.request.form</field>
+        <field name="model">budget.adjustment.t1.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_close_clearance"
+                        type="object"
+                        string="Close Clearance"
+                        class="btn-secondary"
+                        invisible="state != 'approved' or clearance_status in ('closed', 'fulfilled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                
+                <widget name="web_ribbon"
+	                title="Open"
+	                bg_color="text-bg-success"
+	                invisible="clearance_status != 'open'"/>
+	                
+	            <widget name="web_ribbon"
+			            title="Partial"
+			            bg_color="text-bg-warning"
+			            invisible="clearance_status != 'partial'"/>
+                
+                <widget name="web_ribbon"
+                        title="Fulfilled"
+                        bg_color="text-bg-info"
+                        invisible="clearance_status != 'fulfilled'"/>
+			
+			    <widget name="web_ribbon"
+			            title="Closed"
+			            bg_color="text-bg-danger"
+			            invisible="clearance_status != 'closed'"/>
+	            
+                
+                
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                            <field name="segment1" />
+                            <field name="request_level" invisible="1"/>
+                            <field name="clearance_status" readonly="1" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="manually_closed" invisible="1"/>
+                            <field name="total_additional_budget_requested" widget="monetary"/>
+                            <field name="total_balance_granted" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="request_items" string="Request Lines">
+                        <button name="action_load_from_allocation"
+						        type="object"
+						        string="Load"
+						        class="btn-primary me-2"
+						        />
+                        <button name="action_fetch_from_t2_requests"
+                                type="object"
+                                string="Fetch From T2 Requests"
+                                class="btn-secondary me-2"
+                                invisible="request_level != 't1'"/>
+                            <field name="adjustment_request_line_groups_json" invisible="1"/>
+                            <field name="request_line_row_col_count" invisible="1"/>
+                            <field name="adjustment_request_line_ids"
+                                   widget="multi_header_group"
+                                   options="{'groups_field':'adjustment_request_line_groups_json','row_col_count':'request_line_row_col_count'}">
+                                <list editable="bottom">
+                                    
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="request_level" column_invisible="1"/>
+                                    <field name="segment1"/>
+                                    
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="account_id"/>
+                                    <field name="distributed_budget" sum="total"  widget="monetary"/>
+                                    <field name="allocated_budget" sum="total"  widget="monetary"/>
+                                    <field name="budget_balance" sum="total"  widget="monetary"/>
+                                    <field name="additional_budget_requested" sum="total"  widget="monetary"/>
+                                    <field name="contingency" string="Contingency" readonly="1" sum="total"  widget="monetary"/>
+                                    <field name="undistributed_budget" string="Undistributed Budget" readonly="1" sum="total"  widget="monetary"/>
+                                    <field name="approved_additional_budget" string="Approved Additional Budget" readonly="1" sum="total"  widget="monetary"/>
+                                    <field name="amount_granted" column_invisible="1"  widget="monetary"/>
+                                    <field name="balance_granted" sum="total"  widget="monetary"/>
+                                    <field name="revised_distributed_budget" sum="total"  widget="monetary"/>
+                                    
+                                </list>
+                            </field>
+                        </page>
+                       
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_adjustment_t1_request_list" model="ir.ui.view">
+        <field name="name">budget.adjustment.t1.request.list</field>
+        <field name="model">budget.adjustment.t1.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="segment1"/>               
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_budget_adjustment_t1_request" model="ir.actions.act_window">
+        <field name="name">Budget Adjustment Request - T1</field>
+        <field name="res_model">budget.adjustment.t1.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('request_level', '=', 't1')]</field>
+        <field name="context">{'default_request_level': 't1'}</field>
+    </record>
+
+    <record id="action_budget_adjustment_t2_request" model="ir.actions.act_window">
+        <field name="name">Budget Adjustment Request - T2</field>
+        <field name="res_model">budget.adjustment.t1.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('request_level', '=', 't2')]</field>
+        <field name="context">{'default_request_level': 't2'}</field>
+    </record>
+    
+    <!-- <menuitem id="menu_budget_adjustment_tier1_level_root"
+              name="Tier 1 Level"
+              parent="tbip_budget_control.menu_main_budgets"
+              sequence="50"/> -->
+
+    <menuitem id="menu_budget_adjustment_tier1_level_root"
+          name="Tier 1 Level"
+          parent="menu_budget_adjustment_root"
+          sequence="30"/>
+
+	<!-- Children -->
+	<menuitem id="menu_budget_adjustment_t1_request"
+	          name="T1 Requests"
+	          parent="menu_budget_adjustment_tier1_level_root"
+	          action="action_budget_adjustment_t1_request"
+	          sequence="10"/>
+    
+    <menuitem id="menu_budget_adjustment_t2_request"
+            name="T2 Requests"
+            parent="menu_budget_adjustment_tier1_level_root"
+            action="action_budget_adjustment_t2_request"
+            sequence="11"/>
+
+</odoo>

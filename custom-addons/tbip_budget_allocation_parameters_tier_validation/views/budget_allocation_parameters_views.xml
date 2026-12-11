@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="budget_allocation_parameters_inherit_tbip_budget_allocation_parameters_tier_validation" model="ir.ui.view">
+        <field name="name">budget.allocation.parameters.inherit.tbip_budget_allocation_parameters_tier_validation</field>
+        <field name="model">budget.allocation.parameters</field>
+        <field name="inherit_id" ref="tbip_budget_distribution.view_budget_allocation_parameters_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History"
+                      invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="budget_allocation_parameters_list_inherit_tbip_budget_allocation_parameters_tier_validation" model="ir.ui.view">
+        <field name="name">budget.allocation.parameters.list.inherit.tbip_budget_allocation_parameters_tier_validation</field>
+        <field name="model">budget.allocation.parameters</field>
+        <field name="inherit_id" ref="tbip_budget_distribution.view_budget_allocation_parameters_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_budget_allocation_parameters_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_budget_distribution.model_budget_allocation_parameters"/>
+        <field name="state">code</field>
+        <field name="code">
+    if record:
+        record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_budget_allocation_parameters_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="tbip_budget_distribution.model_budget_allocation_parameters"/>
+        <field name="state">code</field>
+        <field name="code">
+    if record:
+        record.action_reset_to_draft()
+        </field>
+    </record>
+
+</odoo>

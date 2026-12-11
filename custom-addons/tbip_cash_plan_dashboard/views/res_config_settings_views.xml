@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_cash_plan_dashboard" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.cash.plan.dashboard</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='cash_plan_control_setting_container']" position="after">
+                <block title="Treasury Cash Planning" name="cash_plan_dashboard_setting_container">
+                    <setting id="cash_plan_dashboard_opening_cash_setting" string="Opening cash"
+                             help="Bank and cash journals whose balance at the start of the fiscal year is the Opening Cash Balance on the Treasury Cash Planning page.">
+                        <field name="cash_plan_dashboard_journal_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

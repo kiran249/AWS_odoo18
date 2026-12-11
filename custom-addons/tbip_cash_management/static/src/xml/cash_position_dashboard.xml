@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="tbip_cash_management.CashPositionDashboard" owl="1">
+    <div class="o_cash_position_dashboard">
+
+      <div class="o_cpd_header">
+        <div class="o_cpd_title">
+          <h2>Cash Position Dashboard</h2>
+          <span class="o_cpd_subtitle" t-if="state.asOfDate">
+            Balance as of: <t t-esc="state.asOfDate"/>
+          </span>
+        </div>
+        <div class="o_cpd_actions">
+          <button class="btn btn-secondary" t-on-click="onBackToFilters">
+            <i class="fa fa-filter"/> Change Filters
+          </button>
+          <t t-if="state.grouped and state.groups.length">
+            <button class="btn btn-secondary" t-on-click="expandAll">
+              <i class="fa fa-expand"/> Expand All
+            </button>
+            <button class="btn btn-secondary" t-on-click="collapseAll">
+              <i class="fa fa-compress"/> Collapse All
+            </button>
+          </t>
+          <button class="btn btn-secondary" t-on-click="onPrint">
+            <i class="fa fa-print"/> Print
+          </button>
+          <button class="btn btn-secondary" t-on-click="onExportPdf">
+            <i class="fa fa-file-pdf-o"/> PDF
+          </button>
+          <button class="btn btn-secondary" t-on-click="onExportXlsx">
+            <i class="fa fa-file-excel-o"/> Excel
+          </button>
+          <button class="btn btn-primary" t-on-click="onRefresh">
+            <i class="fa fa-refresh"/> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div t-if="state.loading" class="o_cpd_loading">
+        <i class="fa fa-spin fa-spinner fa-2x"/>
+        <p>Loading cash position...</p>
+      </div>
+
+      <div t-elif="state.error" class="alert alert-danger o_cpd_error">
+        <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+      </div>
+
+      <div t-else="" class="o_cpd_table_wrap">
+        <table class="o_cpd_table table table-bordered table-sm">
+          <thead>
+            <tr>
+              <th>Account Holding Entity</th>
+              <th>Fund Source</th>
+              <th>Account Name</th>
+              <th>Account Number</th>
+              <th>Account Type</th>
+              <th>Bank</th>
+              <th>Bank Branch</th>
+              <th class="text-end">Balance Per Ledger</th>
+              <!-- TRANSIT: new column -->
+              <th class="text-end">In Transit</th>
+              <th class="text-end">Balance Per Bank</th>
+              <th>Bank Balance Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <!-- =========================================================
+                NO ACCOUNTS
+                (colspan 10 -> 11: one new column)
+                ========================================================= -->
+            <t t-if="!state.groups.length">
+                <tr>
+                    <td colspan="11" class="o_cpd_empty">
+                        No accounts found for the selected filters.
+                    </td>
+                </tr>
+            </t>
+
+
+            <!-- =========================================================
+                JOURNAL GROUPS
+                Structure:
+
+                Journal
+                    Account row
+                    Account row
+
+                Journal
+                    Account row
+            ========================================================= -->
+            <t t-foreach="state.groups"
+              t-as="group"
+              t-key="group.journal_id">
+
+                <!-- =====================================================
+                    JOURNAL HEADER
+                ===================================================== -->
+                <tr class="o_cpd_group_header"
+                    t-on-click="() => this.toggleGroup(group.journal_id)">
+
+                    <!-- Journal name -->
+                    <td colspan="7">
+
+                        <!-- Expand / collapse icon -->
+                        <i t-attf-class="
+                            fa
+                            {{ isGroupCollapsed(group.journal_id)
+                                ? 'fa-caret-right'
+                                : 'fa-caret-down'
+                            }}
+                            o_cpd_caret
+                        "/>
+
+                        <!-- Journal icon -->
+                        <i class="fa fa-book"/>
+
+                        <!-- Journal name -->
+                        <strong>
+                            <t t-esc="group.journal_name"/>
+                        </strong>
+
+                        <!-- Account count -->
+                        <span class="o_cpd_group_count">
+                            (
+                            <t t-esc="group.accounts.length"/>
+                            accounts
+                            )
+                        </span>
+
+                    </td>
+
+                    <!-- Journal ledger subtotal -->
+                    <td class="text-end">
+                        <strong>
+                            <t t-esc="formatAmount(group.subtotal)"/>
+                        </strong>
+                    </td>
+
+                    <!-- TRANSIT: journal transit subtotal -->
+                    <td class="text-end">
+                        <strong>
+                            <t t-esc="formatAmount(group.transit_subtotal or 0)"/>
+                        </strong>
+                    </td>
+
+                    <td colspan="2"/>
+
+                </tr>
+
+
+                <!-- =====================================================
+                    ACCOUNTS UNDER JOURNAL
+                ===================================================== -->
+                <t t-if="!isGroupCollapsed(group.journal_id)">
+
+                    <tr t-foreach="group.accounts"
+                        t-as="acc"
+                        t-key="`${group.journal_id}_${acc.account_id}`">
+
+                        <!-- Account Holding Entity -->
+                        <td>
+                            <t t-esc="acc.entity"/>
+                        </td>
+
+                        <!-- Fund Source -->
+                        <td>
+                            <t t-esc="acc.fund_source"/>
+                        </td>
+
+                        <!-- Account Name -->
+                        <td>
+                            <t t-esc="acc.account_name"/>
+                        </td>
+
+                        <!-- Account Number -->
+                        <td>
+                            <t t-esc="acc.account_number or '—'"/>
+                        </td>
+
+                        <!-- Account Type -->
+                        <td>
+                            <t t-esc="acc.account_type or '—'"/>
+                        </td>
+
+                        <!-- Bank -->
+                        <td>
+                            <t t-esc="acc.bank_name or '—'"/>
+                        </td>
+
+                        <!-- Bank Branch -->
+                        <td>
+                            <t t-esc="acc.branch or '—'"/>
+                        </td>
+
+                        <!-- Ledger Balance -->
+                        <td class="text-end">
+                            <t t-esc="formatAmount(acc.ledger_balance)"/>
+                        </td>
+
+                        <!-- TRANSIT: In Transit -->
+                        <td class="text-end">
+                            <t t-if="acc.transit_balance">
+                                <t t-esc="formatAmount(acc.transit_balance)"/>
+                            </t>
+                            <t t-else="">
+                                —
+                            </t>
+                        </td>
+
+                        <!-- Bank Balance -->
+                        <td class="text-end">
+                            <t t-if="acc.bank_balance !== null">
+                                <t t-esc="formatAmount(acc.bank_balance)"/>
+                            </t>
+                            <t t-else="">
+                                —
+                            </t>
+                        </td>
+
+                        <!-- Timestamp -->
+                        <td>
+                            <t t-esc="acc.timestamp or '—'"/>
+                        </td>
+
+                    </tr>
+
+                </t>
+
+            </t>
+
+          </tbody>
+          <tfoot>
+            <tr class="o_cpd_grand_total">
+              <td colspan="7">Total Cash Position</td>
+              <td class="text-end"><t t-esc="formatAmount(state.grandTotal)"/></td>
+              <!-- TRANSIT: grand total (set in the dashboard JS) -->
+              <td class="text-end"><t t-esc="formatAmount(state.transitTotal or 0)"/></td>
+              <td colspan="2"/>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+    </div>
+  </t>
+</templates>

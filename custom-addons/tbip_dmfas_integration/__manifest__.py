@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "DMFAS - Integration",
+    "version": "18.0.0.46",
+    "summary": "DMFAS-Integration",
+    "description": """ 
+    """,
+    "category": "Accounting",
+    "author": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    "module_type": "official",
+    "depends": ['account','analytic','tbip_base','tbip_advance_bill_creation','base','product','tbip_integration','mail','purchase','tbip_purchase_extension','tbip_purchase_tier_validation'],
+    'images': "tbip_dmfas_integration/static/description/icon.png",
+    "data": [
+        'security/ir.model.access.csv',
+        'security/security.xml',
+        'data/ir_cron_data.xml',
+        'data/data.xml',
+        'data/sequence.xml',
+        #'wizard/account_import_wizard_view.xml',
+        'wizard/dmfas_file_upload_view.xml',
+        
+        'views/res_partner_view.xml',
+        'views/debt_detail_view.xml',
+        'views/purchase_order_view.xml',
+        'views/account_move_view.xml',
+        'views/account_import_server_actions.xml',
+        'views/audit_log_entry_view.xml',
+        'views/account_account_view.xml',
+        'views/account_analytic_line_view.xml',
+        'views/debt_commitment_lender_granter_view.xml',
+        'views/debt_schedule_view.xml',
+        'views/debt_commitment_disbursement_schedule_view.xml',
+        'views/debt_commitment_payment_request_view.xml',
+        'views/debt_commitment_deposit_notification_view.xml',
+        'views/debt_template_view.xml',
+        'views/template_download_wizard_view.xml',
+        'wizard/public_debt_report_wizard_views.xml',
+        'report/public_debt_report_templates.xml',
+        'views/menus_view.xml',
+
+    ],
+    
+    "license": "AGPL-3",
+    "installable": True,
+    "auto_install": False,
+    "application": False,
+}

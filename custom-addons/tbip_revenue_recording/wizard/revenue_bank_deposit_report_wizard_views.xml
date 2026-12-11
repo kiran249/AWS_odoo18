@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_revenue_bank_deposit_report_wizard_form" model="ir.ui.view">
+        <field name="name">revenue.bank.deposit.report.wizard.form</field>
+        <field name="model">revenue.bank.deposit.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Deposit Report">
+                <sheet>
+                    <field name="report_type" invisible="1"/>
+                    <field name="wizard_state" invisible="1"/>
+
+                    <!-- FILTER SCREEN -->
+                    <group invisible="wizard_state != 'filter'">
+                        <group>
+                            <field name="date_from" required="1"/>
+                            <field name="date_to" required="1"/>
+                            <field name="state"/>
+                            <field name="validation_status"/>
+                            <field name="cheque_status" invisible="report_type != 'cheque'"/>
+                        </group>
+                        <group>
+                            <field name="revenue_account_id" options="{'no_create': True}"/>
+                            <field name="segment1" options="{'no_create': True}"/>
+                            <field name="deposit_status"/>
+                        </group>
+                    </group>
+
+                    <!-- PREVIEW SCREEN -->
+                    <div invisible="wizard_state != 'preview'">
+                        <field name="preview_html" widget="html" nolabel="1" readonly="1"/>
+                    </div>
+                </sheet>
+
+                <footer invisible="wizard_state != 'filter'">
+                    <button name="action_preview" type="object" string="Preview" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+
+                <footer invisible="wizard_state != 'preview'">
+                    <button name="action_print_pdf" type="object" string="Print PDF" class="btn-primary"/>
+                    <button name="action_back" type="object" string="Back" class="btn-secondary"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Cash -->
+    <record id="action_cash_deposit_report_wizard" model="ir.actions.act_window">
+        <field name="name">Cash Deposit Report</field>
+        <field name="res_model">revenue.bank.deposit.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'cash'}</field>
+    </record>
+
+    <!-- Cheque -->
+    <record id="action_cheque_deposit_report_wizard" model="ir.actions.act_window">
+        <field name="name">Cheque Deposit Report</field>
+        <field name="res_model">revenue.bank.deposit.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'cheque'}</field>
+    </record>
+
+    
+
+</odoo>
