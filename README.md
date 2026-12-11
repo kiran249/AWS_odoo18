@@ -76,7 +76,7 @@ Then:
    pipeline job ([Step 3](#step-3-set-up-jenkins)).
 2. Run the job with **ACTION** = `INSTALL` and **MODULES** = the modules you
    want, e.g. `dummy_test_module` ([Step 4](#step-4-install-or-upgrade-modules-the-pipeline)).
-3. Open Odoo at `http://<server-ip>:30080`, database `test-db`.
+3. Open Odoo at `http://<server-ip>:30080`, database `ifmis-demo-test`.
 
 Optional afterwards: [domain names](#optional-your-own-domain-names),
 [HTTPS](#optional-https-with-your-own-certificate),
@@ -187,7 +187,7 @@ their databases.
 
 Odoo is then at `http://<server-ip>:30080`, still running the **stock
 `odoo:18.0` image**: the custom modules arrive with the first pipeline run
-(Step 4). Either create the database `test-db` there now, or let the first
+(Step 4). Either create the database `ifmis-demo-test` there now, or let the first
 `INSTALL` run create it. To use another database name, change `DB_NAME` in the
 `Jenkinsfile`.
 
@@ -258,8 +258,8 @@ anything** (archived with the build in Jenkins):
 
 | File | Content |
 |------|---------|
-| `odoo-<build>-<ts>-db.dump` | `pg_dump -Fc` of `test-db` |
-| `odoo-<build>-<ts>-filestore.tar.gz` | Filestore (attachments) of `test-db` |
+| `odoo-<build>-<ts>-db.dump` | `pg_dump -Fc` of `ifmis-demo-test` |
+| `odoo-<build>-<ts>-filestore.tar.gz` | Filestore (attachments) of `ifmis-demo-test` |
 | `odoo-<build>-<ts>-image.txt` | Image the Odoo Deployment was running |
 | `odoo-<build>-<ts>-addons.tar.gz` | Custom addons inside that image |
 
@@ -275,7 +275,7 @@ The RESTORE run:
    from the addons archive as `...:restore-<this build>`.
 2. Takes a fresh safety backup of the current state, so the restore itself can
    be undone by restoring this run's number.
-3. Stops Odoo, drops and re-creates `test-db` from the dump, replaces the
+3. Stops Odoo, drops and re-creates `ifmis-demo-test` from the dump, replaces the
    filestore, then starts Odoo on the recorded image and waits for it.
 
 Nothing changes if a check in step 1 fails. If something fails after the
@@ -543,7 +543,7 @@ then **Admin → Databases → Add database → PostgreSQL**:
 |-------|-------|
 | Host | `postgres-replica` (keeps report load off Odoo's database), or `postgres` without the replica |
 | Port | `5432` |
-| Database name | `test-db` |
+| Database name | `ifmis-demo-test` |
 | Username | `metabase` |
 | Password | from `kubectl -n odoo18 get secret metabase-secret -o jsonpath='{.data.MB_DB_PASS}' \| base64 -d` |
 

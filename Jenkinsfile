@@ -47,7 +47,7 @@ pipeline {
         K8S_JOB = 'odoo-module-install'
 
         DB_SERVICE = 'postgres'
-        DB_NAME = 'test-db'
+        DB_NAME = 'ifmis-demo-test'
         DB_SECRET = 'odoo-db-secret'
 
         JOB_TIMEOUT_SECONDS = '1800'

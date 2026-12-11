@@ -6,7 +6,7 @@ require_env KUBECONFIG
 
 ns="${K8S_NAMESPACE:-odoo18}"
 app="${K8S_DEPLOYMENT:-odoo}"
-db="${DB_NAME:-test-db}"
+db="${DB_NAME:-ifmis-demo-test}"
 build="${BUILD_NUMBER:-manual}"
 timestamp="${BACKUP_TIMESTAMP:-$(date '+%Y%m%d-%H%M%S')}"
 backup="backups/odoo-${build}-${timestamp}-filestore.tar.gz"
