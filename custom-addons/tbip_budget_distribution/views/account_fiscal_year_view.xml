@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_fiscal_year_form_budget_approved" model="ir.ui.view">
+        <field name="name">account.fiscal.year.form.budget.approved</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="inherit_id" ref="tbip_fiscal_year.view_account_fiscal_year_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_to']" position="after">
+                <field name="is_budget_approved"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

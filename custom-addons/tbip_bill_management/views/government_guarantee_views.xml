@@ -1,0 +1,155 @@
+<odoo>
+
+    <record id="view_government_guarantee_tree" model="ir.ui.view">
+        <field name="name">government.guarantee.tree</field>
+        <field name="model">government.guarantee</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="guarantee_date"/>
+                <field name="government_agency_id"/>
+                <field name="bank_id"/>
+                <field name="guarantee_type"/>
+                <field name="loan_amount"/>
+                <field name="currency_id"/>
+                <field name="expiry_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_government_guarantee_form" model="ir.ui.view">
+        <field name="name">government.guarantee.form</field>
+        <field name="model">government.guarantee</field>
+        <field name="arch" type="xml">
+            <form>
+
+                <header>
+
+                    <button name="action_create_bill"
+                    type="object"
+                    string="Create Bill"
+                    class="btn btn-primary"
+                    invisible="state != 'approved'"/>
+
+                    <button name="action_reset_to_draft"
+                            type="object"
+                            string="Reset to Draft"
+                            invisible="state=='draft'"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bill"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o">
+
+                            <field name="bill_count"
+                                widget="statinfo"
+                                string="Bill"/>
+
+                        </button>
+                        <button name="action_view_recovery_invoices" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="recovery_invoice_count == 0">
+                            <field name="recovery_invoice_count" widget="statinfo" string="Recovery Invoices"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" nolabel="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <!-- <field name="name" readonly="1"/> -->
+                            <field name="guarantee_date" readonly="1" force_save="1" />
+                            <field name="government_agency_id" required="1"/>
+                            <field name="bank_id"/>
+                            <field name="guarantee_type" required="1"/>
+                            <!-- <field name="supervisor_id"/> -->
+                        </group>
+
+                        <group>
+                            <field name="currency_id"/>
+                            <field name="loan_amount"/>
+                            <field name="paid_amount"/>
+                            <field name="outstanding_amount" />
+                            <field name="paid_bill_amount"/>
+                            <field name="loan_duration"/>
+                            <field name="interest_rate"/>
+                            <field name="expiry_date"/>
+                            <field name="recovery_received_amount" readonly="1" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Loan Details">
+
+                            <group>
+
+                                <field name="loan_terms"/>
+
+                                <field name="repayment_schedule"
+                                    filename="repayment_schedule_filename" options="{'accepted_file_extensions': '.pdf,.xls,.xlsx,.csv'}"/>
+
+                                <field name="repayment_schedule_filename" invisible="1"/>
+
+                            </group>
+
+                        </page>
+
+                        <page string="Justification">
+                            <group>
+                                <field name="justification"
+                                    placeholder="Enter the justification here..."/>
+
+                                <field name="justification_file"
+                                    filename="justification_file_filename" options="{'accepted_file_extensions': '.pdf,.xls,.xlsx,.csv'}"/>
+
+                                <field name="justification_file_filename"
+                                    invisible="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Proposal">
+                            <field name="proposal_attachment_ids"
+                                   widget="many2many_binary" options="{'accepted_file_extensions': '.pdf,.xls,.xlsx,.csv'}"/>
+                        </page>
+
+                        <page string="Remarks">
+                            <field name="remarks"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="government_guarantee_action" model="ir.actions.act_window">
+        <field name="name">Guarantees</field>
+        <field name="res_model">government.guarantee</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_government_guarantee_root"
+              name="Guarantees"
+              parent="account.menu_finance" 
+              sequence="4"/>
+
+    <menuitem id="menu_government_guarantee"
+              name="Create/Edit Guarantee"
+              parent="menu_government_guarantee_root"
+              action="government_guarantee_action"/>
+
+</odoo>

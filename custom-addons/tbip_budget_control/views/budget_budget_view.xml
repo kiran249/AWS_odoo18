@@ -1,0 +1,319 @@
+<odoo>
+	<record id="budget_budget_view_form" model="ir.ui.view">
+		<field name="name">budget.budget.view.form</field>
+		<field name="model">budget.budget</field>
+		<field name="arch" type="xml">
+			<form string="Budget">
+				<header>
+
+					<field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved,done" />
+				</header>
+				<sheet string="Budget">
+					<div class="oe_title">
+						<label for="name" class="oe_edit_only" />
+						<h1>
+							<field name="name" readonly="state != 'draft'" placeholder="Budget Name" />
+						</h1>
+					</div>
+					<group>
+						<group>
+							<field name="user_id" readonly="state != 'draft'" options="{'no_create': True,'no_create_edit': True}" />
+							<field name="fiscal_year_id" options="{'no_create': True,'no_create_edit': True}" />
+							<field name="show_account_chapter" invisible="1" />
+							<field name="show_account_sub_chapter" invisible="1" />
+							<field name="show_account" invisible="1" />
+							<field name="purchase_installed" invisible="1" />
+
+							<!-- <field name="validate_label" invisible="1"/>
+		                    <field name="reject_label" invisible="1"/>
+		                    <field name="forward_label" invisible="1"/>
+		                    <field name="return_label" invisible="1"/> -->
+
+						</group>
+						<group>
+							<label for="date_from" string="Period" />
+							<div>
+								<field name="date_from" class="oe_inline" readonly="state != 'draft'" />
+								-
+								<field name="date_to" class="oe_inline" readonly="state != 'draft'" nolabel="1" />
+							</div>
+							<field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+						</group>
+					</group>
+					
+					<notebook>
+
+						<page name="budget_line" string="Budget Distribution" invisible="1">
+							<button name="action_allocate" type="object" string="Allocate" class="btn-primary" />
+
+							<field name="budget_distribution_ids" context="{'default_date_from': date_from,'default_date_to': date_to}" colspan="4" nolabel="1" readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}">
+								<list string="Budget Line" decoration-success="planned_amount &gt; 0" decoration-danger="planned_amount &lt; 0" editable="bottom" delete="0">
+
+
+									<field name="account_chapter_id" options="{'no_create': True, 'no_create_edit': True}"  domain="account_group_domain" column_invisible="parent.show_account_chapter == False" />
+									<field name="account_group_domain" column_invisible="1" />
+									<field name="account_sub_chapter_id" domain="account_chapter_domain"  options="{'no_create': True,'no_create_edit': True}" />
+									<field name="account_chapter_domain" column_invisible="1" />
+									<field name="account_id" options="{'no_create': True, 'no_create_edit': True}" />
+
+
+									<field name="analytic_account_id" groups="analytic.group_analytic_accounting" string="Project" column_invisible="1" />
+									<field name="segment1" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment2" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment3" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment4" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment5" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment6" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment7" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment8" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment9" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment10" options="{'no_create': True, 'no_create_edit': True}" />
+
+									<field name="requested_amount" widget="monetary" />
+									<field name="approved_amount" widget="monetary" />
+									<field name="adjustment_amount" optional="show" widget="monetary"/>
+									<field name="revised_amount" optional="show" widget="monetary"/>
+									<field name="pbs_budget_line" optional="show" />
+									<field name="date_from" optional="show" readonly="1" force_save="1"/>
+									<field name="date_to" optional="show" readonly="1" force_save="1"/>
+									<field name="available_balance" optional="show" widget="monetary" />
+
+								</list>
+								<form string="Budget Line">
+									<group>
+										<group>
+											<field name="currency_id" invisible="1" />
+
+											<field name="planned_amount" />
+											<field name="analytic_account_id" groups="analytic.group_analytic_accounting" options="{'no_create': True, 'no_create_edit':True}"/>
+										</group>
+										<group>
+											<label for="date_from" string="Period" />
+											<div>
+												<field name="date_from" class="oe_inline" />
+												-
+												<field name="date_to" class="oe_inline" />
+											</div>
+											<field name="paid_date" groups="base.group_no_one" />
+											<field name="company_id" options="{'no_create': True}" groups="base.group_multi_company" />
+										</group>
+									</group>
+								</form>
+							</field>
+						</page>
+
+						<page name="budget_lines" string="Budget Line">
+						<field name="allocation_groups_json" invisible="1"/>
+						<field name="allocation_period_row_col_count" invisible="1"/>
+						
+							<field name="budget_line_ids" widget="multi_header_group" options="{'groups_field':'allocation_groups_json','row_col_count':'allocation_period_row_col_count'}" context="{'default_date_from': date_from,'default_date_to': date_to}" colspan="4" nolabel="1" readonly="state != 'draft'">
+								<list string="Budget Lines" decoration-success="is_above_budget and planned_amount &gt; 0" decoration-danger="is_above_budget and planned_amount &lt; 0" editable="bottom">
+
+
+									<field name="analytic_account_id" groups="analytic.group_analytic_accounting" column_invisible="1" />
+									<field name="account_chapter_id" options="{'no_create': True, 'no_create_edit': True}"/>
+									<field name="account_sub_chapter_id"  options="{'no_create': True, 'no_create_edit':True}"/>
+									<field name="account_chapter_domain" column_invisible="1" />
+									<field name="account_id" options="{'no_create': True, 'no_create_edit': True}" context="{'show_parent_account': True}" />
+
+									<field name="segment1" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment2" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment3" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment4" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment5" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment6" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment7" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment8" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment9" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="segment10" options="{'no_create': True, 'no_create_edit': True}" />
+									<field name="approved_amount" widget="monetary" string="Distributed Budget"/>
+									<field name="planned_amount" sum="Planned Amount" widget="monetary" string="Allocated Budget"/>
+									<field name="date_from" string="From" />
+									<field name="date_to" string="To" />
+									<field name="paid_date" column_invisible="1" groups="base.group_no_one" />
+									<field name="currency_id" column_invisible="1" />
+									
+									<field name="practical_amount" sum="Practical Amount" widget="monetary"/>
+									<button type="object" name="action_open_budget_entries" string="Entries..." icon="fa-arrow-circle-o-right"/>
+									<field name="theoritical_amount" sum="Theoretical Amount" />
+
+									<field name="commit" sum="total" />
+									<button type="object" name="action_open_commit_entries" string="Entries..." icon="fa-arrow-circle-o-right"/>
+									<field name="encum" sum="total" column_invisible="not parent.purchase_installed"/>
+									<button type="object" name="action_open_encum_entries" string="Entries..." icon="fa-arrow-circle-o-right" column_invisible="not parent.purchase_installed"/>
+									<field name="balance" />
+									<field name="distribution_line_id" options="{'no_create': True, 'no_create_edit':True}"/>
+									<field name="percentage" widget="percentage" />
+
+									<field name="is_above_budget" invisible="1" />
+
+
+
+
+
+								</list>
+							</field>
+						</page>
+					</notebook>
+				</sheet>
+				<chatter />
+			</form>
+		</field>
+	</record>
+
+
+	<record id="budget_budget_view_search" model="ir.ui.view">
+		<field name="name">budget.budget.search</field>
+		<field name="model">budget.budget</field>
+		<field name="arch" type="xml">
+			<search>
+				<field name="name" />
+				<field name="user_id"/>
+				<field name="fiscal_year_id"/>
+				<field name="company_id"/>
+				<field name="date_from"/>
+				<field name="date_to"/>
+				<field name="state"/>
+
+				<separator />
+				<filter string="Responsible" name="user_id"/>
+
+
+				<group expand="0" string="Group By">
+					<filter string="Responsible" name="group_user" context="{'group_by': 'user_id'}"/>
+
+					<filter string="Fiscal Year" name="group_fiscal_year" context="{'group_by': 'fiscal_year_id'}"/>
+
+					<filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+
+					<filter string="State" name="state" context="{'group_by': 'state'}"/>
+				</group>
+			</search>
+		</field>
+	</record>
+
+	<record id="view_zb_budget_list" model="ir.ui.view">
+		<field name="name">budget.budget.list</field>
+		<field name="model">budget.budget</field>
+		<field name="arch" type="xml">
+			<list>
+				<field name="name" />
+				<field name="company_id" options="{'no_create': True, 'no_create_edit':True}"/>
+				<field name="fiscal_year_id" options="{'no_create': True, 'no_create_edit':True}"/>
+				<field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+			</list>
+		</field>
+	</record>
+
+	<record id="action_zb_budget_budgets" model="ir.actions.act_window">
+		<field name="name">Budgets</field>
+		<field name="res_model">budget.budget</field>
+		<field name="view_mode">list,form</field>
+
+		<field name="help" type="html">
+			<p class="o_view_nocontent_smiling_face">
+				Create and manage your organization’s budgets.
+			</p>
+		</field>
+	</record>
+
+	<record id="action_budget_ceiling_tier1" model="ir.actions.act_window">
+		<field name="name">Tier 1 Ceilings</field>
+		<field name="res_model">budget.ceiling.tier1</field>
+		<field name="view_mode">list,form</field>
+	</record>
+
+
+	<record id="action_budget_ceiling_tier1_detail_all" model="ir.actions.act_window">
+		<field name="name">Tier-1 Ceiling Lines</field>
+		<field name="res_model">budget.ceiling.tier1.detail</field>
+		<field name="view_mode">list,search</field>
+		<field name="context">{}</field>
+		<field name="help" type="html">
+			<p class="o_view_nocontent_smiling_face">
+	                No Tier-1 Ceiling Lines found.
+			</p>
+			<p>
+	                Ceiling lines are created from the Budget Ceiling Tier-1 records.
+			</p>
+		</field>
+	</record>
+
+
+	<record id="action_budget_ceiling_tier2" model="ir.actions.act_window">
+		<field name="name">T2 Recurrent Expenditure Ceilings</field>
+		<field name="res_model">budget.ceiling.tier2</field>
+		<field name="view_mode">list,form</field>
+		<field name="domain">[('budget_ceiling_type_id.type', '!=', 'capital_expenditure')]</field>
+		<field name="context">{'default_budget_ceiling_type_id': False}</field>
+	</record>
+
+
+	<!--<menuitem id="menu_zb_budgets" name="Budget" parent="account.account_management_menu" action="action_zb_budget_budgets" sequence="20" />-->
+
+	<menuitem id="menu_tier_type_root" name="Tier Types" parent="account.account_management_menu" action="action_tier_type" sequence="30"/>
+
+
+	<menuitem id="menu_main_budgets" name="Budget" web_icon="tbip_budget_control,static/description/budget.png" sequence="70"/>
+
+	<!-- Planning menus -->
+	<menuitem id="menu_planning" name="Planning" parent="tbip_budget_control.menu_main_budgets" sequence="10"/>
+
+	<!-- <menuitem id="menu_5_year_state_budget_plan" name="5-Year State Budget Plan" parent="tbip_budget_control.menu_planning" sequence="10"/> -->
+
+	<menuitem id="menu_budget_planning_general" name="Resource Envelope" parent="tbip_budget_control.menu_planning" action="action_budget_planning" sequence="30"/>
+
+	<menuitem id="menu_celings_revenue_targets" name="Celings / Revenue Targets" parent="tbip_budget_control.menu_planning" sequence="40"/>
+
+	<menuitem id="menu_strategic_ceiling_revenue_targets" name="Strategic Ceiling / Revenue Targets" parent="tbip_budget_control.menu_celings_revenue_targets" action="action_budget_strategic_ceiling" sequence="10"/>
+
+	<menuitem id="menu_strategic_revenue_targets" name="Revenue Targets" parent="tbip_budget_control.menu_celings_revenue_targets" action="action_strategic_revenue_targets" sequence="15"/>
+
+	<menuitem id="menu_t1_celings" name="T1 Celings" parent="tbip_budget_control.menu_celings_revenue_targets" action="action_budget_ceiling_tier1" sequence="20"/>
+	
+	<menuitem id="menu_budget_ceiling_tier1_detail_all" name="T1 Ceiling Lines" action="action_budget_ceiling_tier1_detail_all" parent="tbip_budget_control.menu_celings_revenue_targets" sequence="30"/>
+
+
+	<!-- Preparation menus -->
+	<menuitem id="menu_preparation" name="Preparation" parent="tbip_budget_control.menu_main_budgets" sequence="20"/>
+
+	<menuitem id="menu_recurrent_budget_preparation" name="Recurrent Budget Preparation" parent="tbip_budget_control.menu_preparation" sequence="10"/>
+
+	<menuitem id="menu_t2_recurrent_expenditure_ceilings" name="T2 Recurrent Expenditure Ceilings" parent="tbip_budget_control.menu_recurrent_budget_preparation" action="action_budget_ceiling_tier2" sequence="10"/>
+
+	<menuitem id="menu_preparation_recurrent_budget" name="Preparation of Recurrent Budget" parent="tbip_budget_control.menu_recurrent_budget_preparation" action="action_budget_preparation" sequence="20"/>
+
+	<menuitem id="menu_preparation_technical_budget" name="Preparation of Technical Budget" parent="tbip_budget_control.menu_recurrent_budget_preparation" action="action_budget_planning_technical" sequence="30"/>
+
+	<menuitem id="menu_preparation_ebfs" name="Preparation of EBFs" parent="tbip_budget_control.menu_recurrent_budget_preparation" action="action_budget_planning_extra" sequence="40"/>
+
+	<menuitem id="menu_capital_budget_preparation" name="Capital Budget Preparation" parent="tbip_budget_control.menu_preparation" sequence="20"/>
+
+	<menuitem id="menu_preparation_capital_expenditure_budget" name="Preparation of Capital Expenditure Budget" parent="tbip_budget_control.menu_capital_budget_preparation" action="action_budget_preparation_capital" sequence="10"/>
+
+
+	<!-- <menuitem id="menu_budget_root" name="Budgets" parent="tbip_budget_control.menu_main_budgets" sequence="3" /> -->
+	<menuitem id="menu_budget_configuration" name="Configuration" parent="tbip_budget_control.menu_main_budgets" sequence="100" />
+
+	<!-- <menuitem id="menu_budget_budget" name="Budget" parent="tbip_budget_control.menu_budget_root" sequence="1" />
+	<menuitem id="menu_budget_planning" name="Planning" parent="tbip_budget_control.menu_budget_root" sequence="1"/>
+	<menuitem id="menu_budget_planning_general" name="Resource Envelope" parent="tbip_budget_control.menu_budget_planning" action="action_budget_planning" sequence="1"/> 
+	<menuitem id="menu_budget_planning_extra" name="Extra Budgetary Funds" parent="tbip_budget_control.menu_budget_planning" action="action_budget_planning_extra" sequence="2"/>
+	<menuitem id="menu_budget_planning_technical" name="Technical Budget" parent="tbip_budget_control.menu_budget_planning" action="action_budget_planning_technical" sequence="3"/>
+
+	<menuitem id="menu_budget_strategic_ceiling" name="Strategic Ceiling/Targets" parent="tbip_budget_control.menu_budget_root" action="action_budget_strategic_ceiling" sequence="2"/>
+
+	<menuitem id="menu_budget_ceiling" name="Ceiling" parent="tbip_budget_control.menu_budget_root" sequence="3"/>
+
+
+	<menuitem id="menu_budget_ceiling_tier1" name="Tier 1 Ceilings" parent="tbip_budget_control.menu_budget_ceiling" action="action_budget_ceiling_tier1" sequence="1"/>
+	<menuitem id="menu_budget_ceiling_tier1_detail_all" name="Tier 1 Ceiling Lines" action="action_budget_ceiling_tier1_detail_all" parent="tbip_budget_control.menu_budget_ceiling" sequence="2"/>
+	<menuitem id="menu_budget_ceiling_tier2" name="Tier 2 Ceilings" parent="tbip_budget_control.menu_budget_ceiling" action="action_budget_ceiling_tier2" sequence="3"/>
+
+	<menuitem id="menu_budget_preparation" name="Preparation" parent="tbip_budget_control.menu_budget_root" action="action_budget_preparation" sequence="4"/>
+
+	<menuitem id="menu_budget_distribution" name="Distribution" parent="tbip_budget_control.menu_budget_root" action="action_zb_budget_budgets" sequence="5" />
+ -->
+<!-- <menuitem id="menu_budget_distribution" name="Distribution" parent="tbip_budget_control.menu_capital_budget_preparation" action="action_zb_budget_budgets" sequence="11" /> -->
+
+</odoo>

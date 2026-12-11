@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="seq_payment_order" model="ir.sequence">
+        <field name="name">Payment Order</field>
+        <field name="code">payment.order</field>
+        <field name="prefix">PYO/%(y)s/</field>
+        <field name="padding">4</field>
+        <field name="implementation">standard</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <record id="seq_account_payment_request" model="ir.sequence">
+        <field name="name">Payment Request Voucher</field>
+        <field name="code">account.payment.request</field>
+        <field name="prefix">PR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="implementation">standard</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+
+    <!-- Payment Reversal serial number.Drawn at save time in account.move.create(). Because
+         account.move.name is then already set and matches the move date,
+         Odoo's _compute_name/_set_next_sequence never runs for these
+         records. -->
+    <record id="seq_account_payment_reversal" model="ir.sequence">
+        <field name="name">Payment Reversal</field>
+        <field name="code">account.payment.reversal</field>
+        <field name="prefix">PREV/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+        <field name="implementation">standard</field>
+    </record>
+
+</odoo>

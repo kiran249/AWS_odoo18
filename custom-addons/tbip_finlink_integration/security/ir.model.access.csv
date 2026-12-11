@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_finlink_exchange_rate_staging_user,finlink.exchange.rate.staging user,model_finlink_exchange_rate_staging,,1,1,1,1

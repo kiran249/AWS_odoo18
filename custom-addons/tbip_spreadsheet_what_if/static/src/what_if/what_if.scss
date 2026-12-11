@@ -1,0 +1,35 @@
+.o-whatif-panel {
+    .o-section {
+        padding: 8px 16px;
+    }
+    .o-input {
+        width: 100%;
+    }
+    .o-whatif-error {
+        margin: 4px 16px;
+        color: #c0392b;
+    }
+    .o-whatif-ok {
+        margin: 4px 0;
+        color: #1e7e34;
+    }
+    .o-whatif-warning {
+        margin: 4px 0;
+        color: #b9770e;
+    }
+    .o-whatif-table {
+        width: 100%;
+        td {
+            padding: 2px 4px;
+        }
+    }
+    .o-whatif-buttons {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+    }
+    .o-whatif-scenario {
+        border-bottom: 1px solid #e0e0e0;
+        padding: 6px 0;
+    }
+}

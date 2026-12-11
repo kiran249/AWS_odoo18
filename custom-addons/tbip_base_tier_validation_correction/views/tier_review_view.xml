@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<odoo>
+    <record id="tier_review_view_tree_inherited_tbip_base_tier_validation_correction" model="ir.ui.view">
+        <field name="name">tier.review.list.inherited.tbip_base_tier_validation_correction</field>
+        <field name="model">tier.review</field>
+        <field name="inherit_id" ref="tbip_base_tier_validation.tier_review_view_tree"/>
+        <field name="arch" type="xml">
+        
+        <xpath expr="//button[@name='action_reject_pending_tier']" position="after">
+        
+     
+                    <button
+                        name="action_open_reassign_user_wizard"
+                        string="Reassign Reviewer"
+                        type="object"
+                        class="btn-primary"/>
+                        
+                        </xpath>
+                
+            
+        </field>
+    </record>
+</odoo>

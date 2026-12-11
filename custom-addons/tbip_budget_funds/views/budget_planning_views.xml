@@ -1,0 +1,23 @@
+<odoo>
+
+	<record id="view_budget_planning_form_inherit_budget_funds" model="ir.ui.view">
+	    <field name="name">budget.planning.form.inherit.budget.funds</field>
+	    <field name="model">budget.planning</field>
+	    <field name="inherit_id" ref="tbip_budget_control.view_budget_planning_form"/>
+	    <field name="arch" type="xml">
+	
+	       
+	       
+	        
+	        <xpath expr="//field[@name='contingency_amount_fy_plus_2']/parent::div" position="after"> 
+			    <div class="d-flex align-items-center mb-1" style="margin-top: -10px;" invisible="not journal_entry_id or state in ['draft','pending_approval']">
+			    <span style="width: 200px;">Journal Item</span>
+			    <field name="journal_entry_id" nolabel="1" invisible="not journal_entry_id or state in ['draft','pending_approval']"/>
+				</div>
+			</xpath>
+	
+	    </field>
+	</record>
+
+
+</odoo>

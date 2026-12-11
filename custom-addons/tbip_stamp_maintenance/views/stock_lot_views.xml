@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_lot_form_stamp_fields" model="ir.ui.view">
+        <field name="name">stock.lot.form.stamp.fields</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header invisible="not is_stamp_product">
+                    <button name="action_open_cancel_stamps" type="object"
+                            string="Cancel Stamps"
+                            groups="stock.group_stock_manager"
+                            invisible="not is_stamp_product or stamp_status != 'in_stock'"/>
+                </header>
+            </xpath>
+            <field name="product_id" position="after">
+                <field name="start_serial" invisible="not is_stamp_product"/>
+                <field name="end_serial" invisible="not is_stamp_product"/>
+                <field name="range_quantity" invisible="not is_stamp_product" readonly="1"/>
+                <field name="stamp_status" invisible="not is_stamp_product" readonly="1"/>
+                <field name="denomination_value" invisible="not is_stamp_product"/>
+                <field name="is_stamp_product" invisible="1"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_stock_lot_list_stamp_fields" model="ir.ui.view">
+        <field name="name">stock.lot.list.stamp.fields</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="start_serial" optional="show"/>
+                <field name="end_serial" optional="show"/>
+                <field name="range_quantity" optional="show"/>
+                <field name="stamp_status" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_stock_lot_search_stamp_fields" model="ir.ui.view">
+        <field name="name">stock.lot.search.stamp.fields</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="contains_serial"/>
+                <field name="current_location_ids" string="Location"/>
+                <filter name="stamp_in_stock" string="In Stock"
+                        domain="[('stamp_status', '=', 'in_stock')]"/>
+                <filter name="stamp_issued" string="Issued to Agent"
+                        domain="[('stamp_status', '=', 'issued')]"/>
+                <filter name="stamp_sold" string="Sold / Affixed"
+                        domain="[('stamp_status', '=', 'sold')]"/>
+                <filter name="stamp_cancelled" string="Cancelled"
+                        domain="[('stamp_status', '=', 'cancelled')]"/>
+                <filter name="group_stamp_status" string="Stamp Status"
+                        context="{'group_by': 'stamp_status'}"/>
+                <filter name="group_denomination" string="Denomination"
+                        context="{'group_by': 'product_id'}"/>
+            </field>
+        </field>
+    </record>
+</odoo>

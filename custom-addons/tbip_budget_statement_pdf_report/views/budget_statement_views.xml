@@ -1,0 +1,65 @@
+<odoo>
+    <data>
+        <record id="view_budget_statement_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">budget.statement.form.inherit.pdf</field>
+            <field name="model">budget.statement</field>
+            <field name="inherit_id" ref="tbip_budget_control.view_budget_statement_form"/>
+            <field name="arch" type="xml">
+
+                <!-- model_name field for dynamic placeholder editor -->
+                <xpath expr="//page/group//field[@name='general_content']" position="before">
+                    <field name="model_name" invisible="1"/>
+                    <group>
+                        <field name="pdf_template_id"/>
+                    </group>
+                </xpath>
+
+               
+                <xpath expr="//field[@name='revenue_line_ids']/list/field[@name='company_id']"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="//field[@name='recurrent_expenditure_line_ids']/list/field[@name='company_id']"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="(//field[@name='expenditure_line_ids']/list/field[@name='company_id'])[1]"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="(//field[@name='expenditure_line_ids']/list/field[@name='company_id'])[2]"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="//field[@name='capital_expenditure_line_ids']/list/field[@name='company_id']"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="//field[@name='extra_budgetary_fund_line_ids']/list/field[@name='company_id']"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="//field[@name='extra_budgetary_fund_revenue_line_ids']/list/field[@name='company_id']"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="//field[@name='additional_details_ids']/list/field[@name='year_type']"
+                       position="before">
+                    <field name="include_in_statement_report" string="Print?"/>
+                </xpath>
+
+                <xpath expr="//field[@name='additional_details_ids']" position="attributes">
+                    <attribute name="options">{'groups_field': 'amount_labels_json', 'row_col_count': 8}</attribute>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

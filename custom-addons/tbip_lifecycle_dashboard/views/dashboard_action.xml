@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Client Action for the Dashboard -->
+        <record id="action_lifecycle_dashboard" model="ir.actions.client">
+            <field name="name">Commitment &amp; Obligation Lifecycle</field>
+            <field name="tag">tbip_lifecycle_dashboard.action</field>
+            <field name="target">main</field>
+        </record>
+
+        <menuitem id="menu_lifecycle_dashboard"
+                  name="Commitment &amp; Obligation Lifecycle"
+                  parent="tbip_commitment_management.menu_commitment_root"
+                  action="action_lifecycle_dashboard"
+                  sequence="1"/>
+    </data>
+</odoo>

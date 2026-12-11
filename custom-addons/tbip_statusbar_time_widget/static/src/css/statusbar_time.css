@@ -1,0 +1,165 @@
+.o_statusbar_time_status {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    padding: 0 !important;
+
+    --caret-width:    14px;
+    --bw:             1px;
+    --border-color:   #5d8da8;
+    --fill-color:     #d9e3ea;
+    --inactive-bg:    #dee2e6;
+    --inactive-color: #495057;
+
+    /* outer points */
+    --pt-tl: 0% 0%;
+    --pt-tr: calc(100% - var(--caret-width)) 0%;
+    --pt-mr: 100% 50%;
+    --pt-br: calc(100% - var(--caret-width)) 100%;
+    --pt-bl: 0% 100%;
+    --pt-ml: var(--caret-width) 50%;
+
+    /* inner points — inactive, sqrt(2)=1.4142, Y stays 0%/100% */
+    --pt-i-tl: calc(var(--bw) * 1.4142) 0%;
+    --pt-i-tr: calc(100% - var(--caret-width) - var(--bw) * 1.4142) 0%;
+    --pt-i-mr: calc(100% - var(--bw) * 1.4142) 50%;
+    --pt-i-br: calc(100% - var(--caret-width) - var(--bw) * 1.4142) 100%;
+    --pt-i-bl: calc(var(--bw) * 1.4142) 100%;
+    --pt-i-ml: calc(var(--caret-width) + var(--bw) * 1.4142) 50%;
+
+    .o_arrow_button {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 0 !important;
+        width: max-content !important;
+        flex-shrink: 0 !important;
+        flex-grow: 0 !important;
+        align-self: center !important;
+        height: 36px !important;
+        padding: 0 20px 0 34px !important;
+        margin-right: calc(-1 * var(--caret-width) + var(--bw) * 1) !important;
+        background: var(--inactive-bg) !important;
+        border: none !important;
+        border-radius: 0 !important;
+        color: var(--inactive-color) !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        box-shadow: none !important;
+        outline: none !important;
+        overflow: visible !important;
+        isolation: isolate !important;
+        z-index: 0 !important;
+        clip-path: polygon(
+            var(--pt-tl), var(--pt-tr), var(--pt-mr),
+            var(--pt-br), var(--pt-bl), var(--pt-ml)
+        ) !important;
+
+        /* o_first — flat right side, arrow left only */
+        &.o_first {
+            --pt-ml: 0% 50%;
+
+            padding: 0 20px 0 16px !important;
+            z-index: 3 !important;
+        }
+
+        /* LAST BUTTON → FLAT RIGHT */
+        &.o_last {
+            --pt-tr: 100% 0%;
+            --pt-mr: 100% 50%;
+            --pt-br: 100% 100%;
+
+            padding: 0 16px 0 34px !important;
+            margin-right: 0 !important;
+            z-index: 1 !important;
+        }
+
+        &.btn-primary {
+            background: var(--fill-color) !important;
+            color: #000000 !important;
+            opacity: 1 !important;
+            font-weight: 500 !important;
+            border: none !important;
+            z-index: 2 !important;
+            position: relative !important;
+            isolation: isolate !important;
+
+            span {
+                position: relative !important;
+                z-index: 10 !important;
+                color: #000000 !important;
+                white-space: nowrap !important;
+                display: flex !important;
+                align-items: center !important;
+                gap: 4px !important;
+            }
+
+            &::before {
+                content: '' !important;
+                position: absolute !important;
+                inset: 0 !important;
+                background: var(--border-color) !important;
+                z-index: -1 !important;
+
+                /* step 1 — active middle inner points (sqrt3 left, /sqrt2 right, bw on Y) */
+                --pt-i-tl: calc(var(--bw) * 1.7321) var(--bw);
+                --pt-i-tr: calc(100% - var(--caret-width) - var(--bw) * 0.7071) var(--bw);
+                --pt-i-mr: calc(100% - var(--bw) * 1.4142) 50%;
+                --pt-i-ml: calc(var(--caret-width) + var(--bw) * 1.4142) 50%;
+                --pt-i-br: calc(100% - var(--caret-width) - var(--bw) * 0.7071) calc(100% - var(--bw));
+                --pt-i-bl: calc(var(--bw) * 1.7321) calc(100% - var(--bw));
+
+                clip-path: polygon(
+                    var(--pt-tl),
+                    var(--pt-tr),
+                    var(--pt-mr),
+                    var(--pt-br),
+                    var(--pt-bl),
+                    var(--pt-ml),
+                    var(--pt-tl),
+                    var(--pt-i-tl),
+                    var(--pt-i-ml),
+                    var(--pt-i-bl),
+                    var(--pt-i-br),
+                    var(--pt-i-mr),
+                    var(--pt-i-tr),
+                    var(--pt-i-tl)
+                ) !important;
+            }
+
+            /* step 2 — o_last: inherit middle active, only override LEFT flat side */
+            /* FIRST BUTTON → LEFT SIDE FLAT */
+            /* FIRST BUTTON → KEEP LEFT BORDER */
+            &.o_first::before {
+                --pt-i-tl: var(--bw) var(--bw);
+                --pt-i-ml: var(--bw) 50%;
+                --pt-i-bl: var(--bw) calc(100% - var(--bw));
+            }
+
+            /* LAST BUTTON → KEEP RIGHT BORDER */
+            &.o_last::before {
+                --pt-i-tr: calc(100% - var(--bw)) var(--bw);
+                --pt-i-mr: calc(100% - var(--bw)) 50%;
+                --pt-i-br: calc(100% - var(--bw)) calc(100% - var(--bw));
+            }
+
+            &.disabled, &:disabled {
+                opacity: 1 !important;
+            }
+        }
+
+        &.disabled {
+            opacity: 0.65 !important;
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+        }
+
+        &:hover:not(.disabled):not(.btn-primary) {
+            background: #d0d3d8 !important;
+            z-index: 1 !important;
+        }
+    }
+}

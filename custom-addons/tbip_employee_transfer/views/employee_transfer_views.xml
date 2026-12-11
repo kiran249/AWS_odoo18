@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sequence_employee_transfer" model="ir.sequence">
+        <field name="name">Employee Transfer</field>
+        <field name="code">employee.transfer</field>
+        <field name="prefix">ET/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="view_employee_transfer_list" model="ir.ui.view">
+        <field name="name">employee.transfer.list</field>
+        <field name="model">employee.transfer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="employee_ids"/>
+                <field name="segment1"/>
+                <field name="to_organization_id"/>
+                <field name="transfer_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_employee_transfer_form" model="ir.ui.view">
+        <field name="name">employee.transfer.form</field>
+        <field name="model">employee.transfer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- <button name="action_confirm_transfer"
+                            string="Confirm Transfer"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/> -->
+                    <!-- <button name="action_cancel_transfer"
+                            string="Cancel"
+                            type="object"
+                            invisible="state != 'draft'"/> -->
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="done,cancel"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                   
+<group>
+<group>
+    <field name="segment1"
+           readonly="state != 'new'" options="{'no_create': True, 'no_create_edit':True}" />
+
+    <field name="employee_ids"
+           widget="many2many_tags"
+           options="{'no_create': True}"
+           readonly="state != 'new'"/>
+           </group>
+           <group>
+    <field name="to_organization_id" options="{'no_create': True, 'no_create_edit':True}" />  
+
+    <field name="transfer_date"
+           readonly="state != 'new'"/>
+           </group>
+</group>
+<notebook>
+                        <page name="remarks" string="Remarks">
+                            <group>
+                                <group>
+                                <field name="remarks"/>
+
+                                </group>
+                            </group>
+
+                        </page>
+                        <page string="Authorization Documents">
+                                <field name="document_record_ids"
+                                domain="[('res_model', '=', 'employee.transfer'), ('res_id', '=', id)]"
+                                context="{
+                                    'default_res_model': 'employee.transfer',
+                                    'default_res_id': id
+                                }"
+                                    options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                        <field name="sequence" string="#" readonly="1"/>
+                                        <field name="res_model" column_invisible="1"/>
+                                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                        <field name="description" readonly="1"/>
+                                        <field name="required" readonly="1"/>
+                                        <field name="expiry_track" column_invisible="1"/>
+                                        <field name="validity_days" column_invisible="1"/>
+                                        <field name="file_type"/>
+                                        <field name="file"
+                                            widget="binary"
+                                            filename="file_name"/>
+                                        <field name="file_name" column_invisible="1"/>
+                                        <field name="expiry_date"
+                                            options="{'min_date': 'today'}"/>
+                                        <field name="validity_days" readonly="1"/>
+                                        <field name="expires_in" readonly="1"/>
+                                        <field name="res_model" column_invisible="1" default="'employee.transfer'"/>
+                                    </list>
+                                </field>
+                            </page>
+                    
+
+                    </notebook>
+
+                </sheet>
+                <chatter>
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </chatter>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_employee_transfer" model="ir.actions.act_window">
+        <field name="name">Employee Transfer</field>
+        <field name="res_model">employee.transfer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Main entry appears in the Employees menu; child opens the list/form action. -->
+    <menuitem id="menu_employee_transfer_root"
+              name="Employee Transfer"
+              parent="hr.menu_hr_root"
+              sequence="20"
+              groups="hr.group_hr_user"/>
+
+    <menuitem id="menu_employee_transfer"
+              name="Employee Transfer"
+              parent="menu_employee_transfer_root"
+              action="action_employee_transfer"
+              sequence="10"
+              groups="hr.group_hr_user"/>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_inherit_beneficiary_type"
+            model="ir.ui.view">
+    
+        <field name="name">
+            res.partner.form.inherit.beneficiary.type
+        </field>
+    
+        <field name="model">res.partner</field>
+    
+        <field name="inherit_id" ref="base.view_partner_form"/>
+    
+        <field name="arch" type="xml">
+    
+            <xpath expr="//field[@name='vat']"
+                   position="after">
+    
+                <field name="beneficiary_type_id"
+                       options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+    
+            </xpath>
+    
+        </field>
+    
+    </record>
+</odoo>

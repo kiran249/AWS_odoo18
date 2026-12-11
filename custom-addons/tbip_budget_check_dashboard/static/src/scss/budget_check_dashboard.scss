@@ -1,0 +1,405 @@
+$bbd-border: #d9dee5;
+$bbd-muted: #6c7a89;
+$bbd-ink: #1f2d3d;
+$bbd-accent: #1d6fa5;
+$bbd-radius: 8px;
+$bbd-gap: 12px;
+
+$bbd-tones: (
+    "dist": #6f42c1,
+    "alloc": #1d6fa5,
+    "commit": #e8a33d,
+    "oblig": #3f7fd8,
+    "practical": #e06c5f,
+    "savings": #20a39e,
+    "balance": #28a745,
+);
+
+.o_bbd {
+    background: #eef1f5;
+
+    // ---------------------------------------------------------------
+    // Top bar
+    // ---------------------------------------------------------------
+    .o_bbd_topbar {
+        background: #fff;
+        border-bottom: 1px solid $bbd-border;
+        padding: 10px 16px;
+    }
+
+    .o_bbd_titleicon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: $bbd-radius;
+        background: rgba($bbd-accent, 0.1);
+        color: $bbd-accent;
+        font-size: 1.1rem;
+    }
+
+    .o_bbd_title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: $bbd-ink;
+    }
+
+    .o_bbd_subtitle {
+        font-size: 0.75rem;
+        color: $bbd-muted;
+    }
+
+    .o_bbd_fyselect {
+        width: auto;
+        min-width: 110px;
+    }
+
+    .o_bbd_level {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border: 1px solid $bbd-border;
+        border-radius: 999px;
+        background: #f8fafc;
+        font-size: 0.78rem;
+        color: $bbd-muted;
+
+        b {
+            color: $bbd-accent;
+        }
+    }
+
+    .o_bbd_segbar {
+        padding: 8px 16px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .o_bbd_footnote {
+        padding: 8px 16px;
+        border-top: 1px solid #edf0f4;
+        background: #f8fafc;
+        font-size: 0.76rem;
+        color: $bbd-muted;
+    }
+
+    // ---------------------------------------------------------------
+    // Body and sections: every block spans the full width with the
+    // same outline, radius and spacing.
+    // ---------------------------------------------------------------
+    .o_bbd_body {
+        padding: $bbd-gap $bbd-gap 0;
+    }
+
+    .o_bbd_section {
+        background: #fff;
+        border: 1px solid $bbd-border;
+        border-radius: $bbd-radius;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+        margin-bottom: $bbd-gap;
+        overflow: hidden;
+    }
+
+    .o_bbd_sectionhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 16px;
+        border-bottom: 1px solid $bbd-border;
+        background: #f8fafc;
+    }
+
+    .o_bbd_sectiontitle {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $bbd-accent;
+    }
+
+    .o_bbd_sectionbody {
+        padding: 14px 16px;
+    }
+
+    .o_bbd_pct {
+        font-weight: 700;
+        color: $bbd-ink;
+    }
+
+    // ---------------------------------------------------------------
+    // Scope
+    // ---------------------------------------------------------------
+    .o_bbd_scopehead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        background: #f8fafc;
+        min-width: 0;
+    }
+
+    .o_bbd_scopesection .o_bbd_scope {
+        border-top: 1px solid $bbd-border;
+    }
+
+    .o_bbd_scopetoggle {
+        flex: none;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: $bbd-accent;
+    }
+
+    .o_bbd_scopeline {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 0.85rem;
+        color: #495057;
+    }
+
+    .o_bbd_scope {
+        padding: 12px 16px;
+    }
+
+    .o_bbd_scopegrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 14px;
+    }
+
+    .o_bbd_field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        min-width: 0;
+    }
+
+    .o_bbd_label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $bbd-muted;
+    }
+
+    .o_bbd_hint {
+        margin: 10px 0 0;
+        font-size: 0.78rem;
+        color: $bbd-muted;
+    }
+
+    .o_bbd_message {
+        padding: 48px 16px;
+        text-align: center;
+    }
+
+    .o_bbd_notice {
+        padding: 12px 16px;
+        color: #31708f;
+        background: #eef7fb;
+        border-color: #cfe6f1;
+
+        &.o_warn {
+            color: #8a5a00;
+            background: #fff8e6;
+            border-color: #f3dfa8;
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // KPI strip: cards share the row equally and touch both edges,
+    // separated by hairlines inside one outline.
+    // ---------------------------------------------------------------
+    .o_bbd_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1px;
+        background: $bbd-border;
+    }
+
+    .o_bbd_kpi {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        padding: 14px 16px 14px 18px;
+        background: #fff;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        @each $name, $color in $bbd-tones {
+            &.o_#{$name} {
+                &::before {
+                    background: $color;
+                }
+
+                .o_bbd_kpiicon {
+                    color: $color;
+                    background: rgba($color, 0.1);
+                }
+            }
+        }
+    }
+
+    .o_bbd_kpihead {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .o_bbd_kpiicon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+    }
+
+    .o_bbd_kpilabel {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $bbd-muted;
+    }
+
+    .o_bbd_kpivalue {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: $bbd-ink;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_bbd_kpinote {
+        font-size: 0.74rem;
+        color: $bbd-muted;
+    }
+
+    .o_bbd_negative {
+        color: #c0392b !important;
+    }
+
+    // ---------------------------------------------------------------
+    // Utilisation
+    // ---------------------------------------------------------------
+    .o_bbd_progress {
+        height: 12px;
+        border-radius: 6px;
+        background: #e9edf2;
+    }
+
+    .o_bbd_bar_practical { background-color: map-get($bbd-tones, "practical"); }
+    .o_bbd_bar_commit { background-color: map-get($bbd-tones, "commit"); }
+    .o_bbd_bar_oblig { background-color: map-get($bbd-tones, "oblig"); }
+
+    .o_bbd_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        margin-top: 10px;
+        font-size: 0.78rem;
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+    }
+
+    .o_bbd_dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    // ---------------------------------------------------------------
+    // Table
+    // ---------------------------------------------------------------
+    .o_bbd_table {
+        font-size: 0.83rem;
+
+        th,
+        td {
+            padding: 9px 16px;
+            vertical-align: middle;
+            border-color: #edf0f4;
+        }
+
+        thead th {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: $bbd-muted;
+            background: #fff;
+            white-space: nowrap;
+            border-bottom: 1px solid $bbd-border;
+        }
+
+        tfoot td {
+            font-weight: 700;
+            background: #f8fafc;
+            border-top: 2px solid $bbd-border;
+            border-bottom: 0;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+    }
+
+    .o_bbd_code {
+        white-space: nowrap;
+        font-weight: 600;
+        color: $bbd-ink;
+    }
+
+    .o_bbd_num {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_bbd_seg {
+        display: inline-block;
+        background: #eef3f8;
+        border: 1px solid #dde6ef;
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin: 2px 4px 2px 0;
+        font-size: 0.74rem;
+        color: #34495e;
+    }
+}
+
+.o_bbd_picklist .o_bbd_pickrow {
+    cursor: pointer;
+}
+
+.o_bbd_backbar {
+    margin-bottom: 0.75rem;
+}

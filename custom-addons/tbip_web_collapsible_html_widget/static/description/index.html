@@ -1,0 +1,33 @@
+<section>
+
+    <p>
+        This module provides a collapsible HTML widget for Odoo forms.
+    </p>
+
+    <h3>Features</h3>
+    <ul>
+        <li>Default collapsed view for long HTML content</li>
+        <li>Show more / Show less toggle</li>
+        <li>Improved readability for rich-text fields</li>
+    </ul>
+
+    <h3>Usage</h3>
+
+    <p>
+        Add <code>widget="collapsible_html"</code> to any HTML field in the form view.
+    </p>
+
+    <pre>
+&lt;field name="description" widget="collapsible_html"/&gt;
+    </pre>
+
+    <p>
+        You can also inherit an existing form view and add the widget attribute:
+    </p>
+
+    <pre>
+&lt;xpath expr="//field[@name='description']" position="attributes"&gt;
+    &lt;attribute name="widget"&gt;collapsible_html&lt;/attribute&gt;
+&lt;/xpath&gt;
+    </pre>
+</section>

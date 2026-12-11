@@ -1,0 +1,11 @@
+<odoo>
+    <record id="product_product_net_salary" model="product.template">
+        <field name="name">Net Salary</field>
+        <field name="type">service</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="list_price">0.0</field>
+        <field name="is_net_salary_payable">True</field>
+    </record>
+    
+</odoo>

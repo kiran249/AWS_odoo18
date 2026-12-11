@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_cheque_root" 
+              name="Cheques" 
+              parent="tbip_account_assets.menu_eh_assets_root"
+              sequence="30"/>
+
+    <menuitem id="menu_cheque_book"
+              name="Chequebooks"
+              parent="menu_cheque_root"
+              action="action_cheque_book"
+              sequence="10"/>
+    
+    <menuitem id="menu_cheque_management"
+              name="Cheque Management"
+              parent="menu_cheque_root"
+              action="action_cheque_management"
+              sequence="20"/>
+    
+    <menuitem id="menu_cheque_reports"
+              name="Reports"
+              parent="menu_cheque_root"
+              sequence="80"/>
+
+</odoo>

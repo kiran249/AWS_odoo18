@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Director General -->
+        <record id="group_director_general" model="res.groups">
+            <field name="name">Director General</field>
+        </record>
+
+        <!-- State Budget Director -->
+        <record id="group_state_budget_director" model="res.groups">
+            <field name="name">State Budget Director</field>
+        </record>
+
+        <!-- Director National Treasury -->
+        <record id="group_director_national_treasury" model="res.groups">
+            <field name="name">Director National Treasury</field>
+        </record>
+
+        <!-- Technical Officer -->
+        <record id="group_technical_officer" model="res.groups">
+            <field name="name">Technical Officer</field>
+        </record>
+
+        <!-- Publid Debt Management Department -->
+        <record id="group_pdmd" model="res.groups">
+            <field name="name">PDMD</field>
+        </record>
+
+    </data>
+</odoo>

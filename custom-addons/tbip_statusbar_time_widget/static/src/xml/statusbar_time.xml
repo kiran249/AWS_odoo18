@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_statusbar_time_widget.StatusbarTimeField">
+        <div class="o_statusbar_status o_statusbar_time_status" role="radiogroup">
+            <t t-foreach="this.selection"
+               t-as="item"
+               t-key="item[0]">
+                <button
+                    type="button"
+                    class="o_arrow_button"
+                    t-att-class="{
+                        'btn-primary': this.currentValue === item[0],
+                        'disabled': this.isDisabled,
+                        'o_first': item_index === 0,
+                        'o_last': item_index === this.selection.length - 1,
+                        'readonly': this.isDisabled,
+                    }"
+                    t-att-style="'z-index:' + (this.selection.length - item_index)"
+                    t-att-disabled="this.isDisabled || this.currentValue === item[0]"
+                    role="radio"
+                    t-att-aria-checked="(this.currentValue === item[0]).toString()"
+                    t-att-aria-current="this.currentValue === item[0] and 'step'"
+                    t-att-data-value="item[0]"
+                    t-on-click="() => this.selectItem(item[0])"
+                >
+                    <span style="display:flex;align-items:center;gap:0px;justify-content:center;white-space:nowrap;">
+                        <span>
+                            <t t-esc="item[1]"/>
+                            <t t-if="this.currentValue === item[0] and this.duration">
+                                (<t t-esc="this.duration"/>)
+                            </t>
+                        </span>
+                    </span>
+                </button>
+            </t>
+        </div>
+    </t>
+
+</templates>

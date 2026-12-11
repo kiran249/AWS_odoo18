@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="voucher_report_template">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />
+            <div>
+		                <br/>
+						<center>
+						<h3 t-esc="doc.journal_id.name"/>
+						</center>
+					</div>
+					<br/>
+					<div class="page">
+						<div>
+							<table style="width: 100%; border: none;">
+			    <tbody>
+			        <tr>
+			            <!-- Left side -->
+			            <td style="text-align: left; vertical-align: top; padding-right: 20px; border: none;">
+			                <span><strong>VOUCHER NO</strong></span>: <span t-field="doc.name" /><br/>
+			                <span><strong>Amount</strong></span>: <span t-esc="doc.amount_total if doc.amount == 0 else doc.amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}' /><br/>
+			                <!--<span><strong><span t-field="doc.currency_id.name" /></strong></span>: <span t-esc="doc.amount_total if doc.amount == 0 else doc.amount" /><br/>-->
+			                <span><strong>Bank</strong></span>: <span t-field="doc.pay_from.name" /><br/>
+			            </td>
+			
+			            <!-- Right side -->
+			            <td style="text-align: left; vertical-align: top; border: none;">
+			                <span><strong>Date</strong></span>: <span t-field="doc.date" /><br/>
+			                <span><strong>Narration</strong></span>: <span t-field="doc.ref" /><br/>
+			                <span><strong>Check Date</strong></span>: <span t-field="doc.cheque_date" /><br/>
+			                <span><strong>Check No</strong></span>: <span t-field="doc.cheque_no" /><br/>
+			            </td>
+			        </tr>
+			    </tbody>
+			</table>
+						</div>
+						<br/>
+						<table class="table" style="border: 1px solid black;">
+							<thead >
+								<tr>
+									<th class="text-center">A/C CODE</th>
+									<th class="text-center">DESCRIPTION</th>
+									<!--<th class="text-center">ANALYTIC ACCOUNT</th>-->
+									<th class="text-center">PARTNER</th>
+									<th class="text-center">AMOUNT FC</th>
+									<th class="text-center">DEBIT</th>
+									<th  class="text-center">CREDIT</th>
+									<th class="text-center">REMARK</th>
+								</tr>
+							</thead>
+							<tbody>
+								<!--<t t-set="current_subtotal" t-value="0" />-->
+								<t t-set="total_amount_currency" t-value="0" />
+								<t t-foreach="doc.line_ids" t-as="line">
+									<!--<t t-set="current_subtotal"
+										t-value="current_subtotal + line.price_subtotal"
+										groups="account.group_show_line_subtotals_tax_excluded" />
+									<t t-set="current_subtotal"
+										t-value="current_subtotal + line.price_total"
+										groups="account.group_show_line_subtotals_tax_included" />-->
+
+									<tr>
+										<t>
+											<td class="text-center" style="text-align: center;">
+												<span
+													t-raw="line.account_id.code" />
+											</td>
+											<td class="text-left" style="text-align: left;">
+												<span t-field="line.account_id.name" />
+											</td>
+											<!--<td class="text-left" style="text-align: left;">
+												<span t-field="line.analytic_account_id" />
+											</td>-->
+											<td class="text-left" style="text-align: left;">
+												<span t-field="line.partner_id.display_name" />
+											</td>
+											<td class="text-right" style="text-align: right;">
+												<span t-if="line.currency_id != doc.company_id.currency_id" t-raw="line.amount_currency"
+													t-options='{"widget": "monetary", "display_currency": doc.currency_id}' />
+												<t t-if="line.currency_id != doc.company_id.currency_id" t-set="total_amount_currency" t-value="total_amount_currency + line.amount_currency" />
+											</td>
+											<td class="text-right" style="text-align: right;">
+												<span t-if="line.debit > 0" t-raw="line.debit"
+                									t-options='{"widget": "monetary", "display_currency": res_company.currency_id}' />
+											</td>
+											<td class="text-right" style="text-align: right;">
+													<span t-if="line.credit > 0" t-raw="line.credit"
+                									t-options='{"widget": "monetary", "display_currency": res_company.currency_id}' />
+											</td>
+											<td class="text-right" style="text-align: right;">
+												<span t-field="line.name" />
+											</td>
+											
+										</t>
+									</tr>
+								</t>
+							</tbody>
+							<t>
+                                <tr>
+                                    <td>Total</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <!-- <td class="text-right" style="text-align: right;"><t t-esc="sum(doc.line_ids.mapped('amount_currency'))" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td> -->
+                                    <td class="text-right" style="text-align: right;"><t t-esc="total_amount_currency" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                    <td class="text-right" style="text-align: right;"><t t-esc="sum(doc.line_ids.mapped('debit'))" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></td>
+                                    <td class="text-right" style="text-align: right;"><t t-esc="sum(doc.line_ids.mapped('credit'))" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></td>
+                               		<td></td>
+                                </tr>
+                            </t>
+						</table>
+				</div>
+           
+        </t>
+    </template>
+    <template id="voucher_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="tbip_journal_voucher.voucher_report_template" t-lang="doc.partner_id.lang" />
+            </t>
+        </t>
+    </template>
+</odoo>

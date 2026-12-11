@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_monetary_formatter.MonetaryFormatDropdown" owl="1">
+        <div class="monetary-format-dropdown d-inline-block position-relative ms-2">
+            <button
+                class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                t-on-click="toggleDropdown"
+            >
+                <t t-esc="currentLabel"/>
+            </button>
+            <div
+                t-if="state.open"
+                class="dropdown-menu show position-absolute"
+                style="z-index: 1050; min-width: 100px;"
+            >
+                <t t-foreach="formatOptions" t-as="opt" t-key="opt.value">
+                    <a
+                        class="dropdown-item"
+                        t-att-class="{'active': currentFormat === opt.value}"
+                        href="#"
+                        t-on-click.prevent="() => this.selectFormat(opt.value)"
+                    >
+                        <t t-esc="opt.label"/>
+                    </a>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

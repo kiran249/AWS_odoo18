@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="account_analytic_account_inherit_tbip_tier_validation" model="ir.ui.view">
+        <field name="name">account.analytic.account.inherit.tbip_account_analytic_account_tier_validation</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+            </xpath>
+
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page name="move_history" string="Approval History"
+                          invisible="not move_history_ids">
+                        <field name="move_history_ids" readonly="1">
+                            <list editable="top"
+                                  decoration-success="status == 'approved'"
+                                  decoration-danger="status == 'rejected'">
+                                <field name="sequence"/>
+                                <field name="requested_by"/>
+                                <field name="description"/>
+                                <field name="status"/>
+                                <field name="todo_by"/>
+                                <field name="done_by"/>
+                                <field name="validation_date_formatted"/>
+                                <field name="comment"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         List view: add state column + batch Validate / Reject Tier buttons
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="account_analytic_account_list_inherit_tbip_tier_validation" model="ir.ui.view">
+        <field name="name">account.analytic.account.list.inherit.tbip_account_analytic_account_tier_validation</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+                </header>
+            </xpath>
+            <xpath expr="//list/field[@name='balance']" position="after">
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Server actions referenced by tier.definition seed data
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="action_analytic_account_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="analytic.model_account_analytic_account"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_analytic_account_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="analytic.model_account_analytic_account"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+</odoo>

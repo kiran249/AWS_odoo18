@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_supplimentary,access_budget_supplimentary,model_budget_supplimentary,base.group_user,1,1,1,1
+access_budget_supplimentary_t1_line,access_budget_supplimentary_t1_line,model_budget_supplimentary_t1_line,base.group_user,1,1,1,1
+access_budget_supplimentary_finance_line,access_budget_supplimentary_finance_line,model_budget_supplimentary_finance_line,base.group_user,1,1,1,1

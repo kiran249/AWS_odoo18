@@ -1,0 +1,112 @@
+<odoo>
+    <data noupdate="1">
+        <record id="seq_budget_planning" model="ir.sequence">
+            <field name="name">Budget Planning</field>
+            <field name="code">tbip.budget.planning</field>
+            <field name="prefix">RE/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+
+        <record id="seq_budget_planning_extra" model="ir.sequence">
+            <field name="name">Budget Planning - Extra Budgetary</field>
+            <field name="code">tbip.budget.planning.extra</field>
+            <field name="prefix">EBF/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+
+        <record id="seq_budget_planning_technical" model="ir.sequence">
+            <field name="name">Budget Planning - Technical Expenditure</field>
+            <field name="code">tbip.budget.planning.technical</field>
+            <field name="prefix">TE/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+
+        <record id="seq_budget_preparation" model="ir.sequence">
+            <field name="name">Budget Preparation</field>
+            <field name="code">tbip.budget.preparation</field>
+            <field name="prefix">BP/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+
+        <record id="seq_budget_ceiling" model="ir.sequence">
+            <field name="name">Budget Ceiling</field>
+            <field name="code">tbip.budget.ceiling</field>
+            <field name="prefix">BC/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+
+        </record>
+
+        <record id="seq_budget_strategic_ceiling" model="ir.sequence">
+            <field name="name">Budget Strategic Ceiling</field>
+            <field name="code">tbip.budget.strategic.ceiling</field>
+            <field name="prefix">BSC/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+
+        <record id="seq_budget_ceiling_tier1" model="ir.sequence">
+            <field name="name">Budget Ceiling Tier 1</field>
+            <field name="code">budget.ceiling.tier1</field>
+            <field name="prefix">BCT1/%(y)s/</field>
+            <field name="padding">3</field>
+        </record>
+
+        <record id="seq_budget_ceiling_tier2" model="ir.sequence">
+            <field name="name">Budget Ceiling Tier 2</field>
+            <field name="code">budget.ceiling.tier2</field>
+            <field name="prefix">BCT2/%(y)s/</field>
+            <field name="padding">3</field>
+        </record>
+
+        <record id="seq_budget_ceiling_tier2_1" model="ir.sequence">
+            <field name="name">Budget Ceiling Tier 2</field>
+            <field name="code">budget.ceiling.tier2</field>
+            <field name="prefix">TIER2/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_budget_statement" model="ir.sequence">
+            <field name="name">Budget Statement</field>
+            <field name="code">budget.statement</field>
+            <field name="prefix">BS/</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_budget_circular" model="ir.sequence">
+            <field name="name">Budget Circular</field>
+            <field name="code">budget.circular</field>
+            <field name="prefix">BC/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_budget_circular_recurrent" model="ir.sequence">
+            <field name="name">Budget Circular - Recurrent</field>
+            <field name="code">budget.circular.recurrent</field>
+            <field name="prefix">BC/RE/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_budget_circular_capital" model="ir.sequence">
+            <field name="name">Budget Circular - Capital</field>
+            <field name="code">budget.circular.capital</field>
+            <field name="prefix">BC/CE/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_strategic_revenue_targets" model="ir.sequence">
+            <field name="name">Strategic Revenue Target</field>
+            <field name="code">strategic.revenue.targets</field>
+            <field name="prefix">SRT/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+    </data>
+</odoo>

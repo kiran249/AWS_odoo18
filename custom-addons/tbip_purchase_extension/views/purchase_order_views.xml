@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+		<record id="purchase_order_form_inherit_ifmis" model="ir.ui.view">
+			<field name="name">purchase.order.form.inherit.ifmis</field>
+			<field name="model">purchase.order</field>
+			<field name="inherit_id" ref="purchase.purchase_order_form" />
+            <field name="priority" eval="99"/>
+			<field name="arch" type="xml">
+
+
+                <xpath expr="//div[@class='oe_title']" position="before">
+
+                    <field name="sub_status_type" invisible="1"/>               
+    <widget name="web_ribbon" title="Requested Cancellation" bg_color="text-bg-warning"
+            invisible="sub_status_type != 'request_cancel'"/>
+    <widget name="web_ribbon" title="Requested Termination" bg_color="text-bg-warning"
+            invisible="sub_status_type != 'request_terminate'"/>
+    <!-- <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
+            invisible="state != 'cancel' and sub_status_type != 'cancel'"/> -->
+    <!-- <widget name="web_ribbon" title="Terminated" bg_color="text-bg-danger"
+            invisible="sub_status_type != 'terminate'"/> -->
+
+                    <!-- Danger ribbon: cancelled, but not while pending cancellation -->
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
+                            invisible="not (state == 'cancel' or (state == 'approved' and sub_status_type == 'cancel')) or sub_status_type == 'pending'"/>
+                            <widget name="web_ribbon" title="Terminated" bg_color="text-bg-danger"
+                            invisible="not (state == 'terminate' or (state == 'approved' and sub_status_type == 'terminate')) or sub_status_type == 'pending'"/>
+                </xpath>
+                  <xpath expr="//button[@name='button_confirm'][@id='draft_confirm']"
+               position="attributes">
+            <attribute name="invisible">1</attribute>
+        </xpath>
+        <xpath expr="//button[@name='button_confirm'][@id='bid_confirm']"
+       position="attributes">
+    <attribute name="invisible">1</attribute>
+</xpath>
+        <xpath expr="//button[@name='button_cancel']" position="attributes">
+    <attribute name="invisible">state != 'purchase'</attribute>
+</xpath>
+        <!-- A draft never submitted for approval is cancelled directly; the
+             button above (approval flow) stays for confirmed orders. -->
+        <xpath expr="//button[@name='button_cancel']" position="after">
+            <field name="can_cancel_draft" invisible="1"/>
+            <button name="action_cancel_draft" type="object" string="Cancel"
+                    invisible="not can_cancel_draft"
+                    confirm="Cancel this draft? It has not been submitted for approval."/>
+        </xpath>
+
+				<!-- Capital Project smart button -->
+				<xpath expr="//div[@name='button_box']" position="inside">
+					<!-- Revisions: the smart button is added by tbip_revision (Revision Config). -->
+					<!-- Project is created from a Contract only, never from a plain PO. -->
+					<button name="action_view_linked_project"
+					        type="object"
+					        class="oe_stat_button"
+					        icon="fa-cubes"
+					        invisible="project_count &gt; 0 or document_type != 'contract'">
+						<div class="o_stat_info">
+							<span class="o_stat_text">Create Project</span>
+						</div>
+					</button>
+					<button name="action_view_linked_project"
+					        type="object"
+					        class="oe_stat_button"
+					        icon="fa-cubes"
+					        invisible="project_count == 0 or document_type != 'contract'">
+						<div class="o_stat_info">
+							<field name="project_count" class="o_stat_value"/>
+							<span class="o_stat_text">Capital Project</span>
+						</div>
+					</button>
+					<field name="linked_project_id" invisible="1"/>
+					<field name="project_count" invisible="1"/>
+					<field name="document_type" invisible="1"/>
+                    <field name="partner_domain" invisible="1"/>
+                    <field name="show_tolerance_page" invisible="1"/>
+			
+				</xpath>
+<!-- Vendor eligibility: only Approved + Active vendors -->
+<xpath expr="//field[@name='partner_id']" position="attributes">
+    <attribute name="domain">[('supplier_rank', '&gt;', 0), ('state', '=', 'approved'), ('sub_status_id.status_type', '=', 'active'), ('valid_from', '&lt;=', context_today().strftime('%Y-%m-%d')), ('valid_to', '&gt;=', context_today().strftime('%Y-%m-%d')), '|', ('parent_id', '=', False), ('is_company', '=', True)]</attribute>
+</xpath>
+                  <!-- <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="domain">partner_domain</attribute>
+                <attribute name="options">{'no_create': True,'no_create_edit': True}</attribute>
+            </xpath> -->
+            <field name="currency_id" position="before">
+            <field name="contract_amount" widget="monetary" invisible="document_type != 'contract'"/> 
+            </field>
+<field name="partner_id" position="before">
+<field name="sub_status_id" invisible="not sub_status_id"/>
+</field>
+<xpath expr="//field[@name='order_line']/list/field[@name='price_unit']"
+       position="after">
+
+    <button name="action_open_tolerance_justification"
+            type="object"
+            string="Add Justification"
+            class="btn-primary"
+            icon="fa-exclamation-circle"
+            invisible="not parent.show_tolerance_justification or parent.document_type != 'contract'"/>
+
+</xpath>
+
+				<xpath expr="//form/sheet/group/group[2]/div[3]" position="after">
+					
+                    <!-- <field name="segment1"
+       options="{'no_create': True, 'no_create_edit': True}"
+       domain="allow_all_organizations
+            and [('block_entries','=',False)]
+            or [
+                ('block_entries','=',False),
+                ('id','child_of',allowed_organization_ids)
+            ]"/> -->
+					<!-- <field name="segment2" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment3" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment4" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment5" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment6" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment7" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment8" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment9" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment10" options="{'no_create': True, 'no_create_edit':True}"/> -->
+					
+					<!-- <field name="validate_label" invisible="1"/>
+                    <field name="reject_label" invisible="1"/>
+                    <field name="forward_label" invisible="1"/>
+                    <field name="return_label" invisible="1"/> -->
+
+				</xpath>
+                
+				 <xpath expr="//field[@name='project_id']" position="attributes">
+				 	<attribute name="invisible">1</attribute>
+				 </xpath>
+
+
+				 <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="attributes">
+  <attribute name="domain">
+[
+    ('purchase_ok','=',True),
+    '|',
+        ('company_id','=',False),
+        ('company_id','parent_of',parent.company_id),
+    ('id','in',allowed_product_ids)]
+</attribute>
+</xpath>
+<xpath expr="//field[@name='date_order']" position="attributes">
+    <attribute name="invisible">document_type == 'contract'</attribute>
+</xpath>
+  <xpath expr="//div[@name='date_approve']" position="after">
+      
+            <field name="segment1" options="{'no_create': True, 'no_create_edit':True}" required="1"/>
+            <field name="procurement_plan_id" domain="[('segment1', '=', segment1)]"
+       readonly="not segment1" invisible="document_type != 'contract'" required="document_type == 'contract'"/>
+        </xpath>
+ 
+<xpath expr="//page[@name='products']" position="after">
+    <page string="Tolerance Justification"
+          invisible="document_type != 'contract' or not show_tolerance_page">
+
+        <field name="justification_line_ids">
+            <list editable="bottom">
+                <field name="purchase_id"/>
+                <field name="procurement_plan_line_id"/>
+                <field name="justification"/>
+            </list>
+        </field>
+
+    </page>
+</xpath>
+
+   <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="before">
+        <field name="procurement_plan_line_id"
+        domain="[('id', 'in', parent.allowed_procurement_plan_line_ids)]" column_invisible="parent.document_type != 'contract'"/>
+        </xpath>
+
+				<xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="after">
+       <field name="fiscal_year" required="1"/>
+</xpath>
+ <xpath expr="//field[@name='order_line']/list//field[@name='product_qty']" position="before">
+					<field name="segment1" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment2" options="{'no_create': True, 'no_create_edit':True}" column_invisible="1"/>
+					<field name="segment3" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment4" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment5" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment6" options="{'no_create': True, 'no_create_edit':True}"/>
+					<field name="segment7" options="{'no_create': True, 'no_create_edit':True}" column_invisible="1"/>
+					<field name="segment8" options="{'no_create': True, 'no_create_edit':True}" column_invisible="1"/>
+					<field name="segment9" options="{'no_create': True, 'no_create_edit':True}" column_invisible="1"/>
+					<field name="segment10" options="{'no_create': True, 'no_create_edit':True}" column_invisible="1"/>
+                    <field name="budget_code_id"/>
+                    <field name="budget_balance" widget="monetary" column_invisible="parent.document_type == 'contract'"/> 
+                    </xpath>
+                    <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']"
+       position="attributes">
+    <attribute name="widget">monetary</attribute>
+</xpath>
+<xpath expr="//div[@name='date_approve']" position="after">
+            <label for="start_date"/>
+            <div class="o_row">
+                <field name="start_date"/>
+            </div>
+
+            <label for="end_date" invisible="document_type != 'contract'"/>
+            <div class="o_row" invisible="document_type != 'contract'">
+                <field name="end_date" required="document_type == 'contract'"/>
+            </div>
+        </xpath>
+<xpath expr="//header" position="inside">
+    <button name="action_terminate_contract"
+            type="object"
+            string="Terminate"
+            class="btn-danger"
+            invisible="state != 'purchase' or document_type != 'contract'"
+            confirm="Are you sure you want to terminate this contract?"/>
+</xpath>
+
+
+<xpath expr="//page[@name='purchase_delivery_invoice']" position="before">
+<page string="Contract &amp; Procurement Details" invisible="document_type != 'contract'">
+
+    <!-- Contract Information -->
+    <separator string="Contract Information"/>
+
+    <group>
+        <group>
+            <!-- <field name="contract_type"/> -->
+            <!-- <field name="funding_source"/> -->
+              <field name="business_tax_amount" widget="monetary"/>
+            <!-- <field name="procurement_category_id"/> -->
+        </group>
+
+        <group>
+            <!-- <field name="procurement_method_id"/> -->
+          
+            <field name="retention_amount" widget="monetary"/>
+        </group>
+    </group>
+
+    <!-- Bid Information -->
+    <separator string="Bid Information"/>
+
+    <group>
+        <group>
+            <field name="bidding_package_title"/>
+            <field name="bid_contract_id"/>
+            <field name="recommended_bidder_id"/>
+        </group>
+
+        <group>
+            <field name="awarded_bidder_id"/>
+            <field name="announced_bid_price"/>
+            <field name="corrected_bid_price"/>
+        </group>
+    </group>
+
+    <!-- Procurement Timeline -->
+    <separator string="Procurement Timeline"/>
+
+    <group>
+        <group>
+            <field name="publication_date"/>
+            <field name="submission_date"/>
+            <field name="opening_date"/>
+        </group>
+
+        <group>
+            <field name="evaluation_start_date"/>
+            <field name="approval_date"/>
+            <field name="award_publication_date"/>
+        </group>
+    </group>
+
+    <!-- Bid Statistics -->
+    <separator string="Bid Statistics"/>
+
+    <group>
+        <group>
+            <field name="bids_issued"/>
+            <field name="bids_received"/>
+            <field name="responsive_bids"/>
+        </group>
+
+        <group>
+            <field name="rejected_bids"/>
+            <field name="complaint_count"/>
+            <field name="complaint_resolution_date"/>
+        </group>
+    </group>
+
+    <!-- Contract Execution -->
+    <separator string="Contract Execution"/>
+
+    <group>
+        <group>
+            <field name="contracting_party"/>
+            <field name="contract_signing_date"/>
+            <field name="signed_amount" widget="monetary"/>
+        </group>
+
+        <group>
+            <field name="planned_completion_date"/>
+            <field name="actual_completion_date"/>
+            <field name="final_amount_paid" widget="monetary"/>
+        </group>
+    </group>
+
+</page>
+
+<page string="Authorization Documents">
+                                <field name="document_record_ids"
+                                domain="[('res_model', '=', 'purchase.order'), ('res_id', '=', id)]"
+                                context="{
+                                    'default_res_model': 'purchase.order',
+                                    'default_res_id': id
+                                }"
+                                    options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                        <field name="sequence" string="#" readonly="1"/>
+                                        <field name="res_model" column_invisible="1"/>
+                                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                        <field name="description" readonly="1"/>
+                                        <field name="required" readonly="1"/>
+                                        <field name="expiry_track" column_invisible="1"/>
+                                        <field name="validity_days" column_invisible="1"/>
+                                        <field name="file_type"/>
+                                        <field name="file"
+                                            widget="binary"
+                                            filename="file_name"/>
+                                        <field name="file_name" column_invisible="1"/>
+                                        <field name="expiry_date"
+                                            options="{'min_date': 'today'}"/>
+                                        <field name="validity_days" readonly="1"/>
+                                        <field name="expires_in" readonly="1"/>
+                                        <field name="res_model" column_invisible="1" default="'purchase.order'"/>
+                                    </list>
+                                </field>
+                            </page>
+                               <page string="Contract Cancellation History" invisible="document_type != 'contract'">
+		    <field name="termination_ids">
+            <list create="0"
+              delete="0"
+              edit="0">
+                <field name="purchase_order_id" column_invisible="1"/>
+                <field name="cancelled_on"/>
+                <field name="cancelled_by"/>
+                <field name="justification"/>
+            </list>
+        </field>
+		</page>
+</xpath>
+
+<xpath expr="//page[@name='products']" position="before">
+    <page string="Procurement Plans" invisible="document_type != 'contract'">
+
+        <field name="procurement_line_ids">
+            <list editable="bottom">
+			    <field name="procurement_plan_line_id"
+                domain="[
+           ('plan_id', '=', parent.procurement_plan_id),
+           ('id', 'not in', parent.used_procurement_line_ids)
+       ]" />
+        <field name="currency_id" column_invisible="True"/>
+                <field name="project_segment_id" readonly="1"/>
+                <field name="budget_code_id"/>
+                <field name="description" readonly="1"/>
+                <!-- <field name="approved_budget" readonly="1"/>  -->
+                <field name="estimate_amounts" readonly="1" widget="monetary"/>
+                <field name="remaining_balance" widget="monetary"/>
+            </list>
+        </field>
+
+<div class="d-flex justify-content-end mt-2">
+    <table class="table table-borderless w-auto">
+        <tr>
+            <td>
+                <strong>Estimated Subtotal:</strong>
+            </td>
+            <td class="text-end">
+                <field name="subtotal_estimate_amount"
+                       nolabel="1"
+                       readonly="1" widget="monetary"/>
+            </td>
+        </tr>
+    </table>
+</div>
+    </page>
+</xpath>
+
+<xpath expr="//field[@name='state']" position="attributes">
+    <attribute name="statusbar_visible">
+        draft,pending_approval,approved
+    </attribute>
+</xpath>
+     <xpath expr="//div[@class='oe_title']/span[contains(@class, 'o_form_label')][1]"
+               position="replace">
+            <span class="o_form_label"
+                  invisible="state not in ('draft','sent')">
+                Draft
+            </span>
+        </xpath>
+		<xpath expr="//button[@name='print_quotation']" position="attributes">
+    <attribute name="string">Print Draft Order</attribute>
+</xpath>
+   <xpath expr="//button[@name='action_create_invoice']" position="attributes">
+            <attribute name="invisible">1</attribute>
+        </xpath>
+
+  <!-- <xpath expr="//button[@name='button_cancel']" position="after">
+            <button name="action_fetch_approved_budget"
+                    string="Fetch Approved Budget"
+                    type="object"
+                    class="btn btn-secondary"/>
+        </xpath> -->
+<!-- 
+<xpath expr="//button[@name='print_quotation']" position="after">
+            <button name="action_generate_po_lines" string="Fetch Products" type="object" invisible="state != 'draft'" class="oe_highlight" groups="base.group_user" data-hotkey="k"/>
+
+</xpath> -->	 
+			</field>
+		</record>
+
+        <record id="action_purchase_orders" model="ir.actions.act_window">
+    <field name="name">Purchase Orders</field>
+    <field name="res_model">purchase.order</field>
+    <field name="view_mode">list,form</field>
+
+    <field name="domain">
+        [('document_type', '=', 'po')]
+    </field>
+
+    <field name="context">
+        {'default_document_type': 'po', 'default_project_type': 'in_year'}
+    </field>
+
+    <field name="search_view_id" ref="purchase.view_purchase_order_filter"/>
+</record>
+    
+<!-- <record id="purchase.purchase_form_action" model="ir.actions.act_window">
+    <field name="domain">
+        [('state', 'in', ('purchase', 'done')), ('document_type', '=', 'po')]
+    </field>
+
+    <field name="context">
+        {
+            'default_document_type': 'po',
+        }
+    </field>
+</record> -->
+
+<record id="action_contracts" model="ir.actions.act_window">
+    <field name="name">Contracts</field>
+    <field name="res_model">purchase.order</field>
+    <field name="view_mode">list,form</field>
+
+    <field name="domain">
+        [('document_type','=','contract')]
+    </field>
+
+    <field name="context">
+        {
+            'default_document_type':'contract',
+        }
+    </field>
+</record>
+
+    <menuitem
+    id="menu_contracts"
+    name="Contracts"
+    parent="purchase.menu_procurement_management"
+    action="action_contracts"
+    sequence="7"/>
+    <record id="purchase.menu_purchase_form_action" model="ir.ui.menu">
+    <field name="action" ref="action_purchase_orders"/>
+</record>
+		<!-- <record id="purchase.purchase_form_action" model="ir.actions.act_window">
+    <field name="domain">[]</field>
+</record> -->
+		
+<record id="purchase.menu_purchase_rfq" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+</record>
+
+		<record id="view_purchase_order_form_inherit_project_linkage" model="ir.ui.view">
+			<field name="name">purchase.order.form.inherit.project.linkage</field>
+			<field name="model">purchase.order</field>
+			<field name="inherit_id" ref="purchase.purchase_order_form"/>
+			<field name="arch" type="xml">
+				<xpath expr="//field[@name='requisition_id']" position="after">
+					<field name="procurement_title" invisible="document_type != 'contract'"/>
+					<field name="project_type" readonly="document_type != 'contract'" invisible="document_type != 'contract'"/>
+				</xpath>
+			</field>
+		</record>
+	</data>
+</odoo>

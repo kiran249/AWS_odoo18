@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_dev_console" model="ir.actions.client">
+        <field name="name">Dev Console</field>
+        <field name="tag">tbip_dev_console.TerminalAction</field>
+    </record>
+
+    <menuitem
+        id="menu_dev_console_root"
+        name="Dev Console"
+        action="action_dev_console"
+        web_icon="tbip_dev_console,static/description/icon.png"
+        groups="tbip_dev_console.group_dev_console_access"
+        sequence="999"
+    />
+</odoo>

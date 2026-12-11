@@ -1,0 +1,82 @@
+<templates>
+    <t t-name="tbip_list_view_banner.Banner">
+        <div class="o_list_view_banner_wrapper">
+            <div class="o_list_view_banner" t-att-class="'style-' + props.banner.banner_style" t-att-style="getBannerStyle(props.banner)">
+                <t t-if="props.banner.show_icon">
+                    <i t-att-class="'o_banner_bg_icon fa ' + (props.banner.banner_icon || 'fa-th-large')"/>
+                </t>
+                <t t-if="props.banner.banner_title">
+                    <div class="o_banner_text_block">
+                        <p class="o_banner_title" t-esc="props.banner.banner_title"/>
+                        <t t-if="props.banner.banner_subtitle">
+                            <p class="o_banner_subtitle" t-esc="props.banner.banner_subtitle"/>
+                        </t>
+                    </div>
+                    <div class="o_banner_divider"/>
+                </t>
+                <div class="o_banner_buttons">
+                    <t t-foreach="props.banner.buttons" t-as="btn" t-key="btn.id">
+                        <div class="o_banner_btn" t-att-class=" 'style-' + props.banner.banner_style + ' ' + (btn.model == props.currentModel ? 'active_model_btn' : '') + ' ' + (btn.all_approved ? 'btn-all-approved' : '') + ' ' + (btn.pending_approval ? 'btn-pending' : '') " t-att-title="btn.tooltip" t-att-style="getButtonStyle(btn)" t-on-click="onButtonClick.bind(this, btn)">
+                            <!--  Sequence number (top-left corner)  -->
+                            <t t-if="btn.sequence">
+                                <span class="o_banner_btn_seq" t-esc="btn.sequence"/>
+                            </t>
+                            <!--  Icon  -->
+                            <t t-if="btn.icon_type === 'fa'">
+                                <i t-att-class="'o_banner_btn_icon fa ' + btn.icon_fa"/>
+                            </t>
+                            <t t-elif="btn.icon_type === 'emoji'">
+                                <span class="o_banner_btn_icon" t-esc="btn.icon_emoji"/>
+                            </t>
+                            <t t-else="">
+                                <span class="o_banner_btn_icon type-text" t-esc="btn.icon_text"/>
+                            </t>
+                            <!--  Label  -->
+                            <span class="o_banner_btn_label" t-esc="btn.name"/>
+                            <!--  Record count badge  -->
+                            <t t-if="btn.is_record_count and btn.record_count">
+                                <span class="o_banner_btn_count_wrap">
+                                    <t t-if="btn.count_icon">
+                                        <i t-att-class="'fa ' + btn.count_icon + ' o_banner_btn_count_icon'"/>
+                                    </t>
+                                    <span class="o_banner_btn_count" t-esc="btn.record_count"/>
+                                </span>
+                            </t>
+                            <!--  Amount total (summed field)  -->
+                            <t t-if="btn.show_amount_total">
+                                <span class="o_banner_btn_amount" t-esc="formatAmount(btn)"/>
+                            </t>
+                            <!--  Approval indicators  -->
+                            <t t-if="btn.all_approved">
+                                <span class="o_banner_btn_approved_tick">✓</span>
+                            </t>
+                            <t t-elif="btn.pending_approval">
+                                <span class="o_banner_btn_pending_approval"/>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_list_renderer')]" position="before">
+            <t t-set="banners" t-value="env.listViewBanners ? env.listViewBanners.banners : []"/>
+            <t t-if="banners.length">
+                <t t-foreach="banners" t-as="banner" t-key="banner.id">
+                    <ListViewBanner banner="banner" currentModel="env.listViewBanners.currentModel" onAction="env.handleBannerAction" onSwitchView="env.switchBannerView"/>
+                </t>
+            </t>
+        </xpath>
+    </t>
+    <t t-inherit="web.KanbanRenderer" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_kanban_renderer')]" position="before">
+            <t t-set="banners" t-value="env.listViewBanners ? env.listViewBanners.banners : []"/>
+            <t t-if="banners.length">
+                <t t-foreach="banners" t-as="banner" t-key="banner.id">
+                    <ListViewBanner banner="banner" currentModel="env.listViewBanners.currentModel" onAction="env.handleBannerAction" onSwitchView="env.switchBannerView"/>
+                </t>
+            </t>
+        </xpath>
+    </t>
+</templates>

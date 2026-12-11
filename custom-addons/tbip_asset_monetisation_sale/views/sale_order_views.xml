@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+       <record id="view_order_form_monetisation" model="ir.ui.view">
+              <field name="name">sale.order.form.monetisation</field>
+              <field name="model">sale.order</field>
+              <field name="inherit_id" ref="sale.view_order_form"/>
+              <field name="arch" type="xml">
+
+                     <!-- Monetisation header fields -->
+                     <field name="payment_term_id" position="after">
+                            <field name="is_monetisation" invisible="1"/>
+                            <field name="monetisation_type" invisible="1"/>
+                            <field name="effective_date" invisible="not is_monetisation or monetisation_type != 'sale'" required="is_monetisation and monetisation_type == 'sale'" readonly="state not in ('draft', 'sent')"/>
+                            <field name="rental_start" invisible="monetisation_type != 'rental'" required="is_monetisation and monetisation_type == 'rental'" readonly="state not in ('draft', 'sent')"/>
+                            <field name="rental_unit" invisible="monetisation_type != 'rental'" required="monetisation_type == 'rental'" readonly="state not in ('draft', 'sent')"/>
+                            <field name="rental_end" invisible="monetisation_type != 'rental'" readonly="state not in ('draft', 'sent')"/>
+                            <field name="rental_contract_reference" invisible="monetisation_type != 'rental' or not rental_contract_reference" readonly="1"/>
+                            <field name="contract_auto_create" invisible="1"/>
+                            <field name="mapped_contract_id" invisible="monetisation_type not in ('rental','lease') or contract_auto_create" readonly="state not in ('draft', 'sent')"/>
+                            <field name="lease_start" invisible="monetisation_type != 'lease'" readonly="state not in ('draft', 'sent')" required="monetisation_type == 'lease' and state in ('draft', 'sent')"/>
+                            <field name="lease_end" invisible="monetisation_type != 'lease'" readonly="state not in ('draft', 'sent')"/>
+                            <field name="lease_unit" invisible="monetisation_type != 'lease'" required="monetisation_type == 'lease'" readonly="state not in ('draft', 'sent')"/>
+                                                        <field name="sale_instalment_count" invisible="not is_monetisation or monetisation_type != 'sale'" readonly="state not in ('draft', 'sent')"/>
+                     </field>
+
+                     <!-- Segments under the counterparty (left column) -->
+                     <field name="partner_id" position="after">
+                            <field name="segment1" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment2" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment3" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment4" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment5" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment6" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment7" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment8" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment9" readonly="state not in ('draft', 'sent')"/>
+                            <field name="segment10" readonly="state not in ('draft', 'sent')"/>
+                     </field>
+
+                     <!-- Rental contracts smart button -->
+                     <div name="button_box" position="inside">
+                            <button name="action_view_rental_contracts" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not rental_contract_count">
+                                   <field name="rental_contract_count" widget="statinfo" string="Contracts"/>
+                            </button>
+                     </div>
+
+                     <!-- Hide invoiced/delivered columns on monetisation lines -->
+                     <xpath expr="//field[@name='order_line']/list/field[@name='qty_delivered']" position="attributes">
+                            <attribute name="column_invisible">parent.is_monetisation</attribute>
+                     </xpath>
+                     <xpath expr="//field[@name='order_line']/list/field[@name='qty_invoiced']" position="attributes">
+                            <attribute name="column_invisible">parent.is_monetisation</attribute>
+                     </xpath>
+
+                     <!-- Asset link + reference fields on order lines -->
+                     <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="before">
+                            <field name="asset_id" column_invisible="not parent.is_monetisation" optional="show" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"
+                                   domain="[('state', '=', 'running'), ('encumbrance', '=', 'none')] + ([('segment1', '=', parent.segment1)] if parent.segment1 else [])"/>
+                            <field name="asset_book_value" column_invisible="not parent.is_monetisation" optional="show" widget="monetary"/>
+                            <field name="asset_organization" column_invisible="not parent.is_monetisation" optional="hide"/>
+                            <field name="asset_state" column_invisible="not parent.is_monetisation" optional="hide"/>
+                     </xpath>
+
+                     <!-- Rental/Lease buttons in header -->
+                     <xpath expr="//button[@name='action_confirm']" position="after">
+                            <field name="contract_renewable" invisible="1"/>
+                            <field name="monetisation_type" invisible="1"/>
+                            <field name="is_returned" invisible="1"/>
+                            <button name="action_compute_payment_schedule" type="object" string="Compute Payment Schedule" class="btn-secondary" invisible="monetisation_type not in ('rental','lease') or state != 'sale'"/>
+                            <button name="action_generate_instalment_invoices" type="object" string="Generate Invoices" class="btn-secondary" invisible="monetisation_type not in ('rental','lease','sale') or state != 'sale' or not payment_schedule_count"/>
+                            <button name="action_return_rental" type="object" string="Return Rental" class="btn-warning" confirm="Returning this rental will release the linked asset(s) so they become available for other processes (sale, lease or rental). The order and any remaining instalments are not cancelled. Continue?" invisible="monetisation_type != 'rental' or state != 'sale' or is_returned"/>
+                            <button name="action_return_lease" type="object" string="Return Lease" class="btn-warning" confirm="Returning this lease will release the linked asset(s) so they become available for other processes (sale, lease or rental). The order and any remaining instalments are not cancelled. Continue?" invisible="monetisation_type != 'lease' or state != 'sale' or is_returned"/>
+                            <button name="action_create_rental_contracts" type="object" string="Create Contract" class="btn-secondary" invisible="monetisation_type != 'rental' or state != 'sale' or contract_auto_create"/>
+                            <button name="action_renew_contract" type="object" string="Renew Rental" class="btn-secondary" invisible="monetisation_type != 'rental' or state != 'sale' or not contract_renewable"/>
+                     </xpath>
+
+                     <!-- Hide the native Create Invoice buttons only for rental and
+                 lease; sale is unaffected. -->
+                     <xpath expr="//button[@id='create_invoice']" position="attributes">
+                            <attribute name="invisible">invoice_status != 'to invoice' or monetisation_type in ('rental', 'lease') or (monetisation_type == 'sale' and payment_schedule_count)</attribute>
+                     </xpath>
+                     <xpath expr="//button[@id='create_invoice_percentage']" position="attributes">
+                            <attribute name="invisible">(invoice_status != 'no' or state != 'sale') or monetisation_type in ('rental', 'lease')</attribute>
+                     </xpath>
+
+                     <!-- Reason tab (after order lines) -->
+                     <xpath expr="//notebook/page[@name='order_lines']" position="after">
+                            <page string="Reason" name="reason" invisible="not is_monetisation or monetisation_type not in ('sale', 'rental')">
+                                   <field name="sale_reason" readonly="state not in ('draft', 'sent')" required="is_monetisation and monetisation_type == 'sale' and state in ('draft', 'sent')"/>
+                            </page>
+                            <page string="Lease Conditions" name="lease_conditions" invisible="monetisation_type != 'lease'">
+                                   <field name="lease_conditions" readonly="state not in ('draft', 'sent')"/>
+                            </page>
+                            <!-- <page string="Authorization Documents" name="auth_docs" invisible="not is_monetisation">
+                                   <field name="monetisation_document_ids" readonly="state not in ('draft', 'sent')">
+                                          <list editable="bottom">
+                                                 <field name="sequence" widget="handle"/>
+                                                 <field name="name"/>
+                                                 <field name="description"/>
+                                                 <field name="file" widget="binary" filename="file_name"/>
+                                                 <field name="file_name" column_invisible="1"/>
+                                                 <field name="expiry_date"/>
+                                          </list>
+                                   </field>
+                            </page> -->
+                            
+                            <page string="Authorization Documents">
+                                   <field name="document_record_ids"
+                                          domain="[('res_model', '=', 'sale.order'), ('res_id', '=', id)]"
+                                          context="{'default_res_model': 'sale.order', 'default_res_id': id}"
+                                          options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                          <list editable="bottom"
+                                                 options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                          <field name="sequence" string="#" readonly="1"/>
+                                          <field name="res_model" column_invisible="1"/>
+                                          <field name="document_id"
+                                                 options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                          <field name="description" readonly="1"/>
+                                          <field name="required" readonly="1"/>
+                                          <field name="expiry_track" column_invisible="1"/>
+                                          <field name="file_type"/>
+                                          <field name="file" widget="binary" filename="file_name"/>
+                                          <field name="file_name" column_invisible="1"/>
+                                          <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                          <field name="validity_days" readonly="1" string="Min Validity"/>
+                                          <field name="expires_in" readonly="1"/>
+                                          <field name="res_model" column_invisible="1"
+                                                 default="sale.order"/>
+                                          </list>
+                                   </field>
+                            </page>
+                            <page string="Payment Schedule" name="payment_schedule" invisible="monetisation_type not in ('rental','lease') and not payment_schedule_count">
+                                   <field name="payment_schedule_count" invisible="1"/>
+                                   <field name="payment_schedule_ids" readonly="1">
+                                          <list decoration-success="state == 'received'" decoration-info="state in ('invoiced','posted')" decoration-muted="state == 'cancel'">
+                                                 <field name="sequence"/>
+                                                 <field name="due_date"/>
+                                                 <field name="state"/>
+                                                 <field name="amount" widget="monetary"/>
+                                                 <field name="currency_id" column_invisible="1"/>
+                                                 <field name="move_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                                 <field name="invoice_reference" optional="hide"/>
+                                                 <field name="invoice_state" optional="show"/>
+                                                 <field name="payment_id" optional="show" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                                 <field name="invoice_payment_state"/>
+                                                 <button name="action_create_instalment_invoice" type="object" string="Create Invoice" icon="fa-file-text-o" invisible="move_id or state == 'cancel'"/>
+                                                 <field name="note"/>
+                                          </list>
+                                   </field>
+                            </page>
+                     </xpath>
+
+                     <!-- Hide commercial-only elements for monetisation orders -->
+                     <xpath expr="//button[@name='action_confirm']" position="attributes">
+                            <attribute name="invisible">is_monetisation and state != 'approved'</attribute>
+                     </xpath>
+                     <xpath expr="//button[@name='action_quotation_send']" position="attributes">
+                            <attribute name="invisible">1</attribute>
+                     </xpath>
+                     <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
+                            <attribute name="invisible">is_monetisation</attribute>
+                     </xpath>
+
+              </field>
+       </record>
+
+       <record id="action_monetisation_sale" model="ir.actions.act_window">
+              <field name="name">Asset Sales</field>
+              <field name="res_model">sale.order</field>
+              <field name="view_mode">list,form</field>
+              <field name="domain">[('is_monetisation', '=', True), ('monetisation_type', '=', 'sale')]</field>
+              <field name="context">{'default_is_monetisation': True, 'default_monetisation_type': 'sale'}</field>
+       </record>
+
+       <record id="action_monetisation_rental" model="ir.actions.act_window">
+              <field name="name">Asset Rentals</field>
+              <field name="res_model">sale.order</field>
+              <field name="view_mode">list,form</field>
+              <field name="domain">[('is_monetisation', '=', True), ('monetisation_type', '=', 'rental')]</field>
+              <field name="context">{'default_is_monetisation': True, 'default_monetisation_type': 'rental'}</field>
+       </record>
+
+       <record id="action_monetisation_lease" model="ir.actions.act_window">
+              <field name="name">Asset Leases</field>
+              <field name="res_model">sale.order</field>
+              <field name="view_mode">list,form</field>
+              <field name="domain">[('is_monetisation', '=', True), ('monetisation_type', '=', 'lease')]</field>
+              <field name="context">{'default_is_monetisation': True, 'default_monetisation_type': 'lease'}</field>
+       </record>
+
+       <record id="action_lease_contract" model="ir.actions.act_window">
+              <field name="name">Lease Contracts</field>
+              <field name="res_model">rental.order.contract</field>
+              <field name="view_mode">list,form</field>
+              <field name="domain">[('sale_order_id.monetisation_type', '=', 'lease')]</field>
+       </record>
+
+</odoo>

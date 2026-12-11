@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_hr_cadre"
+        name="Cadres"
+        parent="hr.menu_config_employee"
+        action="action_hr_cadre"
+        sequence="100"/>
+
+    <menuitem
+        id="menu_hr_grade"
+        name="Grades"
+        parent="hr.menu_config_employee"
+        action="action_hr_grade"
+        sequence="110"/>
+
+</odoo>

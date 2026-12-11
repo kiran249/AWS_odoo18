@@ -1,0 +1,35 @@
+<odoo>
+
+    <record id="view_budget_supplimentary_form_inherit_budget_supplimentary_pdf" model="ir.ui.view">
+        <field name="name">budget.supplimentary.form.inherit.budget.supplimentary.pdf</field>
+        <field name="model">budget.supplimentary</field>
+        <field name="inherit_id" ref="tbip_budget_supplimentary.view_budget_supplimentary_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='budget_content']/group[@name='budget_content_field']/field[@name='model_name']" position="after">
+                <group>
+                    <field name="pdf_template_id" string="PDF Template"/>
+                </group>
+            </xpath>
+
+            <!--
+                Print? column injection (same pattern as the Budget Statement PDF).
+                The existing inline editable lists and the multi_header_group
+                widget are kept as they are; only the Print? checkbox is added
+                as the first visible column.
+            -->
+
+            <!-- Tier 1 tab -->
+            <xpath expr="//field[@name='supplimentary_t1_ids']/list/field[@name='segment1']" position="before">
+                <field name="include_in_supplimentary_report" string="Print?"/>
+            </xpath>
+
+            <!-- Financing tab -->
+            <xpath expr="//field[@name='finance_line_ids']/list/field[@name='budget_type_id']" position="before">
+                <field name="include_in_supplimentary_report" string="Print?"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

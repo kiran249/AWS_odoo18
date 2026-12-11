@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- <menuitem id="menu_budget_plan_root" name="Budget Plan" parent="account.menu_finance" sequence="30"/> -->
+
+    <menuitem id="menu_budget_plan" name="5-Year State Budget Plan" parent="tbip_budget_control.menu_planning" action="action_budget_plan" sequence="10"/>
+
+    <menuitem id="menu_budget_type" name="Budget Plan Types" parent="tbip_budget_control.menu_budget_configuration" action="action_budget_type" sequence="20"/>
+
+</odoo>

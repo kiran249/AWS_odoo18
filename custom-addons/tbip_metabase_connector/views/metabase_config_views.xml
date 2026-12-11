@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Metabase Configuration Form View
+    ============================================================ -->
+    <record id="view_metabase_config_form" model="ir.ui.view">
+        <field name="name">metabase.config.form</field>
+        <field name="model">metabase.config</field>
+        <field name="arch" type="xml">
+            <form string="Metabase configuration">
+                <header>
+                    <button name="action_check_connection"
+                            string="Check Connection"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-plug"/>
+                    <button name="action_fetch_dashboards"
+                            string="Fetch Dashboard"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-download"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"
+                                   placeholder="e.g. Metabase Production"
+                                   required="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="metabase_url"
+                                   placeholder="http://localhost:3000"
+                                   required="1"/>
+                        </group>
+                        <group>
+                            <field name="metabase_api_key"
+                                   password="True"
+                                   required="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Metabase Dashboards" name="dashboards">
+                            <field name="dashboard_ids"
+                                   context="{'default_config_id': id}">
+                                <list string="Metabase Dashboards"
+                                      editable="bottom">
+                                    <field name="name"
+                                           string="Metabase Dashboard Name"/>
+                                    <field name="public_uuid"
+                                           string="Metabase Dashboard Public UUID"/>
+                                    <button name="action_open_embedded"
+                                            type="object"
+                                            icon="fa-eye"
+                                            title="View embedded in Odoo"/>
+                                    <button name="action_open_dashboard"
+                                            type="object"
+                                            icon="fa-external-link"
+                                            title="Open in new tab"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Metabase Configuration List View
+    ============================================================ -->
+    <record id="view_metabase_config_list" model="ir.ui.view">
+        <field name="name">metabase.config.list</field>
+        <field name="model">metabase.config</field>
+        <field name="arch" type="xml">
+            <list string="Metabase Configurations">
+                <field name="name"/>
+                <field name="metabase_url"/>
+                <field name="metabase_api_key" password="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Metabase Configuration Action
+    ============================================================ -->
+    <record id="action_metabase_config" model="ir.actions.act_window">
+        <field name="name">Metabase configuration</field>
+        <field name="res_model">metabase.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Metabase configuration
+            </p>
+            <p>
+                Configure the connection to your Metabase instance and embed
+                dashboards directly into Odoo menus.
+            </p>
+        </field>
+    </record>
+
+</odoo>

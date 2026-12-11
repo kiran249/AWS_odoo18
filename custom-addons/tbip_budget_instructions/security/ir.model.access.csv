@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_instructions_user,budget.instructions user,model_budget_instructions,base.group_user,1,1,1,1
+access_budget_instructions_line_user,budget.instructions.line user,model_budget_instructions_line,base.group_user,1,1,1,1
+access_budget_instructions_line_reason_wizard,budget.instructions.line.reason.wizard,model_budget_instructions_line_reason_wizard,base.group_user,1,1,1,1
+access_budget_instructions_advance_line_user,budget.instructions.advance.line,model_budget_instructions_advance_line,base.group_user,1,1,1,1

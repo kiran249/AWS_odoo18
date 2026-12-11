@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_strategic_capital_exp_ceiling" model="ir.sequence">
+            <field name="name">Strategic Capital Expenditure Ceiling</field>
+            <field name="code">strategic.capital.exp.ceiling</field>
+            <field name="prefix">SCE/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+        </record>
+    </data>
+</odoo>

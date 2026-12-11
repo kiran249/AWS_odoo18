@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="seq_finlink_payment_instruction" model="ir.sequence">
+        <field name="name">FinLink Payment Instruction Batch</field>
+        <field name="code">finlink.payment.instruction</field>
+        <field name="prefix">BATCH-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+
+</odoo>

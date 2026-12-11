@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_analytic_account_form_inherit_tier" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.tier.type</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='plan_id']" position="after">
+                <field name="show_tier_type" invisible="1"/>
+
+                 Control visibility 
+                <field name="tier_type_id" invisible="not show_tier_type" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                <field name="revenue_tier_type_id" invisible="not show_tier_type" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+
+
+
+            </xpath>
+            <xpath expr="//field[@name='revenue_tier_type_id']" position="after">
+                <field name="sector_id" invisible="not show_tier_type"/>
+            </xpath>
+
+
+            <xpath expr="//notebook" position="before">
+                <group name="ceiling_config" string='Ceiling Configuration'>
+                    <field name="is_targeting_central"/>
+                    <field name="is_targeting_local"/>
+                </group>
+                <group name="tech_revenue" string="Technical Revenue">
+                    <field name="is_segment1" invisible="1"/>
+                    <field name="off_budget"/>
+                    <field name="allow_to_collect" invisible="not is_segment1"/>
+                    <field name="allow_to_spend" invisible="not is_segment1"/>
+                    <field name="own_revenue_targets" />
+                    <field name="own_expenditure_ceilings" />
+                    <field name="include_in_technical_revenue_budget" string="Include in Technical Budget"/>
+                </group>
+            </xpath>
+            <xpath expr="//sheet/div/button/div/span[hasclass('o_stat_text')]" position="replace">
+                <span class="o_stat_text">Analysis</span>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

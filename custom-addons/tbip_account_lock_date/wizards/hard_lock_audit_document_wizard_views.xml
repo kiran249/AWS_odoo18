@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hard_lock_audit_document_wizard_form" model="ir.ui.view">
+        <field name="name">hard.lock.audit.document.wizard.form</field>
+        <field name="model">hard.lock.audit.document.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Upload Financial Audit Statement">
+                <div role="alert" class="alert alert-warning">
+                    <strong>Hard Lock Warning.</strong> Once set, the Hard Lock Date cannot be removed or set prior.
+                    Please clear/post all the entries in all models and all organizations.
+                    Once the hard lock is set, it cannot be reset or removed.
+                </div>
+                <group>
+                    <field name="hard_lock_id" invisible="1"/>
+                    <label for="audit_document_ids"
+                           string="Upload Completed Financial Audit Statement"
+                           colspan="2"/>
+                    <field name="audit_document_ids"
+                           nolabel="1"
+                           colspan="2"
+                           widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.xlsx,.xls,.doc,.docx'}"/>
+                </group>
+                <footer>
+                    <button name="action_confirm"
+                            string="Confirm"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

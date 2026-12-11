@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<record id="view_res_bank_form_inherit" model="ir.ui.view">
+    <field name="name">res.bank.form.inherit</field>
+    <field name="model">res.bank</field>
+    <field name="inherit_id" ref="base.view_res_bank_form"/>
+    <field name="arch" type="xml">
+
+        <xpath expr="//group[@name='communication_details']/field[@name='email']" position="after">
+            <field name="account_type"/>
+            <field name="branch_code"/>
+        </xpath>
+
+    </field>
+</record>
+</odoo>

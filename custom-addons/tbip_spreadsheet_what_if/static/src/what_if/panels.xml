@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 TechnoBrain Group
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates>
+
+    <t t-name="tbip_spreadsheet_what_if.Error">
+        <div t-if="state.error" class="o-whatif-error" t-esc="state.error" />
+    </t>
+
+    <!-- ============================ Goal Seek ============================ -->
+    <t t-name="tbip_spreadsheet_what_if.GoalSeekPanel">
+        <div class="o-whatif-panel">
+            <div class="o-section">
+                <div class="o-section-title">Set cell</div>
+                <SelectionInput
+                    ranges="[state.target]"
+                    hasSingleRange="true"
+                    required="true"
+                    onSelectionChanged="(r) => this.state.target = r[0]"
+                />
+            </div>
+            <div class="o-section">
+                <div class="o-section-title">To value</div>
+                <input
+                    type="number"
+                    step="any"
+                    class="o-input"
+                    t-model="state.goal"
+                />
+            </div>
+            <div class="o-section">
+                <div class="o-section-title">By changing cell</div>
+                <SelectionInput
+                    ranges="[state.changing]"
+                    hasSingleRange="true"
+                    required="true"
+                    onSelectionChanged="(r) => this.state.changing = r[0]"
+                />
+            </div>
+            <t t-call="tbip_spreadsheet_what_if.Error" />
+            <div class="o-section" t-if="!state.result">
+                <button class="o-button primary" t-on-click="solve">Solve</button>
+            </div>
+            <div class="o-section o-whatif-result" t-if="state.result">
+                <div t-if="state.result.converged" class="o-whatif-ok">
+                    A solution was found in <t t-esc="state.result.iterations" /> evaluations.
+                </div>
+                <div t-else="" class="o-whatif-warning">
+                    No exact solution was found. Closest value shown.
+                </div>
+                <table class="o-whatif-table">
+                    <tr>
+                        <td><t t-esc="state.result.label" /></td>
+                        <td class="text-end"><t t-esc="state.result.display" /></td>
+                    </tr>
+                    <tr>
+                        <td>Target value</td>
+                        <td class="text-end"><t t-esc="state.goal" /></td>
+                    </tr>
+                    <tr>
+                        <td>Achieved value</td>
+                        <td class="text-end"><t t-esc="state.result.achievedDisplay" /></td>
+                    </tr>
+                </table>
+                <div class="o-whatif-buttons">
+                    <button class="o-button primary" t-on-click="accept">Accept</button>
+                    <button class="o-button" t-on-click="discard">Discard</button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ======================== Scenario Manager ======================== -->
+    <t t-name="tbip_spreadsheet_what_if.ScenarioManagerPanel">
+        <div class="o-whatif-panel">
+            <t t-if="state.mode === 'list'">
+                <div class="o-section">
+                    <div class="o-section-title">Scenarios</div>
+                    <div t-if="!scenarios.length" class="text-muted">
+                        No scenarios yet.
+                    </div>
+                    <div
+                        t-foreach="scenarios"
+                        t-as="scenario"
+                        t-key="scenario.id"
+                        class="o-whatif-scenario"
+                    >
+                        <div class="o-whatif-scenario-name">
+                            <b t-esc="scenario.name" />
+                            <div class="text-muted small" t-esc="scenario.comment" />
+                            <div class="text-muted small">
+                                <t t-esc="scenario.cells.length" /> changing cell(s)
+                            </div>
+                        </div>
+                        <div class="o-whatif-buttons">
+                            <button class="o-button" t-on-click="() => this.show(scenario)">Show</button>
+                            <button class="o-button" t-on-click="() => this.editScenario(scenario)">Edit</button>
+                            <button class="o-button" t-on-click="() => this.remove(scenario)">Delete</button>
+                        </div>
+                    </div>
+                    <button class="o-button primary mt-2" t-on-click="newScenario">Add scenario</button>
+                </div>
+                <div class="o-section">
+                    <div class="o-section-title">Summary report</div>
+                    <div class="text-muted small mb-1">Result cells</div>
+                    <SelectionInput
+                        ranges="state.resultRanges"
+                        onSelectionChanged.bind="onResultRanges"
+                    />
+                    <button class="o-button mt-2" t-on-click="summary">Create summary sheet</button>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="o-section">
+                    <div class="o-section-title">Scenario name</div>
+                    <input class="o-input" t-model="state.name" />
+                </div>
+                <div class="o-section">
+                    <div class="o-section-title">Comment</div>
+                    <input class="o-input" t-model="state.comment" />
+                </div>
+                <div class="o-section">
+                    <div class="o-section-title">Changing cells</div>
+                    <SelectionInput
+                        ranges="state.changingRanges"
+                        onSelectionChanged.bind="onChangingRanges"
+                        onSelectionConfirmed.bind="loadCells"
+                    />
+                    <button class="o-button mt-2" t-on-click="loadCells">Load cells</button>
+                </div>
+                <div class="o-section" t-if="state.cells.length">
+                    <div class="o-section-title">Values for this scenario</div>
+                    <table class="o-whatif-table">
+                        <tr t-foreach="state.cells" t-as="cell" t-key="cell.label">
+                            <td t-esc="cell.label" />
+                            <td><input class="o-input" t-model="cell.value" /></td>
+                        </tr>
+                    </table>
+                </div>
+                <t t-call="tbip_spreadsheet_what_if.Error" />
+                <div class="o-section o-whatif-buttons">
+                    <button class="o-button primary" t-on-click="save">Save</button>
+                    <button class="o-button" t-on-click="cancel">Cancel</button>
+                </div>
+            </t>
+            <t t-if="state.mode === 'list'" t-call="tbip_spreadsheet_what_if.Error" />
+        </div>
+    </t>
+
+    <!-- =========================== Data Table =========================== -->
+    <t t-name="tbip_spreadsheet_what_if.DataTablePanel">
+        <div class="o-whatif-panel">
+            <div class="o-section">
+                <div class="o-section-title">Table range</div>
+                <SelectionInput
+                    ranges="[state.table]"
+                    hasSingleRange="true"
+                    required="true"
+                    onSelectionChanged="(r) => this.state.table = r[0]"
+                />
+            </div>
+            <div class="o-section">
+                <div class="o-section-title">Row input cell</div>
+                <SelectionInput
+                    ranges="[state.rowInput]"
+                    hasSingleRange="true"
+                    onSelectionChanged="(r) => this.state.rowInput = r[0]"
+                />
+            </div>
+            <div class="o-section">
+                <div class="o-section-title">Column input cell</div>
+                <SelectionInput
+                    ranges="[state.colInput]"
+                    hasSingleRange="true"
+                    onSelectionChanged="(r) => this.state.colInput = r[0]"
+                />
+            </div>
+            <div class="o-section text-muted small">
+                Same layout as Excel. Column input only: formulas on the first row,
+                input values down the first column. Row input only: formulas in the first
+                column, input values across the first row. Both: one formula in the
+                top-left cell. Results are written as values; run again after changes.
+            </div>
+            <t t-call="tbip_spreadsheet_what_if.Error" />
+            <div t-if="state.done" class="o-whatif-ok" t-esc="state.done" />
+            <div class="o-section">
+                <button class="o-button primary" t-on-click="compute">Compute table</button>
+            </div>
+        </div>
+    </t>
+
+</templates>

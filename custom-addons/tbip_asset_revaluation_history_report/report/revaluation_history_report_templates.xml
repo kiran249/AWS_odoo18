@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_revaluation_history_landscape" model="report.paperformat">
+        <field name="name">Asset Revaluation History (A4 Landscape)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">35</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_revaluation_history" model="ir.actions.report">
+        <field name="name">Asset Revaluation History</field>
+        <field name="model">asset.revaluation.history.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_asset_revaluation_history_report.report_revaluation_history</field>
+        <field name="report_file">tbip_asset_revaluation_history_report.report_revaluation_history</field>
+        <field name="print_report_name">'Asset Revaluation History'</field>
+        <field name="paperformat_id" ref="paperformat_revaluation_history_landscape"/>
+    </record>
+
+    <!-- Self-contained layout: logo inline and inline styles, so the PDF
+         looks the same even if the report assets cannot be fetched. -->
+    <template id="report_revaluation_history">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="company" t-value="doc.company_id"/>
+                <t t-set="data" t-value="doc.get_view_data()"/>
+                <t t-call="web.basic_layout">
+                    <div class="header">
+                        <table style="width: 100%; border-bottom: 1px solid #CCCCCC; font-family: Arial, Helvetica, sans-serif;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: middle; padding-bottom: 6px;">
+                                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                         style="max-height: 80px; max-width: 360px;"/>
+                                </td>
+                                <td style="width: 50%; text-align: right; vertical-align: top; font-size: 12px; padding-bottom: 6px;">
+                                    <strong style="font-size: 16px;" t-esc="company.name"/><br/>
+                                    <t t-if="company.street"><span t-esc="company.street"/><br/></t>
+                                    <t t-if="company.street2"><span t-esc="company.street2"/><br/></t>
+                                    <t t-if="company.city or company.zip">
+                                        <span t-esc="company.zip or ''"/> <span t-esc="company.city or ''"/><br/>
+                                    </t>
+                                    <t t-if="company.state_id"><span t-esc="company.state_id.name"/><br/></t>
+                                    <t t-if="company.country_id"><span t-esc="company.country_id.name"/></t>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="page" style="font-family: Arial, Helvetica, sans-serif; font-size: 11px;">
+                        <style>
+                            .tbip-rpt { width: 100%; border-collapse: collapse; }
+                            .tbip-rpt th { background-color: #F0F0F0; font-weight: normal; padding: 5px 4px; text-align: left; border-bottom: 1px solid #BBBBBB; }
+                            .tbip-rpt th.num, .tbip-rpt td.num { text-align: right; }
+                            .tbip-rpt td { padding: 5px 4px; border-bottom: 1px solid #EEEEEE; }
+                            .tbip-rpt tr.grp td { font-weight: bold; }
+                            .tbip-rpt tr.line td.first { padding-left: 20px; }
+                            .tbip-rpt tr.danger td { color: #C00000; }
+                            .tbip-rpt tr.total td { font-weight: bold; background-color: #E9ECEF; border-top: 1px solid #BBBBBB; }
+                        </style>
+                        <h2 style="text-align: center; font-size: 22px; margin: 4px 0 10px 0;" t-esc="data['title']"/>
+                        <p style="font-style: italic; margin-bottom: 8px;">
+                            <t t-foreach="data['filters']" t-as="flt">
+                                <span style="margin-right: 28px;"><t t-esc="flt[0]"/>: <strong t-esc="flt[1]"/></span>
+                            </t>
+                        </p>
+                        <p t-if="data['empty']" style="color: #777777;">No records match these filters.</p>
+                        <table t-else="" class="tbip-rpt">
+                            <thead>
+                                <tr>
+                                    <th t-foreach="data['columns']" t-as="col"
+                                        t-att-class="'num' if col['numeric'] else None" t-esc="col['label']"/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="data['groups']" t-as="group">
+                                    <tr t-if="data['grouped']" class="grp">
+                                        <t t-foreach="data['columns']" t-as="col">
+                                            <td t-if="col_first" t-esc="group['label']"/>
+                                            <td t-else="" t-att-class="'num' if col['numeric'] else None"
+                                                t-esc="group['values'].get(col['key'], '')"/>
+                                        </t>
+                                    </tr>
+                                    <tr t-foreach="group['rows']" t-as="line"
+                                        t-att-class="'line danger' if line.get('danger') else 'line'">
+                                        <td t-foreach="data['columns']" t-as="col"
+                                            t-att-class="('num ' if col['numeric'] else '') + ('first' if (col_first and data['grouped']) else '')"
+                                            t-esc="line['values'].get(col['key'], '')"/>
+                                    </tr>
+                                </t>
+                                <tr class="total">
+                                    <t t-foreach="data['columns']" t-as="col">
+                                        <td t-if="col_first" t-esc="data['total']['label']"/>
+                                        <td t-else="" t-att-class="'num' if col['numeric'] else None"
+                                            t-esc="data['total']['values'].get(col['key'], '')"/>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="data.get('note')" style="color: #777777; margin-top: 8px;" t-esc="data['note']"/>
+                    </div>
+
+                    <div class="footer">
+                        <div style="border-top: 1px solid #CCCCCC; text-align: center; font-size: 11px; padding-top: 4px; font-family: Arial, Helvetica, sans-serif;">
+                            Page <span class="page"/> / <span class="topage"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

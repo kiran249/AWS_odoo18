@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_cheque" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cheque</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="tbip_account_assets.res_config_settings_view_form_eh_assets_pro"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='eh_block_assets_acquisition']" position="after">
+                <block title="Cheque Settings" name="cheque_block">
+                    <setting string="Warning Cheque Limit"
+                             help="Default warning threshold applied to new cheque products; each product can still override this individually.">
+                        <field name="warning_cheque_limit"/>
+                    </setting>
+                    <setting string="Stale Cheque After (days)"
+                             help="Issued cheques not cashed after this many days are flagged as stale. 0 = no flag.">
+                        <field name="cheque_stale_days"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

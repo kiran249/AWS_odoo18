@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_acp_comparison_wizard_form" model="ir.ui.view">
+        <field name="name">acp.comparison.wizard.form</field>
+        <field name="model">acp.comparison.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Annual Cash Plan Preparation - Comparison View">
+                <div class="oe_title">
+                    <h1>Annual Cash Plan Preparation – Comparison View</h1>
+                </div>
+                <group col="4">
+                    <field name="segment1" readonly="1" options="{'no_open': True}"/>
+                    <field name="fiscal_year_id" readonly="1" options="{'no_open': True}"/>
+                    <field name="prev_approved_budget" string="Prev Approved Budget" readonly="1"/>
+                    <field name="curr_approved_budget" string="Curr Approved Budget" readonly="1"/>
+                    <field name="plan_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <!-- Year labels span exactly their own columns, so they stay
+                     aligned whatever segment columns are shown or hidden. -->
+                <field name="year_groups_json" invisible="1"/>
+                <field name="line_ids" readonly="1" widget="multi_header_group"
+                       options="{'groups_field': 'year_groups_json'}">
+                    <list create="0" edit="0" delete="0" decoration-danger="prev_plan_vs_actual &lt; 0" decoration-success="prev_plan_vs_actual &gt;= 0">
+                        <field name="segment1" string="Organization" optional="hide"/>
+                        <field name="segment2" string="CounterParty" optional="hide"/>
+                        <field name="segment3" string="Program" optional="hide"/>
+                        <field name="segment4" string="Geo-Location" optional="hide"/>
+                        <field name="segment5" string="Source of Fund" optional="hide"/>
+                        <field name="account_chapter_id" string="Sub Group" optional="show"/>
+                        <field name="account_id" string="Account"/>
+                        
+                        <field name="month_name" string="Month"/>
+                        
+                        <field name="prev_planned_amount" string="Prev Planned Amount" sum="Total"/>
+                        <field name="prev_actual_amount" string="Prev Actual Amount" sum="Total"/>
+                        <field name="prev_plan_vs_actual" string="Prev Plan vs Actual" sum="Total" optional="hide"/>
+                        
+                        <field name="curr_plan" string="Curr Plan (MCP)" sum="Total"/>
+                        
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_acp_comparison_wizard" model="ir.actions.act_window">
+        <field name="name">Comparison View</field>
+        <field name="res_model">acp.comparison.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

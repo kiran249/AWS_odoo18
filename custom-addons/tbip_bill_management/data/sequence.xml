@@ -1,0 +1,19 @@
+<odoo>
+
+    <record id="seq_government_guarantee" model="ir.sequence">
+        <field name="name">Government Guarantee</field>
+        <field name="code">government.guarantee</field>
+        <field name="prefix">GG/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_organization_account_mapping" model="ir.sequence">
+        <field name="name">Technical Revenue Mapping</field>
+        <field name="code">organization.account.mapping</field>
+        <field name="prefix">TRM/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="number_next">1</field>
+        <field name="implementation">standard</field>
+    </record>
+
+</odoo>

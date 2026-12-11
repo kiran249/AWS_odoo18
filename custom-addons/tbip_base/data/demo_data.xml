@@ -1,0 +1,95 @@
+<odoo>
+    <data noupdate="1">
+
+        <!--SAMPLE USERS  -->
+        <record id="tbip_sample_user1" model="res.users">
+            <field name="name">John Doe</field>
+            <field name="login">john.doe@test.com</field>
+            <field name="email">john.doe@test.com</field> 
+            <field name="active" eval="True"/>
+            <field name="state">new</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>           
+        </record>
+        
+        <record id="tbip_sample_user2" model="res.users">
+            <field name="name">Ross Taylor</field>
+            <field name="login">ross.taylor@test.com</field>
+            <field name="email">ross.taylor@test.com</field>
+            <field name="active" eval="True"/>
+            <field name="state">new</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>           
+        </record>
+
+
+        
+        <!-- SAMPLE CUSTOMERS -->
+		<record id="tbip_sample_customer1" model="res.partner">
+		    <field name="name">John Smith</field>
+		    <field name="email">john.smith@test.com</field>
+		    <field name="street">123 Maple Street</field>
+		    <field name="city">Chicago</field>
+		    <field name="country_id" ref="base.us"/>
+		    <field name="customer_rank">1</field>
+		</record>
+		
+		<record id="tbip_sample_customer2" model="res.partner">
+		    <field name="name">Amed Diallo</field>
+		    <field name="email">amed.diallo@test.com</field>
+		    <field name="street">45 Kenyatta Avenue</field>
+		    <field name="city">Nairobi</field>
+		    <field name="country_id" ref="base.ke"/>
+		    <field name="customer_rank">1</field>
+		</record>
+		
+		
+		
+		
+		<!-- SAMPLE VENDORS -->				
+		<record id="tbip_sample_vendor1" model="res.partner">
+		    <field name="name">Golden State Wholesale</field>
+		    <field name="email">info@goldenstatewholesale.com</field>
+		    <field name="street">321 Market Street</field>
+		    <field name="city">San Francisco</field>
+		    <field name="company_type">company</field>
+		    <field name="country_id" ref="base.us"/>
+		    <field name="supplier_rank">1</field>
+		</record>
+		
+		<record id="tbip_sample_vendor2" model="res.partner">
+		    <field name="name">Nile River Trading Co.</field>
+		    <field name="email">info@nilerivertrading.com</field>
+		    <field name="street">77 Kenyatta Avenue</field>
+		    <field name="city">Nairobi</field>	
+		    <field name="company_type">company</field>	    
+		    <field name="country_id" ref="base.ke"/>
+		    <field name="supplier_rank">1</field>
+		</record>
+		
+		
+		 
+    <!-- <record id="base.module_partner_autocomplete" model="ir.module.module">
+        <field name="state">uninstalled</field>
+    </record> -->
+
+		
+		
+		
+		
+		
+
+   
+
+
+		
+		
+		
+		
+		
+		
+
+    </data>
+</odoo>
+
+
+
+

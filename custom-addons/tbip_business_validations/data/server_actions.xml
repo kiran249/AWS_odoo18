@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="action_archive_your_model" model="ir.actions.server">
+            <field name="name">Archive</field>
+            <field name="model_id" ref="tbip_business_validations.model_business_validation"/>
+            <field name="binding_model_id" ref="tbip_business_validations.model_business_validation"/>
+            <field name="binding_type">action</field>
+            <field name="state">code</field>
+            <field name="code">
+                if records:
+                    records.write({'t_active': False})
+            </field>
+        </record>
+
+        <record id="action_unarchive_your_model" model="ir.actions.server">
+            <field name="name">Unarchive</field>
+            <field name="model_id" ref="tbip_business_validations.model_business_validation"/>
+            <field name="binding_model_id" ref="tbip_business_validations.model_business_validation"/>
+            <field name="binding_type">action</field>
+            <field name="state">code</field>
+            <field name="code">
+                if records:
+                    records.write({'t_active': True})
+            </field>
+        </record>
+
+    </data>
+</odoo>

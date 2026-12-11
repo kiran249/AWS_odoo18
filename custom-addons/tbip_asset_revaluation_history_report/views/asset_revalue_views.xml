@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_asset_revalue_form_history_snapshot" model="ir.ui.view">
+        <field name="name">asset.revalue.form.history.snapshot</field>
+        <field name="model">asset.revalue</field>
+        <field name="inherit_id" ref="tbip_account_asset_revaluation.view_asset_revalue_form"/>
+        <field name="arch" type="xml">
+            <field name="new_nbv" position="after">
+                <field name="prior_nbv" invisible="1"/>
+                <field name="approved_nbv" invisible="1"/>
+                <field name="change_amount" invisible="1"/>
+                <field name="applied_by_id" invisible="1"/>
+                <field name="applied_on" invisible="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

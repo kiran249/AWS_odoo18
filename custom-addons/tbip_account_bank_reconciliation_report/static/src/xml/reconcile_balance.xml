@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-inherit="tbip_account_reconcile.ReconcileRenderer" t-inherit-mode="extension">
+        <!-- After the Global Balance row, add Book Balance and Difference -->
+        <xpath expr="//span[contains(@t-esc,'journalBalanceStr')]/.." position="after">
+            <div class="m-2 d-flex w-100">
+                <span class="flex-fill text-900 text-start ps-0 fw-bold fs-5 align-self-center">Book Balance</span>
+                <span class="pe-0 fw-bold fs-5 align-self-center"
+                      t-esc="env.parentController.reconBookBalanceStr" />
+            </div>
+            <div class="m-2 d-flex w-100">
+                <span class="flex-fill text-900 text-start ps-0 fw-bold fs-5 align-self-center">Difference</span>
+                <span class="pe-0 fw-bold fs-5 align-self-center"
+                      t-esc="env.parentController.reconDifferenceStr" />
+            </div>
+        </xpath>
+    </t>
+</templates>

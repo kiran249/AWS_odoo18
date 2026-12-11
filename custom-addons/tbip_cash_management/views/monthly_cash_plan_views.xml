@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════
+         FORM VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_monthly_cash_plan_form" model="ir.ui.view">
+        <field name="name">monthly.cash.plan.form</field>
+        <field name="model">monthly.cash.plan</field>
+        <field name="arch" type="xml">
+            <form string="Monthly Cash Plan">
+
+                <header>
+                    <field name="state"
+                            widget="statusbar"
+                            statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_source_annual_plan"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-calendar"
+                                invisible="not source_annual_plan_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Annual Cash Plan</span>
+                            </div>
+                        </button>
+
+                        <button name="action_open_comparison"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-bar-chart"
+                                invisible="not fiscal_year_id or not segment1">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Prev Year</span>
+                                <span class="o_stat_text">Comparison</span>
+                            </div>
+                        </button>
+
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id" domain="[('state', '=', 'open'), ('date_to', '&gt;=', context_today().strftime('%Y-%m-%d'))]"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="segment1"
+                                   domain="segment1_domain" force_save="1"
+                                   readonly="state != 'draft' or is_debt_plan" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="segment1_domain" invisible="1"/>
+                            <field name="version" readonly="1" invisible="1"/>
+                            <field name="plan_type" invisible="1"/>
+                            <field name="company_id"   invisible="1"/>
+                            <field name="currency_id"  invisible="1"/>
+                            <field name="tier"  invisible="1"/>
+                            <field name="request_to_cancel" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="month_selection" readonly="state != 'draft'"/>
+							<field name="month_display" readonly="1" invisible="1"/>
+                            <field name="planning_method" invisible="1"/>
+                            <field name="previous_year_percentage"
+                                   widget="percentage"
+                                   invisible="1"
+                                   required="planning_method == 'previous_year'"/>
+                            <field name="source_annual_plan_id" force_save="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+
+                    
+                    <notebook>
+                        <page string="Cash Plan Lines">
+                        	<button name="action_populate_lines_from_annual_plan"
+                                type="object"
+                                class="btn-primary"
+                                invisible="state != 'draft'"
+                                string="Fetch from Annual Cash Plan"/>
+                            <field name="allowed_account_ids" invisible="1"/>
+                            <field name="line_ids"
+                                   readonly="state != 'draft'"
+                                   widget="one2many_searchable">
+                                <list string="Monthly Cash Plan Lines" editable="bottom" create="1">
+                                    <field name="sequence" widget="handle"/>
+
+                                    <field name="segment1" readonly="1" force_save="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment2" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment3" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment4" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment5" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment6" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment7" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment8" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment9" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="segment10" readonly="1" optional="hide"  options="{'no_create': True, 'no_open': True}"/>
+
+                                    <field name="account_chapter_id" readonly="1" string="Sub Group" optional="show" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="account_id" domain="[('id', 'in', parent.allowed_account_ids)]" readonly="0" required="1" options="{'no_create': True, 'no_open': True}"/>
+
+                                    <field name="approved_budget"
+                                           string="Annual Budget" column_invisible="parent.plan_type == 'revenue'"
+                                           widget="monetary"
+                                           sum="Total" readonly="0" />
+                                    <field name="approved_budget"
+                                           string="Annual Revenue" column_invisible="parent.plan_type != 'revenue'"
+                                           widget="monetary"
+                                           sum="Total" readonly="0" />
+                                    <field name="quarter_cash_plan_balance"
+                                           widget="monetary"
+                                           optional="show"
+                                           readonly="1"
+                                           column_invisible="parent.is_debt_plan != True"
+                                           string="Quarter Debt Plan Balance"
+                                           sum="Total"/>
+                                    <field name="quarter_cash_plan_balance"
+                                           widget="monetary"
+                                           optional="show"
+                                           readonly="1"
+                                           column_invisible="parent.is_debt_plan == True or parent.plan_type == 'revenue'"
+                                           string="Quarter Plan Balance"
+                                           sum="Total"/>
+                                    <field name="quarter_cash_plan_balance"
+                                           widget="monetary"
+                                           optional="show"
+                                           readonly="1"
+                                           column_invisible="parent.is_debt_plan == True or parent.plan_type != 'revenue'"
+                                           string="Quarter Revenue Target"
+                                           sum="Total"/>
+                                    <field name="planned_amount"
+                                           string="Planned Amount"
+                                           widget="monetary"
+                                           sum="Total" />
+                                    <field name="budget_executed" string="Budget Executed" sum="Total" optional="hide" readonly="1"
+                                           column_invisible="parent.plan_type == 'revenue'"/>
+                                    <field name="prev_year_actual"
+                                           string="Previous Year Actuals"
+                                           widget="monetary"
+                                           readonly="1"
+                                           optional="show"
+                                           column_invisible="1"
+                                           sum="Total" />
+                                    <field name="commitment_amount"
+                                           string="Commitment Amount"
+                                           widget="monetary"
+                                           column_invisible="parent.is_debt_plan != True or parent.plan_type != 'expenditure'"
+                                           sum="Total" />
+                                    <field name="executed_commitment_amount"
+                                           string="Executed Commitments"
+                                           widget="monetary"
+                                           column_invisible="parent.is_debt_plan != True or parent.plan_type != 'expenditure'"
+                                           sum="Total" />
+                                    <field name="outstanding_commitment_amount"
+                                           string="Outstanding Commitments"
+                                           widget="monetary"
+                                           column_invisible="parent.is_debt_plan != True or parent.plan_type != 'expenditure'"
+                                           sum="Total" />
+                                    <field name="uncommitted_po_balance"
+                                           string="Below Threshold Balance"
+                                           widget="monetary"
+                                           column_invisible="parent.plan_type != 'expenditure' or parent.is_debt_plan == True"
+                                           sum="Total" 
+                                           optional="hide"/>
+                                    <field name="remaining_amount"
+                                           string="Actual Balance"
+                                           widget="monetary"
+                                           optional="show"
+                                           readonly="1"
+                                           column_invisible="1"
+                                           sum="Total"/>
+
+
+                                    <field name="actual_collection"
+                                           string="Actual Collection to Date"
+                                           widget="monetary"
+                                           readonly="1"
+                                           optional="show"
+                                           column_invisible="parent.plan_type != 'revenue' or parent.is_debt_plan"
+                                           sum="Total" />
+                                    <field name="remaining_collection"
+                                           string="Remaining Collection"
+                                           widget="monetary"
+                                           readonly="1"
+                                           optional="show"
+                                           column_invisible="parent.plan_type != 'revenue' or parent.is_debt_plan"
+                                           sum="Total" />
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="month_display" column_invisible="1"/>
+                                    <!-- The browser remembers each user's optional columns
+                                         under a key built from this list's fields. This extra
+                                         field changes the key, so the hidden-by-default segment
+                                         columns apply again for users who had shown them. -->
+                                    <field name="id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Authorization Documents">
+                                <field name="document_record_ids" domain="[('res_model', '=', 'procurement.plan'), ('res_id', '=', id)]" context="{                                     'default_res_model': 'procurement.plan',                                     'default_res_id': id                                 }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                        <field name="sequence" string="#" readonly="1"/>
+
+                                        <field name="res_model" column_invisible="1"/>
+                                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                        <field name="description" readonly="1"/>
+                                        <field name="required" readonly="1"/>
+
+                                        <field name="expiry_track" column_invisible="1"/>
+                                        <field name="validity_days" column_invisible="1"/>
+
+                                        <field name="file_type"/>
+
+                                        <field name="file" widget="binary" filename="file_name"/>
+
+                                        <field name="file_name" column_invisible="1"/>
+
+                                        <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                        <field name="validity_days" readonly="1"/>
+                                        <field name="expires_in" readonly="1"/>
+                                        <field name="res_model" column_invisible="1" default="'procurement.plan'"/>
+                                    </list>
+                                </field>
+                            </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         LIST VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_monthly_cash_plan_list" model="ir.ui.view">
+        <field name="name">monthly.cash.plan.list</field>
+        <field name="model">monthly.cash.plan</field>
+        <field name="arch" type="xml">
+            <list string="Monthly Cash Plans">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="month_display" string="Month"/>
+                <field name="segment1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         SEARCH VIEW
+    ════════════════════════════════════════════════ -->
+    <record id="view_monthly_cash_plan_search" model="ir.ui.view">
+        <field name="name">monthly.cash.plan.search</field>
+        <field name="model">monthly.cash.plan</field>
+        <field name="arch" type="xml">
+            <search string="Search Monthly Cash Plans">
+                <field name="name" string="Reference"/>
+                <field name="fiscal_year_id"/>
+                <field name="segment1"/>
+                <field name="source_annual_plan_id" string="Annual Plan"/>
+
+                <filter string="Draft"
+                        name="filter_draft"
+                        domain="[('state','=','draft')]"/>
+                <filter string="Pending Approval"
+                        name="filter_pending"
+                        domain="[('state','=','pending_approval')]"/>
+                <filter string="Approved"
+                        name="filter_approved"
+                        domain="[('state','=','approved')]"/>
+                <separator/>
+                <filter string="From Revision"
+                        name="filter_from_revision"
+                        domain="[('source_annual_plan_id','!=',False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Fiscal Year"
+                            name="group_fiscal_year"
+                            context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter string="Month"
+                            name="group_month"
+                            context="{'group_by': 'month_display'}"/>
+                    <filter string="Plan Type"
+                            name="group_plan_type"
+                            context="{'group_by': 'plan_type'}"/>
+                    <filter string="Status"
+                            name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="Annual Plan Version"
+                            name="group_acp_version"
+                            context="{'group_by': 'source_annual_plan_version'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════
+         WINDOW ACTIONS
+    ════════════════════════════════════════════════ -->
+
+	<!-- Monthly Revenue T1 -->
+    <record id="action_monthly_cash_plan_revenue_t1" model="ir.actions.act_window">
+        <field name="name">Monthly Revenue Plans (T1)</field>
+        <field name="res_model">monthly.cash.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('plan_type','=','revenue'),('tier','=','tier1'),('is_debt_plan','=',False)]</field>
+        <field name="context">{
+            'default_plan_type': 'revenue',
+            'default_tier': 'tier1',
+            'default_is_debt_plan': False,
+            'show_parent_account': True,
+        }</field>
+    </record>
+
+    <!-- Monthly Revenue T2 -->
+    <record id="action_monthly_cash_plan_revenue_t2" model="ir.actions.act_window">
+        <field name="name">Monthly Revenue Plans (T2)</field>
+        <field name="res_model">monthly.cash.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('plan_type','=','revenue'),('tier','=','tier2'),('is_debt_plan','=',False)]</field>
+        <field name="context">{
+            'default_plan_type': 'revenue',
+            'default_tier': 'tier2',
+            'default_is_debt_plan': False,
+            'show_parent_account':True,
+        }</field>
+    </record>
+
+    <!-- Monthly Expenditure T1 -->
+    <record id="action_monthly_cash_plan_expenditure_t1" model="ir.actions.act_window">
+        <field name="name">Monthly Expenditure Plans (T1)</field>
+        <field name="res_model">monthly.cash.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('plan_type','=','expenditure'),('tier','=','tier1'),('is_debt_plan','=',False)]</field>
+        <field name="context">{
+            'default_plan_type': 'expenditure',
+            'default_tier': 'tier1',
+            'default_is_debt_plan': False,
+            'show_parent_account':True,
+        }</field>
+    </record>
+
+    <!-- Monthly Expenditure T2 -->
+    <record id="action_monthly_cash_plan_expenditure_t2" model="ir.actions.act_window">
+        <field name="name">Monthly Expenditure Plans (T2)</field>
+        <field name="res_model">monthly.cash.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('plan_type','=','expenditure'),('tier','=','tier2'),('is_debt_plan','=',False)]</field>
+        <field name="context">{
+            'default_plan_type': 'expenditure',
+            'default_tier': 'tier2',
+            'default_is_debt_plan': False,
+            'show_parent_account':True,
+        }</field>
+    </record>
+
+    <!-- Monthly Public Debt Cash Plan -->
+    <record id="action_monthly_cash_plan_debt_expenditure" model="ir.actions.act_window">
+        <field name="name">Monthly Public Debt Cash Plans</field>
+        <field name="res_model">monthly.cash.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_debt_plan','=',True),('plan_type','=','expenditure')]</field>
+        <field name="context">{
+            'default_is_debt_plan': True,
+            'default_plan_type': 'expenditure',
+            'show_parent_account':True,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Monthly Public Debt Cash Plan
+            </p>
+        </field>
+    </record>
+
+    <!-- Monthly Public Debt and Grant Forecast -->
+    <record id="action_monthly_cash_plan_debt_revenue" model="ir.actions.act_window">
+        <field name="name">Monthly Public Debt and Grant Forecast</field>
+        <field name="res_model">monthly.cash.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_debt_plan','=',True),('plan_type','=','revenue')]</field>
+        <field name="context">{
+            'default_is_debt_plan': True,
+            'default_plan_type': 'revenue',
+            'show_parent_account':True,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Monthly Public Debt and Grant Forecast
+            </p>
+        </field>
+    </record>
+</odoo>

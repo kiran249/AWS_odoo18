@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inject the dynamic backend font stylesheet on every backend page.
+         We inherit web.layout (used by the web client) and add a plain
+         <link> directly in <head>, bypassing the SCSS bundler so that a
+         runtime-generated CSS route can be used safely. -->
+    <template id="tbip_backend_font_link"
+              inherit_id="web.layout"
+              name="TBIP Custom Font - Backend Link">
+        <xpath expr="//head" position="inside">
+            <link rel="stylesheet" type="text/css"
+                  href="/tbip_custom_fonts/font/backend.css"/>
+        </xpath>
+    </template>
+
+</odoo>

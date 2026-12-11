@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 TechnoBrain Group
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates xml:space="preserve">
+    <t t-name="tbip_spreadsheet_record.SpreadsheetRecordButton">
+        <button
+            type="button"
+            class="btn oe_stat_button btn-outline-secondary flex-grow-1 flex-lg-grow-0 o_spreadsheet_record_button"
+            t-att-disabled="state.loading"
+            t-on-click="onClick"
+            title="Open or create spreadsheets for this document"
+        >
+            <i class="o_button_icon fa fa-fw fa-table" />
+            <div class="o_stat_info">
+                <span class="o_stat_value" t-esc="state.count" />
+                <span class="o_stat_text">Spreadsheets</span>
+            </div>
+        </button>
+    </t>
+</templates>

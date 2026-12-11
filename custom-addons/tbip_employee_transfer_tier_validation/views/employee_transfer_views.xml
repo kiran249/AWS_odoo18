@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+<record id="employee_transfer_inherit_tbip_employee_transfer__tier_validation" model="ir.ui.view">
+        <field name="name">employee.transfer.inherit.tbip_employee_transfer_tier_validation</field>
+        <field name="model">employee.transfer</field>
+        <field name="inherit_id" ref='tbip_employee_transfer.view_employee_transfer_form' />
+        <field name="arch" type="xml">
+           <xpath expr="//notebook" position="inside">
+             <page name="move_history" string="Approval History">
+	             <field name="move_history_ids" readonly="1">
+		             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		             	<field name="sequence"/>
+				        <field name="requested_by"/>
+				        <field name="description"/>
+				        <field name="status"/>
+				        <field name="todo_by"/>
+				        <field name="done_by"/>
+				        <field name="validation_date"/>
+				        <field name="comment"/>
+				       
+		             </list>
+	           
+	             </field>
+             </page>
+             </xpath>
+             
+              <xpath expr="//field[@name='transfer_date']" position="after">
+              <field name="validate_label" invisible="1"/>
+           	<field name="reject_label" invisible="1"/>
+           	<field name="forward_label" invisible="1"/>
+           	<field name="return_label" invisible="1"/>
+              
+              </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_transfer_form_inherit_state"
+            model="ir.ui.view">
+        <field name="name">employee.transfer.form.state</field>
+        <field name="model">employee.transfer</field>
+        <field name="inherit_id"
+               ref="tbip_employee_transfer.view_employee_transfer_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Update the existing statusbar instead of adding another -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">new,pending_approval,active</attribute>
+            </xpath>
+
+            <!-- Add approval buttons to the existing header
+            <xpath expr="//header" position="inside">
+                <button name="request_validation"
+                        string="Request Validation"
+                        type="object"
+                        invisible="state != 'new'"/>
+
+                <button name="action_approve"
+                        string="Approve"
+                        type="object"
+                        invisible="state != 'pending_approval'"/>
+
+                <button name="action_reset_to_draft"
+                        string="Reject"
+                        type="object"
+                        invisible="state != 'pending_approval'"/>
+
+                <button name="restart_validation"
+                        string="Restart Approval"
+                        type="object"
+                        invisible="state != 'pending_approval'"/>
+            </xpath> -->
+
+        </field>
+    </record>
+
+     <record id="action_employee_transfer_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_employee_transfer_tier_validation.model_employee_transfer"/>
+        <field name="state">code</field>
+        <field name="code">
+        if record:
+            record.action_approve()
+        </field>
+	</record>
+	
+    <record id="action_employee_transfer_draft" model="ir.actions.server">
+	    <field name="name">Set to Draft</field>
+	    <field name="model_id" ref="tbip_employee_transfer_tier_validation.model_employee_transfer"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.action_reset_to_draft()
+	    </field>
+	</record>
+</odoo>

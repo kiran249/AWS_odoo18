@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+
+        <!-- Top-level (root) application menu, like Inventory / Accounting.
+             web_icon points at the module icon so it shows as its own app. -->
+        <menuitem id="menu_eh_assets_root"
+                  name="Asset Management"
+                  web_icon="tbip_account_assets,static/description/icon.png"
+                  sequence="45"/>
+
+        <!-- Operations section -->
+        <menuitem id="menu_eh_assets_operations"
+                  name="Operations"
+                  parent="menu_eh_assets_root"
+                  sequence="10"/>
+
+        <menuitem id="menu_eh_asset_all"
+                  name="Asset Registry"
+                  parent="menu_eh_assets_operations"
+                  action="action_eh_asset"
+                  sequence="10"/>
+
+        <menuitem id="menu_eh_asset_depreciation_line"
+                  name="Depreciation Lines"
+                  parent="menu_eh_assets_operations"
+                  action="action_eh_asset_depreciation_line"
+                  sequence="20"/>
+
+        <!-- Configuration section (moved under the new root app) -->
+        <menuitem id="menu_eh_assets_config"
+                  name="Configuration"
+                  parent="menu_eh_assets_root"
+                  sequence="90"/>
+
+        <!-- Common Settings entry for the whole Asset Management app.
+             Opens the standard settings page scoped to the asset module;
+             other modules (e.g. monetisation) inject their sections into
+             the same page by inheriting the assets settings view. -->
+        <record id="action_eh_assets_settings" model="ir.actions.act_window">
+            <field name="name">Settings</field>
+            <field name="res_model">res.config.settings</field>
+            <field name="view_mode">form</field>
+            <field name="target">inline</field>
+            <field name="context">{'module': 'tbip_account_assets'}</field>
+        </record>
+
+        <menuitem id="menu_eh_assets_settings"
+                  name="Settings"
+                  parent="menu_eh_assets_config"
+                  action="action_eh_assets_settings"
+                  sequence="5"/>
+
+        <menuitem id="menu_eh_asset_category"
+                  name="Asset Categories"
+                  parent="menu_eh_assets_config"
+                  action="action_eh_asset_category"
+                  sequence="10"/>
+
+        <menuitem id="menu_eh_asset_lvp_pool"
+                  name="Low-Value Pools"
+                  parent="menu_eh_assets_config"
+                  action="action_eh_asset_lvp_pool"
+                  sequence="20"
+                  active="False"/>
+        
+        <menuitem id="menu_asset_reporting"
+              name="Reporting"
+              parent="tbip_account_assets.menu_eh_assets_root"
+              sequence="80"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,85 @@
+<odoo>
+    <data>
+
+        <record id="view_l2_import_wizard" model="ir.ui.view">
+            <field name="name">budget.preparation.l2.import.wizard.form</field>
+            <field name="model">budget.preparation.l2.import.wizard</field>
+            <field name="arch" type="xml">
+
+                <form string="Import L2 Budget Details">
+
+                    <field name="state" invisible="1"/>
+                    <field name="year_type" invisible="1"/>
+
+                    <!-- HEADER -->
+                    <div class="mb-2">
+                        <span class="o_form_label">Account</span>
+                        <span class="ms-2">
+                            <field name="display_name_l1" readonly="1" class="oe_inline"/>
+                        </span>
+                    </div>
+
+                    <!-- IMPORT CONTEXT BANNER -->
+                    <div class="alert alert-info mb-3" role="alert" invisible="state != 'upload'">
+                        <strong>Importing into:</strong>
+                        <span class="ms-1">
+                            <field name="display_year" readonly="1" class="oe_inline"/>
+                        </span>
+                        <br/>
+                        <small class="text-muted">
+                            Make sure the file was exported using <strong>Export Template</strong>
+                            from the same year view. Do not modify the green reference columns.
+                        </small>
+                    </div>
+
+                    <!-- UPLOAD -->
+                    <group invisible="state != 'upload'">
+                        <field name="file" filename="file_name" string="Excel File (.xlsx)"/>
+                        <field name="file_name" invisible="1"/>
+                    </group>
+
+                    <!-- DESCRIPTION -->
+                    <div invisible="state != 'upload'">
+                        <separator/>
+                        <p class="text-muted">
+                            Upload the Excel file exported from this view.
+                            Org Code and Account Code must be existing values allowed for this budget line.
+                            Only numeric values are accepted in the amount columns.
+                        </p>
+                    </div>
+
+                    <!-- ERROR BLOCK -->
+                    <div invisible="state != 'error'">
+                        <div class="alert alert-danger text-center" role="alert">
+                            <strong>
+                                <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                                <field name="error_count" readonly="1" class="d-inline"/>
+                                validation error(s) found in the uploaded file.
+                            </strong>
+                            <p class="mb-0 mt-2">
+                                Download the error report below, fix the issues in your file, and re-upload.
+                            </p>
+                        </div>
+
+                        <div class="text-center my-3">
+                            <field name="error_file" filename="error_file_name" widget="binary" class="d-inline-block"/>
+                            <field name="error_file_name" invisible="1"/>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <footer>
+                        <button name="action_import" type="object" string="Import" class="btn-primary" invisible="state != 'upload'"/>
+
+                        <button name="action_back_to_upload" type="object" string="Re-upload File" class="btn-primary" invisible="state != 'error'"/>
+
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+
+                </form>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

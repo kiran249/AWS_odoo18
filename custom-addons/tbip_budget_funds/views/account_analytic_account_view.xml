@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_analyic_account_view_form_funds"
+        model="ir.ui.view">
+        <field name="name">account.analytic.account.view.form.funds</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_analytic_account_form_inherit_tier"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group[@name='tech_revenue']" position="inside">
+				<field name="is_mof"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

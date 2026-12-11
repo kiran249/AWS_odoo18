@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Add a 'Bank Charges & Interest' item to the bank journal dashboard
+         3-dots dropdown, in the 'New' column. Uses the same anchor pattern as
+         the OCA statement-import module: insert before the
+         'bank_customer_payment' div. Opens a new journal entry in that bank
+         journal for creating a charge / interest entry. -->
+    <record id="account_journal_dashboard_kanban_bank_charge"
+            model="ir.ui.view">
+        <field name="model">account.journal</field>
+        <field name="inherit_id"
+               ref="account.account_journal_dashboard_kanban_view" />
+        <field name="arch" type="xml">
+            <xpath expr='//div[@name="bank_customer_payment"]'
+                   position="before">
+                <div t-if="journal_type == 'bank' or journal_type == 'cash'"
+                     groups="account.group_account_user">
+                    <a type="object" name="action_create_bank_charge">
+                        Bank Charges &amp; Interest
+                    </a>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

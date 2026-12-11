@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_location_form_segments" model="ir.ui.view">
+        <field name="name">stock.location.form.segments</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//group[@name='additional_info']" position="before">
+                <!--                    <field name="segment1" string="Organization"/>-->
+                <!--                    <field name="segment2" string="Program"/>-->
+                <!--                    <field name="segment3" string="Geo-Location"/>-->
+                <!--                    <field name="segment4" invisible="1"/>-->
+                <!--                    <field name="segment5" string="Source of Fund"/>-->
+                <!--                    <field name="segment6" string="Project"/>-->
+                <!--                    <field name="segment7" invisible="1"/>-->
+                <!--                    <field name="segment8" invisible="1"/>-->
+                <!--                    <field name="segment9" invisible="1"/>-->
+                <!--                    <field name="segment10" invisible="1"/>-->
+                <group>
+                    <field name="segment1" readonly="0"/>
+                    <field name="segment2" readonly="0"/>
+                    <field name="segment3" readonly="0"/>
+                    <field name="segment4" readonly="0"/>
+                    <field name="segment5" readonly="0"/>
+                    <field name="segment6" readonly="0"/>
+                    <field name="segment7" readonly="0"/>
+                    <field name="segment8" readonly="0"/>
+                    <field name="segment9" readonly="0"/>
+                    <field name="segment10" readonly="0"/>
+                </group>
+            </xpath>
+            <group name="additional_info" position="inside">
+                <field name="treasury_type" invisible="usage != 'internal'"/>
+                <field name="responsible_user_id" invisible="usage != 'internal'"/>
+            </group>
+        </field>
+    </record>
+</odoo>

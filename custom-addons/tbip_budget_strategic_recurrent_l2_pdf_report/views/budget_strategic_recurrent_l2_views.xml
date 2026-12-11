@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Standalone list view with Print? column -->
+        <record id="view_recurrent_l2_line_list_with_print" model="ir.ui.view">
+            <field name="name">budget.strategic.recurrent.l2.line.list.print</field>
+            <field name="model">budget.strategic.recurrent.l2.line</field>
+            <field name="arch" type="xml">
+                <list string="L2 Lines" editable="bottom">
+                    <field name="include_in_l2_report" string="Print?" optional="show"/>
+                    <field name="company_id" column_invisible="1"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="year_type" column_invisible="1"/>
+                    <field name="segment1" string="Organization"/>
+                    <field name="proposed_amount" string="Proposed Amount" widget="monetary"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Inherit the L2 form -->
+        <record id="view_budget_strategic_recurrent_l2_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">budget.strategic.recurrent.l2.form.inherit.pdf</field>
+            <field name="model">budget.strategic.recurrent.l2</field>
+            <field name="inherit_id" ref="tbip_budget_control.view_strategic_recurrent_l2_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="before">
+                    <field name="model_name" invisible="1"/>
+                </xpath>
+
+                <xpath expr="//notebook" position="inside">
+                    <page name="general_instructions" string="General Instructions">
+                        <group>
+                            <field name="pdf_template_id"/>
+                        </group>
+
+                        <field name="general_instructions" widget="html" nolabel="1" options="{
+                            'codeview': true,
+                            'dynamic_placeholder': true,
+                            'disableVideo': true,
+                            'dynamic_placeholder_model_reference_field': 'model_name',
+                            'sanitize': false
+                        }" forcesave="1"/>
+                    </page>
+                </xpath>
+
+                <!-- 2. Inject Print? list into Current tab -->
+                <xpath expr="//field[@name='l2_line_ids']" position="replace">
+                    <field name="l2_line_ids" nolabel="1" mode="list"
+                        readonly="parent_state == 'approved'"
+                        context="{
+                            'default_year_type': 'current',
+                            'tree_view_ref': 'tbip_budget_strategic_recurrent_l2_pdf_report.view_recurrent_l2_line_list_with_print'
+                        }" domain="[('year_type','=','current')]"/>
+                </xpath>
+
+                <!-- 3. Inject Print? list into Plus 1 tab -->
+                <xpath expr="//field[@name='l2_line_plus1_ids']" position="replace">
+                    <field name="l2_line_plus1_ids" nolabel="1" mode="list"
+                        readonly="parent_state == 'approved'"
+                        context="{
+                            'default_year_type': 'plus1',
+                            'tree_view_ref': 'tbip_budget_strategic_recurrent_l2_pdf_report.view_recurrent_l2_line_list_with_print'
+                        }" domain="[('year_type','=','plus1')]"/>
+                </xpath>
+
+                <!-- 4. Inject Print? list into Plus 2 tab -->
+                <xpath expr="//field[@name='l2_line_plus2_ids']" position="replace">
+                    <field name="l2_line_plus2_ids" nolabel="1" mode="list"
+                        readonly="parent_state == 'approved'"
+                        context="{
+                            'default_year_type': 'plus2',
+                            'tree_view_ref': 'tbip_budget_strategic_recurrent_l2_pdf_report.view_recurrent_l2_line_list_with_print'
+                        }" domain="[('year_type','=','plus2')]"/>
+                </xpath>
+                <xpath expr='//header/field[1]' position='after'>
+                    <button name="action_notify_hods" type="object" string="Notify HODs" class="btn-primary" invisible="parent_state != 'approved'"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

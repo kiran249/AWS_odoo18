@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_form_budget_parameters" model="ir.ui.view">
+        <field name="name">account.account.form.budget.parameters</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="budget_parameters" string="Budget Allocation Parameters">
+                    <group>
+                        <group>
+                            <field name="account_budget_type"/>
+                            <field name="account_allocation_method"/>
+                            <field name="allocation_percentage" invisible="account_allocation_method != 'percentage'"/>
+                        </group>
+                        <group>
+                            <field name="account_periodicity"/>
+                            <field name="account_budget_allocation_status"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

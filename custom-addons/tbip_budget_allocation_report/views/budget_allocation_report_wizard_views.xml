@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tbip_budget_allocation_report_wizard_form" model="ir.ui.view">
+        <field name="name">tbip.budget.allocation.report.wizard.form</field>
+        <field name="model">tbip.budget.allocation.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Budget Allocation Report">
+                <p class="text-muted">
+                    Budget Allocations of <b>all states</b> are included (Allocated Budget tab).
+                    Parent accounts show their own amount plus all descendants.
+                </p>
+                <group>
+                    <group>
+                        <field name="company_id"
+                               options="{'no_create': True, 'no_open': True}"
+                               groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1"
+                               groups="!base.group_multi_company"/>
+                        <field name="fiscal_year_id"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="coa_level" required="1"/>
+                        <field name="organisation_id"
+                               invisible="view_type != 'organisation'"
+                               placeholder="All Organisations"
+                               options="{'no_create': True, 'no_open': True}"  domain="[('tier_type_id.tier', '=', '1')]"/>
+                        <field name="allocation_type" placeholder="All Allocation Types"/>
+                        <field name="allocation_method" placeholder="All Allocation Methods"/>
+                    </group>
+                    <group>
+                        <field name="view_type" widget="radio"/>
+                        <field name="periodicity" placeholder="All Periodicities"/>
+                    </group>
+                </group>
+                <!-- Organisation view: explain how the Economic Segment Level is used -->
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="view_type != 'organisation'">
+                    <i class="fa fa-info-circle me-1"/>
+                    <b>Note:</b> The accounts of the selected
+                    <b>Economic Segment Level</b> are shown as columns in the report,
+                    and the Organisations are shown as rows.
+                    Amounts of lower-level accounts are added to their parent account
+                    at the selected level.
+                </div>
+                <footer>
+                    <button string="View Report" name="action_view_report"
+                            type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tbip_budget_allocation_report_wizard" model="ir.actions.act_window">
+        <field name="name">Budget Allocation Report</field>
+        <field name="res_model">tbip.budget.allocation.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tbip_budget_allocation_report_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

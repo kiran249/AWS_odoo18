@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_statement_placeholder_recurrent,budget.statement.placeholder.recurrent,model_budget_statement_placeholder_recurrent,base.group_user,1,0,0,0
+access_budget_statement_placeholder_capital,budget.statement.placeholder.capital,model_budget_statement_placeholder_capital,base.group_user,1,0,0,0
+access_budget_statement_placeholder_overall,budget.statement.placeholder.overall,model_budget_statement_placeholder_overall,base.group_user,1,0,0,0
+access_budget_statement_placeholder_state,budget.statement.placeholder.state,model_budget_statement_placeholder_state,base.group_user,1,0,0,0

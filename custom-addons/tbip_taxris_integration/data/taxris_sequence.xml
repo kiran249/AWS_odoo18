@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <record id="seq_taxris_try_receipt" model="ir.sequence">
+        <field name="name">TaxRIS TRY Receipt Number</field>
+        <field name="code">taxris.try.receipt</field>
+        <field name="prefix">IFMIS-FB-%(year)s-</field>
+        <field name="padding">6</field>
+        <field name="number_increment">1</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="seq_public_deposit" model="ir.sequence">
+        <field name="name">Public Deposit</field>
+        <field name="code">public.deposit</field>
+        <field name="prefix">DEP/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+
+</odoo>

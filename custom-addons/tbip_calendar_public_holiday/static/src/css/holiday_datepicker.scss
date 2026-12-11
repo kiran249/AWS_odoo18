@@ -1,0 +1,20 @@
+.o_public_holiday {
+    background-color: #f5220bf5 !important;
+    position: relative;
+
+    // Normal state only: white number + white dot for contrast.
+    // Selected / range / hovered cells keep Odoo's own styling.
+    &:not(.o_selected):not(.o_select_start):not(.o_select_end):not(.o_highlighted):not(:hover) {
+        color: #fff !important;
+        font-weight: 600;
+
+        > span {
+            color: #fff !important;
+        }
+
+        &::after {
+            background-color: #fff;
+        }
+    }
+}
+

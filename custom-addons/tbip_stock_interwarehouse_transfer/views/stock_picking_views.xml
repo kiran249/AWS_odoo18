@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="stock_picking_form_inherit_ifmis" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.ifmis</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='segment1']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment2']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment3']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment4']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment5']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment6']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment7']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment8']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment9']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='segment10']" position="attributes">
+                <attribute name="readonly">state == 'done'</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

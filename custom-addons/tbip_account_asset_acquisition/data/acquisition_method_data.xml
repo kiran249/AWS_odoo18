@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="acq_method_purchase" model="acquisition.method">
+            <field name="name">Purchase</field>
+            <field name="code">PUR</field>
+            <field name="method_type">purchase</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="acq_method_transfer" model="acquisition.method">
+            <field name="name">Transfer</field>
+            <field name="code">TRF</field>
+            <field name="method_type">transfer</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="acq_method_donation" model="acquisition.method">
+            <field name="name">Gift / Donation</field>
+            <field name="code">GIF</field>
+            <field name="method_type">donation</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="acq_method_natural" model="acquisition.method">
+            <field name="name">Natural Resources</field>
+            <field name="code">NAT</field>
+            <field name="method_type">natural</field>
+            <field name="sequence">40</field>
+        </record>
+
+        <record id="acq_type_purchase" model="acquisition.method.type">
+            <field name="name">Purchase</field>
+            <field name="code">purchase</field>
+            <field name="sequence">10</field>
+            <field name="is_system" eval="True"/>
+        </record>
+        <record id="acq_type_transfer" model="acquisition.method.type">
+            <field name="name">Transfer</field>
+            <field name="code">transfer</field>
+            <field name="sequence">20</field>
+            <field name="is_system" eval="True"/>
+        </record>
+        <record id="acq_type_donation" model="acquisition.method.type">
+            <field name="name">Gift / Donation</field>
+            <field name="code">donation</field>
+            <field name="sequence">30</field>
+            <field name="is_system" eval="True"/>
+        </record>
+        <record id="acq_type_natural" model="acquisition.method.type">
+            <field name="name">Natural Resources</field>
+            <field name="code">natural</field>
+            <field name="sequence">40</field>
+            <field name="is_system" eval="True"/>
+        </record>
+    </data>
+</odoo>

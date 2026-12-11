@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_revision_request_approve_wizard,revision.request.approve.wizard,model_revision_request_approve_wizard,base.group_user,1,1,1,1

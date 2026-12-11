@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Show access rules applied to a user on their form -->
+        <record id="view_users_access_rules_form" model="ir.ui.view">
+            <field name="name">res.users.access.rules.form</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <notebook position="inside">
+                    <page string="Access Rules" name="tbip_access_rules"
+                          groups="tbip_access_management.group_access_management_manager">
+                        <field name="tbip_rule_ids"
+                               widget="many2many_tags"
+                               options="{'no_create': True}"
+                               nolabel="1"/>
+                        <div class="text-muted mt-2">
+                            <i>Rules applied to this user. Configure rules
+                            under Access Management menu.</i>
+                        </div>
+                    </page>
+                </notebook>
+            </field>
+        </record>
+
+        <!-- Access Roles under the user name (merged from tbip_access_role_navbar) -->
+        <record id="view_users_form_access_role" model="ir.ui.view">
+            <field name="name">res.users.view.form.inherit.access.role</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                    <group>
+                        <field name="access_roles_id"
+                               widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

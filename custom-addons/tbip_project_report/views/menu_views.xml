@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reports under Project > Reporting -->
+    <menuitem id="menu_project_financial_progress_report"
+              name="Project Financial Progress"
+              parent="project.menu_project_report"
+              action="action_project_financial_progress_report_wizard"
+              sequence="50"/>
+    <menuitem id="menu_project_profile_list_report"
+              name="Project Profile List"
+              parent="project.menu_project_report"
+              action="action_project_profile_list_report_wizard"
+              sequence="51"/>
+    <menuitem id="menu_project_approval_ageing_report"
+              name="Outstanding Approvals Ageing"
+              parent="project.menu_project_report"
+              action="action_project_approval_ageing_report_wizard"
+              sequence="52"/>
+    <menuitem id="menu_project_rollover_report"
+              name="Rollover Projects Details"
+              parent="project.menu_project_report"
+              action="action_project_rollover_report_wizard"
+              sequence="53"/>
+    <menuitem id="menu_project_grant_financed_report"
+              name="Grant-Financed Programs and Projects"
+              parent="project.menu_project_report"
+              action="action_project_grant_financed_report_wizard"
+              sequence="54"/>
+    <menuitem id="menu_project_pip_list_report"
+              name="Public Investment Programs and Projects"
+              parent="project.menu_project_report"
+              action="action_project_pip_list_report_wizard"
+              sequence="55"/>
+</odoo>

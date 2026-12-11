@@ -1,0 +1,23 @@
+<odoo>
+<data noupdate="1">
+   <record id="action_report_smart_cash_bank_advice" model="ir.actions.report">
+        <field name="name">Smart Cash Bank Advice</field>
+        <field name="model">smart.cash.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_smart_cash.report_smart_cash_bank_advice_document</field>
+        <field name="report_file">tbip_smart_cash.report_smart_cash_bank_advice_document</field>
+        <field name="print_report_name">"'Bank Advice - %s' % (object.name)"</field>
+   </record> 
+
+
+   <record id="action_report_smart_cash_confirmation" model="ir.actions.report">
+    <field name="name">Smart Cash Account Opening Confirmation</field>
+    <field name="model">smart.cash.request</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">tbip_smart_cash.report_smart_cash_confirmation_document</field>
+    <field name="report_file">tbip_smart_cash.report_smart_cash_confirmation_document</field>
+    <field name="print_report_name">'Smart Cash Confirmation - %s' % (object.name)</field>
+</record>  
+</data>
+
+</odoo>

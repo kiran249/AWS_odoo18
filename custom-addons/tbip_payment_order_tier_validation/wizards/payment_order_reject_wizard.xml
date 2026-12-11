@@ -1,0 +1,21 @@
+<odoo>
+<record id="view_payment_order_reject_wizard_form" model="ir.ui.view">
+    <field name="name">payment.order.reject.wizard.form</field>
+    <field name="model">payment.order.reject.wizard</field>
+    <field name="arch" type="xml">
+        <form string="Reject Payment Order">
+            <field name="order_id" invisible="1"/>
+            <group>
+                <field name="reject_scope" widget="radio"/>
+                <field name="reason"
+                       placeholder="Sent to the bill creator and reviewers, and logged on the bill"
+                       invisible="reject_scope != 'order_and_bills'"/>
+            </group>
+            <footer>
+                <button name="action_confirm" type="object" string="Confirm Rejection" class="btn-danger"/>
+                <button string="Cancel" class="btn-secondary" special="cancel"/>
+            </footer>
+        </form>
+    </field>
+</record>
+</odoo>

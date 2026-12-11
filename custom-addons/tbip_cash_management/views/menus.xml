@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════
+         ROOT MENU  –  Cash Plans
+    ════════════════════════════════════════════════ -->
+    <menuitem id="menu_cash_management_root" name="Cash Management" 
+              web_icon="tbip_cash_management,static/description/cash_management.png"
+              sequence="30"/>
+    
+    <!-- parent="account.menu_finance" -->
+    <menuitem
+        id="menu_cash_plans_root_expenditure"
+        name="Annual Expenditure Plans"
+        sequence="2"
+        parent="menu_cash_management_root"
+    />
+    
+    <!-- parent="account.menu_finance" -->
+    <menuitem
+        id="menu_cash_plans_root_revenue"
+        name="Annual Revenue Plans"
+        sequence="0"
+        parent="menu_cash_management_root"
+    />
+
+    
+
+    <!-- <menuitem id="menu_salary_allowance_cash_plan_root"
+              name="Salary &amp; Allowance Plan"
+              parent="menu_cash_management_root"
+              sequence="5"/>
+    <menuitem id="menu_salary_allowance_cash_plan_tier1"
+              name="Tier 1"
+              parent="menu_salary_allowance_cash_plan_root"
+              action="action_salary_allowance_cash_plan_tier1"
+              sequence="10"/>
+    <menuitem id="menu_salary_allowance_cash_plan_tier2"
+              name="Tier 2"
+              parent="menu_salary_allowance_cash_plan_root"
+              action="action_salary_allowance_cash_plan_tier2"
+              sequence="20"/> -->
+
+    <!-- ═══════════════════════════════════════════
+         EXPENDITURE
+    ════════════════════════════════════════════════ -->
+    <menuitem
+        id="menu_cash_plans_expenditure"
+        name="Annual Expenditure Plan"
+        parent="menu_cash_plans_root_expenditure"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_cash_plan_expenditure_tier1"
+        name="Tier 1"
+        parent="menu_cash_plans_expenditure"
+        sequence="10"
+        action="action_cash_plan_expenditure_tier1"
+    />
+    <menuitem
+        id="menu_cash_plan_expenditure_tier2"
+        name="Tier 2"
+        parent="menu_cash_plans_expenditure"
+        sequence="20"
+        action="action_cash_plan_expenditure_tier2"
+    />
+
+    <menuitem
+        id="menu_cash_plans_consolidated_expenditure"
+        name="T1 Consolidated Expenditure Plan"
+        parent="menu_cash_plans_root_expenditure"
+        sequence="20"
+        action="action_consolidated_cash_plan_expenditure"
+    />
+
+    <menuitem
+        id="menu_global_cash_plans_consolidated_expenditure"
+        name="National Consolidated Expenditure Plan"
+        parent="menu_cash_plans_root_expenditure"
+        sequence="30"
+        action="action_national_consolidated_cash_plan_expenditure"
+    />
+
+    <menuitem
+        id="menu_monthly_cash_plan_expenditure"
+        name="Monthly Expenditure Plan"
+        parent="menu_cash_plans_root_expenditure"
+        sequence="40"
+    />
+    <menuitem
+        id="menu_monthly_cash_plan_expenditure_tier1"
+        name="Tier 1"
+        parent="menu_monthly_cash_plan_expenditure"
+        sequence="10"
+        action="action_monthly_cash_plan_expenditure_t1"
+    />
+    <menuitem
+        id="menu_monthly_cash_plan_expenditure_tier2"
+        name="Tier 2"
+        parent="menu_monthly_cash_plan_expenditure"
+        sequence="20"
+        action="action_monthly_cash_plan_expenditure_t2"
+    />
+    
+    <menuitem
+	    id="menu_monthly_consolidated_cash_plan_expenditure"
+	    name="T1 Monthly Consolidated Expenditure Plan"
+	    parent="menu_cash_plans_root_expenditure"
+	    sequence="45"
+	    action="action_monthly_consolidated_cash_plan_expenditure"
+	/>
+	
+	<menuitem
+	    id="menu_national_monthly_consolidated_cash_plan_expenditure"
+	    name="National Consolidated Expenditure Plan"
+	    parent="menu_cash_plans_root_expenditure"
+	    sequence="46"
+	    action="action_national_monthly_consolidated_cash_plan_expenditure"
+	/>
+    
+
+    <!-- ═══════════════════════════════════════════
+         REVENUE
+    ════════════════════════════════════════════════ -->
+    <menuitem
+        id="menu_cash_plans_revenue"
+        name="Annual Revenue Plan"
+        parent="menu_cash_plans_root_revenue"
+        sequence="0"
+    />
+    <menuitem
+        id="menu_cash_plan_revenue_tier1"
+        name="Tier 1"
+        parent="menu_cash_plans_revenue"
+        sequence="10"
+        action="action_cash_plan_revenue_tier1"
+    />
+    <menuitem
+        id="menu_cash_plan_revenue_tier2"
+        name="Tier 2"
+        parent="menu_cash_plans_revenue"
+        sequence="20"
+        action="action_cash_plan_revenue_tier2"
+    />
+
+    <menuitem
+        id="menu_cash_plans_consolidated_revenue"
+        name="National Consolidated Revenue Plan"
+        parent="menu_cash_plans_root_revenue"
+        sequence="60"
+        action="action_consolidated_cash_plan_revenue"
+    />
+
+    <!-- <menuitem
+        id="menu_global_cash_plans_consolidated_revenue"
+        name="National Consolidated Revenue Plan"
+        parent="menu_cash_plans_root_revenue"
+        sequence="70"
+        action="action_national_consolidated_cash_plan_revenue"
+    /> -->
+
+    <menuitem
+        id="menu_monthly_cash_plan_revenue"
+        name="Monthly Revenue Plan"
+        parent="menu_cash_plans_root_revenue"
+        sequence="80"
+    />
+    <menuitem
+        id="menu_monthly_cash_plan_revenue_tier1"
+        name="Tier 1"
+        parent="menu_monthly_cash_plan_revenue"
+        sequence="10"
+        action="action_monthly_cash_plan_revenue_t1"
+    />
+    <menuitem
+        id="menu_monthly_cash_plan_revenue_tier2"
+        name="Tier 2"
+        parent="menu_monthly_cash_plan_revenue"
+        sequence="20"
+        action="action_monthly_cash_plan_revenue_t2"
+    />
+    <menuitem
+	    id="menu_monthly_consolidated_cash_plan_revenue"
+	    name="National Monthly Consolidated Revenue Plan"
+	    parent="menu_cash_plans_root_revenue"
+	    sequence="86"
+	    action="action_monthly_consolidated_cash_plan_revenue"
+	/>
+	
+	<!-- <menuitem
+	    id="menu_national_monthly_consolidated_cash_plan_revenue"
+	    name="T1 Monthly Consolidated Revenue Plan"
+	    parent="menu_cash_plans_root_revenue"
+	    sequence="86"
+	    action="action_national_monthly_consolidated_cash_plan_revenue"
+	/> -->
+	
+	<!-- parent="account.menu_finance" -->
+<menuitem
+	    id="menu_tresurey_operation"
+	    name="Treasury Operation"
+	    action="action_national_consolidated_cash_plan_combined"
+	    parent="menu_cash_management_root"   
+	    sequence="3"/>
+    
+    <!-- <menuitem
+	    id="menu_national_consolidated_combined"
+	    name="Cash Flow Forecast Consolidation"
+	    action="action_national_consolidated_cash_plan_combined"
+	    parent="menu_tresurey_operation"   
+	    sequence="1"/> -->
+	
+	<!-- Debt -->
+	<!-- parent="account.menu_finance" -->
+    <menuitem id="menu_debt_cash_plan_root"
+	    name="Debt Plans"
+	    parent="menu_cash_management_root"
+	    sequence="4"/>
+
+	
+	<menuitem id="menu_debt_annual_cash_plan_root"
+	    name="Debt Annual Plans"
+	    parent="menu_debt_cash_plan_root"
+	    sequence="1"/>
+	
+	<!-- Debt Servicing -->
+	<menuitem id="menu_cash_plan_debt_servicing"
+	    name="Public Debt Plans"
+	    parent="menu_debt_annual_cash_plan_root"
+	    action="action_cash_plan_debt_servicing"
+	    sequence="10"/>
+	
+	<menuitem
+	    id="menu_cash_plan_debt_grant_forecast"
+	    name="Public Debt and Grant Annual Inflow Forecast"
+	    parent="menu_debt_annual_cash_plan_root"
+	    action="action_cash_plan_debt_grant_forecast"
+	    sequence="20"/>
+	    
+    
+    <menuitem id="menu_debt_monthly_cash_plan_root"
+            name="Debt Monthly Plans"
+            parent="menu_debt_cash_plan_root"
+            sequence="80"/>
+
+    <menuitem id="menu_monthly_cash_plan_debt_expenditure"
+        name="Public Debt Plans"
+        parent="menu_debt_monthly_cash_plan_root"
+        action="action_monthly_cash_plan_debt_expenditure"
+        sequence="10"/>
+
+    <menuitem id="menu_monthly_cash_plan_debt_revenue"
+        name="Public Debt and Grant Monthly Inflow Forecast"
+        parent="menu_debt_monthly_cash_plan_root"
+        action="action_monthly_cash_plan_debt_revenue"
+        sequence="20"/>
+
+
+        <menuitem id="menu_cash_position_report"
+              name="Cash Position"
+              parent="menu_tresurey_operation"
+              action="action_cash_position_wizard"
+              sequence="2"/>           
+
+    <menuitem
+        id="menu_cash_plans_root_configuration"
+        name="Configuration"
+        sequence="10"
+        parent="menu_cash_management_root"
+    />
+
+    <menuitem id="menu_cash_position_root"
+              name="Settings"
+              parent="menu_cash_plans_root_configuration"
+              action="action_tbip_settings"
+              sequence="0"/> 
+    
+    <menuitem
+        id="menu_borrowing_limit_root"
+        name="Borrowing Limits"
+        parent="menu_tresurey_operation"
+        sequence="3"
+        action="borrowing_limit_action"
+    />
+
+    <menuitem
+        id="menu_cash_release_period_config"
+        name="Cash Release Period"
+        parent="menu_cash_plans_root_configuration"
+        action="action_cash_release_period_config"
+        sequence="5"/>
+
+    <menuitem
+        id="menu_cash_release_root"
+        name="Cash Limit Releases"
+        parent="menu_tresurey_operation"
+        sequence="4"
+    />
+    <menuitem
+        id="menu_cash_release_t1"
+        name="T1 Release"
+        parent="menu_cash_release_root"
+        sequence="5"
+        action="action_cash_release_t1"
+    />
+    <menuitem
+        id="menu_cash_release_t2"
+        name="T1 and T2 Allocation"
+        parent="menu_cash_release_root"
+        sequence="6"
+        action="action_cash_release_t2"
+    />
+    <menuitem
+        id="menu_cash_release_t1_adjustment"
+        name="T1 Adjustment"
+        parent="menu_cash_release_root"
+        sequence="7"
+        action="action_cash_release_t1_adjustment"
+    />
+
+</odoo>

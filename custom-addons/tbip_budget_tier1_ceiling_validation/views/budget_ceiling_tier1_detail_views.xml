@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Inherit the detail form view to add `no_open="1"` on the
+        account_detail_ids list. This removes the row-click / external-link
+        "View" button that Odoo renders by default on every list row,
+        which was allowing users to open the budget.ceiling.tier1.detail.account
+        form view and edit fields regardless of the parent state.
+
+        `no_open="1"` on a <list> tells Odoo NOT to render the row-open
+        arrow/button, so users cannot navigate into the standalone form
+        from this list at all.
+    -->
+    <record id="view_budget_ceiling_tier1_detail_form_no_open" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.detail.form.no_open</field>
+        <field name="model">budget.ceiling.tier1.detail</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_detail_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_detail_ids']/list" position="attributes">
+                <attribute name="no_open">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

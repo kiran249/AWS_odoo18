@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_account_match_wiz,account_match_wiz,model_account_match_wiz,base.group_user,1,1,1,1
+
+access_account_match_wiz_line,account_match_wiz_line,model_account_match_wiz_line,base.group_user,1,1,1,1
+access_account_match_ine,account_match_line,model_account_match_line,base.group_user,1,1,1,1

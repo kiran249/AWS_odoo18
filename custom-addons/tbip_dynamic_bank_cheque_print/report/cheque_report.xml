@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_report_cheque_print" model="ir.actions.report">
+        <field name="name">Cheque</field>
+        <field name="model">cheque.print</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_dynamic_bank_cheque_print.cheque_print_template</field>
+        <field name="report_file">tbip_dynamic_bank_cheque_print.cheque_print_template</field>
+        <field name="print_report_name">'Cheque_%s' % (object.cheque_leaf_no or object.id)</field>
+    </record>
+</odoo>

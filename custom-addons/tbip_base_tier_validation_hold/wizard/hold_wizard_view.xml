@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_on_hold_wizard" model="ir.ui.view">
+        <field name="name">On Hold Wizard</field>
+        <field name="model">tier.validation.hold.wizard</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Hold the Record">
+                <group>
+                    <group>
+                        <!-- <field name="return_reviewer_id"
+                            domain="return_domain"
+                            options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"
+                        /> -->
+                        <field name="hold_description" required="0" />
+                    </group>
+                    <group>
+                        <field name="has_comment" invisible="1" />
+                        <field name="approve_sequence" invisible="1" />
+                    </group>
+                </group>
+                <footer>
+                    <button
+                        name="put_on_hold"
+                        string="Put On Hold"
+                        type="object"
+                        class="oe_highlight"
+                    />
+                    <button special="cancel" string="Cancel" class="oe_link" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

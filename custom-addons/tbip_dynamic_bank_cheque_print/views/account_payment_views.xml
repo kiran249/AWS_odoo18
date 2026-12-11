@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Extends tbip's cheque fields on the payment form -->
+    <record id="view_account_payment_form_cheque_print" model="ir.ui.view">
+        <field name="name">account.payment.form.cheque.print</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="tbip_cheque_management.view_account_payment_form_cheque_fields_invisible"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="cheque_print_allowed" invisible="1"/>
+                <button name="action_open_cheque_wizard" string="Print Cheque"
+                        type="object" class="btn-primary"
+                        invisible="not cheque_print_allowed"/>
+            </xpath>
+            <xpath expr="//field[@name='cheque_book_id']" position="after">
+                <field name="allowed_cheque_book_ids" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

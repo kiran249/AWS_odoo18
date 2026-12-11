@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="view_account_analytic_plan_form_ifmis_customisation" model="ir.ui.view">
+        <field name="name">account.analytic.plan.ifmis.customisation</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_form_view"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//field[@name='color']" position="after">
+                <field name="segments" required="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_plan_list_inherit_ifmis" model="ir.ui.view">
+        <field name="name">account.analytic.plan.list.inherit.ifmis</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="segments" string="Segment"/>
+                <field name="segment_number" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//list" position="attributes">
+            <attribute name="default_order">segment_number asc</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

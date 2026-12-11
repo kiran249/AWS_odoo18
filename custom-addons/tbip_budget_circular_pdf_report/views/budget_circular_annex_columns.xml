@@ -1,0 +1,59 @@
+<odoo>
+    <data>
+        <!--
+            Standalone list view for budget.ceiling.tier1.detail that adds
+            the Print? column. Used as tree_view_ref for both Annex-Revenue
+            and Annex-Expenditure fields in the budget.circular form.
+
+            This is a PRIMARY view (no inherit_id) so it is completely
+            isolated from view_budget_ceiling_tier1_detail_list and any
+            other module that extends it (e.g. tier validation adding
+            tier1_state). No xpath conflicts possible.
+        -->
+        <record id="view_circular_tier1_detail_list" model="ir.ui.view">
+            <field name="name">budget.ceiling.tier1.detail.circular.list</field>
+            <field name="model">budget.ceiling.tier1.detail</field>
+            <field name="priority">10</field>
+            <field name="arch" type="xml">
+                <list string="Tier-1 Ceiling Lines"
+                      create="false"
+                      editable="bottom"
+                      delete="false"
+                      export_xlsx="true">
+
+                    <field name="tier1_line_id"   string="Ceiling Line"  column_invisible="1"/>
+                    <field name="include_in_circular_report" string="Print?"/>
+                    <field name="segment1"        string="Segment 1"     optional="show"  readonly="1"/>
+                    <field name="fiscal_year_id"  string="Budget Year"   optional="hide"  readonly="1"/>
+                    <field name="budget_ceiling_type_id" string="Ceiling Type" optional="show" readonly="1"/>
+                    <field name="segment2"  string="Segment 2"  optional="hide" readonly="1"/>
+                    <field name="segment3"  string="Segment 3"  optional="hide" readonly="1"/>
+                    <field name="segment4"  string="Segment 4"  optional="hide" readonly="1"/>
+                    <field name="segment5"  string="Segment 5"  optional="hide" readonly="1"/>
+                    <field name="segment6"  string="Segment 6"  optional="hide" readonly="1"/>
+                    <field name="segment7"  string="Segment 7"  optional="hide" readonly="1"/>
+                    <field name="segment8"  string="Segment 8"  optional="hide" readonly="1"/>
+                    <field name="segment9"  string="Segment 9"  optional="hide" readonly="1"/>
+                    <field name="segment10" string="Segment 10" optional="hide" readonly="1"/>
+                    <field name="planned_amount"               string="Proposed Amount" sum="Total Proposed" readonly="1"/>
+                    <field name="variance"                     string="Variance"        sum="Total Variance" optional="hide" readonly="1"/>
+                    <field name="planned_amount_current"       sum="total" readonly="1"/>
+                    <field name="planned_central_amount"       string="Central" sum="total" readonly="1"/>
+                    <field name="planned_local_amount"         string="Local"   sum="total" readonly="1"/>
+                    <field name="projected_amount_fy1"         sum="total" readonly="1"/>
+                    <field name="projected_central_amount_fy1" string="Central" sum="total" readonly="1"/>
+                    <field name="projected_local_amount_fy1"   string="Local"   sum="total" readonly="1"/>
+                    <field name="projected_amount_fy2"         sum="total" readonly="1"/>
+                    <field name="projected_central_amount_fy2" string="Central" sum="total" readonly="1"/>
+                    <field name="projected_local_amount_fy2"   string="Local"   sum="total" readonly="1"/>
+                    <field name="label_planned_amount_current" column_invisible="1"/>
+                    <field name="label_projected_amount_fy1"   column_invisible="1"/>
+                    <field name="label_projected_amount_fy2"   column_invisible="1"/>
+                    <field name="company_id"  column_invisible="1"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,35 @@
+<templates id="template" xml:space="preserve">
+    <t t-name="tbip_budget_control.FormulaBuilder">
+        <div>
+            <input type="text" t-att-value="props.record.data.formula" readonly="1"/>
+
+            <div class="o_formula_builder mt-3">
+                <!-- Fields -->
+                <span class="btn btn-outline-secondary o_btn_operand"
+                      t-on-click="onClickToken"
+                      data-value="income">Income</span>
+
+                <span class="btn btn-outline-secondary o_btn_operand"
+                      t-on-click="onClickToken"
+                      data-value="expense">Expense</span>
+
+                <span class="btn btn-outline-secondary o_btn_operand"
+                      t-on-click="onClickToken"
+                      data-value="debt">Debt</span>
+
+                <!-- Operators -->
+                <span class="btn btn-outline-primary o_btn_operator"
+                      t-on-click="onClickToken"
+                      data-value="+">+</span>
+
+                <span class="btn btn-outline-primary o_btn_operator"
+                      t-on-click="onClickToken"
+                      data-value="-">-</span>
+
+                <!-- Clear -->
+                <span class="btn btn-outline-danger o_btn_operand"
+                      t-on-click="onClear">Clear</span>
+            </div>
+        </div>
+    </t>
+</templates>

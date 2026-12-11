@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_taxris_bill_inquiry_wizard_form" model="ir.ui.view">
+        <field name="name">taxris.bill.inquiry.wizard.form</field>
+        <field name="model">taxris.bill.inquiry.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Inquire TaxRIS Bill">
+
+                <field name="state" invisible="1"/>
+                <field name="receipt_id" invisible="1"/>
+
+                <!-- STEP 1: choose barcode or TIN -->
+                <group invisible="state != 'input'">
+                    <field name="inquiry_type" widget="radio" options="{'horizontal': true}"/>
+                    <field name="barcode"
+                           invisible="inquiry_type != 'barcode'"
+                           required="inquiry_type == 'barcode' and state == 'input'"/>
+                    <field name="tin"
+                           invisible="inquiry_type != 'tin'"
+                           required="inquiry_type == 'tin' and state == 'input'"/>
+                </group>
+
+                <!-- STEP 2: pick the bill(s) -->
+                <group invisible="state != 'result'">
+                    <group>
+                        <field name="result_message"/>
+                        <field name="result_count"/>
+                    </group>
+                    <group invisible="receipt_id">
+                        <field name="journal_id" required="state == 'result' and not receipt_id"/>
+                        <field name="revenue_account_id" required="state == 'result' and not receipt_id"/>
+                    </group>
+                </group>
+
+                <field name="line_ids" nolabel="1" invisible="state != 'result'">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="selected"/>
+                        <field name="barcode" readonly="1"/>
+                        <field name="taxpayer_name" readonly="1"/>
+                        <field name="tin" readonly="1" optional="hide"/>
+                        <field name="org_cd" readonly="1" optional="hide"/>
+                        <field name="conf_dd" readonly="1"/>
+                        <field name="currency_code" readonly="1"/>
+                        <field name="cur_pay_amt" readonly="1"/>
+                        <field name="cur_ex_rate" readonly="1" optional="hide"/>
+                        <field name="pay_amt" readonly="1"/>
+                        <field name="try_rect_no" readonly="1"/>
+                        <field name="try_rect_dd" readonly="1" optional="hide"/>
+                        <field name="existing_receipt_id" readonly="1" optional="hide"/>
+                        <field name="note" readonly="1" optional="hide"/>
+                    </list>
+                </field>
+
+                <footer>
+                    <button name="action_inquire" type="object" string="Inquire"
+                            class="btn-primary" invisible="state != 'input'"/>
+
+                    <button name="action_create_receipts" type="object" string="Create Receipt(s)"
+                            class="btn-primary" invisible="state != 'result' or receipt_id"/>
+                    <button name="action_apply_to_receipt" type="object" string="Use Selected Bill"
+                            class="btn-primary" invisible="state != 'result' or not receipt_id"/>
+
+                    <button name="action_back" type="object" string="New Inquiry"
+                            invisible="state != 'result'"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_taxris_bill_inquiry_wizard" model="ir.actions.act_window">
+        <field name="name">Inquire TaxRIS Bill</field>
+        <field name="res_model">taxris.bill.inquiry.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    
+    <menuitem
+        id="menu_taxris_bill_inquiry"
+        name="Inquire Bill"
+        parent="tbip_revenue_recording.menu_revenue_recording_root"
+        action="action_taxris_bill_inquiry_wizard"
+        sequence="9"/>
+
+</odoo>

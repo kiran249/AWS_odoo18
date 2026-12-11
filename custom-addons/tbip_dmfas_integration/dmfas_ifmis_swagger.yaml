@@ -1,0 +1,668 @@
+swagger: "2.0"
+
+info:
+  title: DMFAS - IFMIS Integration API
+  description: |
+    REST APIs for integration between DMFAS and IFMIS.
+
+    These APIs receive lender/granter information, debt repayment schedules,
+    disbursement schedules, payment requests, and disbursement deposit
+    confirmations from DMFAS into IFMIS.
+  version: "1.0.0"
+
+schemes:
+  - http
+  - https
+
+paths:
+
+  /api/v1/ifmis/dmfas/lenders:
+    post:
+      tags:
+        - DMFAS
+      summary: Import Lender or Granter
+      description: |
+        Creates or updates lender/granter information in IFMIS.
+      operationId: importLenderGranter
+
+      consumes:
+        - application/json
+
+      produces:
+        - application/json
+
+      parameters:
+        - name: body
+          in: body
+          required: true
+          description: Lender or granter information.
+          schema:
+            type: array
+            minItems: 1
+            items:
+              $ref: "#/definitions/LenderGranter"
+
+      responses:
+        "200":
+          description: Lender or granter imported successfully.
+          schema:
+            $ref: "#/definitions/ApiResponse"
+
+        "400":
+          description: Invalid request or validation error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+        "500":
+          description: Internal server error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+
+  /api/v1/ifmis/dmfas/schedules:
+    post:
+      tags:
+        - DMFAS
+      summary: Import Debt Repayment Schedule
+      description: |
+        Creates or updates a debt repayment schedule in IFMIS.
+      operationId: importDebtSchedule
+
+      consumes:
+        - application/json
+
+      produces:
+        - application/json
+
+      parameters:
+        - name: body
+          in: body
+          required: true
+          description: Debt repayment schedule information.
+          schema:
+            type: array
+            minItems: 1
+            items:
+              $ref: "#/definitions/DebtSchedule"
+
+      responses:
+        "200":
+          description: Debt schedule imported successfully.
+          schema:
+            $ref: "#/definitions/ApiResponse"
+
+        "400":
+          description: Invalid request or validation error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+        "500":
+          description: Internal server error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+
+  /api/v1/ifmis/dmfas/disbursement-schedule:
+    post:
+      tags:
+        - DMFAS
+      summary: Import Disbursement Schedule
+      description: |
+        Creates or updates a disbursement schedule in IFMIS.
+      operationId: importDisbursementSchedule
+
+      consumes:
+        - application/json
+
+      produces:
+        - application/json
+
+      parameters:
+        - name: body
+          in: body
+          required: true
+          description: Disbursement schedule information.
+          schema:
+            type: array
+            minItems: 1
+            items:
+              $ref: "#/definitions/DisbursementSchedule"
+
+      responses:
+        "200":
+          description: Disbursement schedule imported successfully.
+          schema:
+            $ref: "#/definitions/ApiResponse"
+
+        "400":
+          description: Invalid request or validation error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+        "500":
+          description: Internal server error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+
+  /api/v1/ifmis/dmfas/payment-requests:
+    post:
+      tags:
+        - DMFAS
+      summary: Import Payment Request
+      description: |
+        Creates or updates a payment request in IFMIS.
+      operationId: importPaymentRequest
+
+      consumes:
+        - application/json
+
+      produces:
+        - application/json
+
+      parameters:
+        - name: body
+          in: body
+          required: true
+          description: Payment request information.
+          schema:
+            type: array
+            minItems: 1
+            items:
+              $ref: "#/definitions/PaymentRequest"
+
+      responses:
+        "200":
+          description: Payment request imported successfully.
+          schema:
+            $ref: "#/definitions/ApiResponse"
+
+        "400":
+          description: Invalid request or validation error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+        "500":
+          description: Internal server error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+
+  /api/v1/ifmis/disbursements/deposit-confirmations:
+    post:
+      tags:
+        - DMFAS
+      summary: Import Disbursement Deposit Confirmation
+      description: |
+        Creates or updates a disbursement deposit confirmation in IFMIS.
+      operationId: importDepositConfirmation
+
+      consumes:
+        - application/json
+
+      produces:
+        - application/json
+
+      parameters:
+        - name: body
+          in: body
+          required: true
+          description: Disbursement deposit confirmation information.
+          schema:
+            type: array
+            minItems: 1
+            items:
+              $ref: "#/definitions/DepositConfirmation"
+
+      responses:
+        "200":
+          description: Deposit confirmation imported successfully.
+          schema:
+            $ref: "#/definitions/ApiResponse"
+
+        "400":
+          description: Invalid request or validation error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+        "500":
+          description: Internal server error.
+          schema:
+            $ref: "#/definitions/ApiError"
+
+
+definitions:
+
+  LenderGranter:
+    type: object
+    required:
+      - Lender_Granter_ID
+      - Legal_Name
+      - Party_Type
+      - Relationship_Type
+      - Country_Code
+      - Account_Currency
+    properties:
+      Lender_Granter_ID:
+        type: string
+        example: "CRD-ADB"
+
+      Legal_Name:
+        type: string
+        example: "Asian Development Bank"
+
+      Party_Type:
+        type: string
+        enum:
+          - LENDER
+          - GRANTER
+        example: "LENDER"
+
+      Relationship_Type:
+        type: string
+        enum:
+          - local
+          - Bilateral
+          - Multilateral
+        example: "Multilateral"
+
+      Country_Code:
+        type: string
+        example: "PH"
+
+      Addr_Line1:
+        type: string
+        example: "6 ADB Avenue"
+
+      Addr_Line2:
+        type: string
+        example: "Mandaluyong City"
+
+      City:
+        type: string
+        example: "Manila"
+
+      Postal_Code:
+        type: string
+        example: "1550"
+
+      E-mail:
+        type: string
+        format: email
+        example: "info@adb.org"
+
+      Mobile_no:
+        type: string
+        example: "+63286324000"
+
+      Telephone:
+        type: string
+        example: "+63286324000"
+
+      Fax:
+        type: string
+        example: "+63286324444"
+
+      Website:
+        type: string
+        format: uri
+        example: "https://www.adb.org"
+
+      Preferred_Payment_Method:
+        type: string
+        enum:
+          - SWIFT
+          - BANK_TRANSFER
+        example: "SWIFT"
+
+      Bank_Name:
+        type: string
+        example: "ADB Treasury"
+
+      Bank_country:
+        type: string
+        example: "PH"
+
+      Bank_SWIFT:
+        type: string
+        example: "ASDBPHMM"
+
+      Bank_Account_No:
+        type: string
+        example: "1234567890"
+
+      Bank_IBAN:
+        type: string
+        example: ""
+
+      Account_Currency:
+        type: string
+        example: "USD"
+
+      Intermediary_Bank_Country:
+        type: string
+        example: ""
+
+      Intermediary_Bank_Name:
+        type: string
+        example: ""
+
+      Intermediary_Bank_SWIFT:
+        type: string
+        example: ""
+
+      Record_Timestamp:
+        type: string
+        format: date-time
+        example: "2025-08-15T01:00:00Z"
+
+
+  DebtSchedule:
+    type: object
+    required:
+      - Schedule_ID
+      - Contract_ID
+      - Due_Date
+      - Expected_Repayment_Date
+      - Currency
+      - Due_Principal
+      - Due_Interest
+      - Due_Penalty
+      - Record_Timestamp
+    properties:
+      Schedule_ID:
+        type: string
+        example: "SCH-2025-0001"
+
+      Contract_ID:
+        type: string
+        example: "LN-2023-001"
+
+      Due_Date:
+        type: string
+        format: date
+        example: "2025-09-30"
+
+      Expected_Repayment_Date:
+        type: string
+        format: date
+        example: "2025-09-30"
+
+      Currency:
+        type: string
+        example: "USD"
+
+      Due_Principal:
+        type: number
+        format: double
+        example: 2000000.00
+
+      Due_Interest:
+        type: number
+        format: double
+        example: 250000.00
+
+      Due_Penalty:
+        type: number
+        format: double
+        minimum: 0
+        example: 0.00
+
+      Record_Timestamp:
+        type: string
+        format: date-time
+        example: "2025-08-15T01:30:00Z"
+
+
+  DisbursementSchedule:
+    type: object
+    required:
+      - Source_Type
+      - Source_Ref_No
+      - Disbursement_ID
+      - Disbursement_Seq
+      - Disbursement_Year
+      - Disbursement_Month
+      - Currency
+      - Amount
+      - Record_Timestamp
+    properties:
+      Source_Type:
+        type: string
+        enum:
+          - LOAN
+          - GRANT
+        example: "LOAN"
+
+      Source_Ref_No:
+        type: string
+        example: "LN-2023-001"
+
+      Disbursement_ID:
+        type: string
+        example: "DISB-PLAN-0001"
+
+      Disbursement_Seq:
+        type: integer
+        format: int32
+        example: 1
+
+      Disbursement_Year:
+        type: integer
+        format: int32
+        example: 2025
+
+      Disbursement_Month:
+        type: string
+        example: "SEP"
+
+      Currency:
+        type: string
+        example: "USD"
+
+      Amount:
+        type: number
+        format: double
+        example: 10000000.00
+
+      Record_Timestamp:
+        type: string
+        format: date-time
+        example: "2025-08-15T02:00:00Z"
+
+
+  PaymentRequest:
+    type: object
+    required:
+      - Schedule_ID
+      - Contract_ID
+      - Due_Date
+      - Creditor_Name
+      - Creditor_Country
+      - Creditor_Address
+      - Beneficiary_Bank_Name
+      - Beneficiary_SWIFT
+      - Beneficiary_Account_No
+      - Currency
+      - Principal_Amount
+      - Interest_Amount
+      - Penalty_Amount
+      - Total_Amount
+      - Record_Timestamp
+    properties:
+      Schedule_ID:
+        type: string
+        example: "SCH-2025-0002"
+
+      Contract_ID:
+        type: string
+        example: "LN-2023-001"
+
+      Due_Date:
+        type: string
+        format: date
+        example: "2025-09-30"
+
+      Creditor_Name:
+        type: string
+        example: "Asian Development Bank"
+
+      Creditor_Country:
+        type: string
+        example: "PH"
+
+      Creditor_Address:
+        type: string
+        example: "6 ADB Avenue, Manila"
+
+      Beneficiary_Bank_Name:
+        type: string
+        example: "ADB Treasury"
+
+      Beneficiary_Branch:
+        type: string
+        example: "Main"
+
+      Beneficiary_SWIFT:
+        type: string
+        example: "ASDBPHMM"
+
+      Beneficiary_Account_No:
+        type: string
+        example: "1234567890"
+
+      Beneficiary_IBAN:
+        type: string
+        example: ""
+
+      Currency:
+        type: string
+        example: "USD"
+
+      Principal_Amount:
+        type: number
+        format: double
+        minimum: 0
+        example: 2000000.00
+
+      Interest_Amount:
+        type: number
+        format: double
+        minimum: 0
+        example: 250000.00
+
+      Penalty_Amount:
+        type: number
+        format: double
+        minimum: 0
+        example: 0.00
+
+      Total_Amount:
+        type: number
+        format: double
+        minimum: 0
+        example: 2250000.00
+
+      Record_Timestamp:
+        type: string
+        format: date-time
+        example: "2025-08-15T02:30:00Z"
+
+
+  DepositConfirmation:
+    type: object
+    required:
+      - Source_Type
+      - Source_Ref_No
+      - Disbursement_ID
+      - disbursement_sequence
+      - Deposit_Bank_Account
+      - Bank_Deposit_Ref
+      - Deposit_Date
+      - Deposit_Currency
+      - Deposit_Amount
+      - Record_Timestamp
+    properties:
+      Source_Type:
+        type: string
+        enum:
+          - LOAN
+          - GRANT
+        example: "LOAN"
+
+      Source_Ref_No:
+        type: string
+        example: "LN-2023-001"
+
+      Disbursement_ID:
+        type: string
+        example: "DISB-2025-0001"
+
+      disbursement_sequence:
+        type: integer
+        format: int32
+        example: 1
+
+      Deposit_Bank_Account:
+        type: string
+        example: "BCEL-USD-001"
+
+      Bank_Deposit_Ref:
+        type: string
+        example: "BOL-DEP-778899"
+
+      Deposit_Date:
+        type: string
+        format: date
+        example: "2025-08-10"
+
+      Deposit_Currency:
+        type: string
+        example: "USD"
+
+      Deposit_Amount:
+        type: number
+        format: double
+        minimum: 0
+        example: 10000000.00
+
+      Record_Timestamp:
+        type: string
+        format: date-time
+        example: "2025-08-10T06:30:00Z"
+
+
+  ApiResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+
+      message:
+        type: string
+        example: "Request processed successfully."
+
+      data:
+        type: object
+        additionalProperties: true
+
+
+  ApiError:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: false
+
+      message:
+        type: string
+        example: "Validation error."
+
+      errors:
+        type: array
+        items:
+          type: string
+        example:
+          - "Missing Schedule ID"
+          - "Invalid Currency"

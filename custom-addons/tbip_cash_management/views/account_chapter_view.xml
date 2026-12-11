@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_chapter_view_form_cash_plan" model="ir.ui.view">
+        <field name="name">account.chapter.view.form.cash.plan.method</field>
+        <field name="model">account.chapter</field>
+        <field name="inherit_id" ref="tbip_base.account_chapter_form_view"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group" position="inside">
+                <field name="is_salary_allowance"/>
+                <field name="is_other_expenditure"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="before">
+                <group string="Annual Cash Plan Configuration" name="acp_configuration">
+                    <group>
+                        <field name="acp_planning_method_expenditure"/>
+                        <field name="acp_planning_trend_years_expenditure"
+                               invisible="acp_planning_method_expenditure != 'previous_year'"/>
+                        <field name="acp_planning_growth_rate_expenditure" widget="percentage"
+                               invisible="acp_planning_method_expenditure != 'previous_year'"/>
+                    </group>
+                    <group>
+                        <field name="acp_planning_method_revenue"/>
+                        <field name="acp_planning_trend_years_revenue"
+                               invisible="acp_planning_method_revenue != 'previous_year'"/>
+                        <field name="acp_planning_growth_rate_revenue" widget="percentage"
+                               invisible="acp_planning_method_revenue != 'previous_year'"/>
+                    </group>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

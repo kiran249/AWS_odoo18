@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_budget_planning_form_inherit_archive" model="ir.ui.view">
+        <field name="name">budget.planning.form.archive.inherit</field>
+        <field name="model">budget.planning</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_planning_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Revisions smart button using revision_count (shows ALL revisions by unrevisioned_name) -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="revision_count" invisible="1"/>
+                <button name="action_view_revisions"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-history"
+                        invisible="revision_count == 0">
+                    <field name="revision_count"
+                           widget="statinfo"
+                           string="Revisions"/>
+                </button>
+            </xpath>
+
+            <!-- Archived ribbon -->
+            <xpath expr="//form/sheet/*[1]" position="before">
+                <field name="active" invisible="1"/>
+                <widget name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"/>
+            </xpath>
+
+            <!-- Hidden revision fields -->
+            <!-- <xpath expr="//group[2]" position="inside">
+                <field name="revision_number" readonly="1" invisible="True"/>
+                <field name="unrevisioned_name" readonly="1" invisible="True"/>
+            </xpath> -->
+
+            <!-- 1. "Create Revision" button (renamed from "Archive") -->
+            <xpath expr="//header" position="inside">
+                <button name="action_open_archive_wizard"
+                        type="object"
+                        string="Create Revision"
+                        class="btn-primary"
+                        icon="fa-copy"
+                        groups="tbip_base_tier_validation.group_allow_restart_approval"
+                        invisible="not active or state != 'approved'"/>
+            </xpath>
+
+            <!-- 5. "Restore" button for archived records -->
+            <xpath expr="//header" position="inside">
+                <button name="action_restore_budget_planning"
+                        type="object"
+                        string="Restore"
+                        class="btn-warning"
+                        icon="fa-undo"
+                        invisible="active"/>
+            </xpath>
+
+            <!-- 3. Hide restart_validation button when record is archived -->
+            <!-- <xpath expr="//button[@name='restart_validation']" position="attributes">
+                <attribute name="invisible">state not in ('confirmed', 'rejected') or not active</attribute>
+            </xpath> -->
+
+        </field>
+    </record>
+
+    <!-- List view: Add revision_number column -->
+    <record id="view_budget_planning_tree_inherit_revision" model="ir.ui.view">
+        <field name="name">budget.planning.tree.inherit.revision</field>
+        <field name="model">budget.planning</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_planning_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="revision_number" string="Rev." optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search view with archived/active filters -->
+    <record id="view_budget_planning_search_inherit" model="ir.ui.view">
+        <field name="name">budget.planning.search.inherit</field>
+        <field name="model">budget.planning</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter string="Archived"
+                        name="archived"
+                        domain="[('active','=',False)]"
+                        context="{'active_test': False}"/>
+                <filter string="Active"
+                        name="active"
+                        domain="[('active','=',True)]"/>
+                <filter string="All"
+                        name="all"
+                        domain="[]"
+                        context="{'active_test': False}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="tbip_budget_control.action_budget_planning" model="ir.actions.act_window">
+        <field name="name">Budget Planning</field>
+        <field name="search_view_id" ref="view_budget_planning_search_inherit"/>
+    </record>
+
+</odoo>

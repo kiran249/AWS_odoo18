@@ -1,0 +1,13 @@
+<odoo>
+    <record id="view_location_treasury" model="ir.ui.view">
+        <field name="name">stock.location.form.treasury</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//group[@name='additional_info']" position="inside">
+               <field name="is_cash_treasury"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

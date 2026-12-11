@@ -1,0 +1,12 @@
+<odoo>
+    <record id="view_account_analytic_account_form_cash_mode" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.cash.mode</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='block_entries']" position="after">
+                <field name="allow_cash_payment_mode" invisible="segments != 'segment1'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

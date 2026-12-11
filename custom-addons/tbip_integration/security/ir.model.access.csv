@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_integration_configuration,integration.configuration,model_integration_configuration,,1,1,1,1
+access_ifmis_api_client_system,ifmis.api.client.system,model_ifmis_api_client,,1,1,1,1
+access_audit_log_user,audit.log.user,model_audit_log,,1,1,1,1

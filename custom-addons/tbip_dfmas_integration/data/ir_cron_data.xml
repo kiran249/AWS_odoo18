@@ -1,0 +1,10 @@
+<odoo>
+    <record id="ir_cron_validate_staging_data" model="ir.cron">
+        <field name="name">Validate Staging Data</field>
+        <field name="model_id" ref="model_staging_validation_cron"/>
+        <field name="state">code</field>
+        <field name="code">model._run_all_validations()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

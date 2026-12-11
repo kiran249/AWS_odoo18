@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_tbip_mail_debrand" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.tbip.mail.debrand</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='tbip_base']" position="inside">
+                
+                    <block title="Email Branding">
+                        <div class="row px-4 py-3">
+                            <setting
+                                class="col-6"
+                                string="Custom Branding Text"
+                                help="Text shown in outgoing emails."
+                            >
+                                <field
+                                    name="mail_debrand_brand_name"
+                                    placeholder="e.g. Powered by YourCompany"
+                                />
+                            </setting>
+                        </div>
+                        <div class="row px-4 py-3">
+                                <div class="row">
+                                    <setting
+                                        class="col-6"
+                                        string="Custom Branding URL"
+                                        help="URL shown in outgoing emails."
+                                    >
+                                    <field
+                                        name="mail_debrand_brand_url"
+                                        placeholder="https://www.yourcompany.com"
+                                    />
+                                </setting>
+                                </div>
+                            </div>
+                    </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

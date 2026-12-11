@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cheque_book_user,cheque.book.user,model_cheque_book,base.group_user,1,1,1,1
+access_cheque_leaf_user,cheque.leaf.user,model_cheque_leaf,base.group_user,1,1,1,1
+access_cheque_management_user,cheque.management.user,model_cheque_management,base.group_user,1,1,1,1
+access_cheque_details_wizard,access.cheque.details.wizard,model_cheque_details_wizard,base.group_user,1,1,1,1

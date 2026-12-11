@@ -1,0 +1,22 @@
+<odoo>
+    <record id="view_account_analytic_account_form_inherit_fund_type"
+            model="ir.ui.view">
+        <field name="name">
+            account.analytic.account.form.inherit.fund.type
+        </field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook" position="before">
+                <field name="plan_id" invisible="True"/>
+                <group name="fund_type" string="Fund Type"
+                    invisible="not source_of_fund">
+
+                    <field name="is_zero_balance"  invisible="not source_of_fund"/>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

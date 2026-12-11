@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tbip_payment_processing.HighlightBooleanField">
+        <span class="o_highlight_bool"
+            t-att-class="{ 'o_hb_on': value, 'o_hb_off': !value, 'o_hb_readonly': isLocked }"
+            t-on-click="onClick">
+            <i class="fa" t-att-class="value ? 'fa-check-circle' : 'fa-times-circle'"/>
+        </span>
+    </t>
+</templates>

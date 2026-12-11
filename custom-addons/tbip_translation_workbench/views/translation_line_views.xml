@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The translator's main editable table -->
+    <record id="view_translation_line_list" model="ir.ui.view">
+        <field name="name">translation.line.list</field>
+        <field name="model">translation.line</field>
+        <field name="arch" type="xml">
+            <list string="Translations" editable="bottom"
+                  create="0" delete="0" multi_edit="1">
+                <header>
+                    <button name="action_apply_translations" type="object"
+                            string="Apply Translations" class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="location_label" readonly="1" optional="show"/>
+                <field name="source_term" readonly="1"/>
+                <field name="value" placeholder="Type the translation here..."/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'todo'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view for long strings / validation messages -->
+    <record id="view_translation_line_form" model="ir.ui.view">
+        <field name="name">translation.line.form</field>
+        <field name="model">translation.line</field>
+        <field name="arch" type="xml">
+            <form string="Translation">
+                <sheet>
+                    <group>
+                        <field name="location_label" readonly="1"/>
+                        <field name="module_name" readonly="1"/>
+                        <field name="lang" readonly="1"/>
+                    </group>
+                    <group string="English (source)">
+                        <field name="source_term" readonly="1" nolabel="1"/>
+                    </group>
+                    <group string="Translation">
+                        <field name="value" nolabel="1"
+                               placeholder="Type the translation here. Keep any %%s or %%(name)s exactly as in the English text."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_translation_line_search" model="ir.ui.view">
+        <field name="name">translation.line.search</field>
+        <field name="model">translation.line</field>
+        <field name="arch" type="xml">
+            <search string="Translations">
+                <field name="source_term" string="English"/>
+                <field name="value" string="Translation"/>
+                <filter name="untranslated" string="Untranslated"
+                        domain="[('state', '=', 'todo')]"/>
+                <filter name="translated" string="Translated"
+                        domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_location" string="Where It Appears"
+                            context="{'group_by': 'location_label'}"/>
+                    <filter name="group_module" string="Module"
+                            context="{'group_by': 'module_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_translation_line" model="ir.actions.act_window">
+        <field name="name">All Translations</field>
+        <field name="res_model">translation.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_translation_line_search"/>
+        <field name="context">{'search_default_untranslated': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No strings loaded yet</p>
+            <p>A Translation Manager must load a module's strings first
+               (Translations &gt; Translation Tasks &gt; Load Module Strings).</p>
+        </field>
+    </record>
+
+</odoo>

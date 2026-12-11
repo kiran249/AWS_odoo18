@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_asset_revalue_user,asset.revalue.user,model_asset_revalue,,1,1,1,0
+access_asset_revalue_manager,asset.revalue.manager,model_asset_revalue,,1,1,1,1

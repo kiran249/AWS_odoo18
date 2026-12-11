@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="tbip_budget_plan.BudgetMatrixWidget">
+        <div class="budget-matrix-container">
+
+            <div t-if="!hasData" class="alert alert-info mb-0">
+                <i class="fa fa-info-circle me-1"/>
+                No matrix data. Select a Budget Type (with rows and columns
+                configured) or click <strong>Regenerate Matrix</strong>.
+            </div>
+
+            <div t-else="">
+                <div class="d-flex gap-2 mb-2">
+                    <button class="btn btn-sm btn-link text-muted p-0" t-on-click="onExpandAll" title="Expand All">
+                        <i class="fa fa-expand me-1"/>
+Expand All
+                    </button>
+                    <button class="btn btn-sm btn-link text-muted p-0" t-on-click="onCollapseAll" title="Collapse All">
+                        <i class="fa fa-compress me-1"/>
+Collapse All
+                    </button>
+                    <div class="d-none ms-auto align-items-center" >
+                        <label class="me-1 small text-muted mb-0">Format:</label>
+                        <select class="form-select form-select-sm" style="width: auto; min-width: 100px;" t-on-change="onMatrixFormatChange">
+                            <t t-foreach="matrixFormatOptions" t-as="opt" t-key="opt.value">
+                                <option t-att-value="opt.value" t-att-selected="matrixFormat.format === opt.value">
+                                    <t t-esc="opt.label"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive budget-matrix-scroll">
+                    <table class="table table-sm table-bordered budget-matrix-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="bm-code-col">Code</th>
+                                <th class="bm-label-col">Description</th>
+                                <t t-foreach="columns" t-as="col" t-key="col.id">
+                                    <th class="text-center bm-val-col">
+                                        <t t-esc="col.display_name || col.name"/>
+                                    </th>
+                                </t>
+                                <th class="text-center bm-total-col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="visibleRows" t-as="row" t-key="row.id">
+                                <tr t-att-class="getRowClass(row)" t-att-style="getRowStyle(row)">
+                                    <td class="bm-code-cell">
+                                        <span t-att-style="'padding-left:' + (row.level * 24) + 'px'">
+                                            <t t-esc="row.code"/>
+                                        </span>
+                                    </td>
+                                    <td class="bm-label-cell">
+                                        <span t-att-style="'padding-left:' + (row.level * 24) + 'px'" class="d-flex align-items-center">
+                                            <span t-if="hasChildren(row)" class="bm-toggle me-1" t-on-click="() => this.onToggleRow(row.id)">
+                                                <i t-att-class="isCollapsed(row) ? 'fa fa-caret-right' : 'fa fa-caret-down'"/>
+                                            </span>
+                                            <span t-else="" class="bm-toggle-spacer me-1"/>
+                                            <span>
+                                                <t t-esc="row.name"/>
+                                                <span t-if="row.formula" class="bm-formula-badge ms-1" t-att-title="'Formula: ' + row.formula">
+                                                    <i class="fa fa-calculator"/>
+                                                    <t t-esc="row.formula"/>
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <t t-foreach="columns" t-as="col" t-key="col.id">
+                                        <td class="bm-val-cell">
+                                            <span t-if="isReadonlyRow(row)" class="bm-computed-val">
+                                                <t t-esc="formatDisplayNumber(getCellValue(row.id, col.id))"/>
+                                            </span>
+                                            <input t-else="" type="text" inputmode="decimal" t-att-class="'bm-input' + (getCellValue(row.id, col.id) === 0 ? ' bm-zero' : '')" t-att-value="formatDisplayNumber(getCellValue(row.id, col.id))" t-on-focus="(ev) => this.onCellFocus(row.id, col.id, ev)" t-on-blur="(ev) => this.onCellBlur(row.id, col.id, ev)" t-on-change="(ev) => this.onCellChange(row.id, col.id, ev)" t-att-readonly="props.readonly"/>
+                                        </td>
+                                    </t>
+                                    <td class="bm-row-total text-end">
+                                        <t t-esc="formatDisplayNumber(getRowTotal(row.id))"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Top-level menu: Metabase
+    ============================================================ -->
+    <menuitem id="menu_metabase_root"
+              name="Metabase"
+              sequence="90"
+              web_icon="tbip_metabase_connector,static/description/icon.svg"/>
+
+    <!-- ============================================================
+         Configuration sub-menu
+    ============================================================ -->
+    <menuitem id="menu_metabase_config"
+              name="Configuration"
+              parent="menu_metabase_root"
+              sequence="100"
+              action="action_metabase_config"
+              groups="base.group_system"/>
+
+    <!-- ============================================================
+         Dashboards sub-menu
+    ============================================================ -->
+    <menuitem id="menu_metabase_dashboards"
+              name="Dashboards"
+              parent="menu_metabase_root"
+              sequence="10"
+              action="action_metabase_dashboard"
+              groups="base.group_system"/>
+
+</odoo>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tbip_remove_data_profile_list" model="ir.ui.view">
+        <field name="name">tbip.remove.data.profile.list</field>
+        <field name="model">tbip.remove.data.profile</field>
+        <field name="arch" type="xml">
+            <list string="Removal Profiles">
+                <header>
+                    <button name="action_load_presets" type="object" string="Load / Refresh Modules"
+                            display="always"/>
+                </header>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="line_count" string="Models"/>
+                <field name="include_in_remove_all"/>
+                <field name="preset_key" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbip_remove_data_profile_form" model="ir.ui.view">
+        <field name="name">tbip.remove.data.profile.form</field>
+        <field name="model">tbip.remove.data.profile</field>
+        <field name="arch" type="xml">
+            <form string="Removal Profile">
+                <header>
+                    <button name="action_check" type="object" string="Check (Dry Run)" class="btn-primary"/>
+                    <button name="action_run" type="object" string="Delete Now" class="btn-danger"
+                            confirm="The selected records are deleted directly in the database and cannot be restored. Take a backup first. Continue?"/>
+                    <button name="action_auto_order" type="object" string="Auto Order"/>
+                    <button name="action_add_module_models" type="object" string="Add Models from Modules"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. tbip_* Modules"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="include_in_remove_all"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="preset_key" invisible="not preset_key"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What this profile removes and why..."/>
+                    <notebook>
+                        <page string="Models" name="models">
+                            <div class="text-muted mb-2">
+                                Delete order is computed from the foreign keys at run time. Leave the domain
+                                empty to delete the whole table; set one to delete only the matching records.
+                            </div>
+                            <field name="line_ids">
+                                <list editable="bottom" decoration-muted="state == 'missing' or not active">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="model_id" options="{'no_create': True}"/>
+                                    <field name="model_name"/>
+                                    <field name="table_name" optional="hide"/>
+                                    <field name="module_names" optional="hide"/>
+                                    <field name="domain" widget="domain" options="{'model': 'model_name', 'in_dialog': True}"/>
+                                    <field name="record_count"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'ready'" decoration-muted="state == 'missing'"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Also Remove" name="related">
+                            <div class="text-muted mb-2">
+                                Records linked by model and record id (no foreign key) are removed together
+                                with each deleted record.
+                            </div>
+                            <group>
+                                <field name="clean_chatter"/>
+                                <field name="clean_attachments"/>
+                                <field name="clean_tier_reviews"/>
+                                <field name="clean_auth_documents"/>
+                            </group>
+                        </page>
+                        <page string="Sequences" name="sequences">
+                            <field name="sequence_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="prefix"/>
+                                    <field name="number_next_actual"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Check Result" name="check">
+                            <field name="check_result" nolabel="1" class="font-monospace"
+                                   placeholder="Press 'Check (Dry Run)' to see the delete order, row counts and blockers."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbip_remove_data_profile_search" model="ir.ui.view">
+        <field name="name">tbip.remove.data.profile.search</field>
+        <field name="model">tbip.remove.data.profile</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="line_ids" string="Model" filter_domain="[('line_ids.model_name', 'ilike', self)]"/>
+                <filter name="remove_all" string="In Remove All" domain="[('include_in_remove_all', '=', True)]"/>
+                <filter name="presets" string="Module Profiles" domain="[('preset_key', '!=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbip_remove_data_profile" model="ir.actions.act_window">
+        <field name="name">Removal Profiles</field>
+        <field name="res_model">tbip.remove.data.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a removal profile</p>
+            <p>Group the models to delete together, or press Load / Refresh Modules to create one per module prefix (tbip_*, zb_*).</p>
+        </field>
+    </record>
+
+</odoo>

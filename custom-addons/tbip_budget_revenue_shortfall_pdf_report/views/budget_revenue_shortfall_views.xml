@@ -1,0 +1,41 @@
+<odoo>
+
+    <record id="view_budget_revenue_form_inherit_budget_revenue_pdf" model="ir.ui.view">
+        <field name="name">budget.revenue.form.inherit.budget.revenue.pdf</field>
+        <field name="model">budget.revenue.shortfall</field>
+        <field name="inherit_id" ref="tbip_budget_revenue_shortfall.view_budget_revenue_shortfall_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='budget_content']/group[@name='budget_content_field']/field[@name='model_name']" position="after">
+                <group>
+                    <field name="pdf_template_id" string="PDF Template"/>
+                </group>
+            </xpath>
+
+            <!--
+                Print? column injection (same pattern as the Budget Statement PDF).
+                The existing inline editable lists are kept as they are, so the
+                list view and searchable widget (search / group-by / fold)
+                keep working; only the Print? checkbox is added as first
+                visible column.
+            -->
+
+            <!-- Revenue Shortfall tab -->
+            <xpath expr="//field[@name='line_ids']/list/field[@name='segment1']" position="before">
+                <field name="include_in_shortfall_report" string="Print?"/>
+            </xpath>
+
+            <!-- Adjusted Expenditure Budget tab -->
+            <xpath expr="//field[@name='expenditure_line_ids']/list/field[@name='segment1']" position="before">
+                <field name="include_in_shortfall_report" string="Print?"/>
+            </xpath>
+
+            <!-- Financing tab -->
+            <xpath expr="//field[@name='finance_line_ids']/list/field[@name='budget_type_id']" position="before">
+                <field name="include_in_shortfall_report" string="Print?"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

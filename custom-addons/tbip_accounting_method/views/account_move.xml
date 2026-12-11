@@ -1,0 +1,49 @@
+<odoo>
+    <record id="view_move_form_inherit_real_account" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.real.account</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+        <xpath expr="//field[@name='account_id']" position="attributes">
+            <attribute name="column_invisible">parent.move_type in ['out_refund','out_invoice','in_invoice', 'in_refund']</attribute>
+        </xpath>
+
+        <xpath expr="//field[@name='account_id']" position="after">
+            <field name="real_account_id"
+                   string="Account"
+                   force_save="1"
+                   column_invisible="parent.move_type not in ['out_refund','out_invoice','in_invoice', 'in_refund']"/>
+        </xpath>
+        <xpath expr="//field[@name='line_ids']//field[@name='account_id']" position="attributes">
+            <attribute name="domain">
+                [('deprecated', '=', False), 
+                 ('company_ids', 'parent_of', company_id),
+                 ('system_defined', '=', False),
+                 ]
+            </attribute>
+        </xpath> <!-- ('control_account','=',False) -->
+        <!-- <xpath expr="(//header/button)[1]" position="replace">
+            <button 
+                name="action_check_budget_availability"
+                type="object"
+                string="Check Budget Availability"
+                class="oe_highlight"
+                groups="account.group_account_invoice"
+                invisible="show_confirm_button or hide_post_button or move_type == 'entry' or display_inactive_currency_warning"
+            />
+
+            <button 
+                name="action_post"
+                type="object"
+                string="Confirm"
+                class="oe_highlight"
+                groups="account.group_account_invoice"
+                context="{'validate_analytic': True, 'disable_abnormal_invoice_detection': False}"
+                invisible="not show_confirm_button or hide_post_button or move_type == 'entry' or display_inactive_currency_warning"
+            />
+        </xpath> -->
+
+        </field>
+    </record>
+</odoo>

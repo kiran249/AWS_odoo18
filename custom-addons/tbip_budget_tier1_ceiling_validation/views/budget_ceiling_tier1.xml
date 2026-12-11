@@ -1,0 +1,322 @@
+<odoo>
+
+    <record id="budget_ceiling_tier1_inherit_tbip_budget_tier_validation" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.inherit.tbip_budget_tier_validation</field>
+        <field name="model">budget.ceiling.tier1</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[1]" position="after">
+                <page string="Authorization Documents">
+                    <field name="document_record_ids"
+                           domain="[('res_model', '=', 'budget.ceiling.tier1'), ('res_id', '=', id)]"
+                           context="{
+                                   'default_res_model': 'budget.ceiling.tier1',
+                                   'default_res_id': id
+                               }"
+                           options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                        <list editable="bottom"
+                              options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                            <field name="sequence" string="#" readonly="1"/>
+
+                            <field name="res_model" column_invisible="1"/>
+                            <field name="document_id"
+                                   options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                            <field name="description" readonly="1"/>
+                            <field name="required" readonly="1"/>
+
+                            <field name="expiry_track" column_invisible="1"/>
+                            <field name="validity_days" column_invisible="1"/>
+
+                            <field name="file_type"/>
+
+                            <field name="file"
+                                   widget="binary"
+                                   filename="file_name"/>
+
+                            <field name="file_name" column_invisible="1"/>
+
+                            <field name="expiry_date"
+                                   options="{'min_date': 'today'}"/>
+                            <field name="validity_days" readonly="1"/>
+                            <field name="expires_in" readonly="1"/>
+                            <field name="res_model" column_invisible="1" default="'budget.ceiling.tier1'"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="move_history"
+                      string="Approval History"
+                      invisible="not move_history_ids">
+
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//page[1]//button[@name='action_fetch_from_strategic_ceiling']" position="attributes">
+                <attribute name="invisible">state not in ['draft']</attribute>
+            </xpath>
+            <field name="fiscal_year_id" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </field>
+
+            <!-- budget_ceiling_type_id in main group -->
+            <xpath expr="//group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <!-- budget_ceiling_type_id inside line_ids list -->
+            <xpath expr="//field[@name='line_ids']//list//field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="view_budget_ceiling_tier1_tree_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.inherit</field>
+        <field name="model">budget.ceiling.tier1</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//list" position="inside">
+                <header>
+
+                    <button name="action_batch_validate_tier"
+                            string="Validate Tier"
+                            type="object"
+                            class="btn-success"/>
+
+                    <button name="action_batch_reject_tier"
+                            string="Reject Tier"
+                            type="object"
+                            class="btn-danger"/>
+
+                </header>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="action_budget_ceiling_tier1_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_budget_control.model_budget_ceiling_tier1"/>
+        <field name="state">code</field>
+        <field name="code">
+            if record:
+            record.action_approve()
+        </field>
+    </record>
+
+
+    <record id="action_budget_ceiling_tier1_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="tbip_budget_control.model_budget_ceiling_tier1"/>
+        <field name="state">code</field>
+        <field name="code">
+            if record:
+            record.action_reset_to_draft()
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_tier1_line_general_current_no_create_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.general.current.no.create.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_general_current"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="view_budget_ceiling_tier1_line_form_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_central_current"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+
+        </field>
+    </record>
+    <record id="view_budget_ceiling_tier1_line_form_local_currentinherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_local_current"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_tier1_line_general_fy1_no_create_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.general.fy1.no.create.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_general_fy1"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_tier1_line_form_central_fy1_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_central_fy1"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+
+        </field>
+    </record>
+    <record id="view_budget_ceiling_tier1_line_form_local_fy1_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_local_fy1"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_tier1_line_general_fy2_no_create_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.general.fy2.no.create.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_general_fy2"/>
+        <field name="arch" type="xml">
+            <field name="tier1_id" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </field>
+            <field name="budget_ceiling_type_id" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_tier1_line_form_central_fy2_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_central_fy2"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+
+        </field>
+    </record>
+
+    <record id="view_budget_ceiling_tier1_line_local_fy2_no_create_inherit" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.local.fy2.no.create.inherit</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_line_form_local_fy2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group/group/field[@name='tier1_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group/group/field[@name='budget_ceiling_type_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="view_budget_ceiling_tier1_detail_form_inherit_control" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.detail.form.inherit.control</field>
+        <field name="model">budget.ceiling.tier1.detail</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_ceiling_tier1_detail_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group/group/field[@name='tier1_line_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+
+            <xpath expr="//group/group/field[@name='segment1']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+            <!-- account_id inside account_detail_ids list -->
+
+            <xpath expr="//field[@name='account_detail_ids']//list//field[@name='account_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

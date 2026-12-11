@@ -1,0 +1,24 @@
+<odoo>
+    <data>
+        <!-- <record id="ir_cron_recheck_payment_order_queue" model="ir.cron">
+            <field name="name">Payment Orders: Re-check Queue Against GL Balance</field>
+            <field name="model_id" ref="model_payment_order"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_recheck_payment_order_queue()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).replace(hour=1, minute=0, second=0)"/>
+            <field name="active" eval="True"/>
+        </record> -->
+
+        <record id="ir_cron_recheck_waiting_payment_orders" model="ir.cron">
+            <field name="name">Payment Order: Recheck Waiting Cash Release</field>
+            <field name="model_id" ref="model_payment_order"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_recheck_waiting_orders()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

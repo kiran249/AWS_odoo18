@@ -1,0 +1,125 @@
+<odoo>
+    <record id="action_report_payment_release" model="ir.actions.report">
+        <field name="name">Payment Release Report</field>
+        <field name="model">payment.release.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_payment_processing.report_payment_release_document</field>
+        <field name="report_file">tbip_payment_processing.report_payment_release_document</field>
+    </record>
+
+    <template id="report_payment_release_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc._get_report_data()"/>
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div style="border-bottom:2px solid #1f4e79;padding-bottom:8px;margin-bottom:18px;">
+                            <h3 style="text-align:center;color:#1f4e79;margin:0;">Payment Release Report</h3>
+                            <p style="text-align:center;color:#555;margin:4px 0 0;">
+                                <span t-field="doc.date_from"/> &#8211; <span t-field="doc.date_to"/>
+                            </p>
+                        </div>
+
+                        <!-- Bankwise -->
+                        <t t-if="data['mode'] == 'bank'">
+                            <t t-foreach="data['groups']" t-as="g">
+                                <h5 t-out="g['bank']"/>
+                                <table class="table table-sm" style="border-collapse:collapse;width:100%;">
+                                    <thead><tr style="background:#f0f0f0;">
+                                        <th style="border:1px solid #ccc;">Order</th>
+                                        <th style="border:1px solid #ccc;">Date</th>
+                                        <th style="border:1px solid #ccc;" class="text-end">Amount</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="g['rows']" t-as="r">
+                                            <td style="border:1px solid #ccc;" t-out="r['name']"/>
+                                            <td style="border:1px solid #ccc;"
+                                                t-out="r['date'].strftime('%d-%m-%Y') if r['date'] else ''"/>
+                                            <td style="border:1px solid #ccc;" class="text-end"
+                                                t-out="'{:,.2f}'.format(r['amount'])"/>
+                                        </tr>
+                                        <tr style="font-weight:bold;background:#f7f7f7;">
+                                            <td colspan="2" style="border:1px solid #ccc;">Subtotal</td>
+                                            <td style="border:1px solid #ccc;" class="text-end"
+                                                t-out="'{:,.2f}'.format(g['subtotal'])"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </t>
+
+                        <!-- Payment mode wise -->
+                        <t t-if="data['mode'] == 'by_mode'">
+                            <t t-foreach="data['groups']" t-as="m">
+                                <div style="margin-bottom:16px;">
+                                    <div style="background:#1f4e79;color:#ffffff;padding:6px 12px;font-weight:bold;font-size:13px;">
+                                        <span t-out="m['mode']"/>
+                                    </div>
+                                    <table style="border-collapse:collapse;width:100%;font-size:12px;">
+                                        <thead>
+                                            <tr style="background:#eef2f7;">
+                                                <th style="border:1px solid #cfd8e3;padding:6px 12px;text-align:left;width:70%;">Period</th>
+                                                <th style="border:1px solid #cfd8e3;padding:6px 12px;text-align:right;">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="m['rows']" t-as="r">
+                                                <td style="border:1px solid #e2e8f0;padding:5px 12px;" t-out="r['period']"/>
+                                                <td style="border:1px solid #e2e8f0;padding:5px 12px;text-align:right;"
+                                                    t-out="'{:,.2f}'.format(r['amount'])"/>
+                                            </tr>
+                                            <tr style="background:#f3f6fa;font-weight:bold;">
+                                                <td style="border:1px solid #cfd8e3;padding:6px 12px;text-align:right;">
+                                                    Total — <span t-out="m['mode']"/>
+                                                </td>
+                                                <td style="border:1px solid #cfd8e3;padding:6px 12px;text-align:right;"
+                                                    t-out="'{:,.2f}'.format(m['subtotal'])"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </t>
+
+                        <!-- Treasury -> Bank -> Period -->
+                        <t t-if="data['mode'] == 'treasury_bank_period'">
+                            <t t-foreach="data['groups']" t-as="tr">
+                                <h4 t-out="tr['treasury']"/>
+                                <t t-foreach="tr['banks']" t-as="bk">
+                                    <h5 class="ms-3" t-out="bk['bank']"/>
+                                    <t t-foreach="bk['periods']" t-as="pd">
+                                        <h6 class="ms-4" t-out="pd['period']"/>
+                                        <table class="table table-sm ms-4" style="border-collapse:collapse;width:95%;">
+                                            <tbody>
+                                                <tr t-foreach="pd['rows']" t-as="r">
+                                                    <td style="border:1px solid #ccc;" t-out="r['name']"/>
+                                                    <td style="border:1px solid #ccc;"
+                                                        t-out="r['date'].strftime('%d-%m-%Y') if r['date'] else ''"/>
+                                                    <td style="border:1px solid #ccc;" class="text-end"
+                                                        t-out="'{:,.2f}'.format(r['amount'])"/>
+                                                </tr>
+                                                <tr style="font-weight:bold;">
+                                                    <td colspan="2" style="border:1px solid #ccc;">Period total</td>
+                                                    <td style="border:1px solid #ccc;" class="text-end"
+                                                        t-out="'{:,.2f}'.format(pd['subtotal'])"/>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </t>
+                                    <p class="ms-3"><strong>Bank total: <span t-out="'{:,.2f}'.format(bk['subtotal'])"/></strong></p>
+                                </t>
+                                <p><strong>Treasury total: <span t-out="'{:,.2f}'.format(tr['subtotal'])"/></strong></p>
+                            </t>
+                        </t>
+
+                        <div style="margin-top:16px;text-align:right;">
+                            <span style="display:inline-block;background:#1f4e79;color:#ffffff;padding:8px 18px;font-size:14px;font-weight:bold;">
+                                Grand Total:&#160;<span t-out="'{:,.2f}'.format(data['grand_total'])"/>
+                            </span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

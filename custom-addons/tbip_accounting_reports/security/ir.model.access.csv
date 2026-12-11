@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vendor_bill_report_wizard_user,vendor.bill.report.wizard user,model_vendor_bill_report_wizard,base.group_user,1,1,1,1
+access_daily_payment_treasury_report_wizard,daily.payment.treasury.report.wizard,model_daily_payment_treasury_report_wizard,base.group_user,1,1,1,1
+access_historical_payment_contract_wizard,access_historical_payment_contract_wizard,model_historical_payment_contract_wizard,base.group_user,1,1,1,1

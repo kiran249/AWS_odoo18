@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="web_collapsible_html_field.CollapsibleHtmlField"
+       t-inherit="html_editor.HtmlField"
+       t-inherit-mode="primary">
+
+        <!-- 1. Wrap readonly HtmlViewer -->
+        <xpath expr="//t[@t-if='this.displayReadonly']/HtmlViewer" position="replace">
+            <div class="bs-collapsible-html-wrapper"
+                 t-ref="bsCollapsibleWrapper"
+                 t-att-class="{ 'bs-collapsed': collapse.isCollapsed and collapse.overflows }">
+                <HtmlViewer config="getReadonlyConfig()"/>
+            </div>
+            <div t-if="collapse.overflows"
+                 class="bs-collapsible-toggle text-center py-1">
+                <a role="button"
+                   class="btn btn-link btn-sm text-muted text-decoration-none"
+                   t-on-click="toggleCollapse">
+                    <t t-if="collapse.isCollapsed">
+                        <i class="fa fa-chevron-down me-1" title="Expand description"/>Show more
+                    </t>
+                    <t t-else="">
+                        <i class="fa fa-chevron-up me-1" title="Collapse description"/>Show less
+                    </t>
+                </a>
+            </div>
+        </xpath>
+
+        <!-- 2. Add collapsible classes directly onto the existing t-else div -->
+        <xpath expr="//div[@t-else='']" position="attributes">
+            <attribute name="t-ref">bsCollapsibleWrapper</attribute>
+            <attribute name="class">h-100 bs-collapsible-html-wrapper</attribute>
+            <attribute name="t-att-class">{'o_show_codeview': state.showCodeView, 'o_field_translate': isTranslatable, 'bs-collapsed': collapse.isCollapsed and collapse.overflows}</attribute>
+        </xpath>
+
+        <!-- 3. Add toggle button after the t-else div -->
+        <xpath expr="//div[@t-else='']" position="after">
+            <div t-if="collapse.overflows"
+                 class="bs-collapsible-toggle text-center py-1">
+                <a role="button"
+                   class="btn btn-link btn-sm text-muted text-decoration-none"
+                   t-on-click="toggleCollapse">
+                    <t t-if="collapse.isCollapsed">
+                        <i class="fa fa-chevron-down me-1" title="Expand description"/>Show more
+                    </t>
+                    <t t-else="">
+                        <i class="fa fa-chevron-up me-1" title="Collapse description"/>Show less
+                    </t>
+                </a>
+            </div>
+        </xpath>
+
+    </t>
+</templates>

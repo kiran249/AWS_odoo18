@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tbip_cheque_usage_report.ReportView">
+        <div class="o_action o_cheque_usage_report d-flex flex-column h-100">
+            <div class="o_control_panel px-3 py-2 border-bottom">
+                <span class="fs-5">Cheque Book Usage Report</span>
+            </div>
+            <div class="flex-grow-1 overflow-auto p-3 bg-view">
+                <div t-if="state.loading" class="text-muted">Loading...</div>
+                <div t-elif="state.error" class="alert alert-warning" t-esc="state.error"/>
+                <t t-else="">
+                    <t t-set="data" t-value="state.data"/>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <t t-if="data.grouped">
+                            <button class="btn btn-primary" t-on-click="unfoldAll">Unfold All</button>
+                            <button class="btn btn-secondary" t-on-click="foldAll">Fold All</button>
+                        </t>
+                        <button class="btn btn-primary" t-on-click="() => this.run('action_print_pdf')">
+                            <i class="fa fa-file-pdf-o me-1"/>Print PDF
+                        </button>
+                        <button class="btn btn-primary" t-on-click="() => this.run('action_export_xlsx')">
+                            <i class="fa fa-file-excel-o me-1"/>Print XLSX
+                        </button>
+                        <button class="btn btn-secondary" t-on-click="() => this.run('action_back_to_filters')">
+                            <i class="fa fa-filter me-1"/>Change Filters
+                        </button>
+                    </div>
+                    <div class="o_cheque_usage_report_filters border-bottom pb-3 mb-3">
+                        <span t-foreach="data.filters" t-as="flt" t-key="flt_index" class="me-5 fst-italic">
+                            <t t-esc="flt[0]"/>: <strong t-esc="flt[1]"/>
+                        </span>
+                    </div>
+                    <div t-if="data.empty" class="text-muted">No records match these filters.</div>
+                    <table t-else="" class="table table-sm o_cheque_usage_report_table">
+                        <thead>
+                            <tr>
+                                <th t-foreach="data.columns" t-as="col" t-key="col.key"
+                                    t-att-class="cellClass(col)" t-esc="col.label"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="data.groups" t-as="group" t-key="group_index">
+                                <tr t-if="data.grouped" class="o_cheque_usage_report_group fw-bold"
+                                    t-on-click="() => this.toggle(group_index)">
+                                    <t t-foreach="data.columns" t-as="col" t-key="col.key">
+                                        <td t-if="col_first">
+                                            <i t-attf-class="fa fa-caret-{{ isFolded(group_index) ? 'right' : 'down' }} me-2"/>
+                                            <t t-esc="group.label"/>
+                                        </td>
+                                        <td t-else="" t-att-class="cellClass(col)" t-esc="group.values[col.key] or ''"/>
+                                    </t>
+                                </tr>
+                                <t t-if="!data.grouped or !isFolded(group_index)">
+                                    <tr t-foreach="group.rows" t-as="line" t-key="line_index"
+                                        t-att-class="line.danger ? 'text-danger' : ''">
+                                        <td t-foreach="data.columns" t-as="col" t-key="col.key"
+                                            t-att-class="cellClass(col, col_first and data.grouped ? 'ps-5' : '')"
+                                            t-esc="line.values[col.key] or ''"/>
+                                    </tr>
+                                </t>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold o_cheque_usage_report_total">
+                                <t t-foreach="data.columns" t-as="col" t-key="col.key">
+                                    <td t-if="col_first" t-esc="data.total.label"/>
+                                    <td t-else="" t-att-class="cellClass(col)" t-esc="data.total.values[col.key] or ''"/>
+                                </t>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div t-if="data.note" class="text-muted small" t-esc="data.note"/>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

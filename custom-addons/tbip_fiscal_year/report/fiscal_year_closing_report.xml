@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fiscal_year_closing" model="ir.actions.report">
+        <field name="name">Year Closing Report</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_fiscal_year.report_fiscal_year_closing</field>
+        <field name="report_file">tbip_fiscal_year.report_fiscal_year_closing</field>
+        <field name="print_report_name">'Closing Report - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_account_fiscal_year"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fiscal_year_closing_document">
+        <t t-call="web.external_layout">
+            <t t-set="data" t-value="o._get_closing_report_data()"/>
+            <t t-set="cur" t-value="o.currency_id"/>
+            <div class="page">
+                <h2>Year Closing Report - <span t-field="o.name"/></h2>
+                <p>
+                    <span t-field="o.date_from"/> to <span t-field="o.date_to"/> -
+                    Status: <strong t-field="o.state"/>
+                    <t t-if="o.closing_move_id"> - Closing entry: <span t-field="o.closing_move_id.name"/></t>
+                </p>
+
+                <h4 class="mt-4">Result</h4>
+                <table class="table table-sm">
+                    <tbody>
+                        <tr><td>Total Income</td>
+                            <td class="text-end"><span t-out="data['total_income']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td></tr>
+                        <tr><td>Total Expense</td>
+                            <td class="text-end"><span t-out="data['total_expense']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td></tr>
+                        <tr class="fw-bold"><td>Net Profit / Loss</td>
+                            <td class="text-end"><span t-out="data['total_income'] - data['total_expense']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="row">
+                    <div class="col-6">
+                        <h5>Income</h5>
+                        <table class="table table-sm">
+                            <tr t-foreach="data['income']" t-as="row">
+                                <td><span t-out="row[0].display_name"/></td>
+                                <td class="text-end"><span t-out="row[1]" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-6">
+                        <h5>Expenses</h5>
+                        <table class="table table-sm">
+                            <tr t-foreach="data['expense']" t-as="row">
+                                <td><span t-out="row[0].display_name"/></td>
+                                <td class="text-end"><span t-out="row[1]" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <h4 class="mt-4">Closing Checklist</h4>
+                <p t-if="o.checklist_last_run" class="text-muted"><span t-field="o.checklist_summary"/></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Check</th><th class="text-end">Count</th><th>Result</th><th>Note</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="data['checks']" t-as="chk">
+                            <td><span t-field="chk.name"/></td>
+                            <td class="text-end"><span t-field="chk.count"/></td>
+                            <td><span t-field="chk.result"/></td>
+                            <td><span t-field="chk.note"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 class="mt-4">Closing Entry <small class="text-muted">(<t t-out="data['closing_source']"/>)</small></h4>
+                <table class="table table-sm">
+                    <thead><tr><th>Account</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="data['closing_lines']" t-as="cl">
+                            <td><span t-out="cl[0].display_name"/></td>
+                            <td class="text-end"><t t-if="cl[1] &gt; 0"><span t-out="cl[1]" t-options="{'widget': 'monetary', 'display_currency': cur}"/></t></td>
+                            <td class="text-end"><t t-if="cl[1] &lt; 0"><span t-out="-cl[1]" t-options="{'widget': 'monetary', 'display_currency': cur}"/></t></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 class="mt-4" style="page-break-before: always;">Trial Balance (movements of the year)</h4>
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Account</th><th class="text-end">Before Closing</th>
+                            <th class="text-end">Closing</th><th class="text-end">After Closing</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data['trial']" t-as="tb">
+                            <td><span t-out="tb['account'].display_name"/></td>
+                            <td class="text-end"><span t-out="tb['before']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            <td class="text-end"><span t-out="tb['closing']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            <td class="text-end"><span t-out="tb['after']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                        </tr>
+                        <tr class="fw-bold">
+                            <td>Total</td>
+                            <td class="text-end"><span t-out="data['trial_totals']['before']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            <td class="text-end"><span t-out="data['trial_totals']['closing']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            <td class="text-end"><span t-out="data['trial_totals']['after']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_fiscal_year_closing">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="tbip_fiscal_year.report_fiscal_year_closing_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

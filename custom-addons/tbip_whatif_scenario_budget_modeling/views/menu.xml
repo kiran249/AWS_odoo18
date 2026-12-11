@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="tbip_whatif_menu_root" name="What-If Planning" sequence="65"
+              web_icon="tbip_whatif_scenario_budget_modeling,static/description/icon2.png"
+              groups="group_tbip_whatif_user"/>
+
+    <menuitem id="tbip_whatif_menu_planning" name="Planning" parent="tbip_whatif_menu_root" sequence="10"/>
+    <menuitem id="tbip_whatif_menu_budget" name="Budget Models" parent="tbip_whatif_menu_planning"
+              action="tbip_whatif_budget_action" sequence="10"/>
+    <menuitem id="tbip_whatif_menu_scenario" name="Scenarios" parent="tbip_whatif_menu_planning"
+              action="tbip_whatif_scenario_action" sequence="20"/>
+    <menuitem id="tbip_whatif_menu_sensitivity" name="Sensitivity Analyses" parent="tbip_whatif_menu_planning"
+              action="tbip_whatif_sensitivity_action" sequence="30"/>
+
+    <menuitem id="tbip_whatif_menu_analysis" name="Analysis" parent="tbip_whatif_menu_root" sequence="20"/>
+    <menuitem id="tbip_whatif_menu_comparison" name="Scenario Comparison" parent="tbip_whatif_menu_analysis"
+              action="tbip_whatif_scenario_line_action" sequence="10"/>
+
+    <menuitem id="tbip_whatif_menu_config" name="Configuration" parent="tbip_whatif_menu_root" sequence="90"
+              groups="group_tbip_whatif_manager"/>
+    <menuitem id="tbip_whatif_menu_source" name="Data Sources" parent="tbip_whatif_menu_config"
+              action="tbip_whatif_source_action" sequence="10"/>
+    <menuitem id="tbip_whatif_menu_accounting_presets" name="Create Accounting Presets"
+              parent="tbip_whatif_menu_config" action="tbip_whatif_source_action_accounting_presets" sequence="20"/>
+</odoo>

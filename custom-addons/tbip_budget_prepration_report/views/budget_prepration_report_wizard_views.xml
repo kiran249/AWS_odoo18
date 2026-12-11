@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tbip_budget_prepration_report_wizard_form" model="ir.ui.view">
+        <field name="name">tbip.budget.prepration.report.wizard.form</field>
+        <field name="model">tbip.budget.prepration.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Budget Preparation Report">
+                <p class="text-muted">
+                    Budget Preparations of <b>all states</b> are included.
+                    Parent accounts show their own amount plus all descendants.
+                </p>
+                <group>
+                    <group>
+                        <field name="company_id"
+                               options="{'no_create': True, 'no_open': True}"
+                               groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1"
+                               groups="!base.group_multi_company"/>
+                        <field name="fiscal_year_id"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="coa_level" required="1"/>
+                        <!-- hidden: empty = Recurrent + Capital Expenditure -->
+                        <field name="budget_type" invisible="1"/>
+                        <field name="organisation_id"
+                               invisible="view_type != 'organisation'"
+                               placeholder="All Organisations"
+                               options="{'no_create': True, 'no_open': True}"  domain="[('tier_type_id.tier', '=', '1')]"/>
+                    </group>
+                    <group>
+                        <field name="view_type" widget="radio"/>
+                    </group>
+                </group>
+                <!-- Organisation view: explain how the Economic Segment Level is used -->
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="view_type != 'organisation'">
+                    <i class="fa fa-info-circle me-1"/>
+                    <b>Note:</b> In the Organisation view, the accounts of the selected
+                    <b>Economic Segment Level</b> are shown as the columns of the report,
+                    and the Organisations are shown as the rows.
+                    Amounts of lower-level accounts are included in their parent account
+                    at the selected level.
+                </div>
+                <footer>
+                    <button string="View Report" name="action_view_report"
+                            type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tbip_budget_prepration_report_wizard" model="ir.actions.act_window">
+        <field name="name">Budget Preparation Report</field>
+        <field name="res_model">tbip.budget.prepration.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tbip_budget_prepration_report_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

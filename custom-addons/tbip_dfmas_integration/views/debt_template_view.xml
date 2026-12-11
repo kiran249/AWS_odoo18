@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_debt_template_list" model="ir.ui.view">
+        <field name="name">debt.template.list</field>
+        <field name="model">debt.template</field>
+        <field name="arch" type="xml">
+            <list string="Debt Templates">
+                <field name="name"/>
+                <field name="template_type"/>
+                <field name="version"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_debt_template_form" model="ir.ui.view">
+        <field name="name">debt.template.form</field>
+        <field name="model">debt.template</field>
+        <field name="arch" type="xml">
+            <form>
+
+                <sheet>
+
+                    <group>
+
+                        <group>
+
+                            <field name="name"/>
+                            <field name="template_type"/>
+                        </group>
+
+                        <group>
+
+                            <field name="version"/>
+                            <field name="active"/>
+
+                        </group>
+
+                    </group>
+
+                    <notebook>
+
+                        <page string="Template">
+
+                            <group>
+
+                                <field
+                                    name="template_file"
+                                    filename="template_file_name"/>
+
+                                <field
+                                    name="template_file_name"/>
+
+                            </group>
+
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+
+    </record>
+
+    <record id="action_debt_templates" model="ir.actions.act_window">
+        <field name="name">Templates</field>
+        <field name="res_model">debt.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

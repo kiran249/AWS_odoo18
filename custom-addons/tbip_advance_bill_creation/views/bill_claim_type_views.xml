@@ -1,0 +1,42 @@
+<odoo>
+    <record id="view_bill_claim_type_tree" model="ir.ui.view">
+        <field name="name">bill.claim.type.list</field>
+        <field name="model">bill.claim.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="claim_type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bill_claim_type_form" model="ir.ui.view">
+        <field name="name">bill.claim.type.form</field>
+        <field name="model">bill.claim.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="claim_type"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bill_claim_type" model="ir.actions.act_window">
+        <field name="name">Bill Claim Types</field>
+        <field name="res_model">bill.claim.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_bill_claim_type"
+        name="Bill Claim Types"
+        parent="tbip_base.menu_vendor_bills_configs"
+        action="action_bill_claim_type"
+        sequence="50"
+        groups="account.group_account_manager"
+    />
+</odoo>

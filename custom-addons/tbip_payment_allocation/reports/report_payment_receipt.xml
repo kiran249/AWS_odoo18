@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+		<template id="report_payment_receipt_document"
+			inherit_id="account.report_payment_receipt_document">
+
+			<xpath expr="//span[@t-field='o.payment_method_id.name']"
+				position="replace">
+				<span t-field="o.journal_id.name" />
+				<br></br>
+			</xpath>
+
+			<!-- <xpath expr="//div[@class='page']/h3" position="replace"> -->
+			<xpath expr="//div[hasclass('page')]/h3" position="replace">
+				<h3>
+					<strong>
+						<t t-if="o.payment_type == 'outbound'">
+							Payments Voucher:
+						</t>
+						<t t-if="o.payment_type == 'inbound'">
+							Receipt Voucher:
+						</t>
+						<span t-field="o.name" />
+					</strong>
+				</h3>
+			</xpath>
+
+
+
+
+			<!-- <xpath expr="//div[@class='col-6'][@t-if='o.memo']"
+				position="after">
+				<div class="col-6">
+
+					<t t-set="outstanding_amount"
+						t-value="o.compute_segment_outstanding_amount()" />
+					<t t-if="outstanding_amount">
+						Outstanding Amount:
+						<span t-esc="outstanding_amount"
+							t-options="{'widget': 'monetary', 'display_currency': o.currency_id}" />
+					</t>
+				</div>
+			</xpath> -->
+			
+			<xpath expr="//table[@name='invoices']" position="before">
+		    <div class="row mb-2">
+		        <div class="col-6">
+		            <t t-set="outstanding_amount" t-value="o.compute_segment_outstanding_amount()"/>
+		            <t t-if="outstanding_amount">
+		                <span>Outstanding Amount:</span>
+		                <span t-esc="outstanding_amount"
+		                      t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+		            </t>
+		        </div>
+		    </div>
+		    
+		    <br></br>
+		    
+		    <t t-if="o.due_line_ids.filtered(lambda l: l.all_amount > 0)">
+					<br></br>
+					<br></br>
+					<h4>Payment Information</h4>
+
+					<table class="table table-sm o_main_table">
+						<thead>
+							<tr>
+								<th>Number</th>
+								<th>Reference</th>
+								<th>Due Date</th>
+								<th>Open Balance</th>
+								<th>Allocated</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							<t
+								t-foreach="o.due_line_ids.filtered(lambda l: l.all_amount > 0)"
+								t-as="line">
+								<tr>
+									<td>
+										<t t-esc="line.name" />
+									</td>
+									<td>
+										<t t-esc="line.ref" />
+									</td>
+									<td>
+										<t t-esc="line.due_date" />
+									</td>
+									<td>
+										<span t-esc="line.balance_amount"
+											t-options="{'widget': 'monetary', 'display_currency': o.currency_id}" />
+									</td>
+									<td>
+										<span t-esc="line.all_amount"
+											t-options="{'widget': 'monetary', 'display_currency': o.currency_id}" />
+									</td>
+								</tr>
+							</t>
+						</tbody>
+					</table>
+				</t>
+		    
+</xpath>
+			
+			
+
+			<xpath expr="//table[@name='invoices']" position="replace">
+			</xpath>
+
+
+<!-- 			<xpath expr="//div[@class='mb-4 mt-3']" position="after">
+				<t t-if="o.due_line_ids.filtered(lambda l: l.all_amount > 0)">
+					<br></br>
+					<br></br>
+					<h4>Payment Information</h4>
+
+					<table class="table table-sm o_main_table">
+						<thead>
+							<tr>
+								<th>Number</th>
+								<th>Reference</th>
+								<th>Due Date</th>
+								<th>Open Balance</th>
+								<th>Allocated</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							<t
+								t-foreach="o.due_line_ids.filtered(lambda l: l.all_amount > 0)"
+								t-as="line">
+								<tr>
+									<td>
+										<t t-esc="line.name" />
+									</td>
+									<td>
+										<t t-esc="line.ref" />
+									</td>
+									<td>
+										<t t-esc="line.due_date" />
+									</td>
+									<td>
+										<span t-esc="line.balance_amount"
+											t-options="{'widget': 'monetary', 'display_currency': o.currency_id}" />
+									</td>
+									<td>
+										<span t-esc="line.all_amount"
+											t-options="{'widget': 'monetary', 'display_currency': o.currency_id}" />
+									</td>
+								</tr>
+							</t>
+						</tbody>
+					</table>
+				</t>
+			</xpath> -->
+
+
+		</template>
+	</data>
+</odoo>

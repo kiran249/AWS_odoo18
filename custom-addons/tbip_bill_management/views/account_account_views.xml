@@ -1,0 +1,12 @@
+<odoo>
+    <record id="view_account_account_form_inherit_revenue" model="ir.ui.view">
+        <field name="name">account.account.form.inherit.revenue</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='allowed_journal_ids']" position="after">
+                <field name="is_revenue"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

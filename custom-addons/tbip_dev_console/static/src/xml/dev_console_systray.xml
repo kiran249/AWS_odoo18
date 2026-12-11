@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_dev_console.DevConsoleSystray">
+        <t t-if="hasAccess">
+            <div class="dc-systray-item">
+                <!-- Systray Icon -->
+                <div class="dc-systray-icon" t-on-click="togglePanel"
+                     t-att-title="isActive ? 'Developer Console (Active)' : 'Developer Console'">
+                    <i class="fa fa-terminal" t-att-class="{'dc-icon-active': isActive}"/>
+                    <span t-if="unreadCount > 0" class="dc-badge">
+                        <t t-esc="unreadCount > 99 ? '99+' : unreadCount"/>
+                    </span>
+                </div>
+
+                <!-- Dropdown Panel -->
+                <div t-if="state.showPanel" class="dc-panel">
+                    <div class="dc-panel-header">
+                        <span class="dc-panel-title">
+                            <i class="fa fa-terminal me-1"/>
+                            Dev Console
+                        </span>
+                        <div class="dc-panel-actions">
+                            <button t-on-click="toggleActive"
+                                    t-att-class="'dc-btn dc-btn-sm ' + (isActive ? 'dc-btn-danger' : 'dc-btn-success')"
+                                    t-att-title="isActive ? 'Stop' : 'Start'">
+                                <i t-att-class="'fa ' + (isActive ? 'fa-stop' : 'fa-play')"/>
+                            </button>
+                            <button t-if="isActive" t-on-click="togglePause"
+                                    class="dc-btn dc-btn-sm dc-btn-warning"
+                                    t-att-title="isPaused ? 'Resume' : 'Pause'">
+                                <i t-att-class="'fa ' + (isPaused ? 'fa-play' : 'fa-pause')"/>
+                            </button>
+                            <button t-on-click="clearLogs" class="dc-btn dc-btn-sm dc-btn-secondary" title="Clear">
+                                <i class="fa fa-trash"/>
+                            </button>
+                            <button t-on-click="exportLogs" class="dc-btn dc-btn-sm dc-btn-secondary" title="Export JSON">
+                                <i class="fa fa-download"/>
+                            </button>
+                            <button t-on-click="openFullPage" class="dc-btn dc-btn-sm dc-btn-secondary" title="Open Full Page">
+                                <i class="fa fa-external-link"/>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div class="dc-filter-bar">
+                        <button t-foreach="['all', 'sql', 'rpc', 'print', 'error']" t-as="f" t-key="f"
+                                t-on-click="() => this.setFilter(f)"
+                                t-att-class="'dc-filter-btn ' + (currentFilter === f ? 'active' : '')">
+                            <t t-esc="f.toUpperCase()"/>
+                        </button>
+                        <input type="text" class="dc-search-input" placeholder="Search logs..."
+                               t-on-input="onSearch"/>
+                    </div>
+
+                    <!-- Status Bar -->
+                    <div class="dc-status-bar">
+                        <span t-if="isPaused" class="dc-status-paused">
+                            <i class="fa fa-pause-circle"/> PAUSED
+                        </span>
+                        <span t-elif="isActive" class="dc-status-active">
+                            <i class="fa fa-circle dc-pulse"/> LIVE
+                        </span>
+                        <span t-else="" class="dc-status-inactive">
+                            <i class="fa fa-circle-o"/> STOPPED
+                        </span>
+                        <span class="dc-log-count">
+                            <t t-esc="filteredLogs.length"/> entries
+                        </span>
+                    </div>
+
+                    <!-- Log List -->
+                    <div class="dc-log-container" t-ref="logContainer" t-on-scroll="onLogScroll">
+                        <t t-if="filteredLogs.length === 0">
+                            <div class="dc-empty">
+                                <i class="fa fa-inbox"/>
+                                <span>No logs yet. <t t-if="!isActive">Click play to start capturing.</t></span>
+                            </div>
+                        </t>
+                        <t t-foreach="filteredLogs" t-as="log" t-key="log._id || log_index">
+                            <div class="dc-log-entry" t-on-click="() => this.selectLog(log)"
+                                 t-att-class="{'dc-log-selected': state.selectedLog === log}">
+                                <span class="dc-log-time" t-esc="formatTime(log.timestamp)"/>
+                                <i t-att-class="'fa ' + getTypeIcon(log.type) + ' dc-log-icon'"
+                                   t-att-style="'color: ' + getTypeColor(log.type)"/>
+                                <span class="dc-log-type-badge" t-att-style="'background: ' + getTypeColor(log.type) + '22; color: ' + getTypeColor(log.type)">
+                                    <t t-esc="log.type.toUpperCase()"/>
+                                </span>
+                                <span class="dc-log-message" t-esc="log.message"/>
+                                <span t-if="log.duration" class="dc-log-duration" t-esc="formatDuration(log.duration)"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- Detail Panel -->
+                    <div t-if="state.selectedLog" class="dc-detail-panel">
+                        <div class="dc-detail-header">
+                            <span>Detail</span>
+                            <button t-on-click="() => this.state.selectedLog = null" class="dc-btn dc-btn-sm dc-btn-secondary">
+                                <i class="fa fa-times"/>
+                            </button>
+                        </div>
+                        <pre class="dc-detail-content"><t t-esc="state.selectedLog.detail || state.selectedLog.message"/></pre>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+
+</templates>

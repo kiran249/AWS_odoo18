@@ -1,0 +1,50 @@
+<odoo>
+    <record id="view_users_form_inherit_segments" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.segments</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+
+            <!-- <xpath expr="//sheet/div[@class='oe_button_box']" position="inside"> -->
+            <xpath expr="//sheet/div[hasclass('oe_button_box')]" position="inside">
+                <button
+                    name="action_open_pending_tier_reviews"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-check-square-o">
+
+                    <field
+                        name="pending_tier_review_count"
+                        widget="statinfo"
+                        string="Pending Reviews"/>
+                </button>
+                <button
+                    name="action_open_tier_corrections"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-exchange"
+                >
+                    <field name="tier_correction_count"
+                        widget="statinfo"
+                        string="Corrections"/>
+                </button>
+                <button
+                    name="action_open_tier_definitions"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-sitemap">
+                    <field name="tier_definition_count"
+                        widget="statinfo"
+                        string="Tier Definitions"/>
+                </button>
+            </xpath>
+            
+            
+            </field>
+            </record>
+            
+         
+        
+        
+    
+</odoo>

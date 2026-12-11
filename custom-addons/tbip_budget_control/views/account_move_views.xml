@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="view_account_move_form_tbip_budget_control" model="ir.ui.view">
+        <field name="name">account.move.form.tbip_budget_control</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+        
+            
+            <xpath expr="//field[@name='ref']" position="after">
+               <field name="matched_budget" invisible="1" />
+            </xpath>   
+            <xpath expr="//field[@name='checked']" position="after">
+                <field name="override_budget_check" groups="tbip_budget_control.group_override_budget_check"/>
+            </xpath>           
+            
+            
+        </field>
+    </record>
+    
+    
+   
+    
+</odoo>

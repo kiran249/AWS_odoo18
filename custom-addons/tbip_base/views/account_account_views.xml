@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="view_account_form_tbip_base" model="ir.ui.view">
+        <field name="name">view.account.form.ifmis.tbip_base</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='allowed_journal_ids']" position="after">
+	            <field name="system_defined"/>
+	            <field name="control_account"/>
+            </xpath>
+            
+             <xpath expr="//field[@name='currency_id']" position="after">
+	            <field name="chapter_group_id" options="{'no_create': True, 'no_create_edit':True}" />
+	            <field name="account_chapter_id" options="{'no_create': True, 'no_create_edit':True}" domain="account_chapter_domain"/>
+	            <field name="account_chapter_domain" invisible="1"/>
+            </xpath>
+            
+            
+        </field>
+    </record>
+    
+    <record id="view_account_list_tbip_base" model="ir.ui.view">
+        <field name="name">view.account.list.ifmis.tbip_base</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//field[@name='group_id']" position="after">
+				<field name="chapter_group_id" options="{'no_create': True, 'no_create_edit':True}"/>
+				<field name="account_chapter_id" options="{'no_create': True, 'no_create_edit':True}" domain="account_chapter_domain"/>
+			</xpath>
+		</field>
+	</record>
+	<record id="account.menu_finance" model="ir.ui.menu">
+            <field name="name">Accounting</field>
+    </record>
+</odoo>

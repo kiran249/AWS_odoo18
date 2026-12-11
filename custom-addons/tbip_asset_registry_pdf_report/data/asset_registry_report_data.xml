@@ -1,0 +1,53 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- Starter template: edit it from Asset Management > Reporting >
+             Asset Registry Report Template. -->
+        <record id="asset_registry_report_default" model="asset.registry.report">
+            <field name="name">Asset Registry Report</field>
+            <field name="report_title">Asset Registry Report</field>
+            <field name="is_default" eval="True"/>
+            <field name="company_id" eval="False"/>
+            <field name="report_content" type="html">
+                <div>
+                    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:8px;">
+                        <tr>
+                            <td style="width:50%; padding:2px 0;"><strong>Print Date:</strong> {{object.print_date_content}}</td>
+                            <td style="width:50%; padding:2px 0; text-align:right;"><strong>Printed By:</strong> {{object.printed_by_content}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:2px 0;"><strong>Number of Assets:</strong> {{object.asset_count_content}}</td>
+                            <td style="padding:2px 0; text-align:right;"><strong>Grouped By:</strong> {{object.group_by_content}}</td>
+                        </tr>
+                    </table>
+
+                    {{object.asset_registry_content}}
+
+                    <table style="width:60%; border-collapse:collapse; font-size:12px; margin-top:10px; page-break-inside:avoid;">
+                        <tr>
+                            <td style="padding:3px 6px; border:1px solid #555; background:#f0f0f0;"><strong>Total Acquisition Cost</strong></td>
+                            <td style="padding:3px 6px; border:1px solid #555; text-align:right;">{{object.total_cost_content}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:3px 6px; border:1px solid #555; background:#f0f0f0;"><strong>Total Accumulated Depreciation</strong></td>
+                            <td style="padding:3px 6px; border:1px solid #555; text-align:right;">{{object.total_depreciated_content}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:3px 6px; border:1px solid #555; background:#f0f0f0;"><strong>Total Net Book Value</strong></td>
+                            <td style="padding:3px 6px; border:1px solid #555; text-align:right;">{{object.total_nbv_content}}</td>
+                        </tr>
+                    </table>
+
+                    <table style="width:100%; margin-top:40px; font-size:12px; page-break-inside:avoid;">
+                        <tr>
+                            <td style="width:33%; text-align:center;">______________________<br/>Prepared By</td>
+                            <td style="width:33%; text-align:center;">______________________<br/>Checked By</td>
+                            <td style="width:33%; text-align:center;">______________________<br/>Approved By</td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

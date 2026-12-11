@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_budget_preparation_payroll_chooser_form" model="ir.ui.view">
+        <field name="name">budget.preparation.payroll.chooser.form</field>
+        <field name="model">budget.preparation.payroll.chooser</field>
+        <field name="arch" type="xml">
+            <form string="Payroll Data">
+                <field name="l1_id" invisible="1"/>
+                <field name="year_type" invisible="1"/>
+                <div class="alert alert-info" role="status">
+                    <strong>Payroll Data</strong><br/>
+                    Choose whether to export the Payroll template or import a filled-in template.
+                    Only <strong>Salary &amp; Allowances</strong> accounts are included.
+                </div>
+                <footer>
+                    <button name="action_export" type="object" string="Export Template" class="btn-primary"/>
+                    <button name="action_import" type="object" string="Import Template" class="btn-secondary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

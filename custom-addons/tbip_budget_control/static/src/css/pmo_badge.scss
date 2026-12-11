@@ -1,0 +1,25 @@
+.o_budget_statement_sheet {
+    .ribbon.ribbon-top-right {
+        width: 200px !important;
+        height: 200px !important;
+
+        span {
+            width: 300px !important;
+            left: auto !important;
+            right: -75px !important;
+            top: 57px !important;
+            padding: 10px 0 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.2 !important;
+            font-size: 12px !important;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            word-spacing: 2px;
+            transform: rotate(45deg) !important;
+            transform-origin: center center !important;
+        }
+    }
+}

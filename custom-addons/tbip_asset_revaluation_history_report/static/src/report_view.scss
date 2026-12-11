@@ -1,0 +1,18 @@
+.o_revaluation_history_report {
+    .o_revaluation_history_report_table {
+        thead th {
+            background-color: $o-gray-100;
+            font-weight: normal;
+            border-bottom: 1px solid $o-gray-400;
+        }
+        .o_revaluation_history_report_group {
+            cursor: pointer;
+            &:hover {
+                background-color: $o-gray-100;
+            }
+        }
+        .o_revaluation_history_report_total td {
+            border-top: 2px solid $o-gray-500;
+        }
+    }
+}

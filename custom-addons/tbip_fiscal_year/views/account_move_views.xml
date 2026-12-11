@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_tree_fiscal_period" model="ir.ui.view">
+        <field name="name">account.move.list.fiscal.period</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="fiscal_period_id" optional="hide"/>
+                <field name="fiscal_year_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_move_filter_fiscal_period" model="ir.ui.view">
+        <field name="name">account.move.search.fiscal.period</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_move_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="fiscal_period_id"/>
+                <field name="fiscal_year_id"/>
+                <group>
+                    <filter name="group_by_fiscal_year" string="Fiscal Year" context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter name="group_by_fiscal_period" string="Fiscal Period" context="{'group_by': 'fiscal_period_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_invoice_filter_fiscal_period" model="ir.ui.view">
+        <field name="name">account.move.invoice.search.fiscal.period</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="fiscal_period_id"/>
+                <field name="fiscal_year_id"/>
+                <group>
+                    <filter name="group_by_fiscal_year" string="Fiscal Year" context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter name="group_by_fiscal_period" string="Fiscal Period" context="{'group_by': 'fiscal_period_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_revision_request_tree" model="ir.ui.view">
+        <field name="name">revision.request.list</field>
+        <field name="model">revision.request</field>
+        <field name="arch" type="xml">
+            <list string="Revision Request">
+                <field name="name" string="Number"/>
+                <field name="source_name" string="Source Record"/>
+                <field name="requestor_id"/>
+                <field name="requested_to_id"/>
+                <field name="requested_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_revision_request_form" model="ir.ui.view">
+        <field name="name">revision.request.form</field>
+        <field name="model">revision.request</field>
+        <field name="arch" type="xml">
+            <form string="Revision Request">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="requestor_id" readonly="1"/>
+                            <field name="requested_to_id"/>
+                            <field name="source_model" invisible="1"/>
+                            <field name="source_res_id" invisible="1"/>
+                            <field name="source_name" readonly="1"/>
+                            <field name="source_state_at_request" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="requested_date"/>
+                        </group>
+                    </group>
+                    <!-- <group string="Reason / Description">
+                    </group> -->
+
+                    <notebook>
+                        <page name="reason" string="Reason / Description">
+                            <field name="description" nolabel="1" placeholder="Mention details on why this revision needs to be made..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_revision_request_search" model="ir.ui.view">
+        <field name="name">revision.request.search</field>
+        <field name="model">revision.request</field>
+        <field name="arch" type="xml">
+            <search string="Revision Request">
+                <field name="name" string="Reference"/>
+                <field name="requestor_id" string="Requestor"/>
+                <field name="requested_to_id" string="Requested To"/>
+
+                <separator/>
+                <filter name="filter_my_requests" string="My Requests" domain="[('requestor_id', '=', uid)]"/>
+                <filter name="filter_assigned_to_me" string="Assigned to Me" domain="[('requested_to_id', '=', uid)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_by_requestor" string="Requestor" context="{'group_by': 'requestor_id'}"/>
+                    <filter name="group_by_requested_to" string="Requested To" context="{'group_by': 'requested_to_id'}"/>
+                    <filter name="group_by_date" string="Requested Date" context="{'group_by': 'requested_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_revision_request_all" model="ir.actions.act_window">
+        <field name="name">Revision Requests</field>
+        <field name="res_model">revision.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first revision request
+            </p>
+        </field>
+    </record>
+
+</odoo>

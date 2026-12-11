@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_budget_instructions_line_reason_wizard" model="ir.ui.view">
+        <field name="name">budget.instructions.line.reason.wizard.form</field>
+        <field name="model">budget.instructions.line.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Remarks">
+                <field name="line_id" invisible="1"/>
+                <field name="readonly_mode" invisible="1"/>
+                <field name="reason_html"
+                       widget="html"
+                       readonly="1"
+                       placeholder="No remarks added."/>
+                <footer>
+                    <button string="Close"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

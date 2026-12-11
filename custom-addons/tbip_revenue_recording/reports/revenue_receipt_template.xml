@@ -1,0 +1,184 @@
+<odoo>
+
+    <template id="report_revenue_receipt_document">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="o">
+
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <h2 class="text-center">
+                            Revenue Receipt
+                        </h2>
+
+                        <table class="table table-sm">
+
+                            <tr>
+                                <td>
+                                    <strong>Receipt Number</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.name"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Date</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.date"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Spending Unit</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.segment1"/>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td>
+                                    <strong>Payer</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.partner_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>TIN</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.tin"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Revenue Account</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.revenue_account_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Payment Mode</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.payment_mode_id"/>
+                                </td>
+                            </tr>
+
+                            <t t-if="o.cheque_number">
+                                <tr>
+                                    <td>
+                                        <strong>Cheque Number</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.cheque_number"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <t t-if="o.external_ref_number">
+                                <tr>
+                                    <td>
+                                        <strong>External Ref Number</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.external_ref_number"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <tr>
+                                <td>
+                                    <strong>Amount</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.amount"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Amount in Words</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.amount_in_words"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                            <td>
+                                <strong>Status</strong>
+                            </td>
+                            <td>
+                                <span t-field="o.state"/>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <strong>Bank</strong>
+                            </td>
+                            <td>
+                                <span t-field="o.journal_id.bank_id.name"/>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <strong>Bank Account Number</strong>
+                            </td>
+                            <td>
+                                <span t-field="o.journal_id.bank_account_id.acc_number"/>
+                            </td>
+                        </tr>
+
+                       <t t-set="approved_history"
+                            t-value="o.move_history_ids.filtered(lambda h: h.status == 'approved').sorted('create_date')[-1:]"/>
+
+                            <tr>
+                                <td>
+                                    <strong>Approved By</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="approved_history.done_by.name if approved_history else ''"/>
+                                </td>
+                            </tr>
+
+                        </table>
+
+
+                        <div class="text-center mt32">
+
+                            <img t-if="o.qr_code"
+                                 t-att-src="image_data_uri(o.qr_code)"
+                                 style="width:120px;height:120px;"/>
+
+                        </div>
+
+
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

@@ -1,0 +1,284 @@
+<odoo>
+    <record id="view_po_requisition_form" model="ir.ui.view">
+        <field name="name">po.requisition.form.workflow</field>
+        <field name="model">po.requisition</field>
+        <field name="arch" type="xml">
+        <form>
+            <header>
+                <!-- <button name="action_submit" type="object" string="Submit"
+                 invisible="state not in ['draft', 'rejected']"
+				 groups="tb_ifmis_procurement.group_purchase_requisition_requestor"/>
+                <button name="action_approve_step1" type="object" string="Approve L1"
+                        class="btn-primary"
+                        invisible="state != 'submitted'"
+						groups="tb_ifmis_procurement.group_purchase_requisition_l1"/>
+                <button name="action_final_approve"
+			            type="object"
+			            string="Approve L2"
+			            class="btn-success"
+						groups="tb_ifmis_procurement.group_purchase_requisition_l2"
+			            invisible="state != 'in_approval'"/>
+			
+			    <button name="action_return"
+			            type="object"
+			            string="Return"
+			            class="btn-danger"
+						groups="tb_ifmis_procurement.group_purchase_requisition_l1,tb_ifmis_procurement.group_purchase_requisition_l2"
+			            invisible="state not in ['submitted', 'in_approval'] or user_has_approved"/>
+			            
+			    <button name="action_reject"
+			            type="object"
+			            string="Reject"
+			            class="btn-danger"
+						groups="tb_ifmis_procurement.group_purchase_requisition_l1,tb_ifmis_procurement.group_purchase_requisition_l2"
+			            invisible="state not in ['submitted', 'in_approval'] or user_has_approved"/>
+			
+			    <button name="action_cancel"
+			            type="object"
+			            string="Cancel"
+						groups="tb_ifmis_procurement.group_purchase_requisition_requestor"
+			            class="btn-secondary"
+			            invisible="state not in ['submitted','rejected','in_approval']"/>
+                <button name="action_draft"
+			            type="object"
+			            string="Reset To Draft"
+			            class="btn-secondary"
+			            invisible="state not in ['cancelled']"/> -->
+			
+			    <field name="state" widget="statusbar" readonly="1" force_save="1"/>
+            </header>
+            <sheet>
+	            <div class="oe_title">
+					<h1>
+						<field name="name" readonly="1" />
+					</h1>
+				</div>
+               <group>
+                    <group>
+                        <field name="department_id" options="{'no_create': True, 'no_create_edit':True}" readonly="state not in ['draft','rejected']"/>
+                        <field name="priority" readonly="state not in ['draft','rejected']"/>
+                        <field name="justification" required="priority == '3'" readonly="state not in ['draft','rejected']"/>
+                        <!-- <field name="encumbrance_enabled_flag" invisible="1"/>
+                        <field name="budget_disabled_flag" invisible="1"/> -->
+						<field name="approval_l1_user_id" invisible="1"/>
+						<field name="approval_l2_user_id" invisible="1"/>
+						<field name="user_has_approved" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="create_date" string="Date"/>
+                        <field name="effective_date" readonly="state not in ['draft','rejected']"/>
+                        <field name="currency_id" readonly="state not in ['draft','rejected']"/>
+                        <!-- <field name="organisation_id" domain="[('plan_id.segment', '=', 'organisation')]" options="{'no_create': True, 'no_create_edit':True}" readonly="state not in ['draft','rejected']" invisible="not encumbrance_enabled_flag"/>
+                        <field name="program_id" domain="[('plan_id.segment', '=', 'program')]" options="{'no_create': True, 'no_create_edit':True}" readonly="state not in ['draft','rejected']" invisible="not encumbrance_enabled_flag"/>
+						<field name="location_id" domain="[('plan_id.segment', '=', 'location')]" options="{'no_create': True, 'no_create_edit':True}" readonly="state not in ['draft','rejected']" invisible="not encumbrance_enabled_flag"/>
+						<field name="source_of_fund_id" domain="[('plan_id.segment', '=', 'source_of_fund')]" options="{'no_create': True, 'no_create_edit':True}" readonly="state not in ['draft','rejected']" invisible="not encumbrance_enabled_flag"/>
+						<field name="project_id" domain="[('plan_id.segment', '=', 'project')]" options="{'no_create': True, 'no_create_edit':True}" readonly="state not in ['draft','rejected']" invisible="not encumbrance_enabled_flag"/> -->
+						<field name="segment1" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment2" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment3" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment4" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment5" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment6" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment7" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment8" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment9" options="{'no_create': True, 'no_create_edit':True}"/>
+						<field name="segment10" options="{'no_create': True, 'no_create_edit':True}"/>
+
+						<field name="show_base_amount" invisible="1"/>
+						<field name="company_currency_id" invisible="1"/>
+						<field name="currency_label" invisible="1"/>
+						<field name="base_currency_label" invisible="1"/>
+						
+                        <!--<field name="fcy_code" readonly="state not in ['draft']" options="{'no_create': True, 'no_create_edit':True}"/>
+                        <field name="fcy_rate_bool" invisible="1"/>
+				        <field name="fcy_rate" invisible="not fcy_rate_bool" readonly="state not in ['draft']"/>-->
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Line Items">
+						<field name="requisition_ids" readonly="state not in ['draft','rejected']" context="{
+									'default_segment1': segment1,
+									'default_segment2': segment2,
+									'default_segment2': segment3,
+									'default_segment2': segment4,
+									'default_segment2': segment5,
+									'default_segment2': segment6,
+									'default_segment2': segment7,
+									'default_segment2': segment8,
+									'default_segment2': segment9,
+									'default_segment2': segment10,
+							   }">
+                            <list editable="bottom" readonly="parent.state not in ['draft','rejected']">
+							    <field name="product_type" required="1"/>
+                                <field name="product_id" required="1" options="{'no_create': True, 'no_create_edit':True}" domain="[('type', '=', product_type)]"/>
+                                <field name="name" required="1"/>
+                                <field name="product_qty"/>
+                                <field name="product_uom_id" string="UOM" options="{'no_create': True, 'no_create_edit':True}"/>
+                                <field name="price_unit"/>
+                                <field name="price_subtotal" string="Est. Amount"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="budget_account_ids" options="{'no_create': True, 'no_create_edit':True}" />
+                                <!--<field name="suggested_vendor_id" options="{'no_create': True, 'no_create_edit':True}" optional="hide"/>-->
+                                <field name="suggested_vendor_ids" widget="many2many_tags" options="{'no_create_edit': True, 'no_create': True}"/>
+                                <field name="date_planned" required="1"/>
+								<field name="segment1" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment2" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment3" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment4" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment5" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment6" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment7" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment8" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment9" options="{'no_create': True, 'no_create_edit':True}"/>
+								<field name="segment10" options="{'no_create': True, 'no_create_edit':True}"/>
+                                <field name="attachment" widget="binary_preview" filename="attachment_filename" width="120px"/>
+                                <field name="attachment_filename" column_invisible="1"/>
+                                <field name="item_specificiation" optional="hide"/>
+		                        <field name="notes_to_buyers" optional="hide"/>
+		                        <field name="notes_to_approvers" optional="hide"/>
+		                        <field name="notes_to_receivers" optional="hide"/>
+		                        <field name="destination_organisation_id" optional="hide"/>
+		                        <!-- <field name="organisation_id" domain="[('plan_id.segment', '=', 'organisation')]" options="{'no_create': True, 'no_create_edit':True}" optional="hide" column_invisible="not parent.encumbrance_enabled_flag"/>
+				            	<field name="program_id" domain="[('plan_id.segment', '=', 'program')]" options="{'no_create': True, 'no_create_edit':True}" optional="hide" column_invisible="not parent.encumbrance_enabled_flag"/>
+				            	<field name="location_id" domain="[('plan_id.segment', '=', 'location')]" options="{'no_create': True, 'no_create_edit':True}" optional="hide" column_invisible="not parent.encumbrance_enabled_flag"/>
+				            	<field name="source_of_fund_id" domain="[('plan_id.segment', '=', 'source_of_fund')]" options="{'no_create': True, 'no_create_edit':True}" optional="hide" column_invisible="not parent.encumbrance_enabled_flag"/>
+				            	<field name="project_id" domain="[('plan_id.segment', '=', 'project')]" options="{'no_create': True, 'no_create_edit':True}" optional="hide" column_invisible="not parent.encumbrance_enabled_flag"/> -->
+
+
+								<button name="action_open_line"
+										type="object"
+										icon="fa-external-link"
+										string="View"/>
+                            </list>
+                        </field>
+                       <group name="total_group" col="6">
+							<div class="oe_subtotal_footer d-flex flex-column align-items-end ms-auto mt-3" style="width: 100%;">
+
+								<div class="d-flex justify-content-end" style="width: 100%;">
+									<div class="d-flex" style="min-width: 275px; justify-content: space-between;">
+										<field name="currency_label" readonly="1" class="oe_inline" style="min-width: 150px;"/>
+										<field name="amount_total" readonly="1" widget="monetary"/>
+									</div>
+								</div>
+
+								<div class="d-flex justify-content-end" style="width: 100%;" invisible="not show_base_amount">
+									<div class="d-flex" style="min-width: 275px; justify-content: space-between;">
+										<field name="base_currency_label" readonly="1" class="oe_inline" style="min-width: 150px;"/>
+										<field name="base_amount_total" readonly="1" widget="monetary"/>
+									</div>
+								</div>
+
+							</div>
+						</group>
+
+
+                    </page>
+                    
+					<!-- <page string="History">
+						<field name="history_ids" nolabel="1" readonly="1">
+							<list>
+								<field name="date"/>
+								<field name="user_id"/>
+								<field name="old_state"/>
+								<field name="new_state"/>
+								<field name="remark"/>
+							</list>
+						</field>
+					</page> -->
+                    <page string="Project Information">
+					    <group>
+					        <field name="project_reference_number" readonly="state not in ['draft','rejected']"/>
+					        <field name="project_description" readonly="state not in ['draft','rejected']"/>
+					        <field name="contract_reference_number" readonly="state not in ['draft','rejected']"/>
+					        <field name="implementing_agency" readonly="state not in ['draft','rejected']"/>
+					        <field name="funding_agency" readonly="state not in ['draft','rejected']"/>
+					    </group>
+					</page>
+                </notebook>
+                <div class="oe_clear"></div>
+				<div class="oe_subtotal_footer">
+				</div>
+            </sheet>
+            <chatter/>
+           </form>
+        </field>
+    </record>
+    <record id="view_po_requisition_tree" model="ir.ui.view">
+	    <field name="name">po.requisition.tree</field>
+	    <field name="model">po.requisition</field>
+	    <field name="arch" type="xml">
+	        <list string="Purchase Requisitions">
+	            <field name="name"/>
+	            <field name="create_date" string="Date"/>
+	            <field name="department_id"/>
+	            <field name="state"/>
+	        </list>
+	    </field>
+	</record>
+	
+	<record id="view_po_requisition_search" model="ir.ui.view">
+	    <field name="name">po.requisition.search</field>
+	    <field name="model">po.requisition</field>
+	    <field name="arch" type="xml">
+	        <search string="Search Purchase Requisitions">
+	            <field name="name" string="Requisition Number"/>
+	            <field name="department_id"/>
+	
+	            <field name="state" string="Draft" filter_domain="[('state','=','draft')]"/>
+	            <field name="state" string="Submitted" filter_domain="[('state','=','submitted')]"/>
+	            <field name="state" string="In Approval" filter_domain="[('state','=','in_approval')]"/>
+	            <field name="state" string="Approved" filter_domain="[('state','=','approved')]"/>
+	            <field name="state" string="Rejected" filter_domain="[('state','=','rejected')]"/>
+	            <field name="state" string="Cancelled" filter_domain="[('state','=','cancelled')]"/>
+	
+	            <!-- Group By -->
+	            <group expand="0" string="Group By">
+	                <filter string="Department" name="group_by_dept" domain="[]" context="{'group_by': 'department_id'}"/>
+	                <filter string="State" name="group_by_state" domain="[]" context="{'group_by': 'state'}"/>
+	                <filter string="Priority" name="group_by_priority" domain="[]" context="{'group_by': 'priority'}"/>
+	            </group>
+	            
+	        </search>
+	    </field>
+	</record>
+	<record id="view_po_requisition_kanban" model="ir.ui.view">
+	    <field name="name">po.requisition.kanban</field>
+	    <field name="model">po.requisition</field>
+	    <field name="arch" type="xml">
+	        <kanban default_group_by="state" class="o_kanban_example">
+	            <field name="name"/>
+	            <field name="priority"/>
+	            <field name="department_id"/>
+	            <field name="amount_total"/>
+	            <field name="currency_id"/>
+	            <field name="state"/>
+	            <templates>
+	                <t t-name="card">
+	                    <div t-attf-class="oe_kanban_global_click o_kanban_record">
+	                        <div class="o_kanban_details">
+	                            <strong><field name="name"/></strong>
+	                            <div><field name="department_id"/></div>
+	                            <div>
+	                                <field name="amount_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+	                            </div>
+	                            <div>
+	                                <field name="priority" widget="priority"/>
+	                            </div>
+	                            <div>
+								    <field name="state"/>
+								</div>
+	                        </div>
+	                    </div>
+	                </t>
+	            </templates>
+	        </kanban>
+	    </field>
+	</record>
+    <record id="action_procurement_requisition" model="ir.actions.act_window">
+        <field name="name">Purchase Requisitions</field>
+        <field name="res_model">po.requisition</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+
+</odoo>

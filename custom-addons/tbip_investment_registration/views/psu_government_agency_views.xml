@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_psu_government_agency_tree" model="ir.ui.view">
+        <field name="name">psu.government.agency.tree</field>
+        <field name="model">psu.government.agency</field>
+        <field name="arch" type="xml">
+            <list string="PSU / Government Agencies">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Form View -->
+    <record id="view_psu_government_agency_form" model="ir.ui.view">
+        <field name="name">psu.government.agency.form</field>
+        <field name="model">psu.government.agency</field>
+        <field name="arch" type="xml">
+            <form string="PSU / Government Agency">
+
+                <sheet>
+
+                    <!-- Header -->
+                    <div class="oe_title">
+                        
+                        <h1>
+                            <field name="name" required="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="partner_id" required="1"/>
+                        </group>
+
+                        <group>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <!-- General Information -->
+                        <page string="General Information">
+                            <group>
+
+                                <group string="Contact Information">
+                                    <field name="email"/>
+                                    <field name="phone"/>
+                                    <field name="mobile"/>
+                                    <field name="website"/>
+                                </group>
+
+                                <group string="Address">
+                                    <field name="street"/>
+                                    <field name="street2"/>
+                                    <field name="city"/>
+                                    <field name="state_id"/>
+                                    <field name="zip"/>
+                                    <field name="country_id"/>
+                                </group>
+
+                            </group>
+                        </page>
+
+
+                        <!-- Bank Accounts -->
+                        <page string="Bank Accounts">
+                            <field name="bank_ids">
+                                <list editable="bottom">
+                                    <field name="acc_number"/>
+                                    <field name="bank_id"/>
+                                    <field name="currency_id"/>
+                                </list>
+                            </field>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+                <!-- Chatter -->
+                <chatter>
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </chatter>
+
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Search View -->
+    <record id="view_psu_government_agency_search" model="ir.ui.view">
+        <field name="name">psu.government.agency.search</field>
+        <field name="model">psu.government.agency</field>
+        <field name="arch" type="xml">
+            <search string="PSU / Government Agencies">
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="email"/>
+                <field name="phone"/>
+
+                <filter
+                    name="filter_active"
+                    string="Active"
+                    domain="[('active', '=', True)]"
+                />
+
+                <filter
+                    name="filter_inactive"
+                    string="Inactive"
+                    domain="[('active', '=', False)]"
+                />
+
+                <separator/>
+
+                <filter
+                    name="group_by_active"
+                    string="Status"
+                    context="{'group_by': 'active'}"
+                />
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Action -->
+    <record id="action_psu_government_agency" model="ir.actions.act_window">
+        <field name="name">PSU / Government Agencies</field>
+        <field name="res_model">psu.government.agency</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id"
+               ref="view_psu_government_agency_search"/>
+    </record>
+
+
+    <!-- Menu -->
+    <menuitem
+        id="menu_psu_government_agency"
+        name="PSU / Government Agencies"
+        parent="menu_investment_registration_root"
+        action="action_psu_government_agency"
+        sequence="2"
+    />
+
+</odoo>

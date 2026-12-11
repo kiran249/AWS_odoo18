@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_revision_config_list" model="ir.ui.view">
+        <field name="name">revision.config.list</field>
+        <field name="model">revision.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="model_name"/>
+                <field name="enabled" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_revision_config_form" model="ir.ui.view">
+        <field name="name">revision.config.form</field>
+        <field name="model">revision.config</field>
+        <field name="arch" type="xml">
+            <form string="Revision Configuration">
+                <header>
+                    <button name="action_apply" type="object" string="Apply / Enable"
+                            class="btn-primary" invisible="enabled"/>
+                    <!-- <button name="action_apply" type="object" string="Re-apply"
+                            class="btn-secondary" invisible="not enabled"/> -->
+                    <button name="action_disable" type="object" string="Disable"
+                            class="btn-warning" invisible="not enabled"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Enabled" bg_color="text-bg-success"
+                            invisible="not enabled"/>
+                    <widget name="web_ribbon" title="Disabled" bg_color="text-bg-danger"
+                            invisible="enabled"/>
+                    <div class="alert alert-info" role="alert" invisible="not enabled">
+                        <i class="fa fa-info-circle me-1"/>
+                        <b>Note:</b>
+                        To modify this configuration, click <b>Disable</b> first, make your changes, then click <b>Apply
+                        / Enable
+                    </b> again.
+                    </div>
+                    <group>
+                        <group string="Target">
+                            <field name="name"/>
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="model_name" invisible="1"/>
+                            <field name="name_field" invisible="1"/>
+                            <field name="allowed_group_ids" widget="many2many_tags"/>
+                            <field name="domain" widget="domain"
+                                   options="{'model': 'model_name', 'foldable': True}"/>
+                        </group>
+                        <group string="Approval Gate" invisible='1'>
+                            <field name="require_state"/>
+                            <field name="state_field" invisible="not require_state"/>
+                            <field name="state_value" invisible="not require_state"/>
+                            <field name="draft_state_value" invisible="not require_state"/>
+                            <!-- <field name="restart_method"/> -->
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Line Fields To Copy" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="parent_model_id" column_invisible="1"/>
+                                    <field name="field_id" options="{'no_create': True}"/>
+                                    <!-- <field name="parent_field"/>
+                                    <field name="preserve_fields"/> -->
+                                </list>
+                            </field>
+                        </page>
+                        <!-- <page string="Restore Conflicts" name="conflicts">
+                            <field name="conflict_field_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <div class="text-muted">
+                                On restore, other active records sharing the same value for
+                                ALL of these fields are archived (e.g. fiscal_year_id, company_id).
+                            </div>
+                        </page> -->
+                        <!--                        <page string="History Log (optional)" name="history">-->
+                        <!--                            <group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="history_model_id" options="{'no_create': True}"/>-->
+                        <!--                                    <field name="history_relation_field"/>-->
+                        <!--                                    <field name="history_description_field"/>-->
+                        <!--                                    <field name="history_comment_field"/>-->
+                        <!--                                    <field name="history_sequence_field"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="history_user_fields"/>-->
+                        <!--                                    <field name="history_date_field"/>-->
+                        <!--                                    <field name="history_status_field"/>-->
+                        <!--                                    <field name="history_status_value"/>-->
+                        <!--                                </group>-->
+                        <!--                            </group>-->
+                        <!--                            <div class="text-muted">-->
+                        <!--                                Leave the History Model empty to log to chatter only.-->
+                        <!--                            </div>-->
+                        <!--                        </page>-->
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_revision_config" model="ir.actions.act_window">
+        <field name="name">Revision Configuration</field>
+        <field name="res_model">revision.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

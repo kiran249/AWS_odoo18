@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_cash_release_period_config_form" model="ir.ui.view">
+        <field name="name">cash.release.period.config.form</field>
+        <field name="model">cash.release.period.config</field>
+        <field name="arch" type="xml">
+            <form string="Cash Release Period Configuration">
+                <header>
+                    <button name="action_activate" string="Activate" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_deactivate" string="Deactivate" type="object" class="btn-secondary" invisible="state != 'active'"/>
+                    <button name="action_set_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state == 'draft'"/>
+                    <button name="action_generate_periods" string="Generate Periods" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. 2026 Release Calendar" readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id" readonly="state != 'draft'"/>
+                            <field name="target_month" readonly="state != 'draft'" invisible="frequency == 'custom'"/>
+                        </group>
+                        <group>
+                            <field name="frequency" readonly="state != 'draft'"/>
+                            <field name="exclude_weekends" readonly="state != 'draft'"/>
+                            <label for="exclude_mon" string="Weekend Days" invisible="exclude_weekends == False"/>
+                            <div invisible="exclude_weekends == False" class="o_row">
+                                <field name="exclude_mon" readonly="state != 'draft'"/> <label for="exclude_mon" string="M"/>
+                                <field name="exclude_tue" readonly="state != 'draft'"/> <label for="exclude_tue" string="T"/>
+                                <field name="exclude_wed" readonly="state != 'draft'"/> <label for="exclude_wed" string="W"/>
+                                <field name="exclude_thu" readonly="state != 'draft'"/> <label for="exclude_thu" string="T"/>
+                                <field name="exclude_fri" readonly="state != 'draft'"/> <label for="exclude_fri" string="F"/>
+                                <field name="exclude_sat" readonly="state != 'draft'"/> <label for="exclude_sat" string="S"/>
+                                <field name="exclude_sun" readonly="state != 'draft'"/> <label for="exclude_sun" string="S"/>
+                            </div>
+                            <field name="align_to_weekday" invisible="frequency not in ('weekly', 'biweekly')" readonly="state != 'draft'"/>
+                            <field name="start_of_week" invisible="align_to_weekday == False or frequency not in ('weekly', 'biweekly')" readonly="state != 'draft'"/>
+                            <field name="partial_week_handling" invisible="frequency not in ('weekly', 'biweekly')" readonly="state != 'draft'"/>
+                            <label for="min_working_days" invisible="frequency not in ('weekly', 'biweekly') or partial_week_handling != 'merge'"/>
+                            <div invisible="frequency not in ('weekly', 'biweekly') or partial_week_handling != 'merge'">
+                                <field name="min_working_days" readonly="state != 'draft'" class="oe_inline"/>
+                                <span class="text-muted ms-2">(1–5 for weekly, 1–10 for bi-weekly)</span>
+                            </div>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="frequency not in ('weekly', 'biweekly') or partial_week_handling != 'merge'">
+                        A short first or last period (with fewer working days than the threshold) will be merged with the adjacent period.
+                    </div>
+                    <notebook>
+                        <page string="Period Lines" name="period_lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list string="Period Lines" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="month_selection" string="Month"/>
+                                    <field name="name" string="Period"/>
+                                    <field name="date_from" string="Start Date"/>
+                                    <field name="date_to" string="End Date"/>
+                                    <field name="working_days"/>
+                                    <field name="is_merged" widget="boolean_toggle" readonly="1" optional="show"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'active'" decoration-muted="state == 'inactive'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Additional details or guidelines..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_cash_release_period_config_list" model="ir.ui.view">
+        <field name="name">cash.release.period.config.list</field>
+        <field name="model">cash.release.period.config</field>
+        <field name="arch" type="xml">
+            <list string="Cash Release Period Configurations">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="frequency"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-muted="state == 'inactive'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_cash_release_period_config_search" model="ir.ui.view">
+        <field name="name">cash.release.period.config.search</field>
+        <field name="model">cash.release.period.config</field>
+        <field name="arch" type="xml">
+            <search string="Search Period Configuration">
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Active" name="active" domain="[('state', '=', 'active')]"/>
+                <filter string="Deactivated" name="inactive" domain="[('state', '=', 'inactive')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Fiscal Year" name="group_fy" context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_cash_release_period_config" model="ir.actions.act_window">
+        <field name="name">Cash Release Period</field>
+        <field name="res_model">cash.release.period.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cash_release_period_config_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Cash Release Period Configuration!
+            </p>
+            <p>
+                Define monthly cash release periods (P1, P2, P3, etc.), start/end dates, and frequencies to be used in the Cash Limit Release module.
+            </p>
+        </field>
+    </record>
+
+
+</odoo>

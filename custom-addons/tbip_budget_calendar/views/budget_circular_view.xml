@@ -1,0 +1,27 @@
+<odoo>
+	<record id="budget_circular_inherit_tbip_budget_calendar" model="ir.ui.view">
+        <field name="name">budget.circular.inherit.tbip_budget_calendar</field>
+        <field name="model">budget.circular</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_budget_circular_form" />
+        <field name="arch" type="xml">
+        
+           <xpath expr="//page[3]" position="inside">
+          		<button name="action_fetch_calendar_lines"
+				        string="Fetch Calendar Activities"
+				        type="object"
+				        class="btn-secondary"/>
+				
+				<field name="calendar_line_ids" readonly="1">
+				    <list editable="bottom">
+				        <field name="sequence"/>
+				        <field name="operation" string="Activity"/>
+				        <field name="start_date" string="Start Date"/>
+				        <field name="deadline_date" string="Due Date"/>
+				        <field name="resposible_user_id" string="Responsible"/>
+				    </list>
+				</field>
+           </xpath>
+           
+        </field>
+    </record>  
+</odoo>

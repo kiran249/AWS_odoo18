@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accounting > Reporting > Bill Reports -->
+    <menuitem id="menu_bill_processing_reports"
+              name="Bill Reports"
+              parent="account.menu_finance_reports"
+              sequence="51"/>
+    <menuitem id="menu_bill_treasury_status_report"
+              name="Treasury Bill Status Summary"
+              parent="menu_bill_processing_reports"
+              action="action_bill_treasury_status_report_wizard"
+              sequence="10"/>
+    <menuitem id="menu_bill_authority_level_report"
+              name="Bills by Authority Level"
+              parent="menu_bill_processing_reports"
+              action="action_bill_authority_level_report_wizard"
+              sequence="11"/>
+    <menuitem id="menu_bill_status_report"
+              name="Bill Status Report"
+              parent="menu_bill_processing_reports"
+              action="action_bill_status_report_wizard"
+              sequence="12"/>
+    <menuitem id="menu_bill_summary_report"
+              name="Bill Summary"
+              parent="menu_bill_processing_reports"
+              action="action_bill_summary_report_wizard"
+              sequence="14"/>
+    <menuitem id="menu_bill_threshold_report"
+              name="Bills Beyond Threshold"
+              parent="menu_bill_processing_reports"
+              action="action_bill_threshold_report_wizard"
+              sequence="13"/>
+    <menuitem id="menu_bill_advance_outstanding_report"
+              name="Outstanding Advance Bills"
+              parent="menu_bill_processing_reports"
+              action="action_bill_advance_outstanding_report_wizard"
+              sequence="15"/>
+    <menuitem id="menu_bill_audit_trail_report"
+              name="Journal Entry Audit Trail"
+              parent="menu_bill_processing_reports"
+              action="action_bill_audit_trail_report_wizard"
+              sequence="16"/>
+    <menuitem id="menu_bill_authorized_users_report"
+              name="Bill Execution Authorized Users"
+              parent="menu_bill_processing_reports"
+              action="action_bill_authorized_users_report_wizard"
+              sequence="17"/>
+    <menuitem id="menu_bill_priority_queue_report"
+              name="Priority Queue Bills"
+              parent="menu_bill_processing_reports"
+              action="action_bill_priority_queue_report_wizard"
+              sequence="18"/>
+</odoo>

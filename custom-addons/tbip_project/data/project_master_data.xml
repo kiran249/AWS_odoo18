@@ -1,0 +1,236 @@
+<odoo noupdate="1">
+
+    <!-- ── Project Beneficiaries (FRS #9, #71 — Lao PDR prescribed values) ── -->
+    <record id="beneficiary_general_public" model="project.beneficiary">
+        <field name="name">General Public</field>
+    </record>
+    <record id="beneficiary_women" model="project.beneficiary">
+        <field name="name">Women</field>
+    </record>
+    <record id="beneficiary_children" model="project.beneficiary">
+        <field name="name">Children</field>
+    </record>
+    <record id="beneficiary_hill_area" model="project.beneficiary">
+        <field name="name">Hill Area Communities</field>
+    </record>
+    <record id="beneficiary_ethnic_minorities" model="project.beneficiary">
+        <field name="name">Ethnic Minorities</field>
+    </record>
+    <record id="beneficiary_pwd" model="project.beneficiary">
+        <field name="name">Persons with Disabilities</field>
+    </record>
+    <record id="beneficiary_other" model="project.beneficiary">
+        <field name="name">Other</field>
+    </record>
+
+    <!-- ── Project Sub-Types (CoA Design — Lao PDR taxonomy) ── -->
+    <!-- Infrastructure -->
+    <record id="subtype_road" model="project.subtype">
+        <field name="name">Road</field>
+        <field name="project_type_output">infrastructure</field>
+    </record>
+    <record id="subtype_bridge" model="project.subtype">
+        <field name="name">Bridge</field>
+        <field name="project_type_output">infrastructure</field>
+    </record>
+    <record id="subtype_building" model="project.subtype">
+        <field name="name">Building</field>
+        <field name="project_type_output">infrastructure</field>
+    </record>
+    <record id="subtype_dam" model="project.subtype">
+        <field name="name">Dam</field>
+        <field name="project_type_output">infrastructure</field>
+    </record>
+    <record id="subtype_irrigation" model="project.subtype">
+        <field name="name">Irrigation</field>
+        <field name="project_type_output">infrastructure</field>
+    </record>
+    <!-- Goods & Supply -->
+    <record id="subtype_vehicles" model="project.subtype">
+        <field name="name">Vehicles</field>
+        <field name="project_type_output">goods_supply</field>
+    </record>
+    <record id="subtype_equipment" model="project.subtype">
+        <field name="name">Equipment</field>
+        <field name="project_type_output">goods_supply</field>
+    </record>
+    <record id="subtype_it" model="project.subtype">
+        <field name="name">IT Systems</field>
+        <field name="project_type_output">goods_supply</field>
+    </record>
+    <record id="subtype_furniture" model="project.subtype">
+        <field name="name">Furniture</field>
+        <field name="project_type_output">goods_supply</field>
+    </record>
+    <!-- Other -->
+    <record id="subtype_other" model="project.subtype">
+        <field name="name">Other</field>
+        <field name="project_type_output">other</field>
+    </record>
+
+    <!-- data/project_category_datal (Project Planning, Level 1) -->
+
+    <record id="project_category_new" model="project.category">
+        <field name="name">New Asset / Scheme</field>
+        <field name="code">1</field>
+        <field name="type">new</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_category_extension" model="project.category">
+        <field name="name">Extension</field>
+        <field name="code">2</field>
+        <field name="type">extension</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_category_expansion" model="project.category">
+        <field name="name">Expansion</field>
+        <field name="code">3</field>
+        <field name="type">expansion</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_category_maintenance" model="project.category">
+        <field name="name">Repair / Maintenance</field>
+        <field name="code">4</field>
+        <field name="type">maintenance</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_category_ongoing" model="project.category">
+        <field name="name">Ongoing / Migrated</field>
+        <field name="code">5</field>
+        <field name="type">ongoing</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- data/project_nature_datal (Level 2) -->
+
+    <record id="project_nature_capital" model="project.nature">
+        <field name="name">Capital</field>
+        <field name="code">1</field>
+        <field name="type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_nature_non_capital" model="project.nature">
+        <field name="name">Non-Capital</field>
+        <field name="code">2</field>
+        <field name="type">non_capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_nature_hybrid" model="project.nature">
+        <field name="name">Hybrid</field>
+        <field name="code">3</field>
+        <field name="type">hybrid</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_nature_other" model="project.nature">
+        <field name="name">Other</field>
+        <field name="code">4</field>
+        <field name="type">other</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- data/project_sub_type_datal -->
+
+    <record id="project_sub_roads" model="project.sub.type">
+        <field name="name">Roads</field>
+        <field name="code">55</field>
+        <field name="type">roads</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_sub_bridges" model="project.sub.type">
+        <field name="name">Bridges</field>
+        <field name="code">66</field>
+        <field name="type">bridges</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_sub_irrigation_system" model="project.sub.type">
+        <field name="name">Irrigation System</field>
+        <field name="code">77</field>
+        <field name="type">irrigation_system</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_sub_energy_distribution" model="project.sub.type">
+        <field name="name">Energy Distribution</field>
+        <field name="code">88</field>
+        <field name="type">energy_distribution</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- data/project_type_output_datal (Level 3, Type of Project) -->
+
+    <record id="project_output_infrastructure" model="project.type.output">
+        <field name="name">Infrastructure</field>
+        <field name="code">01</field>
+        <field name="type">infrastructure</field>
+        <field name="nature_type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_buildings" model="project.type.output">
+        <field name="name">Buildings &amp; Structures</field>
+        <field name="code">02</field>
+        <field name="type">buildings</field>
+        <field name="nature_type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_plant_equipment" model="project.type.output">
+        <field name="name">Plant &amp; Equipment</field>
+        <field name="code">03</field>
+        <field name="type">plant_equipment</field>
+        <field name="nature_type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_ict" model="project.type.output">
+        <field name="name">ICT Systems</field>
+        <field name="code">04</field>
+        <field name="type">ict</field>
+        <field name="nature_type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_land" model="project.type.output">
+        <field name="name">Land &amp; Improvements</field>
+        <field name="code">05</field>
+        <field name="type">land</field>
+        <field name="nature_type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_goods_supply" model="project.type.output">
+        <field name="name">Goods &amp; Supplies</field>
+        <field name="code">06</field>
+        <field name="type">goods_supply</field>
+        <field name="nature_type">capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_service_delivery" model="project.type.output">
+        <field name="name">Service Delivery Programme</field>
+        <field name="code">07</field>
+        <field name="type">service_delivery</field>
+        <field name="nature_type">non_capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_capacity_building" model="project.type.output">
+        <field name="name">Capacity Building &amp; Training</field>
+        <field name="code">08</field>
+        <field name="type">capacity_building</field>
+        <field name="nature_type">non_capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_project_management" model="project.type.output">
+        <field name="name">Project Management</field>
+        <field name="code">09</field>
+        <field name="type">project_management</field>
+        <field name="nature_type">non_capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_social_protection" model="project.type.output">
+        <field name="name">Social Protection &amp; Welfare</field>
+        <field name="code">10</field>
+        <field name="type">social_protection</field>
+        <field name="nature_type">non_capital</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="project_output_other" model="project.type.output">
+        <field name="name">Other</field>
+        <field name="code">70</field>
+        <field name="type">other</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

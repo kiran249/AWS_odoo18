@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One check (Issue) with its System Action and Recommended User Action.
+         Used for every area table in the Closing Checklist / Period Checklist tabs.
+         The Recommended User Action can be edited in place by a Fiscal Year Manager:
+         click the text, change it and save. Clearing the text brings the standard one back. -->
+    <record id="fiscal_check_result_list" model="ir.ui.view">
+        <field name="name">account.fiscal.check.result.list</field>
+        <field name="model">account.fiscal.check.result</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false"
+                  decoration-success="shown_result == 'ok'" decoration-warning="shown_result == 'warning'"
+                  decoration-danger="shown_result == 'block'" decoration-muted="shown_result == 'na'">
+                <field name="name" string="Issue" width="300px" readonly="1"/>
+                <field name="action" string="System Action" widget="badge" width="110px" readonly="1"
+                       decoration-danger="action == 'block'" decoration-warning="action == 'warning'"/>
+                <field name="shown_count" string="Count" width="70px"/>
+                <field name="shown_result" string="Result" widget="badge" width="110px"
+                       decoration-success="shown_result == 'ok'" decoration-warning="shown_result == 'warning'"
+                       decoration-danger="shown_result == 'block'" decoration-muted="shown_result == 'na'"/>
+                <!-- editable for fiscal year managers, read only for everybody else -->
+                <field name="recommended_action" string="Recommended User Action"
+                       groups="tbip_fiscal_year.group_fiscal_year"/>
+                <field name="recommended_action" string="Recommended User Action" readonly="1"
+                       groups="!tbip_fiscal_year.group_fiscal_year"/>
+                <field name="note" optional="show" readonly="1"/>
+                <field name="item_count" column_invisible="1"/>
+                <field name="code" column_invisible="1"/>
+                <button name="action_show_records" string="Show" type="object" icon="fa-external-link"
+                        invisible="item_count == 0 or shown_count == 0" class="btn-link"/>
+                <!-- first row of the Fiscal Year Checks: opens the page to send the closing instruction -->
+                <button name="action_send_instruction" string="Send Instruction" type="object" icon="fa-envelope"
+                        invisible="code != 'closing_instruction'" class="btn-link"
+                        groups="tbip_fiscal_year.group_fiscal_year"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Open records found by the closing checklist, one row per record -->
+    <record id="fiscal_check_item_list" model="ir.ui.view">
+        <field name="name">account.fiscal.check.item.list</field>
+        <field name="model">account.fiscal.check.item</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" expand="1"
+                  decoration-danger="action == 'block'" decoration-warning="action == 'warning'">
+                <field name="target_name" string="Period / Year" width="130px"/>
+                <field name="area" width="190px"/>
+                <field name="name" string="Issue" width="300px"/>
+                <field name="record_name" string="Record"/>
+                <field name="organization_id" optional="show"/>
+                <field name="action" string="System Action" widget="badge"
+                       decoration-danger="action == 'block'" decoration-warning="action == 'warning'"/>
+                <field name="recommended_action" string="Recommended User Action" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <button name="action_open_record" string="Open" type="object" icon="fa-external-link" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fiscal_check_item_pivot" model="ir.ui.view">
+        <field name="name">account.fiscal.check.item.pivot</field>
+        <field name="model">account.fiscal.check.item</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="company_id" type="row"/>
+                <field name="area" type="row"/>
+                <field name="action" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fiscal_check_item_search" model="ir.ui.view">
+        <field name="name">account.fiscal.check.item.search</field>
+        <field name="model">account.fiscal.check.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Issue"/>
+                <field name="record_name" string="Record"/>
+                <field name="target_name" string="Period / Year"/>
+                <field name="organization_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="filter_block" string="Block" domain="[('action', '=', 'block')]"/>
+                <filter name="filter_warning" string="Warning" domain="[('action', '=', 'warning')]"/>
+                <separator/>
+                <filter name="filter_period" string="Period Close" domain="[('scope', '=', 'period')]"/>
+                <filter name="filter_year" string="Year-end Close" domain="[('scope', '=', 'year')]"/>
+                <group>
+                    <filter name="group_target" string="Period / Year" context="{'group_by': 'target_name'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_organization" string="Organization" context="{'group_by': 'organization_id'}"/>
+                    <filter name="group_area" string="Area" context="{'group_by': 'area'}"/>
+                    <filter name="group_issue" string="Issue" context="{'group_by': 'name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Opened by the "Show" button of a checklist row (no menu) -->
+    <record id="action_fiscal_check_item" model="ir.actions.act_window">
+        <field name="name">Close Items</field>
+        <field name="res_model">account.fiscal.check.item</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to fix</p>
+            <p>Records found by "Run Checklist" on a period or fiscal year appear here.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fiscal_check_result_list" model="ir.ui.view">
+        <field name="name">account.fiscal.check.result.list</field>
+        <field name="model">account.fiscal.check.result</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" editable="bottom"
+                  decoration-danger="shown_result == 'block'" decoration-warning="shown_result == 'warning'">
+                <field name="code" column_invisible="1"/>
+                <field name="name" readonly="1"/>
+                <field name="action" readonly="1"/>
+                <field name="recommended_action" readonly="0"/>
+                <field name="shown_count" string="Count"/>
+                <field name="shown_result" string="Result" widget="badge"
+                       decoration-success="shown_result == 'ok'" decoration-warning="shown_result == 'warning'"
+                       decoration-danger="shown_result == 'block'"/>
+                <field name="note" readonly="1" optional="show"/>
+                <field name="item_count" column_invisible="1"/>
+                <button name="action_show_records" type="object" string="Show" class="btn-link"
+                        invisible="not item_count"/>
+                <button name="action_send_instruction" type="object" string="Send Instruction" class="btn-link"
+                        invisible="code != 'closing_instruction'" groups="tbip_fiscal_year.group_fiscal_year"/>
+            </list>
+        </field>
+    </record>
+
+        <record id="fiscal_check_item_list" model="ir.ui.view">
+        <field name="name">account.fiscal.check.item.list</field>
+        <field name="model">account.fiscal.check.item</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="target_name"/>
+                <field name="name"/>
+                <field name="record_name"/>
+                <field name="organization_id" optional="show"/>
+                <field name="action"/>
+                <field name="recommended_action" optional="show"/>
+                <button name="action_open_record" type="object" string="Open" icon="fa-external-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fiscal_check_item_purchase_list" model="ir.ui.view">
+        <field name="name">account.fiscal.check.item.purchase.list</field>
+        <field name="model">account.fiscal.check.item</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_cancel_pending_po" type="object" string="Cancel Selected POs"
+                            groups="tbip_fiscal_year.group_fiscal_year"
+                            confirm="The selected purchase orders will be cancelled. Continue?"/>
+                </header>
+                <field name="target_name"/>
+                <field name="name"/>
+                <field name="record_name"/>
+                <field name="record_date"/>
+                <field name="record_state"/>
+                <field name="record_receipt_count"/>
+                <field name="record_amount"/>
+                <field name="record_currency_id" column_invisible="1"/>
+                <field name="organization_id" optional="show"/>
+                <field name="action"/>
+                <field name="recommended_action" optional="show"/>
+                <button name="action_open_record" type="object" string="Open" icon="fa-external-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fiscal_check_item_contract_list" model="ir.ui.view">
+        <field name="name">account.fiscal.check.item.contract.list</field>
+        <field name="model">account.fiscal.check.item</field>
+        <field name="inherit_id" ref="fiscal_check_item_purchase_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="replace"/>
+        </field>
+    </record>
+
+    <record id="action_fiscal_check_item" model="ir.actions.act_window">
+        <field name="name">Checklist Items</field>
+        <field name="res_model">account.fiscal.check.item</field>
+        <field name="view_mode">list</field>
+    </record>
+        
+
+</odoo>

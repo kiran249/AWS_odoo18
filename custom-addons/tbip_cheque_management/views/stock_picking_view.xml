@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_cheque_book_button" model="ir.ui.view">
+        <field name="name">stock.picking.form.cheque.book.button</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_ids_without_package']" position="before">
+                <field name="has_cheque_lines" invisible="1"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_cheque_books" type="object"
+                        class="oe_stat_button" icon="fa-money"
+                        invisible="cheque_book_count == 0">
+                    <field name="cheque_book_count" widget="statinfo" string="Cheque Books"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='move_ids_without_package']/list/field[@name='quantity']"
+                position="before">
+                <field name="is_cheque_product" column_invisible="1"/>
+                <field name="cheque_book_ids" widget="many2many_tags" optional="hide"
+                    column_invisible="not parent.has_cheque_lines"
+                    invisible="not is_cheque_product"
+                    options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--    <record id="res_config_settings_view_form_tbip_custom_fonts" model="ir.ui.view">-->
+    <!--        <field name="name">res.config.settings.view.form.inherit.tbip.custom.fonts</field>-->
+    <!--        <field name="model">res.config.settings</field>-->
+    <!--        <field name="inherit_id" ref="base.res_config_settings_view_form"/>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <xpath expr="//app[@name='tbip_base']" position="inside">-->
+    <!--                <div class="app_settings_block" data-string="Custom Fonts"-->
+    <!--                     string="Custom Fonts" data-key="tbip_custom_fonts"-->
+    <!--                     groups="base.group_system">-->
+    <!--                    <h2>Custom Fonts</h2>-->
+    <!--                    <div class="row mt16 o_settings_container" id="tbip_custom_fonts_settings">-->
+    <!--                        <div class="col-12 col-lg-6 o_setting_box">-->
+    <!--                            <div class="o_setting_right_pane">-->
+    <!--                                <label for="tbip_backend_font_id" string="Primary Font"/>-->
+    <!--                                <div class="text-muted">-->
+    <!--                                    First font in the CSS stack. Used for every-->
+    <!--                                    character it covers.-->
+    <!--                                </div>-->
+    <!--                                <field name="tbip_backend_font_id" options="{'no_create': True}"/>-->
+    <!--                            </div>-->
+    <!--                        </div>-->
+    <!--                        <div class="col-12 col-lg-6 o_setting_box">-->
+    <!--                            <div class="o_setting_right_pane">-->
+    <!--                                <label for="tbip_backend_fallback_font_ids" string="Fallback Fonts"/>-->
+    <!--                                <div class="text-muted">-->
+    <!--                                    Appended after the primary. Combined with-->
+    <!--                                    each font's Unicode Range, this handles-->
+    <!--                                    per-script fallbacks (e.g. Phetsarath OT-->
+    <!--                                    for Lao characters).-->
+    <!--                                </div>-->
+    <!--                                <field name="tbip_backend_fallback_font_ids"-->
+    <!--                                       widget="many2many_tags"-->
+    <!--                                       options="{'no_create': True}"/>-->
+    <!--                            </div>-->
+    <!--                        </div>-->
+    <!--                    </div>-->
+    <!--                    <div class="row mt8">-->
+    <!--                        <div class="col-12">-->
+    <!--                            <button name="%(action_tbip_custom_font)d" type="action"-->
+    <!--                                    string="Manage Fonts &#8594;" class="btn-link"/>-->
+    <!--                        </div>-->
+    <!--                    </div>-->
+    <!--                </div>-->
+    <!--            </xpath>-->
+    <!--        </field>-->
+    <!--    </record>-->
+
+    <record id="res_config_settings_view_form_tbip_font"
+        model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.tbip.font</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="20" />
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base" />
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//app[@name='tbip_base']" position="inside">
+
+                <div class="app_settings_block" data-string="Custom Fonts"
+                    string="Custom Fonts" data-key="tbip_custom_fonts"
+                    groups="base.group_system">
+                    <h2>Custom Fonts</h2>
+                    <div class="row mt16 o_settings_container" id="tbip_custom_fonts_settings">
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="tbip_backend_font_id" string="Primary Font" />
+                                <div class="text-muted">
+                                    First font in the CSS stack. Used for every
+                                    character it covers.
+                                </div>
+                                <field name="tbip_backend_font_id" options="{'no_create': True}" />
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="tbip_backend_fallback_font_ids" string="Fallback Fonts" />
+                                <div class="text-muted"> Additional fonts by language — e.g.
+                                    Phetsarath OT for Lao users. Set each font's <b>Preferred for
+                                    Languages</b>. </div>
+                                    <br/>
+                                <field name="tbip_backend_fallback_font_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}" />
+                            </div>
+                        </div>
+                    </div>
+                    <!--                    <div class="row mt8">-->
+                    <!--                        <div class="col-12">-->
+                    <!--                            <button name="%(action_tbip_custom_font)d" type="action"-->
+                    <!--                                    string="Manage Fonts &#8594;" class="btn-link"/>-->
+                    <!--                        </div>-->
+                    <!--                    </div>-->
+                </div>
+
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_picking_form_stamp_fields" model="ir.ui.view">
+        <field name="name">stock.picking.form.stamp.fields</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="after">
+                <field name="has_stamp_lines" invisible="1"/>
+                <field name="stamp_purpose"
+                        required="has_stamp_lines and picking_type_code != 'incoming'"
+                        invisible="not has_stamp_lines or picking_type_code == 'incoming'"
+                        readonly="sale_id"/>
+                <field name="stamp_procurement_ref"
+                        invisible="not has_stamp_lines or picking_type_code != 'incoming'"
+                        readonly="state == 'done'"/>
+            </field>
+            <xpath expr="//field[@name='product_uom_qty']" position="after">
+                <field name="is_stamp_product" column_invisible="1"/>
+                <field name="source_lot_id" column_invisible="not parent.has_stamp_lines" optional="hide"
+                       invisible="not is_stamp_product" options="{'no_create': True}"/>
+                <field name="start_serial" column_invisible="not parent.has_stamp_lines" optional="hide"
+                       invisible="not is_stamp_product" force_save="1"/>
+                <field name="end_serial" column_invisible="not parent.has_stamp_lines" optional="hide"
+                       invisible="not is_stamp_product" force_save="1"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_stamp_inventory_balance" model="ir.actions.act_window">
+        <field name="name">Stamp Inventory Balance</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">[('product_id.is_stamp_product', '=', True)]</field>
+        <field name="context">{'search_default_internal_loc': 1, 'search_default_groupby_product': 1}</field>
+    </record>
+    <record id="view_picking_form_adjustment_stamp_fields" model="ir.ui.view">
+        <field name="name">stock.picking.form.adjustment.stamp.fields</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="tbip_inventory_base.view_picking_form_adjustment"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='adjustment_qty']" position="after">
+                <field name="is_stamp_product" column_invisible="1"/>
+                <field name="source_lot_id" optional="hide" options="{'no_create': True}"
+                    invisible="not is_stamp_product"/>
+                <field name="start_serial" optional="hide" force_save="1" invisible="not is_stamp_product"/>
+                <field name="end_serial" optional="hide" force_save="1" invisible="not is_stamp_product"/>
+                <field name="stamp_issue_purpose" optional="hide"
+                    invisible="not is_stamp_product or adjustment_type != 'decrease'"/>
+            </xpath>
+            <button name="action_open_adjustment_lot_details" position="attributes">
+                <attribute name="invisible">tracking not in ('lot','serial') or is_stamp_product</attribute>
+            </button>
+            <field name="adjustment_qty" position="attributes">
+                <attribute name="readonly">tracking in ('lot','serial') and not is_serial_range_tracked</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

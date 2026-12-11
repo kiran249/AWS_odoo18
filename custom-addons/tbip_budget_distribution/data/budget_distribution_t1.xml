@@ -1,0 +1,11 @@
+<odoo>
+    <data noupdate="1">
+        <record id="seq_budget_distribution_t1" model="ir.sequence">
+            <field name="name">Budget Distribution T1</field>
+            <field name="code">tbip.budget.distribution.t1</field>
+            <field name="prefix">BD/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>            
+        </record>
+    </data>
+</odoo>

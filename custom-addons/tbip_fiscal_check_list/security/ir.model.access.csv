@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_result_user,result user,model_account_fiscal_check_result,base.group_user,1,0,0,0
+access_result_manager,result manager,model_account_fiscal_check_result,tbip_fiscal_year.group_fiscal_year,1,1,1,1
+access_item_user,item user,model_account_fiscal_check_item,base.group_user,1,0,0,0
+access_item_manager,item manager,model_account_fiscal_check_item,tbip_fiscal_year.group_fiscal_year,1,1,1,1
+access_instruction_user,instruction user,model_fiscal_closing_instruction,base.group_user,1,0,0,0
+access_instruction_manager,instruction manager,model_fiscal_closing_instruction,tbip_fiscal_year.group_fiscal_year,1,1,1,1

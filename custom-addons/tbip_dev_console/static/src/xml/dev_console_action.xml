@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_dev_console.TerminalAction">
+        <div class="dc-wrap">
+            <div class="dc-header">
+                <div class="dc-header-left">
+                    <span class="dc-dot dc-dot-red"/>
+                    <span class="dc-dot dc-dot-yellow"/>
+                    <span class="dc-dot dc-dot-green"/>
+                    <span class="dc-title">dev-console</span>
+                    <span t-if="running" class="dc-live">● LIVE</span>
+                </div>
+                <div class="dc-header-right">
+                    <span class="dc-count"><t t-esc="lines.length"/> lines</span>
+                    <button class="dc-btn" t-on-click="clear">Clear</button>
+                </div>
+            </div>
+
+            <div class="dc-body" t-ref="terminal" t-on-scroll="onScroll">
+                <t t-if="lines.length === 0">
+                    <div class="dc-empty">
+                        <div>Dev Console</div>
+                        <div class="dc-sub">Waiting for backend activity…</div>
+                    </div>
+                </t>
+                <t t-foreach="lines" t-as="l" t-key="l_index">
+                    <div t-att-class="'dc-line' + (l.type === 'error' ? ' dc-err' : l.type === 'warning' ? ' dc-warn' : '')">
+                        <span class="dc-ts" t-esc="l.ts"/>
+                        <span class="dc-type" t-att-style="'color:' + typeColor(l.type)"
+                              t-esc="typeLabel(l.type)"/>
+                        <span class="dc-msg" t-esc="l.message"/>
+                        <span t-if="l.duration" class="dc-dur" t-esc="fmtDur(l.duration)"/>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

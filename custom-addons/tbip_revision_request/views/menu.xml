@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_revision_request_root" name="Revision Request" sequence="71" web_icon="tbip_revision_request,static/description/icon.png"/>
+
+    <menuitem id="menu_revision_request_all" name="Revision Requests" parent="tbip_revision_request.menu_revision_request_root" action="action_revision_request_all" sequence="1"/>
+
+</odoo>

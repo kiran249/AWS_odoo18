@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_revenue_type,access_revenue_type,model_revenue_type,base.group_user,1,1,1,1
+access_revenue_receipt,access_revenue_receipt,model_revenue_receipt,base.group_user,1,1,1,1
+access_revenue_receipt_import_wizard,access_revenue_receipt_import_wizard,model_revenue_receipt_import_wizard,base.group_user,1,1,1,1
+access_daily_collection_report_wizard,access_daily_collection_report_wizard,model_daily_collection_report_wizard,base.group_user,1,1,1,1
+access_revenue_bank_deposit,access_revenue_bank_deposit,model_revenue_bank_deposit,base.group_user,1,1,1,1
+access_revenue_bank_deposit_payment_wizard,access_revenue_bank_deposit_payment_wizard,model_revenue_bank_deposit_payment_wizard,base.group_user,1,1,1,1
+access_revenue_bank_deposit_report_wizard,revenue.bank.deposit.report.wizard,model_revenue_bank_deposit_report_wizard,base.group_user,1,1,1,1
+access_revenue_cheque_status_wizard,revenue.cheque.status.wizard,model_revenue_cheque_status_wizard,base.group_user,1,1,1,1
+
+access_revenue_receipt_line_user,revenue.receipt.line.user,model_revenue_receipt_line,base.group_user,1,1,1,1

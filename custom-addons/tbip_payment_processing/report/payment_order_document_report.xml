@@ -1,0 +1,59 @@
+<odoo>
+  <template id="report_payment_order_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.basic_layout">
+          <div class="page">
+
+            <!-- Centered logo + custom lines -->
+            <div style="text-align:center; margin-bottom:20px;">
+              <img t-att-src="image_data_uri(o.env.company.logo)"
+                  style="max-height:80px; margin:0 auto;"
+                  alt="Company Logo"/>
+              <div style="font-size:14px; font-weight:bold; margin-top:8px;">
+                Lao People's Democratic Republic
+              </div>
+              <div style="font-size:11px; margin-top:2px;">
+                Peace Independence Democracy Unity Prosperity
+              </div>
+            </div>
+
+            <!-- your rendered body + line table -->
+            <t t-out="o._render_report_body()"/>
+
+            <div style="text-align:center;">
+                <img t-att-src="'data:image/png;base64,%s' % o._get_barcode(value=o.name)"
+                    style="height:60px; display:inline-block; vertical-align:middle; margin-right:20px;"
+                    alt="Barcode"/>
+                <img t-att-src="'data:image/png;base64,%s' % o._get_qr_code(value=o.name)"
+                    style="width:120px;height:120px; display:inline-block; vertical-align:middle;"
+                    alt="QR Code"/>
+            </div>
+
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+
+  <record id="paperformat_payment_order_delivery_note" model="report.paperformat">
+    <field name="name">Payment Order Format</field>
+    <field name="format">A4</field>
+    <field name="margin_top">15</field>
+    <field name="margin_bottom">15</field>
+    <field name="margin_left">7</field>
+    <field name="margin_right">7</field>
+    <field name="header_spacing">5</field>
+    <field name="dpi">90</field>
+  </record>
+
+  <record id="action_report_payment_order" model="ir.actions.report">
+    <field name="name">Print Delivery Note</field>
+    <field name="model">payment.order</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">tbip_payment_processing.report_payment_order_document</field>
+    <field name="report_file">tbip_payment_processing.report_payment_order_document</field>
+    <field name="paperformat_id" ref="paperformat_payment_order_delivery_note"/>
+  </record>
+
+</odoo>

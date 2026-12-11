@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="view_budget_preparation_list" model="ir.ui.view">
+        <field name="name">budget.preparation.list</field>
+        <field name="model">budget.preparation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                <field name="segment1"/>
+                <field name="budget_ceiling_type_id" />
+                <field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+
+            </list>
+        </field>
+    </record>
+
+    <record id="view_budget_preparation_form" model="ir.ui.view">
+        <field name="name">budget.preparation.form</field>
+        <field name="model">budget.preparation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="duration_in_state" invisible="1"/>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_open_budget" type="object" string="Budget Prepartions" class="oe_stat_button" icon="fa-list">
+
+                        </button>
+
+                    </div>
+                    <h2>
+                        <field name="name" readonly="1"/>
+                    </h2>
+
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id" options="{'no_create': True,'no_open': True, 'no_create_edit':True}"/>
+                            <field name="budget_ceiling_type_id" domain="[('type', '=', 'capital_expenditure')] if context.get('capital_only') else [('type', '!=', 'capital_expenditure')]" options="{'no_create': True,'no_open': True, 'no_create_edit':True}"/>
+                        </group>
+                        <group>
+                            <field name="segment1" options="{'no_create': True,'no_open': True, 'no_create_edit':True}"/>
+                            <field name="sub_chapter_ids" widget="many2many_tags" options="{'no_create': True,'no_open': True, 'no_create_edit':True}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Budget Preparation L1">
+                            <button name="action_fetch_from_ceiling_t2" string="Fetch From Ceiling/Targets" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                            <field name="preparation_l1_ids" string="Budget Preparation" readonly="state != 'draft'">
+                                <list>
+                                    <!-- <field name="account_chapter_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                                    <field name="account_sub_chapter_id" domain="account_chapter_domain" options="{'no_create': True, 'no_create_edit':True}"/> -->
+                                    <field name="account_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="proposed_ceiling_amount" widget="monetary" width="150%" sum="total"/>
+                                    <button name="action_open_l2_current" type="object" string="Details" icon="fa-arrow-right"/>
+                                    <field name="proposed_ceiling_amount_fy1" widget="monetary" width="150%" sum="total"/>
+                                    <!--<button name="action_open_l2_fy1" type="object" string="Details" icon="fa-arrow-right"/>-->
+                                    <field name="proposed_ceiling_amount_fy2" widget="monetary" width="150%" sum="total"/>
+                                    <!--<button name="action_open_l2_fy2" type="object" string="Details" icon="fa-arrow-right"/> -->
+                                    <field name="label_proposed_ceiling_amount" column_invisible="1"/>
+                                    <field name="label_proposed_ceiling_amount_fy1" column_invisible="1"/>
+                                    <field name="label_proposed_ceiling_amount_fy2" column_invisible="1"/>
+
+                                    <button name="action_open_l2" type="object" string="Details" icon="fa-arrow-right" invisible="1"/>
+                                    <!--  <field name="segment1" column_invisible='1'/>
+                                    <field name="segment2" width='100%'/>
+                                    <field name="segment3" width='100%'/>
+                                    <field name="segment4" width='100%'/>
+                                    <field name="segment5" width='100%'/>
+                                    <field name="segment6" width='100%'/>
+                                    <field name="segment7" width='100%'/>
+                                    <field name="segment8" width='100%'/>
+                                    <field name="segment9" width='100%'/>
+                                    <field name="segment10" width='100%'/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="fy_planned_amount" width='150%' widget="monetary"/>
+                                    <field name="fy_requested_amount" width='150%' widget="monetary"/>
+                                    
+                                    
+                                    
+                                    <field name="plus_1_projected_amount" width='150%' widget="monetary"/>
+                                    <field name="plus_1_requested_amount" width='150%' widget="monetary"/>
+                                    <field name="plus_2_projected_amount" width='150%' widget="monetary"/>
+                                    <field name="plus_2_requested_amount" width='150%' widget="monetary"/>
+                                    <field name="label_fy_planned_amount" optional="hide" column_invisible="1"/>
+                                    <field name="label_fy_requested_amount" optional="hide" column_invisible="1"/>
+                                    <field name="label_plus_1_projected_amount" optional="hide" column_invisible="1"/>
+                                    <field name="label_plus_1_requested_amount" optional="hide" column_invisible="1"/>
+                                    <field name="label_plus_2_projected_amount" optional="hide" column_invisible="1"/>
+                                    <field name="label_plus_2_requested_amount" optional="hide" column_invisible="1"/> -->
+                                </list>
+                            </field>
+                        </page>
+                        <page name='additional_details' string="Additional Details">
+                            <button string="Copy Requested to Approved" name="action_copy_requested_to_approved" type="object" class="btn-primary" invisible="not has_selected_additional_details" />
+                            <field name="amount_labels_json" invisible="1"/>
+                            <field name="additional_details_row_col_count" invisible="1"/>
+                            <field name="additional_details_ids" nolabel="1" context="{'default_year_type': 'current'}" widget="multi_header_group" options="{'groups_field':'amount_labels_json','row_col_count':'additional_details_row_col_count'}">
+
+                                <list editable="bottom">
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="is_selected" nolabel="1" />
+
+                                    <field name="segment1" domain="segment1_domain"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+
+                                    <field name="account_id" domain ="account_domain"/>
+
+                                    <field name="current_year_approved" widget="monetary" sum="total"/>
+
+                                    <field name="plus_1_approved" widget="monetary" sum="total" />
+
+                                    <field name="plus_2_approved" widget="monetary" sum="total" />
+
+
+                                    <field name="current_year_approved_final" widget="monetary" sum="total"/>
+
+
+                                    <field name="plus_1_approved_final" widget="monetary" sum="total" />
+
+                                    <field name="plus_2_approved_final" widget="monetary" sum="total" />
+
+
+
+                                    <field name="label_current_year_approved" column_invisible="1"/>
+
+                                    <field name="label_plus_1_approved" column_invisible="1"/>
+
+                                    <field name="label_plus_2_approved" column_invisible="1"/>
+
+                                    <field name="label_current_year_approved_final" column_invisible="1"/>
+
+                                    <field name="label_plus_1_approved_final" column_invisible="1"/>
+
+                                    <field name="label_plus_2_approved_final" column_invisible="1"/>
+
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+            </form>
+
+        </field>
+    </record>
+
+    <!-- <record id="view_budget_preparation_l1_form" model="ir.ui.view">
+        <field name="name">budget.preparation.l1.form</field>
+        <field name="model">budget.preparation.l1</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+
+                    <group col="2">
+                        
+                        <field name="account_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                   		<field name="proposed_ceiling_amount" widget="monetary"/>
+                    </group>
+
+                    <group col="2">
+                        
+                    </group>
+
+                    
+
+                </sheet>
+            </form>
+        </field>
+    </record> -->
+
+    <record id="action_budget_preparation" model="ir.actions.act_window">
+        <field name="name">Preparation of Recurrent Budget</field>
+        <field name="res_model">budget.preparation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('budget_ceiling_type_id.type', '!=', 'capital_expenditure')]</field>
+        <field name="context">{'capital_only': 0}</field>
+    </record>
+
+    <record id="action_budget_preparation_capital" model="ir.actions.act_window">
+        <field name="name">Preparation of Capital Expenditure Budget</field>
+        <field name="res_model">budget.preparation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('budget_ceiling_type_id.type', '=', 'capital_expenditure')]</field>
+        <field name="context">{'capital_only': 1}</field>
+    </record>
+    
+    
+    <!-- <record id="view_budget_preparation_l2_list" model="ir.ui.view">
+        <field name="name">budget.preparation.l2.list</field>
+        <field name="model">budget.preparation.l2</field>
+        <field name="arch" type="xml">
+            <list create="0">
+             <field name="year_type" column_invisible="1"/>
+                                    <field name="segment1" domain="segment1_domain"/>
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                                    <field name="budget_ceiling_type_id"/>
+                                    <field name="account_id" domain="account_domain"/>
+                                    <field name="y_minus_2_approved" widget="monetary"  readonly="1" force_save="1"/>
+                                    <field name="y_minus_2_actual" widget="monetary"  readonly="1" force_save="1"/>
+                                    <field name="y_minus_1_approved" widget="monetary"  readonly="1" force_save="1"/>
+                                    <field name="amount" sum="total" widget="monetary" />
+                                    <field name="current_year_approved" widget="monetary" width="200%" readonly="1" force_save="1" sum="total"/>
+									<field name="plus_1_approved" widget="monetary" width="200%" readonly="1" force_save="1" sum="total"/>
+									<field name="plus_2_approved" widget="monetary" width="200%" readonly="1" force_save="1" sum="total"/>
+
+            </list>
+        </field>
+    </record> -->
+    
+    
+
+</odoo>

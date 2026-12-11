@@ -1,0 +1,24 @@
+<odoo>
+
+    <record id="view_budget_planning_form_inherit_budget_planning_pdf" model="ir.ui.view">
+<field name="name">budget.plan.form.inherit.budget.planning.pdf</field>
+<field name="model">budget.planning</field>
+<field name="inherit_id" ref="tbip_budget_control.view_budget_planning_form"/>
+<field name="arch" type="xml">
+<xpath expr="//page[@name='budget_content']/group[@name='budget_content_field']/field[@name='model_name']" position="after">
+<group>
+<field name="pdf_template_id" string="PDF Template"/>
+</group>
+</xpath>
+<!--  Print? selection for the Budget Planning PDF (resource envelope lines)  -->
+<xpath expr="//field[@name='planning_line_ids']/list/field[@name='budget_type_id']" position="before">
+<field name="include_in_planning_report" string="Print?"/>
+</xpath>
+<!--  Print? selection for the Budget Planning PDF (macro indicators)  -->
+<xpath expr="//field[@name='macro_indicator_line_ids']/list/field[@name='indicator_id']" position="before">
+<field name="include_in_planning_report" string="Print?"/>
+</xpath>
+</field>
+</record>
+
+</odoo>

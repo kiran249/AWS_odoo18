@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="your_module.CollapseInherit"
+       t-inherit="tbip_base_tier_validation.Collapse"
+       t-inherit-mode="extension">
+
+        <xpath expr="//td[@name='td_comment']" position="replace">
+            <td name="td_comment" class="text-start">
+                <t t-if="review.status == 'hold' and review.hold_comment">
+                    <span t-out="review.hold_comment"/>
+                </t>
+                <t t-elif="review.comment">
+                    <span t-out="review.comment"/>
+                </t>
+            </td>
+        </xpath>
+
+    </t>
+
+</templates>

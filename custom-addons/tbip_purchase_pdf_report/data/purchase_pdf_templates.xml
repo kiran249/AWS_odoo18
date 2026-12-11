@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="pdf_template_purchase_order" model="pdf.template">
+        <field name="name">Purchase Order</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="body_html" type="html">
+            <div>
+                <h3 style="text-align: center; font-weight: bold; margin-bottom: 2px;">Purchase Order</h3>
+                <p style="text-align: center; margin-top: 0;">{{object.name}}</p>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Details</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Reference</b></td><td style="width: 30%; padding: 3px;">{{object.name}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Status</b></td><td style="width: 30%; padding: 3px;">{{object.state}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Vendor</b></td><td style="width: 30%; padding: 3px;">{{object.partner_id}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Order Date</b></td><td style="width: 30%; padding: 3px;">{{object.date_order}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Organization</b></td><td style="width: 30%; padding: 3px;">{{object.segment1}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Currency</b></td><td style="width: 30%; padding: 3px;">{{object.currency_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Procurement Plan</b></td><td style="width: 30%; padding: 3px;">{{object.procurement_plan_id}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Procurement Title</b></td><td style="width: 30%; padding: 3px;">{{object.procurement_title}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Project</b></td><td style="width: 30%; padding: 3px;">{{object.project_id}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Funding Source</b></td><td style="width: 30%; padding: 3px;">{{object.funding_source}}</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Order Lines</h4>
+                <div>{{object.print_order_lines_table}}</div>
+                <table style="width: 40%; margin-left: 60%; border-collapse: collapse; font-size: 12px;">
+                    <tr><td style="padding: 3px;"><b>Untaxed Amount</b></td><td style="padding: 3px; text-align: right;">{{object.amount_untaxed}}</td></tr>
+                    <tr><td style="padding: 3px;"><b>Taxes</b></td><td style="padding: 3px; text-align: right;">{{object.amount_tax}}</td></tr>
+                    <tr><td style="padding: 3px;"><b>Total</b></td><td style="padding: 3px; text-align: right;"><b>{{object.amount_total}}</b></td></tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Approval History</h4>
+                <div>{{object.print_approval_table}}</div>
+
+                <p style="font-size: 10px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.print_printed_by}}</b> on <b>{{object.print_printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+
+    <record id="pdf_template_contract" model="pdf.template">
+        <field name="name">Contract</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="body_html" type="html">
+            <div>
+                <h3 style="text-align: center; font-weight: bold; margin-bottom: 2px;">Contract</h3>
+                <p style="text-align: center; margin-top: 0;">{{object.name}}</p>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Details</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Contract Reference</b></td><td style="width: 30%; padding: 3px;">{{object.name}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Status</b></td><td style="width: 30%; padding: 3px;">{{object.state}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Contractor</b></td><td style="width: 30%; padding: 3px;">{{object.partner_id}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Contract Signing Date</b></td><td style="width: 30%; padding: 3px;">{{object.contract_signing_date}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Organization</b></td><td style="width: 30%; padding: 3px;">{{object.segment1}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Currency</b></td><td style="width: 30%; padding: 3px;">{{object.currency_id}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Procurement Title</b></td><td style="width: 30%; padding: 3px;">{{object.procurement_title}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Bidding Package</b></td><td style="width: 30%; padding: 3px;">{{object.bidding_package_title}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Start Date</b></td><td style="width: 30%; padding: 3px;">{{object.start_date}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>End Date</b></td><td style="width: 30%; padding: 3px;">{{object.end_date}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Contract Amount</b></td><td style="width: 30%; padding: 3px;">{{object.contract_amount}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Signed Amount</b></td><td style="width: 30%; padding: 3px;">{{object.signed_amount}}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 20%; padding: 3px;"><b>Project</b></td><td style="width: 30%; padding: 3px;">{{object.project_id}}</td>
+                        <td style="width: 20%; padding: 3px;"><b>Funding Source</b></td><td style="width: 30%; padding: 3px;">{{object.funding_source}}</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Contract Lines</h4>
+                <div>{{object.print_order_lines_table}}</div>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Payment Milestones</h4>
+                <div>{{object.print_milestone_table}}</div>
+
+                <h4 style="font-weight: bold; border-bottom: 1px solid #999;">Approval History</h4>
+                <div>{{object.print_approval_table}}</div>
+
+                <p style="font-size: 10px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.print_printed_by}}</b> on <b>{{object.print_printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

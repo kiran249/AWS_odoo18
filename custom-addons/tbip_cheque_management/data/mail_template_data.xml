@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_template_low_cheque_stock" model="mail.template">
+        <field name="name">Low Cheque Stock Warning</field>
+        <field name="model_id" ref="model_cheque_book"/>
+        <field name="subject">Low cheque stock: {{ object.display_name }} at {{ object.location_id.display_name }}</field>
+        <field name="email_to">{{ object.location_id.responsible_user_id.email }}</field>
+        <field name="body_html" type="html">
+            <p>Draft leaves remaining for <strong t-out="object.product_id.display_name"/>
+               at <strong t-out="object.location_id.display_name"/> are at or below the warning limit.</p>
+            <p>Please arrange a transfer or new acquisition.</p>
+        </field>
+    </record>
+</odoo>

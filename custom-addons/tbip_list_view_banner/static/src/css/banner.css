@@ -1,0 +1,604 @@
+/* ════════════════════════════════════════════════════════════
+   List View Banner — Global Styles
+   ════════════════════════════════════════════════════════════ */
+
+.o_list_view_banner_wrapper {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0;
+}
+
+/* ── Base banner ─────────────────────────────────────────── */
+.o_list_view_banner {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-height: 220px;   /*  increase height */
+    padding: 16px 24px;  /* add vertical padding */
+    position: relative;
+    overflow: hidden;
+}
+
+.o_list_view_banner > * {
+    position: relative;
+    z-index: 1;
+}
+
+
+.o_list_view_banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.45),
+        rgba(0, 0, 0, 0.25)
+    );
+    z-index: 0;
+}
+
+.o_list_view_banner:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Style: Gradient (default) ───────────────────────────── */
+.o_list_view_banner.style-gradient {
+    background: linear-gradient(135deg, var(--banner-primary, #4C6FD4) 0%, var(--banner-secondary, #6B8DE8) 100%);
+}
+
+/* ── Style: Solid ────────────────────────────────────────── */
+.o_list_view_banner.style-solid {
+    background: linear-gradient(
+        to right,
+        var(--banner-primary) 60%,
+        var(--banner-secondary) 100%
+    );
+}
+
+
+/* ── Style: Glass ────────────────────────────────────────── */
+.o_list_view_banner.style-glass {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--banner-primary, #4C6FD4) 85%, transparent) 0%,
+        color-mix(in srgb, var(--banner-secondary, #6B8DE8) 80%, transparent) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Style: Minimal ──────────────────────────────────────── */
+.o_list_view_banner.style-minimal {
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 8%, transparent);
+    border-bottom: 2px solid var(--banner-primary, #4C6FD4);
+    min-height: 72px;
+}
+
+.o_list_view_banner.style-minimal .o_banner_title,
+.o_list_view_banner.style-minimal .o_banner_subtitle {
+    color: var(--banner-primary, #4C6FD4) !important;
+}
+
+/* ── Decorative background icon ──────────────────────────── */
+.o_banner_bg_icon {
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    font-size: 140px;
+    opacity: 0.07;
+    color: #fff;
+    pointer-events: none;
+    line-height: 1;
+    user-select: none;
+}
+
+.style-minimal .o_banner_bg_icon {
+    color: var(--banner-primary, #4C6FD4);
+    opacity: 0.12;
+}
+/* ── Approved tick badge on button ───────────────────────── */
+.o_banner_btn_approved_tick {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    height: 20px;
+    width: auto;                /* expand to fit text */
+    background: #22c55e;
+    border-radius: 20px;        /* pill shape */
+    border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    z-index: 3;
+    font-size: 0;               /* hides any hardcoded HTML content */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+}
+
+/* "Done" text — replaces the tick entirely */
+.o_banner_btn_approved_tick::before {
+    content: 'Done';
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+/* Remove tick */
+.o_banner_btn_approved_tick::after {
+    content: none;
+}
+
+.style-minimal .o_banner_btn_approved_tick {
+    background: #16a34a;
+    box-shadow: none;
+}
+
+/* ── Pending Approval badge ───────────────────────── */
+.o_banner_btn_pending_approval {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    height: 20px;
+    width: auto;
+    background: #facc15;
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    z-index: 3;
+    font-size: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+}
+
+.o_banner_btn_pending_approval::before {
+    content: 'Pending';
+    font-size: 10px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.o_banner_btn_pending_approval::after {
+    content: none;
+}
+
+.style-minimal .o_banner_btn_pending_approval {
+    background: #eab308;
+    box-shadow: none;
+}
+/* ── Decorative shimmer (gradient/glass only) ────────────── */
+.o_list_view_banner.style-gradient::before,
+.o_list_view_banner.style-glass::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 60%;
+    height: 200%;
+    background: linear-gradient(105deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 70%);
+    transform: skewX(-15deg);
+    pointer-events: none;
+}
+
+/* ── Title + subtitle ────────────────────────────────────── */
+.o_banner_text_block {
+    flex: 0 0 auto;
+    margin-right: 24px;
+    min-width: 0;
+}
+
+.o_banner_title {
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    margin: 0 0 2px 0;
+}
+
+.o_banner_subtitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}
+
+/* ── Divider ─────────────────────────────────────────────── */
+.o_banner_divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.22);
+    margin-right: 24px;
+    flex-shrink: 0;
+}
+
+.style-minimal .o_banner_divider {
+    background: var(--banner-primary, #4C6FD4);
+    opacity: 0.25;
+}
+
+/* ── Buttons container ───────────────────────────────────── */
+.o_banner_buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+}
+
+/* ── Single banner button ────────────────────────────────── */
+.o_banner_btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 12px 18px 26px;
+    width: 160px;
+    min-height: 80px;   /* grow with content instead of clipping */
+    height: auto;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    text-decoration: none !important;
+    outline: none;
+    user-select: none;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.style-minimal .o_banner_btn {
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 10%, transparent);
+    border-color: color-mix(in srgb, var(--banner-primary, #4C6FD4) 30%, transparent);
+}
+
+.o_banner_btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.45);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.style-minimal .o_banner_btn:hover {
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 18%, transparent);
+    border-color: var(--banner-primary, #4C6FD4);
+}
+
+.o_banner_btn:active {
+    transform: translateY(0px) scale(0.97);
+    box-shadow: none;
+}
+
+/* Ripple effect */
+.o_banner_btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0);
+    border-radius: inherit;
+    transition: background 0.18s ease;
+}
+
+.o_banner_btn:active::after {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+
+/* ── Button icon ─────────────────────────────────────────── */
+.o_banner_btn_icon {
+    font-size: 30px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+}
+
+.style-minimal .o_banner_btn_icon {
+    color: var(--banner-primary, #4C6FD4);
+}
+
+.o_banner_btn_icon.type-text {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #fff;
+}
+
+.style-minimal .o_banner_btn_icon.type-text {
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 18%, transparent);
+    color: var(--banner-primary, #4C6FD4);
+}
+
+/* ── Button label ────────────────────────────────────────── */
+.o_banner_btn_label {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    text-align: center;
+    white-space: normal; 
+    word-break: break-word;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+}
+
+.style-minimal .o_banner_btn_label {
+    color: var(--banner-primary, #4C6FD4);
+}
+/* ── Button record count badge (circle) ──────────────────── */
+.o_banner_btn_count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.98);
+}
+.o_banner_btn_count_wrap {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0px;
+}
+.o_banner_btn_count_icon {
+    font-size: 13px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.style-minimal .o_banner_btn_count {
+    color: var(--banner-primary, #4C6FD4);
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 15%, transparent);
+    border-color: color-mix(in srgb, var(--banner-primary, #4C6FD4) 35%, transparent);
+}
+/* ── Button amount total (bottom-right corner) ───────────── */
+.o_banner_btn_amount {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.style-minimal .o_banner_btn_amount {
+    color: var(--banner-primary, #4C6FD4);
+}
+/* ── Active / current-model button ───────────────────────── */
+.o_banner_btn.active_model_btn {
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.32);
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.18),
+        0 0 20px rgba(255, 255, 255, 0.15),
+        0 6px 24px rgba(0, 0, 0, 0.22);
+    width: 160px;
+    min-height: 100px;
+    height: auto;
+    z-index: 2;
+    transform: translateY(-2px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* Top shimmer line */
+.o_banner_btn.active_model_btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12%;
+    width: 76%;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.95),
+        transparent
+    );
+    border-radius: 0 0 2px 2px;
+    z-index: 1;
+}
+
+/* Animated pulse ring */
+.o_banner_btn.active_model_btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    animation: active-pulse 2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes active-pulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50%       { opacity: 0;   transform: scale(1.04); }
+}
+
+.o_banner_btn.active_model_btn .o_banner_btn_icon {
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+    transform: scale(1.15);
+}
+
+.o_banner_btn.active_model_btn .o_banner_btn_label {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Minimal style variant */
+.style-minimal .o_banner_btn.active_model_btn {
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 25%, transparent);
+    border-color: var(--banner-primary, #4C6FD4);
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--banner-primary, #4C6FD4) 20%, transparent),
+        0 0 20px color-mix(in srgb, var(--banner-primary, #4C6FD4) 25%, transparent),
+        0 6px 24px rgba(0, 0, 0, 0.18);
+    width: 104px;
+    height: auto;
+    min-height: 84px;
+    z-index: 2;
+}
+
+.style-minimal .o_banner_btn.active_model_btn::before {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--banner-primary, #4C6FD4) 90%, white),
+        transparent
+    );
+}
+
+.style-minimal .o_banner_btn.active_model_btn::after {
+    border-color: color-mix(in srgb, var(--banner-primary, #4C6FD4) 50%, transparent);
+}
+/* ── Button sequence number ───────────────────────────────── */
+.o_banner_btn_seq {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1;
+    letter-spacing: 0;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.style-minimal .o_banner_btn_seq {
+    color: var(--banner-primary, #4C6FD4);
+    background: rgba(76, 111, 212, 0.12);
+    border: 1px solid rgba(76, 111, 212, 0.25);
+    text-shadow: none;
+}
+
+
+
+/* ── Open chip ───────────────────────────────────────────── */
+.o_banner_btn_open {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 1px 5px;
+    line-height: 1.6;
+    margin-top: -2px;
+}
+
+.style-minimal .o_banner_btn_open {
+    color: color-mix(in srgb, var(--banner-primary, #4C6FD4) 60%, transparent);
+    background: color-mix(in srgb, var(--banner-primary, #4C6FD4) 10%, transparent);
+}
+
+/* ── Animation: slide-in on load ─────────────────────────── */
+@keyframes bannerSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.o_list_view_banner_wrapper {
+    animation: bannerSlideIn 0.28s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.o_banner_btn {
+    animation: bannerSlideIn 0.28s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.o_banner_btn:nth-child(1) { animation-delay: 0.04s; }
+.o_banner_btn:nth-child(2) { animation-delay: 0.08s; }
+.o_banner_btn:nth-child(3) { animation-delay: 0.12s; }
+.o_banner_btn:nth-child(4) { animation-delay: 0.16s; }
+.o_banner_btn:nth-child(5) { animation-delay: 0.20s; }
+.o_banner_btn:nth-child(6) { animation-delay: 0.24s; }
+.o_banner_btn:nth-child(7) { animation-delay: 0.28s; }
+
+/* ── Responsive: compact on small screens ────────────────── */
+@media (max-width: 768px) {
+    .o_list_view_banner {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        min-height: auto;
+        gap: 12px;
+    }
+
+    .o_banner_text_block {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .o_banner_divider {
+        display: none;
+    }
+
+    .o_banner_buttons {
+        gap: 6px;
+    }
+
+    .o_banner_btn {
+        min-width: 72px;
+        padding: 8px 12px;
+    }
+
+    .o_banner_btn_icon {
+        font-size: 18px;
+        width: 26px;
+        height: 26px;
+    }
+}

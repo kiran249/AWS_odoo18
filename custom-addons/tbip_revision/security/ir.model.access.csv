@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_revision_config_admin,revision.config.admin,model_revision_config,base.group_system,1,1,1,1
+access_revision_config_line_admin,revision.config.line.admin,model_revision_config_line,base.group_system,1,1,1,1
+access_revision_create_wizard,revision.create.wizard,model_revision_create_wizard,base.group_user,1,1,1,1
+access_revision_restore_wizard,revision.restore.wizard,model_revision_restore_wizard,base.group_user,1,1,1,1

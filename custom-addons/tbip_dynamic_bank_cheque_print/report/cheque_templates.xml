@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!--
+        The cheque canvas, shared by the PDF, the print-wizard preview and the journal preview.
+        Screen: 800 px wide, height from the cheque's proportions, cheque image behind.
+        PDF:    the real cheque size in mm, values only.
+        Variables: design (bank.cheque), values (dict), show_background, pdf, ac_label_src
+    -->
+    <template id="cheque_body" name="Cheque Canvas">
+        <div t-att-style="design.get_canvas_style(pdf)">
+            <img t-if="show_background and design.cheque_image" t-att-src="design.get_image_src()"
+                 t-att-style="design.get_background_style()"/>
+            <t t-foreach="design.cheque_attribute_ids" t-as="attr">
+                <t t-if="attr.attribute_name == 'a_c_label'">
+                    <img t-if="values.get('a_c_label')" t-att-src="ac_label_src" t-att-style="attr.get_style(pdf)"/>
+                </t>
+                <t t-elif="attr.attribute_name == 'cheque_date' and design.is_date_boxed()">
+                    <div t-if="values.get('cheque_date')" t-att-style="attr.get_style(pdf)"><span t-att-style="design.get_date_block_style(pdf)"><t t-foreach="values.get('cheque_date')" t-as="char"><span t-att-style="design.get_date_box_style(char_index, pdf)" t-esc="char"/></t></span></div>
+                </t>
+                <t t-elif="values.get(attr.attribute_name)">
+                    <div t-att-style="attr.get_style(pdf)" t-esc="values.get(attr.attribute_name)"/>
+                </t>
+            </t>
+        </div>
+    </template>
+
+    <!-- PDF: page = cheque size (paper format of the design), no margins, values only -->
+    <template id="cheque_print_template" name="Cheque Print">
+        <t t-call="web.html_container">
+            <style t-out="docs[:1].bank_cheque_id.get_pdf_page_css() if docs[:1].bank_cheque_id else ''"/>
+            <t t-foreach="docs" t-as="doc">
+                <div t-att-style="'' if doc_first else 'page-break-before: always;'">
+                    <t t-call="tbip_dynamic_bank_cheque_print.cheque_body">
+                        <t t-set="design" t-value="doc.bank_cheque_id"/>
+                        <t t-set="values" t-value="doc.get_print_values()"/>
+                        <t t-set="show_background" t-value="False"/>
+                        <t t-set="pdf" t-value="True"/>
+                        <t t-set="ac_label_src" t-value="doc.bank_cheque_id.get_ac_label_src()"/>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

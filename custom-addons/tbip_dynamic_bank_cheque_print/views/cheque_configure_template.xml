@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Drag & drop popup, loaded by static/src/js/cheque_configure.js.
+         Every field is shown at its saved position, in the same font and size as the
+         printed text: the top-left corner of each box is exactly where the text prints. -->
+    <template id="cheque_configure_template" name="Cheque Configure Popup">
+        <div class="modal o_cheque_configure_modal" id="cheque-configure-modal" tabindex="-1"
+             style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Configure Positions – <t t-esc="design.name"/>
+                            <small class="text-muted ms-2">
+                                (<t t-esc="design.cheque_width_mm"/> x <t t-esc="design.cheque_height_mm"/> mm)
+                            </small>
+                        </h5>
+                        <button type="button" class="btn-close" id="cheque-configure-close" aria-label="Close"/>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-center text-muted mb-2">
+                            Drag each field so its <b>top-left corner</b> sits where the text must start, then click <b>Save &amp; Close</b>.
+                        </p>
+                        <div style="overflow-x: auto;">
+                            <div class="cheque-background-container position-relative"
+                                 t-att-data-font-size="design.font_size or 14"
+                                 t-attf-style="width: 800px; height: #{design.get_canvas_height_px()}px; margin: auto; font-family: Arial, Helvetica, sans-serif; line-height: 1.2;">
+                                <img t-if="design.cheque_image" t-att-src="design.get_image_src()"
+                                     t-att-style="design.get_background_style()" draggable="false"/>
+                                <t t-foreach="attributes" t-as="attr">
+                                    <t t-if="attr.attribute_name == 'a_c_label'">
+                                        <img class="o_cheque_field" t-att-src="ac_label_src" draggable="false"
+                                             t-att-data-id="attr.id" t-att-data-x="attr.x1" t-att-data-y="attr.y1"
+                                             t-att-title="labels.get(attr.attribute_name)"
+                                             style="position: absolute; width: 100px; height: auto;"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="o_cheque_field"
+                                             t-att-data-id="attr.id" t-att-data-x="attr.x1" t-att-data-y="attr.y1"
+                                             t-att-data-bold="'0' if attr.attribute_name in ('amount_words1', 'amount_words2') else '1'"
+                                             t-att-title="labels.get(attr.attribute_name)"
+                                             style="position: absolute; white-space: nowrap;">
+                                            <t t-if="attr.attribute_name == 'cheque_date' and design.is_date_boxed()"><span t-att-style="design.get_date_block_style()"><t t-foreach="samples.get('cheque_date')" t-as="char"><span t-att-style="design.get_date_box_style(char_index)" t-esc="char"/></t></span></t>
+                                            <t t-else="" t-esc="samples.get(attr.attribute_name)"/>
+                                        </div>
+                                    </t>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <span class="text-muted me-3" id="cheque-configure-status">Hover a box to see its field name.</span>
+                            <button class="btn btn-secondary me-2" id="cheque-configure-cancel">Cancel</button>
+                            <button class="btn btn-primary" id="save-and-close">Save &amp; Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</odoo>

@@ -1,0 +1,56 @@
+/* Consolidated Plan - Unit Submission Status lists: always fit the screen.
+   Odoo sizes columns from content and sets the widths inline, so a long unit
+   name made the table ~3000px wide (side scroll, Status / Plan off screen).
+   Fixed layout: small columns get a set width, Unit takes the rest and wraps. */
+.o_unit_status_list table.o_list_table {
+    table-layout: fixed !important;
+    width: 100% !important;
+}
+.o_unit_status_list th[data-name="unit_name"] {
+    width: auto !important;
+}
+.o_unit_status_list td[name="unit_name"] {
+    white-space: normal !important;
+    word-break: break-word;
+}
+.o_unit_status_list th[data-name="status"] { width: 130px !important; }
+.o_unit_status_list th[data-name="plan_id"] { width: 130px !important; }
+.o_unit_status_list th[data-name="line_count"] { width: 70px !important; }
+.o_unit_status_list th[data-name="estimated_amounts"] { width: 150px !important; }
+.o_unit_status_list th.o_list_actions_header,
+.o_unit_status_list th.o_list_button { width: 110px !important; }
+
+/* The shared searchable one2many bar (tbip_one2many_searchable) only filters
+   the rows of the page on screen, so with the pager it misses units on other
+   pages. Hidden on this tab; "Search all units" opens the full list view,
+   where search, filters and the pager work across every unit. */
+.o_unit_status_field .o_o2m_searchbar_wrapper {
+    display: none !important;
+}
+.o_unit_status_list th[data-name="unit_code"] { width: 150px !important; }
+.o_unit_status_list td[name="unit_code"] { color: var(--bs-secondary-color, #6c757d); font-size: 0.85em; }
+
+/* Summary cards above the list: big number, small label, coloured edge. */
+.o_unit_summary .o_unit_card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 150px;
+    padding: 10px 16px;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-left-width: 4px;
+    border-radius: 6px;
+    background: var(--bs-body-bg, #fff);
+    text-align: left;
+}
+.o_unit_summary .o_unit_card:hover { background: var(--bs-tertiary-bg, #f8f9fa); }
+.o_unit_summary .o_unit_card_value { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.o_unit_summary .o_unit_card_value .o_field_widget,
+.o_unit_summary .o_unit_card_value span { font-size: inherit; font-weight: inherit; }
+.o_unit_summary .o_unit_card_label { font-size: 0.85rem; color: var(--bs-secondary-color, #6c757d); }
+.o_unit_summary .o_unit_card_muted   { border-left-color: #adb5bd; }
+.o_unit_summary .o_unit_card_warning { border-left-color: var(--bs-warning, #ffc107); }
+.o_unit_summary .o_unit_card_info    { border-left-color: var(--bs-info, #0dcaf0); }
+.o_unit_summary .o_unit_card_success { border-left-color: var(--bs-success, #198754); }
+.o_unit_progress { display: flex; align-items: center; max-width: 520px; }
+.o_unit_progress .o_field_widget { flex: 1; }

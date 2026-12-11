@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_wastage_percent" model="ir.ui.view">
+        <field name="name">product.template.form.wastage.percent</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_template_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="wastage_percent" invisible="product_variant_count &gt; 1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

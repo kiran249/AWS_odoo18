@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_adjustment_form" model="ir.ui.view">
+        <field name="name">budget.adjustment.form</field>
+        <field name="model">budget.adjustment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                    <button name="action_close_clearance" type="object" string="Close" invisible="is_closed or state != 'approved'"/>
+                </header>
+                <sheet>
+
+                    <widget name="web_ribbon" title="Open" bg_color="text-bg-success" invisible="clearance_status != 'open'"/>
+
+                    <widget name="web_ribbon" title="Partial" bg_color="text-bg-warning" invisible="clearance_status != 'partial'"/>
+
+                    <widget name="web_ribbon" title="Fulfilled" bg_color="text-bg-success" invisible="clearance_status != 'fulfilled'"/>
+                    <widget name="web_ribbon" title="Closed" bg_color="text-bg-success" invisible="clearance_status != 'closed'"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                            <field name="segment1" domain="[('tier_type_id.tier', '=', 1)]" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                        </group>
+                        <group>
+                            <!-- kept in background -->
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_required" widget="monetary" invisible="0"/>
+                            <field name="total_granted" widget="monetary" invisible="0"/>
+                            <field name="total_requested" widget="monetary"/>
+                            <field name="balance" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="receiving_items" string="Budget Adjustment TO">
+                            <field name="receiving_line_ids" context="{'default_adjustment_type': 'receiving'}">
+                                <list editable="bottom">
+                                    <field name="adjustment_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1" domain="[('id', 'child_of', parent.segment1), ('block_entries', '=', False)]" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                                    <!-- <field name="budget_ceiling_type_id"/> -->
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <!-- <field name="account_group_id"/> -->
+                                    <field name="account_id" domain="[('has_adjustment_from', '=', True)]" context="{'show_parent_account': True}"/>
+                                    <field name="account_chapter_id"/>
+                                    <field name="distributed_budget" force_save="1" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="commitment" force_save="1" widget="monetary" sum="Total" readonly="1"/>
+                                    <field name="allocated_budget" force_save="1" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="budget_balance" force_save="1" sum="Total" widget="monetary"/>
+                                    <field name="max_increase_percent" force_save="1" readonly="1"/>
+                                    <field name="max_increase_value" force_save="1" sum="Total" widget="monetary"/>
+                                    <field name="cumulative_increase" force_save="1" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="available_space" force_save="1" sum="Total" widget="monetary"/>
+                                    <field name="additional_budget_requested" sum="Total" widget="monetary"/>
+                                    <field name="additional_budget_granted" sum="Total" force_save="1" widget="monetary"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="giving_items" string="Budget Adjustment FROM">
+                            <field name="giving_line_ids" context="{'default_adjustment_type': 'giving'}">
+                                <list editable="bottom">
+                                    <field name="adjustment_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="segment1" domain="[('id', 'child_of', parent.segment1), ('block_entries', '=', False)]" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                                    <!-- <field name="budget_ceiling_type_id"/> -->
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <!-- <field name="account_group_id"/> -->
+                                    <field name="account_display"/>
+                                    <field name="account_chapter_id"/>
+                                    <field name="distributed_budget" sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="commitment" force_save="1" widget="monetary" sum="Total" readonly="1"/>
+                                    <field name="allocated_budget" force_save='1' sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="unallocated_budget" force_save='1' sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="max_reduction_percent" force_save='1' readonly="1"/>
+                                    <field name="max_reduction_value" force_save='1' sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="cumulative_reduction" force_save='1' sum="Total" readonly="1" widget="monetary"/>
+                                    <field name="available_space" force_save='1' sum="Total" widget="monetary"/>
+                                    <field name="amount_required" sum="Total" widget="monetary"/>
+                                    <field name="amount_granted" sum="Total" force_save="1" widget="monetary"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_adjustment_list" model="ir.ui.view">
+        <field name="name">budget.adjustment.list</field>
+        <field name="model">budget.adjustment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="segment1"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_budget_adjustment" model="ir.actions.act_window">
+        <field name="name">Budget Adjustment - Line</field>
+        <field name="res_model">budget.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('budget_adjustment_category', '=', 'between_lines')]</field>
+        <field name="context">{'default_budget_adjustment_category': 'between_lines'}</field>
+    </record>
+
+    <record id="action_budget_adjustment_chapter" model="ir.actions.act_window">
+        <field name="name">Budget Adjustment - Chapter</field>
+        <field name="res_model">budget.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('budget_adjustment_category', '=', 'between_chapters')]</field>
+        <field name="context">{'default_budget_adjustment_category': 'between_chapters'}</field>
+    </record>
+
+    <record id="action_budget_adjustment_close_clearance" model="ir.actions.server">
+        <field name="name">Clearance Status To Close</field>
+        <field name="model_id" ref="model_budget_adjustment"/>
+        <field name="binding_model_id" ref="model_budget_adjustment"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">
+				for record in records:
+				    record.write({
+				        'clearance_status': 'closed',
+				    })
+        </field>
+    </record>
+
+
+
+    <menuitem id="menu_budget_adjustment_root" name="Adjustments" parent="tbip_budget_control.menu_main_budgets" sequence="40"/>
+
+    <menuitem id="menu_budget_adjustment" name="Line Level" parent="menu_budget_adjustment_root" action="action_budget_adjustment" sequence="10"/>
+
+    <menuitem id="menu_budget_adjustment_chapter" name="Chapter Level" parent="menu_budget_adjustment_root" action="action_budget_adjustment_chapter" sequence="20"/>
+
+</odoo>

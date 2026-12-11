@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_revision_request_form_inherit_tier_validation" model="ir.ui.view">
+        <field name="name">revision.request.form.inherit.tier.validation</field>
+        <field name="model">revision.request</field>
+        <field name="inherit_id" ref="tbip_revision_request.view_revision_request_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add header with state statusbar -->
+            <sheet position="before">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+            </sheet>
+
+            <!-- Surface dynamic tier-button labels inside the first group -->
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <!-- Add notebook with Approval History page after the description group -->
+            <xpath expr="//notebook" position="inside">
+                <page name="move_history" string="Approval History" invisible="not move_history_ids">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_revision_request_tree_inherit_tier_validation" model="ir.ui.view">
+        <field name="name">revision.request.list.inherit.tier.validation</field>
+        <field name="model">revision.request</field>
+        <field name="inherit_id" ref="tbip_revision_request.view_revision_request_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='requested_date']" position="after">
+                <field name="state"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       widget="badge"/>
+            </xpath>
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_batch_validate_tier" string="Validate Tier" type="object" class="btn-success"/>
+                    <button name="action_batch_reject_tier" string="Reject Tier" type="object" class="btn-danger"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_revision_request_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_revision_request.model_revision_request"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_revision_request_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="tbip_revision_request.model_revision_request"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+    <record id="action_revision_request_rejected" model="ir.actions.server">
+        <field name="name">Set to Rejected</field>
+        <field name="model_id" ref="tbip_revision_request.model_revision_request"/>
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reject()
+        </field>
+    </record>
+
+</odoo>

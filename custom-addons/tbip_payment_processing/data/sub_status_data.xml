@@ -1,0 +1,61 @@
+<odoo>
+    <data noupdate="1">
+        <record id="sub_status_received" model="sub.status">
+            <field name="name">New</field>
+            <field name="status_type">new</field>
+            <field name="model_ids"
+                   eval="[(6, 0, [ref('account.model_account_payment')])]"/>
+        </record>
+
+        <record id="sub_status_categorized" model="sub.status">
+            <field name="name">Categorized</field>
+            <field name="status_type">categorized</field>
+            <field name="model_ids"
+                   eval="[(6, 0, [ref('account.model_account_payment')])]"/>
+        </record>
+
+        <record id="sub_status_rejected" model="sub.status">
+            <field name="name">Rejected</field>
+            <field name="status_type">rejected</field>
+            <field name="model_ids"
+                   eval="[(6, 0, [ref('account.model_account_payment')])]"/>
+        </record>
+
+        <record id="sub_status_payment_order_created" model="sub.status">
+            <field name="name">Payment Order Created</field>
+            <field name="status_type">new</field>
+            <field name="model_ids" eval="[(4, ref('tbip_payment_processing.model_payment_order'))]"/>
+        </record>
+
+        <record id="sub_status_payment_in_queue" model="sub.status">
+            <field name="name">Payment in Queue</field>
+            <field name="status_type">waiting</field>
+            <field name="model_ids" eval="[(4, ref('tbip_payment_processing.model_payment_order'))]"/>
+        </record>
+
+        <record id="sub_status_payment_ready_to_submit" model="sub.status">
+            <field name="name">Ready for Submit to Bank</field>
+            <field name="status_type">ready_to_process</field>
+            <field name="model_ids" eval="[(4, ref('tbip_payment_processing.model_payment_order'))]"/>
+        </record>
+
+        <record id="sub_status_payment_submitted_to_bank" model="sub.status">
+            <field name="name">Submitted to Bank</field>
+            <field name="status_type">pending</field>
+            <field name="model_ids" eval="[(4, ref('tbip_payment_processing.model_payment_order'))]"/>
+        </record>
+
+        <record id="sub_status_payment_bank_approved" model="sub.status">
+            <field name="name">Payment Order Approved from Bank</field>
+            <field name="status_type">active</field>
+            <field name="model_ids" eval="[(4, ref('tbip_payment_processing.model_payment_order'))]"/>
+        </record>
+
+        <record id="sub_status_bill_rejected" model="sub.status">
+            <field name="name">Payment Rejected</field>
+            <field name="status_type">rejected</field>
+            <field name="model_ids"
+                   eval="[(6, 0, [ref('account.model_account_move')])]"/>
+        </record>
+    </data>
+</odoo>

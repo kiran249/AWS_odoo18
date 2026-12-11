@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_remove_data_inherit_tbip" model="ir.ui.view">
+        <field name="name">remove.data.inherit.tbip</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="tbip_data_remove.view_remove_data"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_remove_all']" position="attributes">
+                <attribute name="confirm">Deletes the removal profiles marked 'Include in Remove All', then the core transactions. This cannot be undone: take a backup first. Continue?</attribute>
+            </xpath>
+            <xpath expr="//div[@name='data-clean']" position="inside">
+                <div class="col-12 col-lg-12 mb4 mt16">
+                    <h2>Custom Modules (e.g., prefix_*)</h2>
+                </div>
+                <div class="col-12 col-lg-12 mb4">
+                    <span class="col-3 col-lg-2 text-start">Custom Modules</span>
+                    <button string="Delete Custom Module Transactions (Profiles Only)" type="object"
+                            name="action_tbip_run_profiles" class="oe_highlight"
+                            confirm="Deletes every profile marked 'Include in Remove All'. This cannot be undone. Continue?"/>
+                    |
+                    <button string="Removal Profiles" type="object" name="action_tbip_open_profiles"
+                            class="oe_highlight"/>
+                    |
+                    <button string="Load / Refresh Modules" type="object" name="action_tbip_load_presets"
+                            class="oe_highlight"/>
+                </div>
+                <div class="col-12 col-lg-12 mb4">
+                    <span class="col-3 col-lg-2 text-start">Clean Up</span>
+                    <button string="Clean Orphan Links" type="object" name="action_tbip_clean_orphans"
+                            class="oe_highlight"
+                            confirm="Deletes messages, followers, activities, attachments, tier reviews and supporting documents whose record no longer exists. Continue?"/>
+                    |
+                    <button string="Logs" type="object" name="action_tbip_open_logs" class="oe_highlight"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

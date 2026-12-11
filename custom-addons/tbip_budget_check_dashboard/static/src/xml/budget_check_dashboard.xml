@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_budget_check_dashboard.BudgetCheckDashboard">
+        <div class="o_bbd d-flex flex-column h-100">
+
+            <!-- Control bar -->
+            <div class="o_bbd_topbar d-flex flex-wrap align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2 me-auto">
+                    <span class="o_bbd_titleicon"><i class="fa fa-balance-scale"/></span>
+                    <div class="d-flex flex-column">
+                        <span class="o_bbd_title">Budget Availability Check</span>
+                        <span class="o_bbd_subtitle">Distributed, allocated and consumed budget by accounting combination</span>
+                    </div>
+                </div>
+                <span t-if="state.options" class="o_bbd_level"
+                      title="Budget Code is checked at the company's budget Control Level (Settings)">
+                    <i class="fa fa-sliders me-1"/>Control Level:
+                    <b><t t-esc="state.options.control_level_label"/></b>
+                </span>
+                <t t-if="state.options">
+                    <select class="form-select form-select-sm o_bbd_fyselect"
+                            t-on-change="onFiscalYearChange">
+                        <option t-foreach="state.options.fiscal_years" t-as="fy" t-key="fy.id"
+                                t-att-value="fy.id"
+                                t-att-selected="fy.id === state.scope.fiscalYearId">
+                            <t t-esc="fy.name"/>
+                        </option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-light border"
+                            t-on-click="clearScope">
+                        <i class="fa fa-eraser me-1"/>Clear
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary"
+                            t-att-disabled="state.loading" t-on-click="onSearch">
+                        <i class="fa fa-search me-1"/>Search
+                    </button>
+                </t>
+            </div>
+
+            <div class="o_bbd_body flex-grow-1 overflow-auto">
+
+                <!-- Scope -->
+                <t t-if="state.options">
+                    <section class="o_bbd_section o_bbd_scopesection">
+                        <div class="o_bbd_scopehead">
+                            <button type="button" class="o_bbd_scopetoggle" t-on-click="toggleScope">
+                                <i t-attf-class="fa {{state.scopeOpen ? 'fa-chevron-up' : 'fa-chevron-down'}} me-2"/>
+                                Accounting Combination
+                            </button>
+                            <span t-if="!state.scopeOpen" class="o_bbd_scopeline" t-att-title="scopeSummary">
+                                <t t-esc="scopeSummary"/>
+                            </span>
+                            <button t-if="!state.scopeOpen" type="button"
+                                    class="btn btn-sm btn-link text-decoration-none ms-auto p-0"
+                                    t-on-click="toggleScope">
+                                Change
+                            </button>
+                        </div>
+                        <div t-if="state.scopeOpen" class="o_bbd_scope">
+                            <div class="o_bbd_scopegrid">
+                                <label class="o_bbd_field">
+                                    <span class="o_bbd_label">Budget Code</span>
+                                    <SelectMenu choices="budgetCodeChoices"
+                                                value="state.scope.budgetCodeId"
+                                                onSelect="(val) => this.onBudgetCodeSelect(val)"
+                                                searchable="true"
+                                                class="'w-100'"/>
+                                </label>
+                                <label t-foreach="state.options.segments" t-as="segment"
+                                       t-key="segment.number" class="o_bbd_field">
+                                    <span class="o_bbd_label"><t t-esc="segment.plan"/></span>
+                                    <SelectMenu choices="this.segmentChoices(segment)"
+                                                value="state.scope.segments[segment.number]"
+                                                onSelect="(val) => this.onSegmentSelect(segment.number, val)"
+                                                searchable="true"
+                                                class="'w-100'"/>
+                                </label>
+                            </div>
+                            <p class="o_bbd_hint">
+                                <i class="fa fa-info-circle me-1"/>
+                                Only the segments you select are matched: leave a segment as “None” to include every value of it. Select a Budget Code or any segment. If several combinations match, they are listed: pick one to see its budget. A Budget Code is matched at the
+                                <b><t t-esc="state.options.control_level_label"/></b> control level.
+                            </p>
+                        </div>
+                    </section>
+                </t>
+
+                <div t-if="state.loading" class="o_bbd_message text-muted">
+                    <i class="fa fa-circle-o-notch fa-spin me-2"/>Loading…
+                </div>
+                <div t-elif="state.error" class="o_bbd_section o_bbd_notice o_warn">
+                    <i class="fa fa-exclamation-triangle me-2"/><t t-esc="state.error"/>
+                </div>
+                <div t-elif="!state.data" class="o_bbd_message text-muted">
+                    <i class="fa fa-filter fa-2x d-block mb-2"/>
+                    Choose a combination and press Search.
+                </div>
+
+                <t t-if="state.data and !state.loading">
+                    <div t-if="state.previous and rows.length === 1" class="o_bbd_backbar">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                t-on-click="backToList">
+                            <i class="fa fa-arrow-left me-1"/>
+                            Back to the <t t-esc="state.previous.data.rows.length"/> combinations
+                        </button>
+                    </div>
+                    <div t-if="!rows.length" class="o_bbd_section o_bbd_notice">
+                        <i class="fa fa-info-circle me-2"/>
+                        No approved budget or distribution was found for this combination in
+                        <t t-esc="state.data.fiscal_year.name"/>.
+                    </div>
+
+                    <!-- Several combinations match: list them to pick one -->
+                    <section t-if="rows.length > 1" class="o_bbd_section">
+                        <div class="o_bbd_sectionhead">
+                            <span class="o_bbd_sectiontitle">
+                                <t t-esc="rows.length"/> combinations match: pick one to see its budget
+                            </span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover o_bbd_table o_bbd_picklist mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Budget Code</th>
+                                        <th>Combination</th>
+                                        <th class="text-end">Allocated</th>
+                                        <th class="text-end">Consumed</th>
+                                        <th class="text-end">Balance</th>
+                                        <th/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="rows" t-as="row" t-key="row.key"
+                                        class="o_bbd_pickrow" t-on-click="() => this.pickRow(row)">
+                                        <td class="o_bbd_code"><t t-esc="row.account.name"/></td>
+                                        <td>
+                                            <span t-foreach="row.segments" t-as="seg" t-key="seg.number"
+                                                  class="o_bbd_seg" t-att-title="seg.plan">
+                                                <t t-esc="seg.name"/>
+                                            </span>
+                                        </td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.allocated)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.consumed)"/></td>
+                                        <td t-attf-class="o_bbd_num {{amountClass(row.balance)}}"><t t-esc="formatAmount(row.balance)"/></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-primary">View</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td/>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.allocated)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.consumed)"/></td>
+                                        <td t-attf-class="o_bbd_num {{amountClass(totals.balance)}}"><t t-esc="formatAmount(totals.balance)"/></td>
+                                        <td/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Figures: one outlined strip across the full width -->
+                    <section t-if="rows.length &lt;= 1" class="o_bbd_section o_bbd_kpis">
+                        <div class="o_bbd_kpi o_dist">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-sitemap"/></span>
+                                <span class="o_bbd_kpilabel">Distributed</span>
+                            </div>
+                            <span class="o_bbd_kpivalue"><t t-esc="formatAmount(totals.distributed)"/></span>
+                            <span class="o_bbd_kpinote">
+                                T1 distribution: <t t-esc="formatAmount(totals.t1_distributed)"/>
+                                <t t-if="state.data.has_revised">
+                                    (revised <t t-esc="formatAmount(totals.revised_distribution)"/>)
+                                </t>
+                            </span>
+                        </div>
+                        <div class="o_bbd_kpi o_alloc">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-pie-chart"/></span>
+                                <span class="o_bbd_kpilabel">Allocated</span>
+                            </div>
+                            <span class="o_bbd_kpivalue"><t t-esc="formatAmount(totals.allocated)"/></span>
+                            <span class="o_bbd_kpinote">
+                                Not yet allocated: <t t-esc="formatAmount(totals.unallocated)"/>
+                            </span>
+                        </div>
+                        <div class="o_bbd_kpi o_commit">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-shopping-cart"/></span>
+                                <span class="o_bbd_kpilabel">Commitment</span>
+                            </div>
+                            <span class="o_bbd_kpivalue"><t t-esc="formatAmount(totals.commitment)"/></span>
+                            <span class="o_bbd_kpinote">Raised on purchase orders</span>
+                        </div>
+                        <div class="o_bbd_kpi o_oblig">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-file-text-o"/></span>
+                                <span class="o_bbd_kpilabel">Obligations</span>
+                            </div>
+                            <span class="o_bbd_kpivalue"><t t-esc="formatAmount(totals.obligation)"/></span>
+                            <span class="o_bbd_kpinote">Raised on vendor bills</span>
+                        </div>
+                        <div class="o_bbd_kpi o_practical">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-money"/></span>
+                                <span class="o_bbd_kpilabel">Practical (Actual)</span>
+                            </div>
+                            <span class="o_bbd_kpivalue"><t t-esc="formatAmount(totals.practical)"/></span>
+                            <span class="o_bbd_kpinote">Actual spend posted</span>
+                        </div>
+                        <div t-if="state.data.has_savings" class="o_bbd_kpi o_savings">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-leaf"/></span>
+                                <span class="o_bbd_kpilabel">Savings</span>
+                            </div>
+                            <span class="o_bbd_kpivalue"><t t-esc="formatAmount(totals.savings)"/></span>
+                            <span class="o_bbd_kpinote">From surrendered savings</span>
+                        </div>
+                        <div class="o_bbd_kpi o_balance">
+                            <div class="o_bbd_kpihead">
+                                <span class="o_bbd_kpiicon"><i class="fa fa-check-circle"/></span>
+                                <span class="o_bbd_kpilabel">Balance</span>
+                            </div>
+                            <span t-attf-class="o_bbd_kpivalue {{amountClass(totals.balance)}}">
+                                <t t-esc="formatAmount(totals.balance)"/>
+                            </span>
+                            <span class="o_bbd_kpinote">Allocated − Practical − Commitment − Obligations</span>
+                        </div>
+                    </section>
+
+                    <!-- Utilisation -->
+                    <section class="o_bbd_section">
+                        <div class="o_bbd_sectionhead">
+                            <span class="o_bbd_sectiontitle">Allocated Budget Used</span>
+                            <span class="o_bbd_pct"><t t-esc="formatPct(consumedPct)"/></span>
+                        </div>
+                        <div class="o_bbd_sectionbody">
+                            <div class="progress o_bbd_progress">
+                                <div class="progress-bar o_bbd_bar_practical"
+                                     t-attf-style="width: {{pctOf(totals.practical, totals.allocated)}}%"
+                                     title="Practical"/>
+                                <div class="progress-bar o_bbd_bar_commit"
+                                     t-attf-style="width: {{pctOf(totals.commitment, totals.allocated)}}%"
+                                     title="Commitment"/>
+                                <div class="progress-bar o_bbd_bar_oblig"
+                                     t-attf-style="width: {{pctOf(totals.obligation, totals.allocated)}}%"
+                                     title="Obligations"/>
+                            </div>
+                            <div class="o_bbd_legend">
+                                <span><i class="o_bbd_dot o_bbd_bar_practical"/>Practical
+                                    <b><t t-esc="formatPct(pctOf(totals.practical, totals.allocated))"/></b></span>
+                                <span><i class="o_bbd_dot o_bbd_bar_commit"/>Commitment
+                                    <b><t t-esc="formatPct(pctOf(totals.commitment, totals.allocated))"/></b></span>
+                                <span><i class="o_bbd_dot o_bbd_bar_oblig"/>Obligations
+                                    <b><t t-esc="formatPct(pctOf(totals.obligation, totals.allocated))"/></b></span>
+                                <span class="ms-auto text-muted">
+                                    <t t-esc="totals.distribution_lines"/> distribution line(s) ·
+                                    <t t-esc="totals.budget_lines"/> budget line(s) ·
+                                    as of <t t-esc="state.data.as_of"/>
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- The one matching combination -->
+                    <section t-if="rows.length === 1" class="o_bbd_section">
+                        <div class="o_bbd_sectionhead">
+                            <span class="o_bbd_sectiontitle">
+                                Budget Lines
+                                <t t-if="state.data.control_level !== 'account' and state.data.target.name">
+                                    · <t t-esc="state.data.control_level_label"/>: <t t-esc="state.data.target.name"/>
+                                </t>
+                            </span>
+                            <span class="badge rounded-pill text-bg-light border"><t t-esc="rows.length"/></span>
+                        </div>
+                        <div t-if="state.data.segments.length" class="o_bbd_segbar">
+                            <span t-foreach="state.data.segments" t-as="seg" t-key="seg.number"
+                                  class="o_bbd_seg" t-att-title="seg.plan">
+                                <t t-esc="seg.name"/>
+                            </span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover o_bbd_table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Budget Code</th>
+                                        <th t-if="!state.data.segments.length">Combination</th>
+                                        <th class="text-end">Distributed</th>
+                                        <th class="text-end">Allocated</th>
+                                        <th class="text-end">Not yet allocated</th>
+                                        <th class="text-end">Commitment</th>
+                                        <th class="text-end">Obligations</th>
+                                        <th class="text-end">Practical</th>
+                                        <th t-if="state.data.has_savings" class="text-end">Savings</th>
+                                        <th class="text-end">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="rows" t-as="row" t-key="row.key">
+                                        <td class="o_bbd_code"><t t-esc="row.account.name"/></td>
+                                        <td t-if="!state.data.segments.length">
+                                            <span t-foreach="row.segments" t-as="seg" t-key="seg.number"
+                                                  class="o_bbd_seg" t-att-title="seg.plan">
+                                                <t t-esc="seg.name"/>
+                                            </span>
+                                        </td>
+                                        <td class="o_bbd_num">
+                                            <span t-if="row.distributed_source === 'distribution'"
+                                                  class="badge text-bg-light border me-1"
+                                                  title="No approved budget line yet: amount from the T1 distribution">T1</span>
+                                            <t t-esc="formatAmount(row.distributed)"/>
+                                        </td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.allocated)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.distributed - row.allocated)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.commitment)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.obligation)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(row.practical)"/></td>
+                                        <td t-if="state.data.has_savings" class="o_bbd_num">
+                                            <t t-esc="formatAmount(row.savings)"/>
+                                        </td>
+                                        <td t-attf-class="o_bbd_num {{amountClass(row.balance)}}"><t t-esc="formatAmount(row.balance)"/></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot t-if="rows.length > 1">
+                                    <tr>
+                                        <td>Total</td>
+                                        <td t-if="!state.data.segments.length"/>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.distributed)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.allocated)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.unallocated)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.commitment)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.obligation)"/></td>
+                                        <td class="o_bbd_num"><t t-esc="formatAmount(totals.practical)"/></td>
+                                        <td t-if="state.data.has_savings" class="o_bbd_num">
+                                            <t t-esc="formatAmount(totals.savings)"/>
+                                        </td>
+                                        <td t-attf-class="o_bbd_num {{amountClass(totals.balance)}}"><t t-esc="formatAmount(totals.balance)"/></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div t-if="state.data.control_level !== 'account'" class="o_bbd_footnote">
+                            <i class="fa fa-info-circle me-1"/>
+                            Budget is controlled at <t t-esc="state.data.control_level_label"/> level: each row is one
+                            <t t-esc="state.data.control_level_label"/> and combination, and its Practical, Commitment and
+                            Obligations cover the whole <t t-esc="state.data.control_level_label"/>.
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_lender_granter_staging_list" model="ir.ui.view">
+        <field name="name">lender.granter.staging.list</field>
+        <field name="model">lender.granter.staging</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="entity_reference_id"/>
+                <field name="legal_name"/>
+                <field name="partnership_type"/>
+                <field name="country_code"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Form View -->
+    <record id="view_lender_granter_staging_form" model="ir.ui.view">
+        <field name="name">lender.granter.staging.form</field>
+        <field name="model">lender.granter.staging</field>
+        <field name="arch" type="xml">
+            <form>
+            <header>
+
+                <field name="state"
+                    widget="statusbar"/>
+
+            </header>
+            
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="entity_reference_id" readonly="state not in ['draft', 'error']"/>
+                            <field name="legal_name" readonly="state not in ['draft', 'error']"/>
+                            <field name="partnership_type" readonly="state not in ['draft', 'error']"/>
+                            <field name="relationship_nature" readonly="state not in ['draft', 'error']"/>
+                        </group>
+
+                        <group>
+                            <field name="state" invisible="1"/>
+                            <field name="timestamp" readonly="state not in ['draft', 'error']"/>
+                            <field name="correlation_id" invisible="1"/>
+                            <field name="partner_id" readonly="1" invisible="not partner_id"/>
+                            <field name="country_code" invisible="1" readonly="state not in ['draft', 'error']"/>
+                            <field name="country_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Address">
+                            <group>
+                                <field name="address_line1" readonly="state not in ['draft', 'error']"/>
+                                <field name="address_line2" readonly="state not in ['draft', 'error']"/>
+                                <field name="city" readonly="state not in ['draft', 'error']"/>
+                                <field name="postal_code" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Contact">
+                            <group>
+                                <field name="email" readonly="state not in ['draft', 'error']"/>
+                                <field name="mobile_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="telephone" readonly="state not in ['draft', 'error']"/>
+                                <field name="fax_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="website" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Bank Details">
+                            <group>
+                                <field name="payment_method" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_name" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_country" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_swift_code" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_account_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="bank_iban_number" readonly="state not in ['draft', 'error']"/>
+                                <field name="account_currency" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Intermediary Bank">
+                            <group>
+                                <field name="intermediate_bank_country" readonly="state not in ['draft', 'error']"/>
+                                <field name="intermediate_bank" readonly="state not in ['draft', 'error']"/>
+                                <field name="intermediate_bank_swift_code" readonly="state not in ['draft', 'error']"/>
+                            </group>
+                        </page>
+
+                        <page string="Error">
+                            <field name="error_message"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+
+                 
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lender_granter_staging" model="ir.actions.act_window">
+	    <field name="name">Lender / Granter</field>
+	    <field name="res_model">lender.granter.staging</field>
+	    <field name="view_mode">list,form</field>
+	    <field name="domain"></field>
+	    <field name="context"></field>
+	    <field name="help" type="html">
+	        <p class="o_view_nocontent_smiling_face">
+	        </p>
+	    </field>
+	</record>
+
+</odoo>

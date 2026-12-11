@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_html_field_translation.HtmlTranslationWysiwyg">
+        <Wysiwyg
+            config="this.getConfig()"
+            onLoad.bind="onLoad"
+            class="'o_translation_wysiwyg_container'"
+        />
+    </t>
+
+    <t t-name="web.TranslationDialog" t-inherit="web.TranslationDialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="size">htmlState.isHtml ? 'xl' : props.size</attribute>
+        </xpath>
+
+        <xpath expr="//t[@t-if='props.isText']" position="before">
+            <t t-if="htmlState.isHtml">
+                <HtmlTranslationWysiwyg
+                    termId="term.id || term_index"
+                    content="term.value || term.source"
+                    onEditorLoad="(editor) => this.onEditorLoad(term.id || term_index, editor)"
+                />
+            </t>
+        </xpath>
+
+        <xpath expr="//t[@t-if='props.isText']" position="attributes">
+            <attribute name="t-if">props.isText and !htmlState.isHtml</attribute>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <data>
+
+
+        <menuitem id="menu_eh_operations"
+                  name="ImpactPRO Operations"
+                  parent="account.menu_finance_entries"
+                  sequence="30"/>
+
+        <menuitem id="menu_eh_period_work"
+                  name="ImpactPRO Period Work"
+                  parent="account.menu_finance_entries"
+                  sequence="32"/>
+
+
+        <menuitem id="menu_eh_ifrs"
+                  name="IFRS Standards"
+                  parent="account.menu_finance_entries"
+                  sequence="34"/>
+
+        <!-- ===== Heritage advanced reports under Reporting ===== -->
+
+        <menuitem id="menu_eh_reports_advanced"
+                  name="ImpactPRO Advanced"
+                  parent="account.menu_finance_reports"
+                  sequence="140"/>
+
+
+        <menuitem id="menu_eh_config_root"
+                  name="Assets Configuration"
+                  parent="account.menu_finance_configuration"
+                  sequence="60"/>
+
+        <menuitem id="menu_eh_config_general"
+                  name="General"
+                  parent="menu_eh_config_root"
+                  sequence="10"/>
+
+        <menuitem id="menu_eh_config_reports"
+                  name="Reports"
+                  parent="menu_eh_config_root"
+                  sequence="20"/>
+
+        <menuitem id="menu_eh_config_operations"
+                  name="Operations"
+                  parent="menu_eh_config_root"
+                  sequence="30"/>
+
+        <menuitem id="menu_eh_config_assets"
+                  name="Assets and Leases"
+                  parent="menu_eh_config_root"
+                  sequence="40"/>
+
+        <menuitem id="menu_eh_config_banking"
+                  name="Banking"
+                  parent="menu_eh_config_root"
+                  sequence="50"/>
+
+        <menuitem id="menu_eh_config_payments"
+                  name="Payments and SEPA"
+                  parent="menu_eh_config_root"
+                  sequence="60"/>
+
+        <menuitem id="menu_eh_config_pdc"
+                  name="Cheques (PDC)"
+                  parent="menu_eh_config_root"
+                  sequence="70"/>
+
+        <menuitem id="menu_eh_config_localization"
+                  name="Localization"
+                  parent="menu_eh_config_root"
+                  sequence="80"/>
+
+        <menuitem id="menu_eh_config_audit"
+                  name="Audit Logs"
+                  parent="menu_eh_config_root"
+                  sequence="90"/>
+
+
+        <menuitem id="menu_eh_audit_report_execution"
+                  name="Report Execution Audit"
+                  parent="menu_eh_config_audit"
+                  action="action_eh_account_report_execution"
+                  sequence="10"/>
+
+
+        <menuitem id="menu_eh_account_dynamic_report"
+                  name="Dynamic Reports Registry"
+                  parent="menu_eh_config_reports"
+                  action="action_eh_account_dynamic_report"
+                  sequence="10"
+                  groups="account.group_account_manager"/>
+
+    </data>
+</odoo>

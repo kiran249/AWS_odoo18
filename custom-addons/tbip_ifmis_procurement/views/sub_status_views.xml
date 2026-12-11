@@ -1,0 +1,20 @@
+<odoo>
+
+	<record id="view_sub_status_inherited_tbip_base" model="ir.ui.view">
+		<field name="name">sub.status.form.inherit.tbip_base</field>
+		<field name="model">sub.status</field>
+		<field name="inherit_id" ref="tbip_base.substatus_form_view" />
+		<field name="arch" type="xml">
+
+			<xpath expr="//field[@name='status_type']" position="after">
+				<field name="before_budget_approval"  invisible="not show_budget_fields"/>
+				<field name="after_budget_approval" invisible="not show_budget_fields" />
+			</xpath>
+			
+			<xpath expr="//group[2]" position="inside">
+			<field name="has_comment" invisible="status_type != 'cancel'"/>
+			<field name="message" invisible="status_type != 'cancel'" required="status_type != 'cancel'"/>
+			</xpath>
+		</field>
+	</record>
+</odoo>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_asset_revalue_list" model="ir.ui.view">
+        <field name="name">asset.revalue.list</field>
+        <field name="model">asset.revalue</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'"
+                  decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="asset_id"/>
+                <field name="direction"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="revalue_date"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_asset_revalue_form" model="ir.ui.view">
+        <field name="name">asset.revalue.form</field>
+        <field name="model">asset.revalue</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="asset_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="revalue_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="direction"
+                                   readonly="state != 'draft'"/>
+                            <field name="amount"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="nbv"/>
+                            <field name="new_nbv"/>
+                            <field name="revised_useful_life"
+                                   required="1"
+                                   readonly="state != 'draft'"/>
+                            <field name="physical_condition"
+                                   required="1"
+                                   readonly="state != 'draft'"/>
+                            <field name="valuation_basis"
+                                   required="1"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Accounts (used only when posting journals)">
+                        <field name="counterpart_account_id"
+                               readonly="state != 'draft'"/>
+                        <field name="revaluation_reserve_account_id"
+                               readonly="state != 'draft'"/>
+                        <field name="revaluation_income_account_id"
+                               readonly="state != 'draft'"/>
+                    </group>
+                    <group>
+                        <field name="notes" readonly="state != 'draft'"/>
+                    </group>
+                    <notebook>
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids"
+                                   domain="[('res_model', '=', 'asset.revalue'), ('res_id', '=', id)]"
+                                   context="{'default_res_model': 'asset.revalue', 'default_res_id': id}"
+                                   options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom"
+                                      options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id"
+                                           options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1" string="Min Validity"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"
+                                           default="'asset.revalue'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_asset_revalue" model="ir.actions.act_window">
+        <field name="name">Asset Revaluations</field>
+        <field name="res_model">asset.revalue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

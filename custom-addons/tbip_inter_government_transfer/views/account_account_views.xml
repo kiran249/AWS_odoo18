@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_form_inter_government_transfer" model="ir.ui.view">
+        <field name="name">account.account.form.inter.government.transfer</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='allowed_journal_ids']" position="after">
+                <field name="is_inter_government_transfer_account"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

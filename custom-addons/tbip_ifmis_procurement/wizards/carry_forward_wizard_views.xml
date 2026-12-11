@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_procurement_plan_carry_forward_wizard_form" model="ir.ui.view">
+        <field name="name">procurement.plan.carry.forward.wizard.form</field>
+        <field name="model">procurement.plan.carry.forward.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Fetch Pending from Previous Year">
+                <div class="alert alert-info" role="alert">
+                    These lines from last year's approved plan have no purchase order or
+                    contract yet. Tick the ones to add to this plan. A line you add is
+                    blocked in last year's plan: no new purchase order or contract can be
+                    raised on it there. Removing it from this plan releases it.
+                </div>
+                <group>
+                    <field name="plan_id"/>
+                    <field name="previous_plan_ids" widget="many2many_tags"/>
+                </group>
+                <div class="d-flex gap-2 mb-2">
+                    <button name="action_select_all" type="object" string="Select All"
+                            class="btn-secondary"/>
+                    <button name="action_clear_all" type="object" string="Clear"
+                            class="btn-secondary"/>
+                </div>
+                <field name="line_ids" nolabel="1">
+                    <!-- the list's own row checkbox is hidden (css): it is client-side
+                         only and the wizard never sees it. "selected" takes its place. -->
+                    <list editable="bottom" create="0" delete="0" class="o_carry_forward_list">
+                        <field name="selected" string="" widget="boolean" nolabel="1"/>
+                        <field name="source_line_id" readonly="1"/>
+                        <field name="source_plan_id" readonly="1"/>
+                        <field name="budget_code_id" readonly="1"/>
+                        <field name="description" readonly="1"/>
+                        <field name="qty" readonly="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="estimated_amounts" string="Est. Amount" readonly="1"
+                               widget="monetary" sum="Total"/>
+                    </list>
+                </field>
+                <group>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="selected_count" string="Lines Ticked"/>
+                    <field name="selected_amount" string="Amount Ticked" widget="monetary"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Add to Plan"
+                            class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

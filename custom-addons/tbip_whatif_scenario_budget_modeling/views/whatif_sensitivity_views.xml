@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbip_whatif_sensitivity_view_list" model="ir.ui.view">
+        <field name="name">tbip.whatif.sensitivity.list</field>
+        <field name="model">tbip.whatif.sensitivity</field>
+        <field name="arch" type="xml">
+            <list string="Sensitivity Analyses" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="budget_id"/>
+                <field name="driver"/>
+                <field name="range_min_percent"/>
+                <field name="range_max_percent"/>
+                <field name="step_percent"/>
+                <field name="base_net"/>
+                <field name="best_driver_value" optional="show"/>
+                <field name="worst_driver_value" optional="show"/>
+                <field name="break_even_value" optional="show" invisible="not has_break_even"/>
+                <field name="has_break_even" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_sensitivity_view_form" model="ir.ui.view">
+        <field name="name">tbip.whatif.sensitivity.form</field>
+        <field name="model">tbip.whatif.sensitivity</field>
+        <field name="arch" type="xml">
+            <form string="Sensitivity Analysis">
+                <header>
+                    <button name="action_run" type="object" string="Run Analysis" class="btn-primary"/>
+                    <button name="action_reset_draft" type="object" string="Reset" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Input cost stress test"/></h1>
+                    </div>
+                    <group>
+                        <group string="Driver Swept">
+                            <field name="budget_id" options="{'no_create': True}"/>
+                            <field name="driver" widget="radio"/>
+                            <field name="range_min_percent"/>
+                            <field name="range_max_percent"/>
+                            <field name="step_percent"/>
+                        </group>
+                        <group string="Fixed Assumptions">
+                            <field name="scenario_id" options="{'no_create': True}"/>
+                            <field name="growth_percent" readonly="driver == 'growth'"/>
+                            <field name="price_percent" readonly="driver == 'price'"/>
+                            <field name="cost_percent" readonly="driver == 'cost'"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Results" invisible="state != 'done'">
+                        <group>
+                            <field name="base_net"/>
+                            <field name="best_driver_value"/>
+                            <field name="best_net" decoration-success="1"/>
+                            <field name="worst_driver_value"/>
+                            <field name="worst_net" decoration-danger="1"/>
+                        </group>
+                        <group>
+                            <field name="has_break_even" invisible="1"/>
+                            <field name="break_even_value" invisible="not has_break_even" class="fw-bold"/>
+                            <field name="break_even_in_range" invisible="not has_break_even"/>
+                            <div colspan="2" class="text-muted" invisible="has_break_even">
+                                This driver does not change the net result: no break-even point.
+                            </div>
+                            <field name="run_date"/>
+                        </group>
+                    </group>
+                    <notebook invisible="state != 'done'">
+                        <page string="Chart" name="chart">
+                            <field name="chart_svg" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Result Table" name="table">
+                            <field name="line_ids" readonly="1">
+                                <list decoration-success="is_best" decoration-danger="is_worst" decoration-bf="is_base">
+                                    <field name="driver_value"/>
+                                    <field name="revenue"/>
+                                    <field name="cost"/>
+                                    <field name="net_result"/>
+                                    <field name="delta_net"/>
+                                    <field name="is_base"/>
+                                    <field name="is_best"/>
+                                    <field name="is_worst"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_create_scenario" type="object" icon="fa-plus-square"
+                                            title="Create a scenario from this step"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_sensitivity_view_search" model="ir.ui.view">
+        <field name="name">tbip.whatif.sensitivity.search</field>
+        <field name="model">tbip.whatif.sensitivity</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="budget_id"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="break_even" string="Break-even in Range" domain="[('break_even_in_range', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_budget" string="Budget Model" context="{'group_by': 'budget_id'}"/>
+                    <filter name="group_driver" string="Driver" context="{'group_by': 'driver'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_sensitivity_action" model="ir.actions.act_window">
+        <field name="name">Sensitivity Analyses</field>
+        <field name="res_model">tbip.whatif.sensitivity</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Stress-test one driver</p>
+            <p>Sweep volume growth, selling price or input cost across a range while the two
+               other assumptions stay fixed, and find the exact break-even point.</p>
+        </field>
+    </record>
+</odoo>

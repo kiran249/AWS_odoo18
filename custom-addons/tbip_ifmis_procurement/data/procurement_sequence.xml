@@ -1,0 +1,50 @@
+<odoo>
+    <data noupdate="0">
+    <record id="seq_ifmis_purchase_requisition" model="ir.sequence">
+        <field name="name">IFMIS Purchase Requisition</field>
+        <field name="code">ifmis.purchase.requisition</field>
+        <field name="prefix">PRQ/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    
+    <!-- <record id="seq_ifmis_purchase_requisition_line" model="ir.sequence">
+        <field name="name">IFMIS Purchase Requisition Line</field>
+        <field name="code">ifmis.purchase.requisition.line</field>
+        <field name="prefix">PORL/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record> -->
+    
+     <record id="seq_procurement_plan" model="ir.sequence">
+        <field name="name">Procurement Plan</field>
+        <field name="code">procurement.plan</field>
+        <field name="prefix">PPP/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_procurement_plan_consolidated" model="ir.sequence">
+        <field name="name">Procurement Plan Consolidated</field>
+        <field name="code">procurement.plan.consolidated</field>
+        <field name="prefix">PPC-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_purchase_requisition_framework" model="ir.sequence">
+            <field name="name">Framework Agreement</field>
+            <field name="code">framework.agreement</field>
+            <field name="prefix">FR-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_purchase_requisition_multiyear" model="ir.sequence">
+            <field name="name">Multi Year Contract</field>
+            <field name="code">multiyear.contract</field>
+            <field name="prefix">MYC-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

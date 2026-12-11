@@ -1,0 +1,1019 @@
+<odoo>
+    <!-- Tree View -->
+    <record id="view_budget_ceiling_tier1_tree" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.tree</field>
+        <field name="model">budget.ceiling.tier1</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="segment1"/>
+
+                <field name="fiscal_year_id"/>
+                <field name="budget_ceiling_type_id"/>
+
+                <field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_budget_ceiling_tier1_form" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.form</field>
+        <field name="model">budget.ceiling.tier1</field>
+        <field name="arch" type="xml">
+            <form string="Tier 1 Ceiling">
+                <header>
+                    <field name="duration_in_state" invisible="1"/>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="show_segment1" invisible="1"/>
+                            <field name="ceiling_type_option" invisible="1"/>
+                            <field name="segment1_domain" invisible="1"/>
+                            <field name="segment1" domain="segment1_domain"/>
+                            <field name="hide_central" invisible="1"/>
+                            <field name="hide_local" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ceiling Lines">
+                            <button name="action_fetch_from_strategic_ceiling" invisible="state != 'draft'" string="Fetch from Strategic Ceiling/Targets" type="object" class="btn-primary"/>
+                            <field name="line_ids_groups_json" invisible="1"/>
+                            <field name="line_ids" widget="multi_header_group" options="{'groups_field':'line_ids_groups_json','row_col_count':1}">
+                                <list editable="bottom" create="false">
+                                    <field name="ceiling_type" column_invisible="1"/>
+                                    <field name="budget_ceiling_type_id" options="{'no_create': True, 'no_create_edit': True}"/>
+
+                                    <field name="planned_amount" string="Planned" sum="total"/>
+                                    <button name="action_open_general_details" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.ceiling_type_option != 'tax'"/>
+
+                                    <field name="planned_central_amount" column_invisible="parent.hide_central" string="Central" sum="total"/>
+                                    <button name="action_open_central_details" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.hide_central"/>
+
+                                    <field name="planned_local_amount" column_invisible="parent.hide_local" string="Local" sum="total"/>
+                                    <button name="action_open_local_details" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.hide_local"/>
+
+                                    <field name="projected_amount_fy1" string="Projected" sum="total"/>
+                                    <button name="action_open_general_details_fy1" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.ceiling_type_option != 'tax'"/>
+
+                                    <field name="projected_central_amount_fy1" column_invisible="parent.hide_central" string="Central" sum="total"/>
+                                    <button name="action_open_central_details_fy1" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.hide_central"/>
+
+                                    <field name="projected_local_amount_fy1" string="Local" sum="total" column_invisible="parent.hide_local"/>
+                                    <button name="action_open_local_details_fy1" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.hide_local"/>
+
+                                    <field name="projected_amount_fy2" string="Projected" sum="total"/>
+                                    <button name="action_open_general_details_fy2" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.ceiling_type_option != 'tax'"/>
+
+                                    <field name="projected_central_amount_fy2" string="Central" sum="total" column_invisible="parent.hide_central"/>
+                                    <button name="action_open_central_details_fy2" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.hide_central"/>
+
+                                    <field name="projected_local_amount_fy2" string="Local" sum="total" column_invisible="parent.hide_local"/>
+                                    <button name="action_open_local_details_fy2" string="Details" type="object" icon="fa-chevron-right" column_invisible="parent.hide_local"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== CURRENT FY - GENERAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_general_current" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.general.current</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="Current FY - General Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="planned_amount" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_general" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_general" string="Available Amount" readonly="1"/>
+                            <field name="balance_general" string="Variance" readonly="1"/>
+                            <field name="allocated_general" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_current" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'current', 'active_detail_type': 'general'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current', 'active_detail_type': 'general'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current', 'active_detail_type': 'general'}"/>
+                            <field name="detail_general_ids"  nolabel="1" context="{'default_detail_type': 'general', 'default_year_type': 'current'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" string="Proposed Amount" sum="total" widget="monetary"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== CURRENT FY - CENTRAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_central_current" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.central.current</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="Current FY - Central Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="planned_central_amount" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_central" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_central" string="Available Amount" readonly="1"/>
+                            <field name="balance_central" string="Variance" readonly="1"/>
+                            <field name="allocated_central" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_current" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Central Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'current', 'active_detail_type': 'central'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current', 'active_detail_type': 'central'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current', 'active_detail_type': 'central'}"/>
+
+                            <field name="detail_central_ids"  nolabel="1" context="{'default_detail_type': 'central', 'default_year_type': 'current'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== CURRENT FY - LOCAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_local_current" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.local.current</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="Current FY - Local Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="planned_local_amount" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_local" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_local" string="Available Amount" readonly="1"/>
+                            <field name="balance_local" string="Variance" readonly="1"/>
+                            <field name="allocated_local" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_current" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Local Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'current', 'active_detail_type': 'local'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current', 'active_detail_type': 'local'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current', 'active_detail_type': 'local'}"/>
+                            <field name="detail_local_ids" nolabel="1"  context="{'default_detail_type': 'local', 'default_year_type': 'current'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" string="Proposed Amount" sum="total" widget="monetary"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+1 - GENERAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_general_fy1" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.general.fy1</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+1 - General Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="projected_amount_fy1" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_general_fy1" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_general_fy1" string="Available Amount" readonly="1"/>
+                            <field name="balance_general_fy1" string="Variance" readonly="1"/>
+                            <field name="allocated_general_fy1" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_fy1" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'plus_1', 'active_detail_type': 'general'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_1', 'active_detail_type': 'general'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_1', 'active_detail_type': 'general'}"/>
+
+                            <field name="detail_general_fy1_ids" nolabel="1" context="{'default_detail_type': 'general', 'default_year_type': 'plus_1'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                   
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+1 - CENTRAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_central_fy1" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.central.fy1</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+1 - Central Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="projected_central_amount_fy1" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_central_fy1" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_central_fy1" string="Available Amount" readonly="1"/>
+                            <field name="balance_central_fy1" string="Variance" readonly="1"/>
+                            <field name="allocated_central_fy1" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_fy1" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Central Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'plus_1', 'active_detail_type': 'central'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_1', 'active_detail_type': 'central'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_1', 'active_detail_type': 'central'}"/>
+                            <field name="detail_central_fy1_ids" nolabel="1" context="{'default_detail_type': 'central', 'default_year_type': 'plus_1'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+1 - LOCAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_local_fy1" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.local.fy1</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+1 - Local Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="projected_local_amount_fy1" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_local_fy1" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_local_fy1" string="Available Amount" readonly="1"/>
+                            <field name="balance_local_fy1" string="Variance" readonly="1"/>
+                            <field name="allocated_local_fy1" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_fy1" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Local Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'plus_1', 'active_detail_type': 'local'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_1', 'active_detail_type': 'local'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_1', 'active_detail_type': 'local'}"/>
+                            <field name="detail_local_fy1_ids" nolabel="1" context="{'default_detail_type': 'local', 'default_year_type': 'plus_1'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+2 - GENERAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_general_fy2" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.general.fy2</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+2 - General Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="projected_amount_fy2" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_general_fy2" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_general_fy2" string="Available Amount" readonly="1"/>
+                            <field name="balance_general_fy2" string="Variance" readonly="1"/>
+                            <field name="allocated_general_fy2" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_fy2" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'plus_2', 'active_detail_type': 'general'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_2', 'active_detail_type': 'general'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_2', 'active_detail_type': 'general'}"/>
+                            <field name="detail_general_fy2_ids" nolabel="1"  context="{'default_detail_type': 'general', 'default_year_type': 'plus_2'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+2 - CENTRAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_central_fy2" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.central.fy2</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+2 - Central Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="projected_central_amount_fy2" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_central_fy2" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_central_fy2" string="Available Amount" readonly="1"/>
+                            <field name="balance_central_fy2" string="Variance" readonly="1"/>
+                            <field name="allocated_central_fy2" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_fy2" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Central Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'plus_2', 'active_detail_type': 'central'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_2', 'active_detail_type': 'central'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_2', 'active_detail_type': 'central'}"/>
+                            <field name="detail_central_fy2_ids" nolabel="1"  context="{'default_detail_type': 'central', 'default_year_type': 'plus_2'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                    
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+2 - LOCAL ===================== -->
+    <record id="view_budget_ceiling_tier1_line_form_local_fy2" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.line.form.local.fy2</field>
+        <field name="model">budget.ceiling.tier1.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+2 - Local Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_id" readonly="1"/>
+                            <field name="projected_local_amount_fy2" string="Proposed Amount" readonly="1"/>
+                            <field name="reserve_local_fy2" string="Reserve"/>
+                            <field name="tier_type" invisible="1"/>
+
+                        </group>
+                        <group>
+                            <field name="budget_ceiling_type_id" readonly="1"/>
+                            <field name="available_local_fy2" string="Available Amount" readonly="1"/>
+                            <field name="balance_local_fy2" string="Variance" readonly="1"/>
+                            <field name="allocated_local_fy2" string="Allocated Amount" readonly="1"/>
+                            <field name="detail_groups_json_fy2" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <button name="action_load_data" string="Load Local Organizations" type="object" class="btn-secondary" context="{'active_year_type': 'plus_2', 'active_detail_type': 'local'}"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_2', 'active_detail_type': 'local'}"/>
+                            <button name="action_open_import_tier1_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'plus_2', 'active_detail_type': 'local'}"/>
+                            <field name="detail_local_fy2_ids" nolabel="1"  context="{'default_detail_type': 'local', 'default_year_type': 'plus_2'}">
+                                <list editable="bottom" create="1">
+                                    <field name="budget_ceiling_type_id" readonly="1" column_invisible="1"/>
+                                    <field name="segment1_domain" column_invisible="1"/>
+
+                                    <field name="segment1" readonly="0" domain='segment1_domain'/>
+                                    <field name="segment2" readonly="0" optional="hide"/>
+                                    <field name="segment3" readonly="0" optional="hide"/>
+                                    <field name="segment4" readonly="0" optional="hide"/>
+                                    <field name="segment5" readonly="0" optional="hide"/>
+                                    <field name="segment6" readonly="0" optional="hide"/>
+                                    <field name="segment7" readonly="0" optional="hide"/>
+                                    <field name="segment8" readonly="0" optional="hide"/>
+                                    <field name="segment9" readonly="0" optional="hide"/>
+                                    <field name="segment10" readonly="0" optional="hide"/>
+                                    <field name="proposed_percent" string="% of Available" widget="float" digits="[16,2]"/>
+                                    <field name="planned_amount" widget="monetary" string="Proposed Amount" sum="total"/>
+                                    <field name="prev_year_commit_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum_total" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit_total" column_invisible="1"/>
+                                    <field name="label_prev_year_encum_total" column_invisible="1"/>
+                                    <field name="previous_planned" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="previous_actual" widget="monetary" sum="total" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_previous_planned" column_invisible="1"/>
+                                    <field name="label_previous_actual" column_invisible="1"/>                                   
+                                    <field name="variance" widget="monetary"/>
+                                    <field name="detail_type" column_invisible="1"/>
+                                    <field name="year_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_accounts_details" type="object" string="Details" icon="fa-chevron-right"/>
+                                    <field name="tier_type" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== TIER 1 DETAIL FORM ===================== -->
+    <record id="view_budget_ceiling_tier1_detail_form" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.detail.form</field>
+        <field name="model">budget.ceiling.tier1.detail</field>
+        <field name="arch" type="xml">
+            <form string="Tier 1 Detail">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tier1_line_id" readonly="1" invisible="1"/>
+                            <field name="segment1" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="year_type" readonly="1" invisible="1"/>
+                            <field name="detail_type" readonly="1" invisible="1"/>
+                            <field name="planned_amount" readonly="1"/>
+                            <field name="variance" readonly="1"/>
+                            <field name="account_detail_groups_json" invisible="1"/>
+                            <field name="ceiling_type_code" invisible="1"/>
+                            <field name="state" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Accounts">
+                            <button name="action_load_accounts" type="object" class="btn-secondary" string="Load Account" invisible="state != 'draft'"/>
+                            <button name="action_fetch_prev_year_amounts" type="object" class="btn-secondary mx-2"
+                                    string="Fetch Prior Year Obligations/Commitments"
+                                    invisible="state != 'draft' or ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                            <button name="action_fetch_planned_actual" type="object" class="btn-secondary mx-2"
+                                    string="Fetch Planned / Actual"
+                                    invisible="state != 'draft' or ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                            <field name="account_detail_ids" nolabel="1" context="{
+                                        'default_segment1': segment1,
+                                        'default_segment2': segment2,
+                                        'default_segment3': segment3,
+                                        'default_segment4': segment4,
+                                        'default_segment5': segment5,
+                                        'default_segment6': segment6,
+                                        'default_segment7': segment7,
+                                        'default_segment8': segment8,
+                                        'default_segment9': segment9,
+                                        'default_segment10': segment10
+                                    }" force_save="1">
+                                <list editable="bottom" create="1">
+                                    <field name="segment1" optional="hide" force_save="1"/>
+                                    <field name="segment2" optional="hide" force_save="1"/>
+                                    <field name="segment3" optional="hide" force_save="1"/>
+                                    <field name="segment4" optional="hide" force_save="1"/>
+                                    <field name="segment5" optional="hide" force_save="1"/>
+                                    <field name="segment6" optional="hide" force_save="1"/>
+                                    <field name="segment7" optional="hide" force_save="1"/>
+                                    <field name="segment8" optional="hide" force_save="1"/>
+                                    <field name="segment9" optional="hide" force_save="1"/>
+                                    <field name="segment10" optional="hide" force_save="1"/>
+                                    <field name="account_id" domain="account_domain" />
+                                    <field name="planned_amount"/>
+                                    <field name="prev_year_commit" sum="total" widget="monetary" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="prev_year_encum" sum="total" widget="monetary" readonly="1"
+                                        column_invisible="parent.ceiling_type_code in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="planned" sum="total" widget="monetary" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="actual" sum="total" widget="monetary" readonly="1"
+                                        column_invisible="parent.ceiling_type_code not in ('tax','non_tax','centrally_managed')"/>
+                                    <field name="label_prev_year_commit" column_invisible="1"/>
+                                    <field name="label_prev_year_encum" column_invisible="1"/>
+                                    <field name="label_planned" column_invisible="1"/>
+                                    <field name="label_actual" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==========================================
+         LIST VIEW: budget.ceiling.tier1.detail
+         ========================================== -->
+    <record id="view_budget_ceiling_tier1_detail_list" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.detail.list</field>
+        <field name="model">budget.ceiling.tier1.detail</field>
+        <field name="arch" type="xml">
+            <list string="Tier-1 Ceiling Lines" create="false" edit="true" delete="false" export_xlsx="true">
+
+                <!-- Parent Info: Fiscal Year & Ceiling Type -->
+                <field name="tier1_line_id" string="Ceiling Line" column_invisible="1"/>
+                <field name="segment1" string="Segment 1" optional="show"/>
+                <field name="fiscal_year_id" string="Budget Year" optional="hide"/>
+
+                <field name="budget_ceiling_type_id" string="Ceiling Type" optional="show"/>
+                <!-- <field name="ceiling_type" string="Ceiling Type" optional="show"/> -->
+
+
+                <field name="segment2" string="Segment 2" optional="hide"/>
+                <field name="segment3" string="Segment 3" optional="hide"/>
+                <field name="segment4" string="Segment 4" optional="hide"/>
+                <field name="segment5" string="Segment 5" optional="hide"/>
+                <field name="segment6" string="Segment 6" optional="hide"/>
+                <field name="segment7" string="Segment 7" optional="hide"/>
+                <field name="segment8" string="Segment 8" optional="hide"/>
+                <field name="segment9" string="Segment 9" optional="hide"/>
+                <field name="segment10" string="Segment 10" optional="hide"/>
+                
+                <field name="planned_amount" string="Proposed Amount" sum="Total Proposed"/>
+                <field name="variance" string="Variance" sum="Total Variance" optional="hide"/>
+                <field name="planned_amount_current" sum="total"/>
+                <field name="planned_central_amount" string="Central" sum="total"/>
+                <field name="planned_local_amount" string="Local" sum="total" />
+                <field name="projected_amount_fy1" sum="total"/>
+                <field name="projected_central_amount_fy1" string="Central" sum="total"/>
+                <field name="projected_local_amount_fy1" string="Local" sum="total"/>
+                <field name="projected_amount_fy2" sum="total"/>
+                <field name="projected_central_amount_fy2" string="Central" sum="total"/>
+                <field name="projected_local_amount_fy2" string="Local" sum="total"/>
+
+                <field name="label_planned_amount_current" column_invisible="1"/>
+                <field name="label_projected_amount_fy1" column_invisible="1"/>
+                <field name="label_projected_amount_fy2" column_invisible="1"/>
+
+
+                <field name="company_id" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+
+
+            </list>
+        </field>
+    </record>
+
+
+    <!-- ==========================================
+	         SEARCH VIEW: budget.ceiling.tier1.detail
+	         ========================================== -->
+    <record id="view_budget_ceiling_tier1_detail_search" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier1.detail.search</field>
+        <field name="model">budget.ceiling.tier1.detail</field>
+        <field name="arch" type="xml">
+            <search string="Search Tier-1 Ceiling Lines">
+
+                <field name="fiscal_year_id" string="Budget Year" optional="show"/>
+                <field name="segment1"/>
+                <field name="segment2"/>
+                <field name="segment3"/>
+                <field name="segment4"/>
+                <field name="segment5"/>
+                <field name="segment6"/>
+                <field name="segment7"/>
+                <field name="segment8"/>
+                <field name="segment9"/>
+                <field name="segment10"/>
+                <field name="budget_ceiling_type_id" string="Ceiling Type"/>
+
+                <!-- ── Filters ── -->
+                <separator/>
+
+                <!-- Year Type Filters -->
+                <filter name="filter_current_fy" string="Current FY" domain="[('year_type', '=', 'current')]"/>
+                <filter name="filter_fy1" string="FY + 1" domain="[('year_type', '=', 'plus_1')]"/>
+                <filter name="filter_fy2" string="FY + 2" domain="[('year_type', '=', 'plus_2')]"/>
+
+                <separator/>
+
+                <!-- Amount Filters -->
+                <filter name="filter_has_amount" string="With Proposed Amount" domain="[('planned_amount', '>', 0)]"/>
+                <filter name="filter_with_variance" string="Has Variance" domain="[('variance', '!=', 0)]"/>
+
+                <!-- ── Group By ── -->
+                <group expand="0" string="Group By">
+                    <filter name="group_year" string="Year" context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter name="group_budget_ceiling_type" string="Ceiling Type" context="{'group_by': 'budget_ceiling_type_id'}"/>
+                    <filter name="group_segment1" context="{'group_by': 'segment1'}"/>
+                    <filter name="group_segment2" context="{'group_by': 'segment2'}"/>
+                    <filter name="group_segment3" context="{'group_by': 'segment3'}"/>
+                    <filter name="group_segment4" context="{'group_by': 'segment4'}"/>
+                    <filter name="group_segment5" context="{'group_by': 'segment5'}"/>
+                    <filter name="group_segment6" context="{'group_by': 'segment6'}"/>
+                    <filter name="group_segment7" context="{'group_by': 'segment7'}"/>
+
+                    <filter name="group_segment8" context="{'group_by': 'segment8'}"/>
+                    <filter name="group_segment9" context="{'group_by': 'segment9'}"/>
+                    <filter name="group_segment10" context="{'group_by': 'segment10'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+    <record id="action_budget_ceiling_tier1_detail_form" model="ir.actions.act_window">
+        <field name="name">Account Details</field>
+        <field name="res_model">budget.ceiling.tier1.detail</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_detail_form"/>
+        <field name="target">current</field>
+    </record>
+
+
+
+    <!-- ===================== ACTIONS ===================== -->
+    <record id="action_tier1_line_general_current" model="ir.actions.act_window">
+        <field name="name">Current FY - General Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_general_current"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_central_current" model="ir.actions.act_window">
+        <field name="name">Current FY - Central Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_central_current"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_local_current" model="ir.actions.act_window">
+        <field name="name">Current FY - Local Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_local_current"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_general_fy1" model="ir.actions.act_window">
+        <field name="name">FY+1 - General Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_general_fy1"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_central_fy1" model="ir.actions.act_window">
+        <field name="name">FY+1 - Central Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_central_fy1"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_local_fy1" model="ir.actions.act_window">
+        <field name="name">FY+1 - Local Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_local_fy1"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_general_fy2" model="ir.actions.act_window">
+        <field name="name">FY+2 - General Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_general_fy2"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_central_fy2" model="ir.actions.act_window">
+        <field name="name">FY+2 - Central Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_central_fy2"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier1_line_local_fy2" model="ir.actions.act_window">
+        <field name="name">FY+2 - Local Details</field>
+        <field name="res_model">budget.ceiling.tier1.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier1_line_form_local_fy2"/>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

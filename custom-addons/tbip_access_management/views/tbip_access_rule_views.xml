@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ════════════════════════════════════════════════════════════
+             LIST VIEW  — matches screenshot: Name / Created by / Created on / Users / Access Rules count / Active
+        ════════════════════════════════════════════════════════════ -->
+        <record id="view_tbip_access_rule_list" model="ir.ui.view">
+            <field name="name">tbip.access.rule.list</field>
+            <field name="model">tbip.access.rule</field>
+            <field name="arch" type="xml">
+                <list string="Access Roles">
+                    <field name="name"/>
+                    <field name="create_uid" string="Created by"/>
+                    <field name="create_date" string="Created on"/>
+                    <field name="user_ids" widget="many2many_tags" string="Users"/>
+                    <field name="company_ids" widget="many2many_tags"
+                           string="Companies" optional="hide"/>
+                    <field name="group_ids" widget="many2many_tags"
+                           string="Groups" optional="hide"/>
+                    <field name="active" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ════════════════════════════════════════════════════════════
+             FORM VIEW
+        ════════════════════════════════════════════════════════════ -->
+        <record id="view_tbip_access_rule_form" model="ir.ui.view">
+            <field name="name">tbip.access.rule.form</field>
+            <field name="model">tbip.access.rule</field>
+            <field name="arch" type="xml">
+                <form string="Access Management Role">
+                    <sheet>
+
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name" placeholder="Role Name..."/>
+                            </h1>
+                        </div>
+
+                        <group string="Apply To">
+                            <group>
+                                <field name="read_only" widget="boolean_toggle"/>
+                                <field name="user_ids" 
+                                       widget="many2many_tags"  domain="[('id', '!=', 2)]"
+                                       options="{'no_create': True}"
+                                       placeholder="Select users..."/>
+                                <field name="group_ids"
+                                       widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       placeholder="Select groups..."/>
+                            </group>
+                            <group>
+                                <field name="disable_developer_mode"
+                                       string="Disable Developer Mode"
+                                       widget="boolean_toggle"/>
+                                <field name="company_ids"
+                                       widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       placeholder="All companies if empty"/>
+                                <field name="active"/>
+                                <field name="create_uid" string="Created by" readonly="1"/>
+                                <field name="create_date" string="Created on" readonly="1"/>
+                                <field name="write_uid" string="Last Updated by" readonly="1"/>
+                                <field name="write_date" string="Last Updated on" readonly="1"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+
+                            <!-- Tab 1: Hide Menu -->
+                            <page string="Hide Menu" name="tab_menu">
+                                <p class="text-muted">Select menus/sub-menus to hide for the users/groups above.</p>
+                                <field name="menu_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="menu_id" options="{'no_create': True}" string="Menu to Hide"/>
+                                        <field name="notes" string="Notes"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <!-- Tab 2: Model Access -->
+                            <page string="Model Access" name="tab_model">
+                                <p class="text-muted">
+                                    Configure ORM-level CRUD restrictions (server enforced) and
+                                    UI-level hiding (view + JS enforced) per model.
+                                </p>
+                                <field name="model_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="model_id" options="{'no_create': True}" string="Model"/>
+                                        <!-- ORM CRUD -->
+<!--                                        <field name="allow_create" string="ORM Create" widget="boolean_toggle"/>-->
+<!--                                        <field name="allow_read"   string="ORM Read"   widget="boolean_toggle"/>-->
+<!--                                        <field name="allow_write"  string="ORM Write"  widget="boolean_toggle"/>-->
+<!--                                        <field name="allow_unlink" string="ORM Delete" widget="boolean_toggle"/>-->
+                                        <!-- UI flags -->
+                                        <field name="model_readonly"       string="Readonly" optional="show"/>
+                                        <field name="hide_create"          string="Hide Create" optional="show"/>
+                                        <field name="hide_delete"          string="Hide Delete" optional="show"/>
+                                        <field name="hide_duplicate_model" string="Hide Duplicate" optional="show"/>
+                                        <field name="hide_archive_model"   string="Hide Archive" optional="show"/>
+                                        <field name="hide_export_model"    string="Hide Export" optional="show"/>
+                                        <field name="hide_import_model"    string="Hide Import" optional="show"/>
+                                        <field name="hide_chatter_model"   string="Hide Chatter" optional="show"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <!-- Tab 3: Field Access -->
+                            <page string="Field Access" name="tab_field">
+                                <p class="text-muted">Hide, make read-only or required any field on any model.</p>
+                                <field name="field_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="model_id" options="{'no_create': True}"/>
+                                        <field name="field_id"
+                                               options="{'no_create': True}"
+                                               domain="[('model_id','=',model_id)]"/>
+                                        <field name="restriction_type"
+                                               string="Restriction"
+                                               decoration-danger="restriction_type == 'hide'"
+                                               decoration-warning="restriction_type == 'readonly'"
+                                               decoration-info="restriction_type == 'required'"/>
+                                        <field name="condition_domain" string="Condition Domain" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <!-- Tab 4: Domain Access -->
+                            <page string="Domain Access" name="tab_domain">
+                                <p class="text-muted">Apply record-level domain filters. Users can only see records matching the domain — enforced at server level.</p>
+                                <field name="domain_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="model_id" options="{'no_create': True}"/>
+                                        <field name="domain_expression"
+                                               string="Domain"
+                                               placeholder="e.g. [('user_id','=',uid)]"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <!-- Tab 5: Button / Tab Access -->
+                            <page string="Button/Tab Access" name="tab_button">
+                                <group string="Button Restrictions">
+                                    <field name="button_line_ids" nolabel="1">
+                                        <list editable="bottom">
+                                            <field name="model_id" options="{'no_create': True}"/>
+                                            <field name="button_catalog_id"
+                                                   string="Button"
+                                                   options="{'no_create': True, 'no_open': True}"
+                                                   domain="[('model_id','=',model_id)]"
+                                                   placeholder="Pick a button..."/>
+                                            <field name="button_name"
+                                                   string="Technical Name"
+                                                   placeholder="e.g. action_confirm (manual fallback)"
+                                                   optional="hide"/>
+                                            <field name="button_string" string="Button Label" optional="hide"/>
+                                            <field name="restriction_type" string="Restriction"/>
+                                            <field name="condition_domain" string="Condition" optional="hide"/>
+                                        </list>
+                                    </field>
+                                </group>
+                                <group string="Tab / Page Restrictions">
+                                    <field name="tab_line_ids" nolabel="1">
+                                        <list editable="bottom">
+                                            <field name="model_id" options="{'no_create': True}"/>
+                                            <field name="page_name" string="Page Name" placeholder="e.g. internal_notes_tab"/>
+                                            <field name="page_string" string="Page Label" optional="hide"/>
+                                            <field name="condition_domain" string="Condition" optional="hide"/>
+                                        </list>
+                                    </field>
+                                </group>
+                            </page>
+
+                            <!-- Tab 6: Hide Reports -->
+                            <page string="Hide Reports" name="tab_reports">
+                                <p class="text-muted">
+                                    Pick a Model first — only reports bound to that model will appear.
+                                    These reports will be hidden from the print/cog menu for the users/groups above.
+                                </p>
+                                <field name="report_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="model_id"
+                                               options="{'no_create': True}"
+                                               string="Model"/>
+                                        <field name="report_id"
+                                               options="{'no_create': True}"
+                                               domain="[('binding_model_id','=',model_id)]"
+                                               string="Report"/>
+                                        <field name="notes" string="Notes" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <!-- Tab 7: Hide Filter / Group By -->
+                            <page string="Hide Filter/Group By" name="tab_filter">
+                                <p class="text-muted">Select model first — filters and group-by options auto-load from that model's search view.</p>
+                                <field name="filter_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="model_id" options="{'no_create': True}"/>
+                                        <field name="filter_catalog_id"
+                                               string="Filter"
+                                               options="{'no_create': True}"
+                                               domain="[('model_id', '=', model_id), ('filter_type', '=', 'filter')]"/>
+                                        <field name="groupby_catalog_id"
+                                               string="Group By"
+                                               options="{'no_create': True}"
+                                               domain="[('model_id', '=', model_id), ('filter_type', '=', 'groupby')]"/>
+                                        <field name="filter_name" string="Filter Name" optional="hide"/>
+                                        <field name="group_by_name" string="Group By Name" optional="hide"/>
+                                        <field name="hide_search_panel" string="Hide Search Panel"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <!-- Tab 8: Chatter -->
+                            <page string="Chatter" name="tab_chatter">
+                                <p class="text-muted">Control chatter visibility for the users/groups in this rule.</p>
+                                <group>
+                                    <group string="CHATTER">
+                                        <field name="hide_chatter" string="Hide Chatter"/>
+                                        <field name="hide_send_message" string="Hide Send Message"/>
+                                        <field name="hide_log_note" string="Hide Log Notes"/>
+                                        <field name="hide_activities" string="Hide Schedule Activity"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Tab 9: Global -->
+                            <page string="Global" name="tab_global">
+                                <p class="text-muted">Global flags applied to all models for every user in this rule.</p>
+                                <group>
+                                    <group string="OTHERS">
+                                        <field name="disable_login" string="Disable Login"/>
+                                    </group>
+                                    <group string="IMPORT &amp; EXPORT">
+                                        <field name="hide_import" string="Hide Import"/>
+                                        <field name="hide_export" string="Hide Export"/>
+                                        <field name="hide_duplicate" string="Hide Duplicate"/>
+                                        <field name="hide_archive" string="Hide Archive/Unarchive"/>
+                                        <field name="hide_create_m2o" string="Hide Create &amp; Create/Edit (M2O)"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Tab 10: Notes -->
+                            <page string="Notes" name="tab_notes">
+                                <field name="notes" placeholder="Internal notes..."/>
+                            </page>
+
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ════════════════════════════════════════════════════════════
+             SEARCH VIEW — with user/company filter panel (sidebar)
+        ════════════════════════════════════════════════════════════ -->
+        <record id="view_tbip_access_rule_search" model="ir.ui.view">
+            <field name="name">tbip.access.rule.search</field>
+            <field name="model">tbip.access.rule</field>
+            <field name="arch" type="xml">
+                <search string="Access Rules">
+                    <field name="name" string="Rule Name"/>
+                    <field name="user_ids" string="User"/>
+                    <field name="group_ids" string="Group"/>
+                    <field name="company_ids" string="Company"/>
+                    <field name="create_uid" string="Created by"/>
+
+                    <!-- Quick filters -->
+                    <filter string="Active" name="active"
+                            domain="[('active','=',True)]"/>
+                    <filter string="Read-Only Rules" name="readonly"
+                            domain="[('read_only','=',True)]"/>
+                    <filter string="Login Disabled" name="login_disabled"
+                            domain="[('disable_login','=',True)]"/>
+                    <separator/>
+                    <filter string="Archived" name="inactive"
+                            domain="[('active','=',False)]"/>
+
+                    <!-- Group By options — produces the sidebar panel like the screenshot -->
+                    <group expand="1" string="Group By">
+                        <filter string="Users" name="groupby_users"
+                                context="{'group_by': 'user_ids'}"/>
+                        <filter string="Companies" name="groupby_companies"
+                                context="{'group_by': 'company_ids'}"/>
+                        <filter string="Created by" name="groupby_created_by"
+                                context="{'group_by': 'create_uid'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Window Action — default group by users so sidebar shows on load -->
+        <record id="action_tbip_access_rule" model="ir.actions.act_window">
+            <field name="name">Access Roles</field>
+            <field name="res_model">tbip.access.rule</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_tbip_access_rule_search"/>
+            <field name="context">{
+                'search_default_active': 1
+            }</field>
+        </record>
+
+    </data>
+</odoo>

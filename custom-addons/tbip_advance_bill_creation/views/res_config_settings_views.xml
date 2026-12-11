@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- <record id="view_res_config_settings_inherit_advance_deduction" model="ir.ui.view">
+        <field name="name">res.config.settings.advance.deduction</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='inter_company']" position="before">
+                <setting id="advance_deduction_setting"
+                         title="Advance Deduction on Bills">
+                    <div class="content-group">
+                        <div class="row mt16">
+                            <label string="Advance Control Account"
+                                   for="advance_account_id"
+                                   class="col-lg-3 o_light_label"/>
+                            <field name="advance_account_id"
+                                   options="{'no_create': False}"
+                                   class="col-lg-8 oe_inline"/>
+                        </div>
+                        <div class="row mt16">
+                            <label string="Advance Deduction Product"
+                                   for="advance_product_id"
+                                   class="col-lg-3 o_light_label"/>
+                            <field name="advance_product_id"
+                                   options="{'no_create': False}"
+                                   class="col-lg-8 oe_inline"/>
+                        </div>
+                    </div>
+                    <div class="text-muted">
+                        Configure the control account and service product used for advance deductions on bills and invoices.
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record> -->
+    <record id="res_config_settings_view_form_advance" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.advance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//app[@name='tbip_base']" position="inside">
+
+    <block title="Advance Settings">
+
+        <setting id="advance_deduction_setting"
+                 >
+
+            <div class="content-group">
+
+                <!-- <div class="row mt16">
+                    <label string="Advance Control Account"
+                           for="advance_account_id"
+                           class="col-lg-3 o_light_label"/>
+                    <field name="advance_account_id"
+                           options="{'no_create': False}"
+                           class="col-lg-8 oe_inline"/>
+                </div> -->
+
+                <div class="row mt16">
+                    <label string="Advance Deduction Product"
+                           for="advance_product_id"
+                           class="col-lg-3 o_light_label"/>
+                    <field name="advance_product_id"
+                           options="{'no_create': False}"
+                           class="col-lg-8 oe_inline"/>
+                </div>
+
+            </div>
+
+            <div class="text-muted">
+                Configure the service product used for advance deductions on bills and invoices.
+            </div>
+
+        </setting>
+
+    </block>
+    <block title="Vendor Bill Control" id="vendor_bill_tax_control">
+    <setting id="enable_bill_tax_control_setting"
+             string="Enable Vendor Bill Tax Control"
+             help="Create a separate tax voucher when requesting approval for a vendor bill.">
+        <field name="enable_bill_tax_control"/>
+    </setting>
+
+    <setting id="bill_tax_product_setting"
+             string="Bill Tax Product"
+             invisible="not enable_bill_tax_control">
+        <field name="bill_tax_product_id"
+               domain="[('bill_tax', '=', True)]"
+               options="{'no_create': True, 'no_create_edit': True}"/>
+    </setting>
+
+    <!-- <setting id="bill_tax_liability_account_setting"
+             string="Bill Tax Liability Account"
+             invisible="not enable_bill_tax_control">
+        <field name="bill_tax_liability_account_id"
+               options="{'no_create': True, 'no_create_edit': True}"/>
+    </setting> -->
+</block>
+
+</xpath>
+
+        </field>
+    </record>
+</odoo>

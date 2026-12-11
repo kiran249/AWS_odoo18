@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dmfas_upload_wizard,dmfas.upload.wizard,model_dmfas_upload_wizard,,1,1,1,1
+access_audit_log_entry,audit.log.entry,model_audit_log_entry,,1,1,1,1
+access_debt_details,debt.details,model_debt_details,,1,1,1,1
+access_debt_commitment_lender_granter,debt.commitment.lender.granter,model_debt_commitment_lender_granter,,1,1,1,1
+access_debt_commitment_schedule,debt.commitment.schedule,model_debt_commitment_schedule,,1,1,1,1
+access_debt_commitment_disbursement_schedule,debt.commitment.disbursement.schedule,model_debt_commitment_disbursement_schedule,,1,1,1,1
+access_debt_commitment_payment_request,debt.commitment.payment.request,model_debt_commitment_payment_request,,1,1,1,1
+access_debt_commitment_deposit_notification,debt.commitment.deposit.notification,model_debt_commitment_deposit_notification,,1,1,1,1
+access_debt_template,debt.template,model_debt_template,,1,1,1,1
+access_debt_template_download_wizard,debt.template.download.wizard,model_debt_template_download_wizard,,1,1,1,1
+access_staging_validation_cron,staging.validation.cron,model_staging_validation_cron,,1,1,1,1
+access_payment_confirmation,payment.confirmation,model_payment_confirmation,,1,1,1,1
+access_debt_commitment_summary_log,debt.commitment.summary.log,model_debt_commitment_summary_log,,1,1,1,1
+access_public_debt_report_wizard,public.debt.report.wizard,model_public_debt_report_wizard,,1,1,1,1
+

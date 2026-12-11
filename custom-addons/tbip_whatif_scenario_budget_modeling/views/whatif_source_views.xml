@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbip_whatif_source_view_list" model="ir.ui.view">
+        <field name="name">tbip.whatif.source.list</field>
+        <field name="model">tbip.whatif.source</field>
+        <field name="arch" type="xml">
+            <list string="Data Sources">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="amount_field_id"/>
+                <field name="group_field_id" optional="show"/>
+                <field name="date_field_id" optional="show"/>
+                <field name="line_type_mode"/>
+                <field name="is_variable" optional="show"/>
+                <field name="action_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_source_view_form" model="ir.ui.view">
+        <field name="name">tbip.whatif.source.form</field>
+        <field name="model">tbip.whatif.source</field>
+        <field name="arch" type="xml">
+            <form string="Data Source">
+                <header>
+                    <button name="action_add_contextual_action" type="object" class="btn-primary"
+                            string="Add to Action Menu" invisible="action_id"
+                            help="Adds a 'What-If Budget' entry in the Action menu of the model's list and form views."/>
+                    <button name="action_remove_contextual_action" type="object"
+                            string="Remove from Action Menu" invisible="not action_id"/>
+                    <button name="action_preview" type="object" string="Preview"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Confirmed Sales by Product Category"/></h1>
+                    </div>
+                    <group>
+                        <group string="Where does the data come from?">
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="model_name" invisible="1"/>
+                            <field name="amount_field_id" options="{'no_create': True}" readonly="not model_id"/>
+                            <field name="group_field_id" options="{'no_create': True}" readonly="not model_id"/>
+                            <field name="date_field_id" options="{'no_create': True}" readonly="not model_id"/>
+                        </group>
+                        <group string="How is it interpreted?">
+                            <field name="line_type_mode"/>
+                            <field name="sign"/>
+                            <field name="is_variable"/>
+                            <field name="label_prefix"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="action_id" invisible="not action_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <separator string="Record Filter"/>
+                    <field name="domain" widget="domain" options="{'model': 'model_name', 'in_dialog': True}"
+                           invisible="not model_name"/>
+                    <separator string="Notes"/>
+                    <field name="note" nolabel="1" placeholder="Internal notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_source_view_search" model="ir.ui.view">
+        <field name="name">tbip.whatif.source.search</field>
+        <field name="model">tbip.whatif.source</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="model_id"/>
+                <filter name="published" string="In Action Menu" domain="[('action_id', '!=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_model" string="Model" context="{'group_by': 'model_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_source_action" model="ir.actions.act_window">
+        <field name="name">Data Sources</field>
+        <field name="res_model">tbip.whatif.source</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect any Odoo model to your what-if budgets</p>
+            <p>A data source sums a numeric field of any model (sales orders, purchase orders,
+               journal items, timesheets, your own custom models...), grouped by the field you choose.
+               Each group becomes a baseline line of a budget model.</p>
+        </field>
+    </record>
+
+    <record id="tbip_whatif_source_action_accounting_presets" model="ir.actions.server">
+        <field name="name">Create Accounting Presets</field>
+        <field name="model_id" ref="model_tbip_whatif_source"/>
+        <field name="binding_model_id" ref="model_tbip_whatif_source"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('group_tbip_whatif_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_create_accounting_presets()</field>
+    </record>
+</odoo>

@@ -1,0 +1,23 @@
+<odoo>
+<record id="res_config_settings_view_form_tbip_base_payroll" model="ir.ui.view">
+    <field name="name">res.config.settings.view.form.tbip.base.payroll</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base"/>
+    <field name="priority" eval="13"/>
+    <field name="arch" type="xml">
+
+        <xpath expr="//setting[@id='payroll_operations_account']//field[@name='payroll_employer_contribution_account_id']/ancestor::div[hasclass('row', 'mt16')]" position="after">
+
+            <div class="row mt16">
+                <label class="col-lg-4 o_light_label"
+                       for="payroll_tax_revenue_account_id"/>
+                <div class="col-lg-8">
+                    <field name="payroll_tax_revenue_account_id"/>
+                </div>
+            </div>
+
+        </xpath>
+
+    </field>
+</record>
+</odoo>

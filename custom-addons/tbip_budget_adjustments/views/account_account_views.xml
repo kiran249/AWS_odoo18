@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Chart of Accounts form: Budget Adjustment Params tab -->
+    <record id="view_account_form_budget_adjustment_params" model="ir.ui.view">
+        <field name="name">account.account.form.budget.adjustment.params</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="budget_adjustment_params" string="Budget Adjustment Parameters">
+                    <field name="account_budget_type" invisible="1"/>
+                    <div class="alert alert-info" role="alert"
+                         invisible="account_budget_type != 'global'">
+                        Budget Adjustment parameters apply to non-global accounts only.
+                    </div>
+                    <group invisible="account_budget_type == 'global'">
+                        <group string="Adjustment Limits">
+                            <field name="max_increase_percent"/>
+                            <field name="max_reduction_percent"/>
+                        </group>
+                        <group string="Transfer Rules">
+                            <field name="adjustment_to_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True, 'no_create_edit': True}"
+                                   domain="[('id', '!=', id), ('account_budget_type', '!=', 'global')]"/>
+                            <field name="adjustment_from_ids"
+                                   widget="many2many_tags"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Chart of Accounts list: expose the params as optional columns -->
+    <record id="view_account_list_budget_adjustment_params" model="ir.ui.view">
+        <field name="name">account.account.list.budget.adjustment.params</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="max_increase_percent" optional="hide"/>
+                <field name="max_reduction_percent" optional="hide"/>
+                <field name="adjustment_to_ids" widget="many2many_tags" optional="hide"/>
+                <field name="adjustment_from_ids" widget="many2many_tags" optional="hide" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,40 @@
+<odoo>
+    <data>
+
+        <record id="view_order_form_monetisation_pdf" model="ir.ui.view">
+            <field name="name">sale.order.form.monetisation.pdf</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="tbip_asset_monetisation_sale.view_order_form_monetisation"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//notebook/page[@name='other_information']" position="before">
+                    <page string="General Content" name="monetisation_report"
+                          invisible="not is_monetisation">
+                        <field name="model_name" invisible="1"/>
+                        <group>
+                            <field name="pdf_template_id" options="{'no_create': True}"
+                                   readonly="state not in ('draft', 'sent')"/>
+                        </group>
+        
+                        <field name="orderlines_content"     invisible="1"/>
+                       
+                        <field name="monetisation_report_body"
+                               widget="html"
+                               nolabel="1"
+                               placeholder="Report body — insert dynamic placeholders"
+                               options="{
+                                   'codeview': true,
+                                   'dynamic_placeholder': true,
+                                   'disableVideo': true,
+                                   'dynamic_placeholder_model_reference_field': 'model_name',
+                                   'sanitize': false
+                               }"
+                               forcesave="1"/>
+                    </page>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

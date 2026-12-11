@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- List View -->
+    <!-- ========================================================= -->
+
+    <record id="view_advance_category_tree" model="ir.ui.view">
+        <field name="name">advance.category.tree</field>
+        <field name="model">advance.category</field>
+        <field name="arch" type="xml">
+            <list string="Advance Categories">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <!-- <field name="name"/> -->
+                <field name="advance_type"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- Form View -->
+    <!-- ========================================================= -->
+
+    <record id="view_advance_category_form" model="ir.ui.view">
+        <field name="name">advance.category.form</field>
+        <field name="model">advance.category</field>
+        <field name="arch" type="xml">
+            <form string="Advance Category">
+
+                <sheet>
+
+                    <!-- <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Category Name"/>
+                        </h1>
+                    </div> -->
+
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="allowed_ministry_ids" required="1" widget="many2many_tags" domain="[('plan_id.segments', '=', 'segment1')]"/>
+                        </group>
+                        <group>
+                           
+                            <field name="advance_type" required="1"/>
+                            <field name="advance_count"/>
+                            <field name="maximum_amount" />
+                            
+                           
+                        </group>
+
+                        
+                    </group>
+
+                    <notebook>
+
+                        <page string="Description">
+                            <field name="description"
+                                   placeholder="Enter category description or policy notes..."
+                                   nolabel="1"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- Search View -->
+    <!-- ========================================================= -->
+
+    <record id="view_advance_category_search" model="ir.ui.view">
+        <field name="name">advance.category.search</field>
+        <field name="model">advance.category</field>
+        <field name="arch" type="xml">
+            <search string="Search Advance Categories">
+
+                <field name="name"/> 
+                <field name="code"/>
+                <field name="advance_type"/>
+
+                <filter string="Active"
+                        name="filter_active"
+                        domain="[('active', '=', True)]"/>
+
+                <filter string="Archived"
+                        name="filter_inactive"
+                        domain="[('active', '=', False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Advance Type"
+                            name="group_by_type"
+                            context="{'group_by':'advance_type'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- Action -->
+    <!-- ========================================================= -->
+
+    <record id="action_advance_category" model="ir.actions.act_window">
+        <field name="name">Advance Categories</field>
+        <field name="res_model">advance.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_advance_category_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first advance category
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- Menu -->
+    <!-- ========================================================= -->
+
+    <!-- Parent Menu -->
+   
+    
+    <!-- Category Menu -->
+    <menuitem id="menu_advance_category"
+              name="Advance Categories"
+              parent="tbip_base.menu_vendor_bills_configs"
+              action="action_advance_category"
+              sequence="10"/>
+
+</odoo>

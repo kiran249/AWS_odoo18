@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_revision_create_wizard_form" model="ir.ui.view">
+        <field name="name">revision.create.wizard.form</field>
+        <field name="model">revision.create.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Revision">
+                <group>
+                    <div class="text-muted" colspan="2">
+                        This will archive the current record and create a new
+                        revision containing all the existing data.
+                        Do you want to proceed?
+                    </div>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                    <field name="comment" placeholder="Enter reason for revision..." widget="text"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_revision_create_wizard" model="ir.actions.act_window">
+        <field name="name">Create Revision</field>
+        <field name="res_model">revision.create.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

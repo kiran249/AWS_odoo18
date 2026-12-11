@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!-- Review Form -->
+    <record id="view_account_draft_review_form" model="ir.ui.view">
+        <field name="name">account.draft.review.form</field>
+
+        <field name="model">account.draft.review</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Review Draft Entries">
+
+                <header>
+
+                    <button
+                        name="action_search"
+                        string="Search"
+                        type="object"
+                        class="btn-primary"
+                    />
+
+                    <button
+                        name="action_select_all"
+                        string="Select All"
+                        type="object"
+                    />
+
+                    <button
+                        name="action_unselect_all"
+                        string="Unselect All"
+                        type="object"
+                    />
+
+                    <button
+                        name="action_post_selected"
+                        string="Post Selected"
+                        type="object"
+                        class="btn-primary"
+                    />
+
+                    <button
+                        name="action_cancel_selected"
+                        string="Cancel Selected"
+                        type="object"
+                    />
+
+                </header>
+
+
+                <sheet>
+
+                    <group>
+
+                        <group>
+
+                            <field name="review_type"/>
+
+                            <field name="journal_id" invisible="1"/>
+
+                            <field name="partner_id"/>
+
+                        </group>
+
+
+                        <group>
+
+                            <field name="company_id"/>
+
+                            <field name="date_from"/>
+
+                            <field name="date_to"/>
+
+                        </group>
+
+                    </group>
+
+
+                    <group>
+
+                        <field name="total_entries"/>
+
+                        <field name="selected_entries"/>
+
+                        <field name="selected_amount"/>
+
+                    </group>
+
+
+                    <separator string="Draft Entries"/>
+
+
+                    <field name="line_ids" readonly="1">
+
+                        <list editable="bottom">
+
+                            <field name="selected"/>
+
+                            <field name="name"/>
+
+                            <field name="date"/>
+
+                            <field name="journal_id"/>
+
+                            <field name="partner_id"/>
+
+                            <field name="ref"/>
+
+                            <field name="amount_total"/>
+
+                            <field name="state"/>
+
+
+                            <button
+                                name="action_open_move"
+                                string="Open"
+                                type="object"
+                                icon="fa-external-link"
+                            />
+
+                        </list>
+
+                    </field>
+
+
+                </sheet>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+
+    <!-- Action -->
+
+    <record id="action_account_draft_review" model="ir.actions.act_window">
+
+        <field name="name">Review Draft Entries</field>
+
+        <field name="res_model">account.draft.review</field>
+
+        <field name="view_mode">form</field>
+
+    </record>
+
+
+</odoo>

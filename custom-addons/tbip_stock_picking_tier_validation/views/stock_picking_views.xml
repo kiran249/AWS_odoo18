@@ -1,0 +1,136 @@
+<odoo>
+<record id="stock_picking_inherit_tbip_stock_picking_tier_validation" model="ir.ui.view">
+        <field name="name">stock.picking.inherit.tbip_stock_picking_tier_validation</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+
+           <xpath expr="//notebook" position="inside">
+             <page name="move_history" string="Approval History" invisible="not move_history_ids">
+	             <field name="move_history_ids" readonly="1">
+		             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		             	<field name="sequence"/>
+			            <field name="requested_by"/>
+			            <field name="description"/>
+			            <field name="status"/>
+			            <field name="todo_by"/>
+			            <field name="done_by"/>
+			            <field name="validation_date_formatted"/>
+			            <field name="comment"/>
+		             </list>
+	             </field>
+             </page>
+             </xpath>
+
+             <xpath expr="//group[1]" position="inside">
+	        	<field name="is_internal_transfer" invisible="1"/>
+            	<field name="hide_until_approved" invisible="1"/>
+	        	<field name="validate_label" invisible="1"/>
+	        	<field name="reject_label" invisible="1"/>
+	        	<field name="forward_label" invisible="1"/>
+	        	<field name="return_label" invisible="1"/>
+                 <field name="is_receipt" invisible="1"/>
+
+             </xpath>
+
+             <!--
+                 REQUEST APPROVAL button for Receipt (incoming) pickings.
+                 Shown when:
+                   - picking type is incoming (receipt)
+                   - state is 'assigned' (Ready) — not yet in approval flow
+                   - validation_status is 'no' — approval not yet triggered
+                 Hidden once approval has been requested or completed.
+             -->
+             <xpath expr="//button[@name='action_confirm']" position="before">
+                 <button name="request_validation"
+                         string="Request Approval"
+                         type="object"
+                         class="btn-primary"
+                         invisible="picking_type_id.code != 'incoming' or state != 'assigned' or validation_status != 'no'"/>
+             </xpath>
+
+		     <xpath expr="//button[@name='action_confirm']" position="attributes">
+			    <attribute name="invisible">state not in ('draft', 'approved') or hide_until_approved</attribute>
+			</xpath>
+<!--             <xpath expr="//button[@name='action_confirm']" position="attributes">-->
+<!--			    <attribute name="invisible">state != 'assigned' or hide_until_approved </attribute>-->
+<!--			</xpath>-->
+
+			<xpath expr="//button[@name='action_assign']" position="attributes">
+				<attribute name="invisible">not show_check_availability or hide_until_approved</attribute>
+			</xpath>
+
+			<!--
+                 button_validate[1]: the main Validate button (visible when assigned/ready).
+                 For approved receipts we must allow it, so only hide when
+                 pending_approval/rejected are active (hide_until_approved covers that).
+                 Also keep it hidden for draft/confirmed/done/cancel as before.
+            -->
+<!--			<xpath expr="//button[@name='button_validate'][1]" position="attributes">-->
+<!--				<attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel') or hide_until_approved</attribute>-->
+<!--			</xpath>-->
+<!--			<xpath expr="//button[@name='button_validate'][2]" position="attributes">-->
+<!--				<attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or hide_until_approved</attribute>-->
+<!--			</xpath>-->
+            <xpath expr="//button[@name='button_validate'][1]" position="attributes">
+				<attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel') or hide_until_approved</attribute>
+			</xpath>
+            <xpath expr="//button[@name='button_validate'][2]" position="attributes">
+				<attribute name="invisible">state != 'approved' or hide_until_approved or picking_type_id.code != 'incoming'</attribute>
+			</xpath>
+
+
+			<xpath expr="//button[@name='do_print_picking']" position="attributes">
+				<attribute name="invisible">state != 'assigned' or hide_until_approved</attribute>
+			</xpath>
+
+			<xpath expr="//button[@name='action_cancel']" position="attributes">
+				<attribute name="invisible">state not in ('assigned', 'confirmed', 'draft', 'waiting') or hide_until_approved</attribute>
+			</xpath>
+
+        </field>
+    </record>
+
+     <record id="view_stock_picking_tree_inherit" model="ir.ui.view">
+	    <field name="name">stock.picking.tree.inherit</field>
+	    <field name="model">stock.picking</field>
+	    <field name="inherit_id" ref="stock.vpicktree"/>
+	    <field name="arch" type="xml">
+	        <xpath expr="//list" position="inside">
+	            <header>
+	                <button name="action_batch_validate_tier"
+	                        string="Validate Tier"
+	                        type="object"
+	                        class="btn-success"/>
+
+	                <button name="action_batch_reject_tier"
+	                        string="Reject Tier"
+	                        type="object"
+	                        class="btn-danger"/>
+	            </header>
+	        </xpath>
+	    </field>
+	</record>
+
+
+     <record id="action_stock_picking_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="state">code</field>
+        <field name="code">
+        if record:
+            record.action_approve()
+        </field>
+	</record>
+
+    <record id="action_stock_picking_draft" model="ir.actions.server">
+	    <field name="name">Restart Approval</field>
+	    <field name="model_id" ref="stock.model_stock_picking"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.restart_validation()
+	    </field>
+	</record>
+
+</odoo>

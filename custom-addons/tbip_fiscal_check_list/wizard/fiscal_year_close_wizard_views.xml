@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fiscal_year_close_wizard_form_checklist" model="ir.ui.view">
+        <field name="name">fiscal.year.close.wizard.form.checklist</field>
+        <field name="model">fiscal.year.close.wizard</field>
+        <field name="inherit_id" ref="tbip_fiscal_year.fiscal_year_close_wizard_form"/>
+        <field name="arch" type="xml">
+            <!-- blocking / warning banners, above the approval banner -->
+            <xpath expr="//div[hasclass('alert-info')]" position="before">
+                <div class="alert alert-danger" role="alert" invisible="checklist_block_count == 0">
+                    The checklist has <field name="checklist_block_count" class="oe_inline"/> blocking item(s).
+                    Fix them before closing the year.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="checklist_block_count != 0 or checklist_warning_count == 0">
+                    The checklist has <field name="checklist_warning_count" class="oe_inline"/> warning(s).
+                    You can still close the year.
+                </div>
+            </xpath>
+
+            <xpath expr="//footer" position="before">
+                <separator string="Checklist"/>
+                <field name="check_result_ids" readonly="1">
+                    <list decoration-success="result == 'ok'" decoration-warning="result == 'warning'"
+                          decoration-danger="result == 'block'" decoration-muted="result == 'na'">
+                        <field name="name"/>
+                        <field name="count"/>
+                        <field name="result" widget="badge"
+                               decoration-success="result == 'ok'" decoration-warning="result == 'warning'"
+                               decoration-danger="result == 'block'"/>
+                        <field name="note"/>
+                    </list>
+                </field>
+            </xpath>
+
+            <!-- hide the close button while there are blocking items -->
+            <xpath expr="//footer/button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">checklist_block_count != 0</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

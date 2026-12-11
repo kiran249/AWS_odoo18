@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LIST -->
+    <record id="view_account_hard_lock_list" model="ir.ui.view">
+        <field name="name">account.hard.lock.list</field>
+        <field name="model">account.hard.lock</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="fiscal_year_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="hard_lock_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM -->
+    <record id="view_account_hard_lock_form" model="ir.ui.view">
+        <field name="name">account.hard.lock.form</field>
+        <field name="model">account.hard.lock</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="fiscal_year_id"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="hard_lock_date"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="audit_documents" string="Financial Audit Statement" invisible="not audit_document_ids">
+                            <group>
+                                <field name="audit_document_ids"
+                                       string="Completed Financial Audit Statement"
+                                       widget="many2many_binary"
+                                       class="oe_inline"
+                                       readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- SEARCH -->
+    <record id="view_account_hard_lock_search" model="ir.ui.view">
+        <field name="name">account.hard.lock.search</field>
+        <field name="model">account.hard.lock</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="fiscal_year_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="pending" string="Pending Approval"
+                        domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_year" string="Fiscal Year"
+                            context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_account_hard_lock" model="ir.actions.act_window">
+        <field name="name">Hard Lock Date</field>
+        <field name="res_model">account.hard.lock</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- MENU (adjust the parent as needed) -->
+    <menuitem id="menu_account_hard_lock"
+              name="Hard Lock Date"
+              parent="account.menu_finance_entries"
+              action="action_account_hard_lock"
+              sequence="55"/>
+
+</odoo>

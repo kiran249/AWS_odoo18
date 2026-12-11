@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tbip_module_cloc_report,tbip.module.cloc.report,model_tbip_module_cloc_report,base.group_system,1,1,1,1
+access_tbip_module_cloc_report_line,tbip.module.cloc.report.line,model_tbip_module_cloc_report_line,base.group_system,1,1,1,1

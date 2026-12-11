@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="tbip_budget_prepration_status_report.Report">
+<div class="o_action o_tbip_bpsr">
+<Layout display="display">
+<div class="o_tbip_bpsr_page">
+<t t-if="!state.loaded">
+    <div class="text-center text-muted py-5"><i class="fa fa-spinner fa-spin"/> Loading…</div>
+</t>
+<t t-elif="state.error">
+    <div class="alert alert-warning m-3" role="alert" t-esc="state.error"/>
+</t>
+<t t-elif="state.empty">
+    <div class="alert alert-warning m-3" role="alert">No Budget Preparation found for the selected criteria.</div>
+</t>
+<t t-else="">
+    <div class="o_tbip_bpsr_toolbar d-flex flex-wrap align-items-center gap-1 mb-3" role="toolbar" aria-label="Report actions">
+        <button type="button" class="btn btn-primary" t-on-click="unfoldAll">Unfold All</button>
+        <button type="button" class="btn btn-secondary" t-on-click="foldAll">Fold All</button>
+        <button type="button" class="btn btn-primary ms-2" t-att-disabled="state.busy" t-on-click="onClickPrintPdf">
+            <i class="fa fa-file-pdf-o me-1"/>Print PDF
+        </button>
+        <button type="button" class="btn btn-primary" t-att-disabled="state.busy" t-on-click="onClickPrintXlsx">
+            <i class="fa fa-file-excel-o me-1"/>Print XLSX
+        </button>
+    </div>
+
+    <div class="o_tbip_bpsr_filters d-flex flex-wrap column-gap-5 row-gap-2">
+        <span class="me-4"><i>Budget Year: <b t-esc="state.context.budget_year"/></i></span>
+        <span class="me-4"><i>Organisation: <b t-esc="state.context.organisation"/></i></span>
+        <span class="me-4"><i>Ceiling Type: <b t-esc="state.context.ceiling_type"/></i></span>
+        <span class="me-4"><i>Status: <b t-esc="state.context.status"/></i></span>
+    </div>
+
+    <!-- Status summary: count of preparations per status -->
+    <div class="o_tbip_bpsr_summary d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="fw-bold">Total Preparations: <t t-esc="state.count"/></span>
+        <span t-foreach="state.statuses" t-as="st" t-key="st.key"
+              class="badge rounded-pill" t-att-class="statusBadgeClass(st.key)">
+            <t t-esc="st.label"/>: <t t-esc="st.count"/>
+        </span>
+    </div>
+
+    <div class="table-responsive">
+    <table class="o_list_table table table-sm table-hover o_tbip_bpsr_table">
+        <thead>
+            <tr>
+                <th class="o_tbip_bpsr_name">Preparation</th>
+                <th class="o_tbip_bpsr_year">Budget Year</th>
+                <th>Organization</th>
+                <th class="o_tbip_bpsr_ceiling">Ceiling Type</th>
+                <th class="o_tbip_bpsr_status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <t t-foreach="state.groups" t-as="group" t-key="group.id">
+                <tr class="o_tbip_bpsr_group">
+                    <td colspan="5">
+                        <span class="o_tbip_bpsr_caret" role="button" tabindex="0"
+                              t-att-aria-expanded="group.isFolded ? 'false' : 'true'"
+                              t-on-click="() => this.toggleGroup(group)"
+                              t-on-keydown="(ev) => this.onCaretKeydown(ev, group)">
+                            <i class="fa fa-fw" t-att-class="group.isFolded ? 'fa-caret-right' : 'fa-caret-down'"/>
+                            <i class="fa fa-fw fa-building-o me-1"/>
+                            <t t-esc="group.name"/>
+                            <span class="text-muted fw-normal ms-1">(<t t-esc="group.count"/>)</span>
+                        </span>
+                    </td>
+                </tr>
+                <t t-if="!group.isFolded">
+                    <tr t-foreach="group.lines" t-as="line" t-key="line.id" class="o_tbip_bpsr_line"
+                        t-on-click="() => this.openPreparation(line)">
+                        <td class="o_tbip_bpsr_name"><t t-esc="line.name"/></td>
+                        <td class="o_tbip_bpsr_year"><t t-esc="line.budget_year"/></td>
+                        <td class="o_tbip_bpsr_org" t-att-title="line.organisation"><t t-esc="line.organisation"/></td>
+                        <td class="o_tbip_bpsr_ceiling" t-att-title="line.ceiling_type"><t t-esc="line.ceiling_type"/></td>
+                        <td class="o_tbip_bpsr_status">
+                            <span t-if="line.status" class="badge rounded-pill"
+                                  t-att-class="statusBadgeClass(line.status)" t-esc="line.status_label"/>
+                        </td>
+                    </tr>
+                </t>
+            </t>
+        </tbody>
+    </table>
+    </div>
+</t>
+</div>
+</Layout>
+</div>
+</t>
+
+</templates>

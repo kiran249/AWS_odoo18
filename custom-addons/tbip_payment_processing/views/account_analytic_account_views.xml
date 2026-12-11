@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_analytic_account_form_inherit_funding" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.inherit.funding.source</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='fund_type']" position="after">
+                <group name="funding_source_type" string="Funding Source Type" invisible="not source_of_fund">
+                    <group>
+                        <field name="is_consolidated_fund" readonly="is_earmarked_fund" invisible="not source_of_fund"/>
+                        <field name="is_earmarked_fund" readonly="is_consolidated_fund" invisible="not source_of_fund"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

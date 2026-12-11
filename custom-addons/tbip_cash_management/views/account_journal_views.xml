@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_journal_tree_cash_management" model="ir.ui.view">
+        <field name="name">account.journal.list.cash.management</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_tree"/>
+        <field name="arch" type="xml">
+
+            <!-- Rename Default Account to Bank Account -->
+            <field name="default_account_id" position="attributes">
+                <attribute name="string">Bank Account</attribute>
+            </field>
+
+            <!-- Show Bank Account Number -->
+            <field name="default_account_id" position="after">
+                <field name="bank_account_id" string="Bank Account Number" optional="show"/>
+                <field name="include_in_cash_position" optional="show"/>
+            </field>
+
+        </field>
+    </record>
+
+    <record id="view_account_journal_form_inherit_bank_transfer" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit.bank.transfer</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_control_ids']" position="after">
+                <field name="is_bank_transfer_journal"/>
+                <field name="include_in_cash_position" invisible="type != 'bank'"/>
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>

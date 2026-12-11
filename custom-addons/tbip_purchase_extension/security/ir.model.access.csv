@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_order_procurement_line,purchase.order.procurement.line,model_purchase_order_procurement_line,,1,1,1,1
+access_purchase_tolerance_justification,purchase.tolerance.justification,model_purchase_tolerance_justification,,1,1,1,1
+access_purchase_order_cancellation,purchase.order.cancellation,model_purchase_order_cancellation,,1,1,1,1
+access_purchase_order_cancellation_wizard,purchase.order.cancellation.wizard,model_purchase_order_cancellation_wizard,,1,1,1,1
+access_purchase_budget_line_selector,purchase.budget.line.selector,model_purchase_budget_line_selector,,1,1,1,1
+access_purchase_budget_line_selector_row,purchase.budget.line.selector.row,model_purchase_budget_line_selector_row,,1,1,1,1

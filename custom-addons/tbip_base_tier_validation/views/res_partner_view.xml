@@ -1,0 +1,22 @@
+<!-- Copyright 2019 Open Source Integrators
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+
+    <record id="partner_form_tier_tbip_base_tier_validation" model="ir.ui.view">
+        <field name="name">partner.form.tier_tbip_base_tier_validation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+        
+        
+	             
+	             <xpath expr="//field[@name='phone']" position="after">					
+						<field name="tier_validation_locked" invisible="1"/> 
+                                          
+                </xpath>
+                </field>
+                </record>
+                
+
+
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bank_cheque_user,bank.cheque user,model_bank_cheque,base.group_user,1,0,0,0
+access_bank_cheque_manager,bank.cheque manager,model_bank_cheque,account.group_account_manager,1,1,1,1
+access_cheque_attribute_user,cheque.attribute user,model_cheque_attribute,base.group_user,1,0,0,0
+access_cheque_attribute_manager,cheque.attribute manager,model_cheque_attribute,account.group_account_manager,1,1,1,1
+access_cheque_print_user,cheque.print user,model_cheque_print,base.group_user,1,1,1,1

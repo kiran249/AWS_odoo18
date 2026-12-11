@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+   
+    <menuitem id="menu_segment_struct"
+              name="Segment Structure"
+              parent="account.menu_analytic_accounting"
+              action="segment_struct_action"
+              groups="analytic.group_analytic_accounting"
+              sequence="3"/>
+</odoo>

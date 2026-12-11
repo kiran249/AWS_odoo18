@@ -1,0 +1,16 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- BUDGET PLANNING TIER VALIDATION -->
+        <record id="tier_definition_budget_planning_validation" model="tier.definition">
+            <field name="name">Budget Planning Tier Validation</field>
+            <field name="model_id" ref="tbip_budget_planning_tier_validation.model_budget_planning"/>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="server_action_id" ref="tbip_budget_planning_tier_validation.action_budget_planning_approved"/>
+            <field name="rejected_server_action_id" ref="tbip_budget_planning_tier_validation.action_budget_planning_draft"/>
+        </record>
+
+    </data>
+</odoo>

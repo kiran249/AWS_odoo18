@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.ui.view" id="view_your_wizard_model_form">
+            <field name="name">account.match.wiz.form</field>
+            <field name="model">account.match.wiz</field>
+            <field name="arch" type="xml">
+                <form string="Account Match">
+                    <group>
+	                    <group>
+	                        <field name="partner_id" readonly="1"/>
+	                        <field name="account_id" readonly="1"/>
+	                        <field name="amount_currency" options="{'currency_field': 'currency_id'}" readonly="1" invisible="company_currency_id == currency_id"/>
+	                    </group>
+	                    <group>
+	                    	<field name="currency_id" readonly="1"/>
+	                    	<field name="exchange_rate" readonly="1" invisible="company_currency_id == currency_id"/>
+	                    	<field name="amount" readonly="1"/>
+	                    	<field name="company_currency_id" readonly="1" invisible="1"/>
+	                    </group>
+                    </group>
+                    
+                    
+                    <div string="Match Lines">
+                        <field name="match_line_ids" mode="list" nolabel="1">
+                            <list editable="bottom" delete="0" create="0">
+                                <field name="date" readonly="1"/>
+                                <!-- <field name="date_maturity" readonly="1"/> -->
+                                <field name="reference"/>
+                                <field name="move_line_id" column_invisible="1"/>
+                                <field name="amount_currency" readonly="1" options="{'currency_field': 'currency_id'}"/>
+                                <field name="currency_id" readonly="1"/>
+                                <field name="company_currency_id" readonly="1" column_invisible="1"/>
+                                <field name="amount_residual_currency" readonly="1" options="{'currency_field': 'currency_id'}"/>
+                                <field name="allocation_bool" nolabel="1"/>
+                                <field name="balance_lc" readonly="1"/>
+                                <field name="allocation" options="{'currency_field': 'currency_id'}"/>
+                                <field name="allocation_bc"/>
+                            </list>
+                        </field>
+                    </div>
+                    
+                    <group class="oe_right" colspan="2">
+                    	<div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                    		<label for="difference" />
+                       	</div>
+                   		<field name="difference" nolabel="1" class="oe_subtotal_footer_separator" options="{'currency_field': 'company_currency_id'}"/>
+                   	</group>
+                    
+ 					 <!--<group class="oe-right">
+                            <field name="difference" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-right"/>
+                        </group>-->
+                    
+                    
+                    
+                   <footer>
+	                   <button string="Cancel" class="btn-secondary" special="cancel"/>
+	                   <button string="Apply" class="btn-primary" name="apply_action" type="object"/>
+                   </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

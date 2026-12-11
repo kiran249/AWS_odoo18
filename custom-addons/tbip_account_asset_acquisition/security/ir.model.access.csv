@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_acquisition_method_user,acquisition.method.user,model_acquisition_method,,1,0,0,0
+access_acquisition_method_manager,acquisition.method.manager,model_acquisition_method,,1,1,1,1
+access_asset_acquisition_request_user,asset.acquisition.request.user,model_asset_acquisition_request,,1,1,1,0
+access_asset_acquisition_request_manager,asset.acquisition.request.manager,model_asset_acquisition_request,,1,1,1,1
+access_asset_acquisition_request_line_user,asset.acquisition.request.line.user,model_asset_acquisition_request_line,,1,1,1,1
+access_asset_acquisition_request_line_manager,asset.acquisition.request.line.manager,model_asset_acquisition_request_line,,1,1,1,1
+access_acquisition_method_type_user,acquisition.method.type.user,model_acquisition_method_type,,1,0,0,0
+access_acquisition_method_type_manager,acquisition.method.type.manager,model_acquisition_method_type,,1,1,1,1

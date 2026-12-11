@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+        Group all reconciliation related menus under
+        Accounting > Bank Reconciliation.
+        Existing entries (defined elsewhere in this module):
+            10 - Bank Reconciliation Report
+            20 - Reconciliation Reviews
+    -->
+
+    <!-- Statement Sheet Mappings (tbip_account_statement_import_sheet_file) -->
+    <menuitem
+        id="menu_recon_statement_sheet_mapping"
+        name="Statement Sheet Mappings"
+        action="tbip_account_statement_import_sheet_file.action_statement_import_sheet_report_mappings"
+        parent="menu_tbip_bank_reconciliation_root"
+        groups="account.group_account_manager"
+        sequence="30"
+    />
+
+    <!-- Odoo default Reconciliation Models (Configuration > Banks) -->
+    <menuitem
+        id="menu_recon_reconcile_model"
+        name="Reconciliation Models"
+        action="account.action_account_reconcile_model"
+        parent="menu_tbip_bank_reconciliation_root"
+        groups="account.group_account_manager"
+        sequence="40"
+    />
+</odoo>

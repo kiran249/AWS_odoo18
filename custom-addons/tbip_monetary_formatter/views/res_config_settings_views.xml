@@ -1,0 +1,19 @@
+<odoo>
+    <record id="res_config_settings_view_form_tbip_monetary_formatter" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.tbip.monetary.formatter</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="20" />
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='tbip_base']" position="inside">
+                <block title="Monetary Scaling" name="monetary_scaling_setting_container">
+                    <setting id="monetary_scaling_setting"
+                             string="Monetary Scaling"
+                             help="Threshold-Based: abbreviate only when the value reaches the selected unit (e.g. 100 in K stays 100). Fixed Unit: always divide by the selected unit (e.g. 100 in K becomes 0.10).">
+                        <field name="monetary_scaling" />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

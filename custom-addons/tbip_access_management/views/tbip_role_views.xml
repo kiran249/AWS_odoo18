@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ══════════════════════════════════════════════════════════
+             LIST VIEW
+        ══════════════════════════════════════════════════════════ -->
+        <record id="view_tbip_role_list" model="ir.ui.view">
+            <field name="name">tbip.role.list</field>
+            <field name="model">tbip.role</field>
+            <field name="arch" type="xml">
+                <list string="Access Roles">
+                    <field name="name"/>
+                    <field name="user_ids" widget="many2many_tags" string="Users"/>
+                    <field name="groups_ids" widget="many2many_tags" string="Permission Groups" optional="hide"/>
+                    <field name="active" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════
+             FORM VIEW
+        ══════════════════════════════════════════════════════════ -->
+        <record id="view_tbip_role_form" model="ir.ui.view">
+            <field name="name">tbip.role.form</field>
+            <field name="model">tbip.role</field>
+            <field name="arch" type="xml">
+                <form string="Access Role">
+                    <sheet>
+                        <!-- Smart buttons -->
+                        <div name="button_box" class="oe_button_box">
+                            <button class="oe_stat_button" type="object"
+                                    name="action_get_groups" icon="fa-users">
+                                <field name="groups_count" widget="statinfo" string="Groups"/>
+                            </button>
+                            <button class="oe_stat_button" type="object"
+                                    name="action_get_accesses" icon="fa-list">
+                                <field name="accesses_count" widget="statinfo" string="Access Rights"/>
+                            </button>
+                            <button class="oe_stat_button" type="object"
+                                    name="action_get_rules" icon="fa-list-ul">
+                                <field name="rules_count" widget="statinfo" string="Record Rules"/>
+                            </button>
+                        </div>
+
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name" placeholder="Role Name..."/>
+                            </h1>
+                        </div>
+
+                        <group string="Members">
+                            <field name="user_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   placeholder="Select users..."/>
+                        </group>
+
+                        <notebook>
+                            <page name="permission_groups" string="Permission Groups">
+                                <p class="text-muted">
+                                    These Odoo permission groups are automatically applied
+                                    to every user who belongs to this role.
+                                </p>
+                                <field name="groups_ids"
+                                       options="{'no_create': True}"
+                                       widget="many2many_tags"/>
+                            </page>
+                            <page name="notes" string="Notes">
+                                <field name="notes" placeholder="Internal notes about this role..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════
+             ACTION
+        ══════════════════════════════════════════════════════════ -->
+        <record id="action_tbip_role" model="ir.actions.act_window">
+            <field name="name">Access Roles</field>
+            <field name="res_model">tbip.role</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+    </data>
+</odoo>

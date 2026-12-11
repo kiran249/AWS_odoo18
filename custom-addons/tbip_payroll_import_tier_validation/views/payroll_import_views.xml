@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =======================================================
+         Payroll Import Form Inherit
+    ======================================================== -->
+
+    <record id="view_payroll_import_form_tier_inherit" model="ir.ui.view">
+        <field name="name">payroll.import.form.tier.inherit</field>
+        <field name="model">payroll.import</field>
+        <field name="inherit_id" ref="tbip_payroll_import.view_payroll_import_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Hidden Labels -->
+            <xpath expr="//group[1]" position="inside">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+
+            <!-- Approval History -->
+            <xpath expr="//page[last()]" position="after">
+
+                <page string="Approval History"
+                      name="approval_history"
+                      invisible="not move_history_ids">
+
+                    <field name="move_history_ids" readonly="1">
+
+                        <list editable="top"
+                              decoration-success="status == 'approved'"
+                              decoration-danger="status == 'rejected'">
+
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date_formatted"/>
+                            <field name="comment"/>
+
+                        </list>
+
+                    </field>
+
+                </page>
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- =======================================================
+         Payroll Import Tree
+    ======================================================== -->
+
+    <record id="view_payroll_import_tree_tier_inherit" model="ir.ui.view">
+        <field name="name">payroll.import.tree.tier.inherit</field>
+        <field name="model">payroll.import</field>
+        <field name="inherit_id" ref="tbip_payroll_import.view_payroll_import_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//list" position="inside">
+
+                <header>
+
+                    <button
+                        name="action_batch_validate_tier"
+                        string="Validate Tier"
+                        type="object"
+                        class="btn-success"/>
+
+                    <button
+                        name="action_batch_reject_tier"
+                        string="Reject Tier"
+                        type="object"
+                        class="btn-danger"/>
+
+                </header>
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- =======================================================
+         Server Action - Approve
+    ======================================================== -->
+
+    <record id="action_payroll_import_approved"
+            model="ir.actions.server">
+
+        <field name="name">Set to Approve</field>
+
+        <field name="model_id"
+               ref="tbip_payroll_import.model_payroll_import"/>
+
+        <field name="state">code</field>
+
+        <field name="code">
+			if record:
+				record.action_approve()
+        </field>
+
+    </record>
+
+
+    <!-- =======================================================
+         Server Action - Reset to Draft
+    ======================================================== -->
+
+    <record id="action_payroll_import_draft"
+            model="ir.actions.server">
+
+        <field name="name">Set to Draft</field>
+
+        <field name="model_id"
+               ref="tbip_payroll_import.model_payroll_import"/>
+
+        <field name="state">code</field>
+
+        <field name="code">
+			if record:
+				record.action_reset_to_draft()
+        </field>
+
+    </record>
+
+</odoo>

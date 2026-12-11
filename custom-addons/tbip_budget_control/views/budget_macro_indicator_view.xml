@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_budget_macro_indicator_tree" model="ir.ui.view">
+        <field name="name">budget.macro.indicator.tree</field>
+        <field name="model">budget.macro.indicator</field>
+        <field name="arch" type="xml">
+            <list string="Macro Indicators" default_order="sequence">
+                <field name="sequence"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="indicator_type"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    
+    <record id="view_budget_macro_indicator_form" model="ir.ui.view">
+        <field name="name">budget.macro.indicator.form</field>
+        <field name="model">budget.macro.indicator</field>
+        <field name="arch" type="xml">
+            <form string="Macro Indicator">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="name"/>
+                            <field name="indicator_type"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+  
+    <record id="view_budget_macro_indicator_search" model="ir.ui.view">
+        <field name="name">budget.macro.indicator.search</field>
+        <field name="model">budget.macro.indicator</field>
+        <field name="arch" type="xml">
+            <search string="Search Macro Indicators">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="indicator_type"/>
+                <filter name="active" string="Active" domain="[('active','=',True)]"/>
+                <filter name="inactive" string="Archived" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_type" string="Type" context="{'group_by':'indicator_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_budget_macro_indicator" model="ir.actions.act_window">
+        <field name="name">Macro Indicators</field>
+        <field name="res_model">budget.macro.indicator</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_budget_macro_indicator_search"/>
+        <field name="context">{'default_active': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create macro economic indicators such as GDP Growth Rate or Annual Inflation.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_budget_macro_indicator"
+              name="Macro Indicators"
+              parent="tbip_budget_control.menu_budget_configuration"
+              action="action_budget_macro_indicator"
+              sequence="2"/>
+
+</odoo>

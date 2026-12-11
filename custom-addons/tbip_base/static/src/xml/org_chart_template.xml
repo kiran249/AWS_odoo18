@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Main Template -->
+    <t t-name="zb_ifmis_accounting.AnalyticOrgChart">
+        <div class="o_analytic_org_chart">
+            <div class="o_horizontal_separator mb-3 text-uppercase fw-bolder small">
+                Analytic Account Hierarchy
+            </div>
+            <t t-if="state.hierarchy.self">
+                <!-- Parent Node -->
+                <div class="o_analytic_org_chart_parent">
+                    <t t-set="analytic" t-value="state.hierarchy.parent"/>
+                    <t t-set="hideTree" t-value="true"/>
+                    <t t-call="zb_ifmis_accounting.AnalyticOrgChart.Node"/>
+                </div>
+
+                <!-- Self Node + Children -->
+                <div t-att-class="state.hierarchy.parent ? 'ms-4' : ''">
+                    <div class="o_analytic_org_chart_self">
+                        <t t-set="analytic" t-value="state.hierarchy.self"/>
+                        <t t-set="hideTree" t-value="!state.hierarchy.parent"/>
+                        <t t-call="zb_ifmis_accounting.AnalyticOrgChart.Node"/>
+                    </div>
+
+                    <!-- Children -->
+                    <t t-set="hideTree" t-value="false"/>
+                    <div class="o_analytic_org_chart_children ms-4">
+                        <t t-foreach="state.hierarchy.children" t-as="analytic" t-key="analytic.id">
+                            <t t-call="zb_ifmis_accounting.AnalyticOrgChart.Node"/>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <!-- Recursive Node Template -->
+    <t t-name="zb_ifmis_accounting.AnalyticOrgChart.Node">
+        <t t-if="analytic">
+            <div t-attf-class="#{hideTree ? '' : 'o_treeEntry'} mb-0 ps-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="analytic_name ms-2 fw-medium"
+                          t-on-click="() => this.openAnalyticAccount(analytic.id)">
+                        <t t-esc="analytic.name"/>
+                    </span>
+                    <span class="badge bg-light text-muted px-2 small">
+                        <t t-esc="analytic.code or ''"/>
+                    </span>
+                </div>
+            </div>
+        </t>
+    </t>
+</templates>

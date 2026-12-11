@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Single menu: the denomination report wizard, placed next to the
+         standard Payments menu under Accounting > Customers. -->
+    <menuitem id="menu_cash_denomination_report_wizard"
+              name="Denomination Report"
+              parent="account.menu_finance_receivables"
+              action="action_cash_denomination_report_wizard"
+              sequence="25"/>
+
+    <menuitem id="menu_cash_currency_denomination"
+              name="Cash Denominations"
+              parent="account.menu_finance_configuration"
+              action="action_cash_currency_denomination"
+              groups="account.group_account_manager"
+              sequence="40"/>
+</odoo>

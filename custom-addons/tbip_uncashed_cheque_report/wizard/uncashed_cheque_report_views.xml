@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_uncashed_cheque_report_form" model="ir.ui.view">
+        <field name="name">uncashed.cheque.report.form</field>
+        <field name="model">uncashed.cheque.report</field>
+        <field name="arch" type="xml">
+            <form string="Uncashed Cheque Report">
+                <group>
+                    <group>
+                        <field name="as_of_date"/>
+                        <field name="location_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="bank_account_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="partner_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="group_by"/>
+                        <field name="min_days"/>
+                        <field name="only_stale"/>
+                        <field name="stale_days"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view_report" type="object" string="View Report" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_uncashed_cheque_report" model="ir.actions.act_window">
+        <field name="name">Uncashed Cheque Report</field>
+        <field name="res_model">uncashed.cheque.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_uncashed_cheque_report"
+              name="Uncashed Cheque Report"
+              parent="tbip_account_assets.menu_asset_reporting"
+              action="action_uncashed_cheque_report"
+              sequence="30"/>
+</odoo>

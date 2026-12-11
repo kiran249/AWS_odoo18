@@ -1,0 +1,35 @@
+<odoo>
+    <data>
+
+        <record id="paperformat_asset_monetisation_compact" model="report.paperformat">
+            <field name="name">Asset Monetisation Compact</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">52</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_spacing">52</field>
+            <field name="css_margins" eval="True"/>
+            <field name="header_line" eval="False"/>
+            <field name="dpi">100</field>
+        </record>
+
+        <record id="action_asset_monetisation_pdf_report" model="ir.actions.report">
+            <field name="name">Asset Sales Report</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tbip_asset_monetisation_pdf_report.asset_monetisation_pdf_report</field>
+            <field name="report_file">tbip_asset_monetisation_pdf_report.asset_monetisation_pdf_report</field>
+            <field name="paperformat_id" ref="tbip_asset_monetisation_pdf_report.paperformat_asset_monetisation_compact"/>
+            <field name="print_report_name">'Monetisation - %s' % (object.name)</field>
+                            
+
+                <field name="binding_model_id" ref="sale.model_sale_order"/>
+                <field name="binding_type">report</field>
+            
+        </record>
+
+    </data>
+</odoo>

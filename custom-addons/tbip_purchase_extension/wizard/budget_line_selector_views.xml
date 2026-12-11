@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_purchase_budget_line_selector_form" model="ir.ui.view">
+        <field name="name">purchase.budget.line.selector.form</field>
+        <field name="model">purchase.budget.line.selector</field>
+        <field name="arch" type="xml">
+            <form string="Select Budget Line">
+                <field name="order_line_id" invisible="1"/>
+                <field name="selected_line_id" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="row_ids">
+                    No approved allocated budget line for this fiscal year and organisation.
+                </div>
+                <separator string="Tick the budget line to charge this line to"
+                           invisible="not row_ids"/>
+                <field name="row_ids" nolabel="1" invisible="not row_ids"
+                       context="{'show_parent_account': True}">
+                    <list editable="bottom" create="false" delete="false">
+                        <field name="budget_line_id" column_invisible="1" force_save="1"/>
+                        <field name="selected"/>
+                        <field name="account_id" readonly="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="planned_amount" readonly="1"/>
+                        <field name="practical_amount" readonly="1" optional="hide"/>
+                        <field name="commit" readonly="1" optional="hide"/>
+                        <field name="encum" readonly="1" optional="hide"/>
+                        <field name="balance" readonly="1"/>
+                        <field name="segment1" readonly="1"/>
+                        <field name="segment2" readonly="1"/>
+                        <field name="segment3" readonly="1"/>
+                        <field name="segment4" readonly="1"/>
+                        <field name="segment5" readonly="1"/>
+                        <field name="segment6" readonly="1"/>
+                        <field name="segment7" readonly="1"/>
+                        <field name="segment8" readonly="1"/>
+                        <field name="segment9" readonly="1"/>
+                        <field name="segment10" readonly="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Apply" name="action_apply" type="object"
+                            class="btn-primary" invisible="not row_ids"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- "Select Budget Line" on contract / PO lines, after Fiscal Year. Contract
+         lines from a procurement plan already get their segments from the plan. -->
+    <record id="purchase_order_form_budget_line_selector" model="ir.ui.view">
+        <field name="name">purchase.order.form.budget.line.selector</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="tbip_purchase_extension.purchase_order_form_inherit_ifmis"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list//field[@name='fiscal_year']" position="after">
+                <button name="action_open_budget_line_selector" type="object"
+                        icon="fa-search-plus"
+                        title="Pick an allocated budget line; fills the segments and budget code"
+                        invisible="procurement_plan_line_id or parent.state not in ('draft', 'sent')"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

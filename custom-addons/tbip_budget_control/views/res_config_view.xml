@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="res_config_settings_view_form_coa_config" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.coa.config</field>
+            <field name="model">res.config.settings</field>
+            <field name="priority" eval="15"/>
+            <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base"/>
+            <field name="arch" type="xml">
+
+                    <xpath expr="//block[@name='budget_control_setting_container']" position="inside">
+                        <setting id="coa_level_setting"
+                                string="CoA Level"
+                                help="Depth of the Chart of Accounts hierarchy." invisible="not enable_budget_control">
+                            <field name="coa_level"/>
+                        </setting>
+                        <setting id="coa_child_policy_setting"
+                                string="Child Account Policy"
+                                help="Behavior for accounts that have child accounts." invisible="not enable_budget_control">
+                            <field name="coa_child_policy"/>
+                        </setting>
+                        <setting id="default_segment2_setting"
+                            string="Source of Fund"
+                            help="This account will be used to load the default value in Resource Envelope, Tier 1 and Tier 2 Ceilings."
+                            invisible="not enable_budget_control">
+                        <field name="segment2"/>
+                    </setting>
+
+                    <setting id="default_segment2_technical_setting"
+                            string="Source of Fund (Technical Budget)"
+                            help="This account will be used to load the default value for Technical Budget planning lines."
+                            invisible="not enable_budget_control">
+                        <field name="segment2_technical"/>
+                    </setting>
+
+                    <setting id="default_segment2_ebf_setting"
+                            string="Source of Fund (EBF)"
+                            help="This account will be used to load the default value for Extra Budgetary Funds planning lines."
+                            invisible="not enable_budget_control">
+                        <field name="segment2_ebf"/>
+                    </setting>
+                    </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

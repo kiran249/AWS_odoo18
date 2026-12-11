@@ -1,0 +1,20 @@
+<odoo>
+    <template
+        id="tier_validation_label_return"
+        inherit_id="tbip_base_tier_validation.tier_validation_label"
+    >
+        <xpath expr="//button[@name='reject_tier']" position="before">
+            <div style="display: inline-block; margin-right: 5px;">
+                <button
+                    name="return_tier"
+                    type="object"
+                    invisible="not can_return"
+                    class="oe_button btn-primary js_tier_return"
+                >
+                    <i class="fa fa-arrow-left" style="margin-right: 4px;"></i>
+                    <t t-esc="return_button_label or 'Return'"/>
+                </button>
+            </div>
+        </xpath>
+    </template>
+</odoo>

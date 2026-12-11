@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_o2m_enhanced" model="ir.module.category">
+        <field name="name">Enhanced Tables</field>
+        <field name="description">Toolbar on one2many lists: filters, bulk edit, Excel import/export, duplicate, hierarchy.</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <record id="group_o2m_enhanced_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_o2m_enhanced"/>
+        <field name="comment">Shows the enhanced toolbar on one2many lists.</field>
+        <field name="users" eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]"/>
+    </record>
+</odoo>

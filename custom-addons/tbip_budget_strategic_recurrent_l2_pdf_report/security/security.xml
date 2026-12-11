@@ -1,0 +1,18 @@
+<odoo>
+
+    <record id="strategic_recurrent_l2_line_user_rule_hide_system_defined" model="ir.rule">
+        <field name="name">Budget Strategic Recurrent L2 Line: Segment 1 Access</field>
+        <field name="model_id" ref="tbip_budget_control.model_budget_strategic_recurrent_l2_line"/>
+        <field name="domain_force">['|',
+            ('segment1', '=', False),
+            ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+            ] if user.allowed_segment1_ids else [(1, '=', 1)]</field>
+    </record>
+    <record id="strategic_recurrent_l2_line_admin_rule_show_all" model="ir.rule">
+            <field name="name">Budget Strategic Recurrent L2 Lin for Admins</field>
+            <field name="model_id" ref="tbip_budget_control.model_budget_strategic_recurrent_l2_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        </record>
+
+</odoo>

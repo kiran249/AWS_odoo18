@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="mt_budget_instructions_ordinator"
+            model="mail.message.subtype"
+            forcecreate="1">
+        <field name="name">Approved Budget Instructions Notification</field>
+        <field name="default" eval="False"/>
+        <field name="internal" eval="True"/>
+        <field name="hidden" eval="True"/>
+    </record>
+</odoo>

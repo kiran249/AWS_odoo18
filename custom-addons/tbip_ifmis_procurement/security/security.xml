@@ -1,0 +1,67 @@
+<odoo>
+   <!-- Module Category -->
+<record id="module_category_purchase_requisition" model="ir.module.category">
+    <field name="name">Purchase Requisition</field>
+    <field name="description">Access rights for purchase requisition workflow</field>
+    <field name="sequence">20</field>
+</record>
+
+<!-- Groups -->
+<record id="group_purchase_requisition_requestor" model="res.groups">
+    <field name="name">Requestor</field>
+    <field name="category_id" ref="module_category_purchase_requisition"/>
+</record>
+
+<record id="group_purchase_requisition_l1" model="res.groups">
+    <field name="name">Level 1 Approval</field>
+    <field name="category_id" ref="module_category_purchase_requisition"/>
+</record>
+
+<record id="group_purchase_requisition_l2" model="res.groups">
+    <field name="name">Level 2 Approval</field>
+    <field name="category_id" ref="module_category_purchase_requisition"/>
+</record>
+
+<record id="procurement_plan_segment1_rule" model="ir.rule">
+	    <field name="name">Procurement Plan - Restrict by Organization</field>
+	    <field name="model_id" ref="model_procurement_plan"/>
+	    <field name="domain_force">[(1, '=', 1) if not user.allowed_segment1_ids else ('segment1', 'child_of', user.allowed_segment1_ids.ids)]</field>
+	</record>
+	
+<record id="po_requisition_segment1_rule" model="ir.rule">
+	    <field name="name">PO Requisition - Restrict by Organization</field>
+	    <field name="model_id" ref="model_po_requisition"/>
+	    <field name="domain_force">[(1, '=', 1) if not user.allowed_segment1_ids else ('segment1', 'child_of', user.allowed_segment1_ids.ids)]</field>
+	</record>
+	
+	
+<record id="group_ordinator_own_organization" model="res.groups">
+    <field name="name">Ordinator Own Organization</field>
+    <field name="category_id" ref="base.module_category_usability"/>
+</record>
+
+
+<record id="group_ordinator_all_organization" model="res.groups">
+    <field name="name">Ordinator All Organization</field>
+    <field name="category_id" ref="base.module_category_usability"/>
+    <field name="implied_ids" eval="[(4, ref('tbip_ifmis_procurement.group_ordinator_own_organization'))]"/>
+</record>
+
+
+<record id="procurement_plan_consol_own_org_rule" model="ir.rule">
+    <field name="name">Ordinator: Own Organization</field>
+    <field name="model_id" ref="model_procurement_plan_consolidated"/>
+    <field name="groups" eval="[(4, ref('tbip_ifmis_procurement.group_ordinator_own_organization'))]"/>
+    <field name="domain_force">[('segment1.ordinator_id', '=', user.id)]</field>
+</record>
+
+<record id="procurement_plan_consol_all_org_rule" model="ir.rule">
+    <field name="name">Ordinator: All Organization</field>
+    <field name="model_id" ref="model_procurement_plan_consolidated"/>
+    <field name="groups" eval="[(4, ref('tbip_ifmis_procurement.group_ordinator_all_organization'))]"/>
+    <field name="domain_force">[('id', '!=', False)]</field>
+</record>
+
+
+
+</odoo>

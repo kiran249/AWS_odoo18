@@ -1,0 +1,810 @@
+<odoo>
+
+<!-- =========================================================
+     CURRENT FY - GENERAL
+========================================================= -->
+<record id="view_budget_circular_line_form_general_current" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.general.current</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="Current FY - General Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="planned_amount" string="Proposed Amount" readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'general',
+					            'year_type': 'current'
+					        }"/>
+
+                        <field name="detail_general_ids" nolabel="1" context="{
+				           'default_detail_type': 'general',
+				           'default_year_type': 'current'
+				       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     CURRENT FY - CENTRAL
+========================================================= -->
+<record id="view_budget_circular_line_form_central_current" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.central.current</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="Current FY - Central Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="planned_central_amount"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'central',
+					            'year_type': 'current'
+					        }"/>
+
+                        <field name="detail_central_ids"
+					       nolabel="1"
+					       context="{
+					           'default_detail_type': 'central',
+					           'default_year_type': 'current'
+					       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     CURRENT FY - LOCAL
+========================================================= -->
+<record id="view_budget_circular_line_form_local_current" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.local.current</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="Current FY - Local Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="planned_local_amount"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'local',
+					            'year_type': 'current'
+					        }"/>
+
+                        <field name="detail_local_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'local',
+						           'default_year_type': 'current'
+						       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     FY+1 - GENERAL
+========================================================= -->
+<record id="view_budget_circular_line_form_general_fy1" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.general.fy1</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="FY+1 - General Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="projected_amount_fy1"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'general',
+					            'year_type': 'plus1'
+					        }"/>
+
+                        <field name="detail_general_fy1_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'general',
+						           'default_year_type': 'plus_1'
+						       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     FY+1 - CENTRAL
+========================================================= -->
+<record id="view_budget_circular_line_form_central_fy1" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.central.fy1</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="FY+1 - Central Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="projected_central_amount_fy1"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'central',
+					            'year_type': 'plus1'
+					        }"/>
+
+                        <field name="detail_central_fy1_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'central',
+						           'default_year_type': 'plus_1'
+						       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     FY+1 - LOCAL
+========================================================= -->
+<record id="view_budget_circular_line_form_local_fy1" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.local.fy1</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="FY+1 - Local Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="projected_local_amount_fy1"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'local',
+					            'year_type': 'plus1'
+					        }"/>
+
+                        <field name="detail_local_fy1_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'local',
+						           'default_year_type': 'plus_1'
+						       }">                            
+						       <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     FY+2 - GENERAL
+========================================================= -->
+<record id="view_budget_circular_line_form_general_fy2" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.general.fy2</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="FY+2 - General Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="projected_amount_fy2"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'general',
+					            'year_type': 'plus_2'
+					        }"/>
+
+                        <field name="detail_general_fy2_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'general',
+						           'default_year_type': 'plus_2'
+						       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     FY+2 - CENTRAL
+========================================================= -->
+<record id="view_budget_circular_line_form_central_fy2" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.central.fy2</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="FY+2 - Central Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="projected_central_amount_fy2"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'central',
+					            'year_type': 'plus_2'
+					        }"/>
+
+                        <field name="detail_central_fy2_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'central',
+						           'default_year_type': 'plus_2'
+						       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- =========================================================
+     FY+2 - LOCAL
+========================================================= -->
+<record id="view_budget_circular_line_form_local_fy2" model="ir.ui.view">
+    <field name="name">budget.circular.line.form.local.fy2</field>
+    <field name="model">budget.circular.line</field>
+    <field name="arch" type="xml">
+        <form string="FY+2 - Local Details">
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="circular_id" readonly="1"/>
+                        <field name="projected_local_amount_fy2"
+                               string="Proposed Amount"
+                               readonly="1"/>
+                    </group>
+
+                    <group>
+                        <field name="ceiling_type" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Details">
+                    
+                    <button name="action_fetch_details"
+					        type="object"
+					        string="Fetch Details"
+					        class="btn-secondary"
+					        context="{
+					            'detail_type': 'local',
+					            'year_type': 'plus_2'
+					        }"/>
+                    
+                    
+
+                       <field name="detail_local_fy2_ids"
+						       nolabel="1"
+						       context="{
+						           'default_detail_type': 'local',
+						           'default_year_type': 'plus_2'
+						       }">
+                            <list editable="bottom">
+
+                                <field name="segment1"/>
+                                <field name="segment2" optional="hide"/>
+                                <field name="segment3" optional="hide"/>
+                                <field name="segment4" optional="hide"/>
+                                <field name="segment5" optional="hide"/>
+                                <field name="segment6" optional="hide"/>
+                                <field name="segment7" optional="hide"/>
+                                <field name="segment8" optional="hide"/>
+                                <field name="segment9" optional="hide"/>
+                                <field name="segment10" optional="hide"/>
+
+                                <field name="account_id"/>
+
+                                <field name="proposed_amount"
+                                       widget="monetary"
+                                       sum="Total"/>
+
+                                <field name="detail_type"
+                                       column_invisible="1"/>
+
+                                <field name="year_type"
+                                       column_invisible="1"/>
+
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+
+                            </list>
+                        </field>
+
+                    </page>
+                </notebook>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+<!-- CURRENT FY -->
+
+<record id="action_budget_circular_general_current" model="ir.actions.act_window">
+    <field name="name">Current FY - General Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_general_current"/>
+    <field name="target">current</field>
+</record>
+
+<record id="action_budget_circular_central_current" model="ir.actions.act_window">
+    <field name="name">Current FY - Central Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_central_current"/>
+    <field name="target">current</field>
+</record>
+
+<record id="action_budget_circular_local_current" model="ir.actions.act_window">
+    <field name="name">Current FY - Local Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_local_current"/>
+    <field name="target">current</field>
+</record>
+
+
+<!-- FY+1 -->
+
+<record id="action_budget_circular_general_fy1" model="ir.actions.act_window">
+    <field name="name">FY+1 - General Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_general_fy1"/>
+    <field name="target">current</field>
+</record>
+
+<record id="action_budget_circular_central_fy1" model="ir.actions.act_window">
+    <field name="name">FY+1 - Central Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_central_fy1"/>
+    <field name="target">current</field>
+</record>
+
+<record id="action_budget_circular_local_fy1" model="ir.actions.act_window">
+    <field name="name">FY+1 - Local Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_local_fy1"/>
+    <field name="target">current</field>
+</record>
+
+
+<!-- FY+2 -->
+
+<record id="action_budget_circular_general_fy2" model="ir.actions.act_window">
+    <field name="name">FY+2 - General Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_general_fy2"/>
+    <field name="target">current</field>
+</record>
+
+<record id="action_budget_circular_central_fy2" model="ir.actions.act_window">
+    <field name="name">FY+2 - Central Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_central_fy2"/>
+    <field name="target">current</field>
+</record>
+
+<record id="action_budget_circular_local_fy2" model="ir.actions.act_window">
+    <field name="name">FY+2 - Local Details</field>
+    <field name="res_model">budget.circular.line</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_budget_circular_line_form_local_fy2"/>
+    <field name="target">current</field>
+</record>
+
+</odoo>

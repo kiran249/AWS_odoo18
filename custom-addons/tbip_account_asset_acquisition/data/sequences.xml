@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_asset_acquisition_request" model="ir.sequence">
+            <field name="name">Asset Acquisition Request</field>
+            <field name="code">asset.acquisition.request</field>
+            <field name="prefix">ACQ/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_asset_acquisition_serial" model="ir.sequence">
+            <field name="name">Asset Serial Number</field>
+            <field name="code">asset.acquisition.serial</field>
+            <field name="prefix">SN/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

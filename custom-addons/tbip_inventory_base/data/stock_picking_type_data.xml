@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Sequence for the adjustment operation type.
+             The operation type itself is created by the post_init_hook,
+             because stock.picking.type has NOT NULL locations and the
+             warehouse / stock-location xml ids are not guaranteed. -->
+        <record id="seq_picking_adjustment" model="ir.sequence">
+            <field name="name">Stock Adjustment</field>
+            <field name="code">stock.picking.adjustment</field>
+            <field name="prefix">ADJ/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

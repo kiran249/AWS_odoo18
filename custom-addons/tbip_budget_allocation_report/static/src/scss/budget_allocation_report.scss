@@ -1,0 +1,199 @@
+// Budget Allocation Report - mirrors the Economic Segment (CoA) look.
+.o_tbip_bar {
+    .o_tbip_bar_page {
+        background-color: $o-view-background-color;
+        padding: $o-sheet-vpadding $o-horizontal-padding;
+        overflow: auto;
+        height: 100%;
+    }
+
+    .o_tbip_bar_title {
+        margin-bottom: 0.5rem;
+    }
+
+    .o_tbip_bar_filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 2rem;
+        font-size: 1rem;
+        padding: 0.5rem 0 1rem;
+        border-bottom: 1px solid $border-color;
+        margin-bottom: 1rem;
+    }
+
+    .o_tbip_bar_table {
+        white-space: nowrap;
+
+        thead th {
+            background-color: $gray-100;
+            border-bottom: 2px groove $border-color;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .o_tbip_bar_code {
+            width: 1%;
+            min-width: 14rem;
+        }
+
+        .o_tbip_bar_org {
+            min-width: 12rem;
+            max-width: 22rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .o_tbip_bar_amount {
+            font-variant-numeric: tabular-nums;
+            min-width: 10rem;
+        }
+
+        .o_tbip_bar_caret {
+            cursor: pointer;
+            margin-left: -3px;
+            &:focus-visible {
+                outline: 2px solid $o-brand-primary;
+                border-radius: 2px;
+            }
+        }
+
+        .o_tbip_bar_nocaret {
+            display: inline-block;
+            width: 1.28571429em; // same width as .fa-fw
+        }
+
+        // parent (view) accounts: bold + brand colour like o_coa_level
+        tr.o_tbip_bar_parent > td {
+            font-weight: bold;
+            color: $o-brand-odoo;
+            border-top: 1px solid $border-color;
+        }
+
+        tr.o_tbip_bar_leaf > td {
+            font-weight: normal;
+        }
+
+        tfoot tr.o_tbip_bar_total > td {
+            font-weight: bold;
+            border-top: 2px groove $border-color;
+        }
+
+        // drill-down makeup: Organisation -> Source of Funding / Project
+        tr.o_tbip_bar_makeup_org > td {
+            font-weight: 600;
+        }
+
+        tr.o_tbip_bar_makeup_dim > td {
+            font-weight: normal;
+            color: $text-muted;
+        }
+    }
+
+    // View Type = Organisation: Organisation rows above their accounts
+    .o_tbip_bar_table tr.o_tbip_bar_orgrow > td {
+        font-weight: bold;
+        color: $o-brand-primary;
+        background-color: rgba($o-brand-primary, 0.06);
+    }
+
+    // ------------------------------------------------------------------
+    // View Type = Organisation: matrix (Organisations x account columns)
+    // ------------------------------------------------------------------
+    $bpr-code-w: 14rem;
+    $bpr-name-w: 20rem;
+
+    .o_tbip_bar_matrix_wrap {
+        max-height: calc(100vh - 16rem);
+        overflow: auto;
+    }
+
+    .o_tbip_bar_table.o_tbip_bar_matrix {
+        width: auto;
+        min-width: 100%;
+
+        // two header rows -> keep the whole thead sticky, not single cells
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            th {
+                position: static;
+                vertical-align: middle;
+            }
+        }
+
+        // account column header: full account name, wrapped (no code)
+        .o_tbip_bar_colhead {
+            border-left: 1px solid $border-color;
+            white-space: normal;
+            min-width: 9rem;
+            vertical-align: bottom;
+            .o_tbip_bar_colname {
+                font-weight: bold;
+                overflow-wrap: anywhere;
+            }
+            // parent account name, only when two columns share a name
+            .o_tbip_bar_colsub {
+                font-weight: normal;
+                font-size: 0.85em;
+                color: $text-muted;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        tr.o_tbip_bar_yearrow > th {
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .o_tbip_bar_amount {
+            min-width: 9rem;
+        }
+
+        // vertical separator at the start of each account column group
+        .o_tbip_bar_groupstart {
+            border-left: 1px solid $border-color;
+        }
+
+        .o_tbip_bar_zero {
+            color: $text-muted;
+        }
+
+        // Code + Organisation stay visible while scrolling horizontally
+        .o_tbip_bar_sticky_code,
+        .o_tbip_bar_sticky_name {
+            position: sticky;
+            z-index: 1;
+            background-color: $o-view-background-color;
+        }
+        .o_tbip_bar_sticky_code {
+            left: 0;
+            width: $bpr-code-w;
+            min-width: $bpr-code-w;
+            max-width: $bpr-code-w;
+        }
+        .o_tbip_bar_sticky_name {
+            left: $bpr-code-w;
+            width: $bpr-name-w;
+            min-width: $bpr-name-w;
+            max-width: $bpr-name-w;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-right: 2px groove $border-color;
+        }
+        thead .o_tbip_bar_sticky_code,
+        thead .o_tbip_bar_sticky_name {
+            background-color: $gray-100;
+            z-index: 4;
+        }
+        tfoot .o_tbip_bar_total > td {
+            background-color: $gray-100;
+        }
+        // keep the parent-Organisation tint on the frozen cells
+        tr.o_tbip_bar_orgrow > .o_tbip_bar_sticky_code,
+        tr.o_tbip_bar_orgrow > .o_tbip_bar_sticky_name {
+            background-color: mix($o-brand-primary, $o-view-background-color, 6%);
+        }
+    }
+}

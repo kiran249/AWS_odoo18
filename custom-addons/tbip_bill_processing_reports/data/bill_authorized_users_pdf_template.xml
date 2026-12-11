@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default master template for the Bill Execution Authorized Users PDF.
+         Editable in ImpactPRO Configuration > PDF Templates. -->
+    <record id="pdf_template_bill_authorized_users" model="pdf.template">
+        <field name="name">Bill Execution Authorized Users</field>
+        <field name="sequence">10</field>
+        <field name="model_id" ref="tbip_bill_processing_reports.model_bill_authorized_users_report_wizard"/>
+        <field name="body_html" type="html">
+            <div>
+                <h3 style="text-align: center; font-weight: bold;">Bill Execution Authorized Users</h3>
+                <p style="font-size: 13px;"><i>{{object.filter_label}}</i></p>
+                <div>{{object.authorized_users_content}}</div>
+                <p style="font-size: 11px; margin-top: 15px;">
+                    <i>Printed by: <b>{{object.printed_by}}</b> on <b>{{object.printed_on}}</b></i>
+                </p>
+            </div>
+        </field>
+    </record>
+</odoo>

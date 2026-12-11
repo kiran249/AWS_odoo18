@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_bill_type_tree" model="ir.ui.view">
+        <field name="name">bill.type.tree</field>
+        <field name="model">bill.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="bill_type"/>
+                <field name="segment1"/>
+                <field name="segment2"/>
+                <field name="segment3"/>
+                <field name="segment4"/>
+                <field name="segment5"/>
+                <field name="segment6"/>
+                <field name="segment7"/>
+                <field name="segment8"/>
+                <field name="segment9"/>
+                <field name="segment10"/>
+                <!-- <field name="name"/> -->
+               
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_bill_type_form" model="ir.ui.view">
+        <field name="name">bill.type.form</field>
+        <field name="model">bill.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code" required="1"/>
+                            <field name="bill_type" required="1"/>
+                            
+                            <!-- <field name="name"/> -->
+                        
+                        </group>
+                        <group>
+                            <field name="segment1"/>
+                            <field name="segment2"/>
+                            <field name="segment3"/>
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                            <field name="segment7"/>
+                            <field name="segment8"/>
+                            <field name="segment9"/>
+                            <field name="segment10"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_bill_type" model="ir.actions.act_window">
+        <field name="name">Bill Types</field>
+        <field name="res_model">bill.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu Under Accounting Configuration -->
+    <menuitem
+        id="menu_vendor_bills_configs"
+        name="Vendor Bills"
+        parent="account.menu_finance_configuration"
+        sequence="100"
+    />
+    <menuitem
+        id="menu_bill_types"
+        name="Bill Types"
+        parent="tbip_base.menu_vendor_bills_configs"
+        action="action_bill_type"
+        sequence="10"
+    />
+
+</odoo>

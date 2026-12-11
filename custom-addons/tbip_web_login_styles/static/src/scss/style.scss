@@ -1,0 +1,172 @@
+/* =========================================================
+   CONTAINER
+========================================================= */
+
+.container {
+
+    &.left,
+    &.middle,
+    &.right {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+        padding: 20px;
+    }
+
+    &.right {
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    &.left {
+        justify-content: flex-start;
+        align-items: center;
+    }
+
+    &.middle {
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+/* =========================================================
+   GLASS LOGIN CARD
+========================================================= */
+
+.glass-login-card {
+    width: 350px;
+    max-width: 100%;
+    min-height: 500px;
+    padding: 36px 40px 40px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        0 10px 45px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+    color: white;
+}
+
+/* =========================================================
+   ODOO LOGIN FORM RESET
+========================================================= */
+
+.oe_login_form,
+.oe_login_pane {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* =========================================================
+   INPUT LABELS
+========================================================= */
+
+.oe_login_form label {
+    color: #ffffff !important;
+}
+
+/* =========================================================
+   OR SEPARATOR
+========================================================= */
+
+.o_login_separator {
+    color: #ffffff !important;
+    text-align: center;
+    margin: 18px 0;
+    position: relative;
+    font-size: 14px;
+}
+
+/* Horizontal lines */
+
+.o_login_separator::before,
+.o_login_separator::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 38%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.o_login_separator::before {
+    left: 0;
+}
+
+.o_login_separator::after {
+    right: 0;
+}
+
+/* Fallback for older Odoo versions */
+
+.oe_login_form .text-center {
+    color: #ffffff !important;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+/* Tablet */
+
+@media screen and (max-width: 992px) {
+
+    .container {
+
+        &.left,
+        &.middle,
+        &.right {
+            justify-content: center;
+            padding: 30px;
+        }
+    }
+
+    .glass-login-card {
+        width: 90%;
+        max-width: 420px;
+    }
+}
+
+/* Mobile */
+
+@media screen and (max-width: 576px) {
+
+    .container {
+
+        &.left,
+        &.middle,
+        &.right {
+            width: 100%;
+            min-height: auto;
+            padding: 20px 15px;
+        }
+    }
+
+    .glass-login-card {
+        width: 100%;
+        min-height: auto;
+        padding: 28px 22px;
+        border-radius: 18px;
+    }
+
+    .hide-mobile {
+        display: none !important;
+    }
+
+    .show-mobile {
+        display: block !important;
+    }
+}
+
+/* Large screens */
+
+@media screen and (min-width: 1600px) {
+
+    .glass-login-card {
+        width: 400px;
+    }
+}

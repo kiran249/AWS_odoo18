@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_inherit_net_salary_payable" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.net.salary.payable</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="tbip_advance_bill_creation.view_product_template_form_inherit_advance"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_retention']" position="after">
+                <field name="enable_payroll_operations" invisible="1"/>
+                <field name="is_net_salary_payable"
+                       invisible="not enable_payroll_operations"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

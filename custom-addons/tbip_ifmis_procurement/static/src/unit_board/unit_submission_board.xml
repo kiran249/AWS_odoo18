@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tbip_ifmis_procurement.UnitSubmissionBoard">
+        <div class="o_usb">
+            <div t-if="!resId" class="o_usb_empty">
+                <i class="fa fa-info-circle me-2"/>Save the consolidated plan to see the units.
+            </div>
+            <t t-else="">
+
+                <!-- KPI cards: click to filter, click again to clear -->
+                <div class="o_usb_kpis">
+                    <button type="button" class="o_usb_kpi o_usb_kpi_total"
+                            t-att-class="{'active': !state.group}"
+                            t-on-click="() => this.setGroup(null)">
+                        <span class="o_usb_kpi_label">All Units</span>
+                        <span class="o_usb_kpi_value" t-esc="state.all"/>
+                        <span class="o_usb_kpi_sub"><t t-esc="donePercent"/>% submitted</span>
+                    </button>
+                    <t t-foreach="groups" t-as="g" t-key="g.key">
+                        <button type="button" class="o_usb_kpi"
+                                t-att-class="'o_usb_tone_' + g.tone + (state.group === g.key ? ' active' : '')"
+                                t-on-click="() => this.setGroup(g.key)">
+                            <span class="o_usb_kpi_label">
+                                <i t-att-class="'fa ' + g.icon + ' me-1'"/><t t-esc="g.label"/>
+                            </span>
+                            <span class="o_usb_kpi_value" t-esc="state.counts[g.key] || 0"/>
+                            <span class="o_usb_kpi_sub">
+                                <t t-esc="state.all ? Math.round(100 * (state.counts[g.key] || 0) / state.all) : 0"/>% of units
+                            </span>
+                        </button>
+                    </t>
+                </div>
+
+                <!-- stacked progress -->
+                <div class="o_usb_progress" t-att-title="doneCount + ' of ' + state.all + ' units submitted'">
+                    <t t-foreach="['approved', 'submitted', 'in_progress', 'not_started']" t-as="k" t-key="k">
+                        <div t-att-class="'o_usb_seg o_usb_seg_' + k"
+                             t-att-style="'width:' + segmentWidth(k) + '%'"/>
+                    </t>
+                </div>
+                <div class="o_usb_legend">
+                    <span><i class="o_usb_dot o_usb_seg_approved"/>Approved</span>
+                    <span><i class="o_usb_dot o_usb_seg_submitted"/>Submitted</span>
+                    <span><i class="o_usb_dot o_usb_seg_in_progress"/>In Progress</span>
+                    <span><i class="o_usb_dot o_usb_seg_not_started"/>Not Started</span>
+                </div>
+
+                <!-- toolbar -->
+                <div class="o_usb_toolbar">
+                    <div class="o_usb_search">
+                        <i class="fa fa-search"/>
+                        <input type="text" class="o_input" placeholder="Search unit, code or plan..."
+                               t-model="state.search" t-on-input="onSearchInput"/>
+                        <button t-if="state.search" type="button" class="btn btn-link p-0"
+                                title="Clear" t-on-click="clearSearch">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                    <div class="o_usb_actions">
+                        <Dropdown position="'bottom-end'">
+                            <button type="button" class="btn btn-primary" t-att-disabled="state.sending">
+                                <i t-att-class="'fa me-1 ' + (state.sending ? 'fa-spinner fa-spin' : 'fa-bell')"/>Send Reminders
+                                <i class="fa fa-caret-down ms-1"/>
+                            </button>
+                            <t t-set-slot="content">
+                                <div class="o_usb_menu_head">Remind units that have not submitted</div>
+                                <DropdownItem onSelected="() => this.remindAllPending()">
+                                    <div class="o_usb_menu_item">
+                                        <span><i class="fa fa-bullhorn me-2"/>All pending units</span>
+                                        <span class="o_usb_menu_count" t-esc="pendingCount"/>
+                                    </div>
+                                </DropdownItem>
+                                <DropdownItem onSelected="() => this.remindNotStarted()">
+                                    <div class="o_usb_menu_item">
+                                        <span><i class="fa fa-circle-o me-2"/>Not Started only</span>
+                                        <span class="o_usb_menu_count" t-esc="state.counts.not_started || 0"/>
+                                    </div>
+                                </DropdownItem>
+                                <DropdownItem onSelected="() => this.remindInProgress()">
+                                    <div class="o_usb_menu_item">
+                                        <span><i class="fa fa-pencil me-2"/>In Progress only (Draft / Waiting HOD)</span>
+                                        <span class="o_usb_menu_count" t-esc="state.counts.in_progress || 0"/>
+                                    </div>
+                                </DropdownItem>
+                                <div class="dropdown-divider"/>
+                                <DropdownItem onSelected="() => this.remindSelected()" class="{ disabled: !selectedCount }">
+                                    <div class="o_usb_menu_item">
+                                        <span><i class="fa fa-check-square-o me-2"/>Selected units</span>
+                                        <span class="o_usb_menu_count" t-esc="selectedCount"/>
+                                    </div>
+                                </DropdownItem>
+                                <div class="o_usb_menu_hint">Tip: tick units in the table to pick specific ones. Units already reminded today are skipped.</div>
+                            </t>
+                        </Dropdown>
+                        <button type="button" class="btn btn-light" title="Every reminder sent: when, to whom, by whom"
+                                t-on-click="openHistory">
+                            <i class="fa fa-history me-1"/>Reminder Log
+                        </button>
+                        <button type="button" class="btn btn-light" title="Open as list (export, group by)"
+                                t-on-click="openListView">
+                            <i class="fa fa-list me-1"/>List View
+                        </button>
+                        <button type="button" class="btn btn-light" t-att-disabled="state.refreshing"
+                                t-on-click="() => this.refresh()">
+                            <i t-att-class="'fa fa-refresh me-1' + (state.refreshing ? ' fa-spin' : '')"/>Refresh
+                        </button>
+                        <span class="o_usb_pager">
+                            <span class="me-2" t-esc="pagerText"/>
+                            <button type="button" class="btn btn-light btn-sm" t-att-disabled="!hasPrev"
+                                    t-on-click="prev"><i class="fa fa-chevron-left"/></button>
+                            <button type="button" class="btn btn-light btn-sm" t-att-disabled="!hasNext"
+                                    t-on-click="next"><i class="fa fa-chevron-right"/></button>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- selection bar -->
+                <div t-if="selectedCount" class="o_usb_selbar">
+                    <span>
+                        <strong t-esc="selectedCount"/> unit(s) selected
+                        <t t-if="showSelectAllBanner">
+                            · <a href="#" t-on-click.prevent="selectAllMatching">Select all <t t-esc="state.total"/> matching units</a>
+                        </t>
+                        <t t-if="state.allMatching"> (all matching units)</t>
+                    </span>
+                    <span class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary btn-sm" t-att-disabled="state.sending"
+                                t-on-click="remindSelected">
+                            <i class="fa fa-bell me-1"/>Remind <t t-esc="selectedCount"/> selected
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" t-on-click="clearSelection">Clear</button>
+                    </span>
+                </div>
+
+                <!-- table -->
+                <div class="o_usb_table_wrap" t-att-class="{'o_usb_loading': state.loading}">
+                    <table class="o_usb_table">
+                        <thead>
+                            <tr>
+                                <th class="o_usb_col_check">
+                                    <input type="checkbox" class="form-check-input" t-att-checked="pageAllSelected"
+                                           t-on-change="togglePage" title="Select this page"/>
+                                </th>
+                                <th class="o_usb_col_unit" t-on-click="() => this.sortBy('unit_name')">
+                                    Unit <i t-att-class="'fa ' + sortIcon('unit_name')"/>
+                                </th>
+                                <th class="o_usb_col_status" t-on-click="() => this.sortBy('status_sequence')">
+                                    Status <i t-att-class="'fa ' + sortIcon('status_sequence')"/>
+                                </th>
+                                <th class="o_usb_col_plan">Plan</th>
+                                <th class="o_usb_col_num" t-on-click="() => this.sortBy('line_count')">
+                                    Lines <i t-att-class="'fa ' + sortIcon('line_count')"/>
+                                </th>
+                                <th class="o_usb_col_num o_usb_col_amount" t-on-click="() => this.sortBy('estimated_amounts')">
+                                    Est. Amount <i t-att-class="'fa ' + sortIcon('estimated_amounts')"/>
+                                </th>
+                                <th class="o_usb_col_date">Last Update</th>
+                                <th class="o_usb_col_act"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.rows" t-as="row" t-key="row.id"
+                                t-att-class="{'o_usb_row_selected': isSelected(row)}">
+                                <td class="o_usb_col_check">
+                                    <input type="checkbox" class="form-check-input" t-att-checked="isSelected(row)"
+                                           t-on-change="() => this.toggleRow(row)"/>
+                                </td>
+                                <td class="o_usb_col_unit">
+                                    <div class="o_usb_unit_name" t-esc="leafName(row)"/>
+                                    <div class="o_usb_unit_meta">
+                                        <span t-if="row.unit_code" class="o_usb_code" t-esc="row.unit_code"/>
+                                        <t t-if="parentPath(row)">
+                                            <span t-if="row.unit_code" class="mx-1">·</span><span t-esc="parentPath(row)"/>
+                                        </t>
+                                    </div>
+                                </td>
+                                <td class="o_usb_col_status">
+                                    <span t-att-class="'o_usb_badge o_usb_tone_' + status(row).tone"
+                                          t-esc="status(row).label"/>
+                                    <div t-if="row.reminder_count" class="o_usb_reminded"
+                                         t-att-title="'Last sent to: ' + (row.last_reminder_to or '')">
+                                        <i class="fa fa-bell-o me-1"/><t t-esc="reminderText(row)"/>
+                                    </div>
+                                    <div t-elif="canRemind(row) and !row.remind_to" class="o_usb_nohod"
+                                         title="No HoD on the organisation and no HOD tier reviewer covers it, so nobody can be reminded">
+                                        <i class="fa fa-exclamation-triangle me-1"/>No one to remind
+                                    </div>
+                                </td>
+                                <td class="o_usb_col_plan">
+                                    <a t-if="row.plan_id" href="#" t-on-click.prevent="() => this.openPlan(row)"
+                                       t-esc="row.plan_id[1]"/>
+                                    <span t-else="" class="text-muted">-</span>
+                                </td>
+                                <td class="o_usb_col_num" t-esc="row.line_count or ''"/>
+                                <td class="o_usb_col_num o_usb_col_amount">
+                                    <t t-if="row.estimated_amounts" t-esc="money(row)"/>
+                                </td>
+                                <td class="o_usb_col_date text-muted" t-esc="date(row)"/>
+                                <td class="o_usb_col_act">
+                                    <button t-if="canRemind(row) and row.remind_to" type="button" class="btn btn-link o_usb_bell"
+                                            t-att-title="'Send a reminder to ' + row.remind_to" t-att-disabled="state.sending"
+                                            t-on-click="() => this.remindOne(row)">
+                                        <i class="fa fa-bell"/>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="!state.loading and !state.rows.length" class="o_usb_empty">
+                        <i class="fa fa-search me-2"/>No units match.
+                        <a t-if="state.search or state.group" href="#"
+                           t-on-click.prevent="clearAll">Clear filters</a>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

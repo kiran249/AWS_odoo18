@@ -1,0 +1,18 @@
+<odoo>
+    <record id="res_config_settings_view_form_supplimentary_six_month" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.supplimentary.six.month</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="17"/>
+        <field name="inherit_id" ref="tbip_base.res_config_settings_view_form_tbip_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='budget_control_setting_container']" position="inside">
+                <setting id="supplimentary_six_month_setting"
+                     string="6-month wait: Supplementary Budget"
+                     help="Prevent creating Supplementary Budget before fiscal year start + 6 months."
+                     invisible="not enable_budget_control">
+                    <field name="enforce_supplimentary_six_month"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

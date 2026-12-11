@@ -1,0 +1,29 @@
+<odoo>
+    <template
+        id="tier_validation_label_hold"
+        inherit_id="tbip_base_tier_validation.tier_validation_label"
+    >
+        <xpath expr="//button[@name='validate_tier']" position="after">
+            <div style="display: inline-block; margin-right: 5px;">
+                <button
+                    name="hold_tier"
+                    type="object"
+                    invisible="not can_hold"
+                    class="oe_button btn-warning js_tier_hold"
+                >
+                    <i class="fa fa-pause" style="margin-right: 4px;"></i>
+                    <t t-esc="hold_button_label or 'Hold'"/>
+                </button>
+                <button
+                    name="unhold_tier"
+                    type="object"
+                    invisible="not can_unhold"
+                    class="oe_button btn-warning"
+                >
+                    <i class="fa fa-play" style="margin-right:4px;"/>
+                    <t t-esc="unhold_button_label or 'Unhold'"/>
+                </button>
+            </div>
+        </xpath>
+    </template>
+</odoo>

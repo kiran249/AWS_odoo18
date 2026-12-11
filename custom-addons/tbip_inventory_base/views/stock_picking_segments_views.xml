@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_segments" model="ir.ui.view">
+        <field name="name">stock.picking.form.segments</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="segments" string="Segments"
+                      invisible="picking_type_code != 'internal'">
+                    <group>
+                        <group string="Source Location Segments" name="from_segments">
+                            <field name="from_segment1"/>
+                            <field name="from_segment2"/>
+                            <field name="from_segment3"/>
+                            <field name="from_segment4"/>
+                            <field name="from_segment5"/>
+                            <field name="from_segment6"/>
+                            <field name="from_segment7"/>
+                            <field name="from_segment8"/>
+                            <field name="from_segment9"/>
+                            <field name="from_segment10"/>
+                        </group>
+                        <group string="Destination Location Segments" name="to_segments">
+                            <field name="to_segment1"/>
+                            <field name="to_segment2"/>
+                            <field name="to_segment3"/>
+                            <field name="to_segment4"/>
+                            <field name="to_segment5"/>
+                            <field name="to_segment6"/>
+                            <field name="to_segment7"/>
+                            <field name="to_segment8"/>
+                            <field name="to_segment9"/>
+                            <field name="to_segment10"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Authorization Documents">
+                            <field name="document_record_ids"
+                                   domain="[('res_model', '=', 'stock.picking'), ('res_id', '=', id)]"
+                                   context="{'default_res_model': 'stock.picking', 'default_res_id': id}"
+                                   options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom"
+                                      options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id"
+                                           options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1" string="Min Validity"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"
+                                           default="stock.picking"/>
+                                </list>
+                            </field>
+                </page>
+
+            </xpath>
+        </field>
+    </record>
+    <record id="stock_picking_form_hide_segments_internal" model="ir.ui.view">
+        <field name="name">stock.picking.form.hide.segments.internal</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id"
+               ref="tbip_purchase_extension.stock_pickig_form_inherit_ifmis"/>
+        <field name="arch" type="xml">
+            <field name="segment1" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment2" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment3" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment4" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment5" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment6" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment7" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment8" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment9" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+            <field name="segment10" position="attributes">
+                <attribute name="invisible">picking_type_code == 'internal'</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

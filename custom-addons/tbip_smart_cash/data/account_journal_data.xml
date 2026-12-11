@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!--
+            The dedicated General-type journal where all Smart Cash loading
+            moves live (Dr Card / Cr Treasury). Only ONE such journal per
+            company is allowed.
+
+            In multi-company deployments, duplicate this record per company
+            in a country-specific data file or create through the UI.
+        -->
+        <record id="journal_smart_cash_loadings" model="account.journal">
+            <field name="name">Smart Cash Loadings</field>
+            <field name="code">SC-LOAD</field>
+            <field name="type">general</field>
+            <field name="is_smart_cash_loading_journal">True</field>
+        </record>
+    </data>
+</odoo>

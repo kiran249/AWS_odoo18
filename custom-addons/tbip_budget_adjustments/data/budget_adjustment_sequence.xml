@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_budget_adjustment" model="ir.sequence">
+        <field name="name">Budget Adjustment</field>
+        <field name="code">budget.adjustment</field>
+        <field name="prefix">BADJ/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

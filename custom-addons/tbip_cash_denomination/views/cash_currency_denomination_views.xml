@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Currency Denomination Master -->
+    <record id="view_cash_currency_denomination_list" model="ir.ui.view">
+        <field name="name">cash.currency.denomination.list</field>
+        <field name="model">cash.currency.denomination</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="currency_id" options="{'no_create': True}"/>
+                <field name="value"/>
+                <field name="name" readonly="1"/>
+                <field name="product_id" optional="hide"
+                       domain="[('cash_denomination_id', '=', False), ('is_storable', '=', True)]"
+                       options="{'no_create': True}"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cash_currency_denomination_search" model="ir.ui.view">
+        <field name="name">cash.currency.denomination.search</field>
+        <field name="model">cash.currency.denomination</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="currency_id"/>
+                <field name="name"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_currency" string="Currency" context="{'group_by': 'currency_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cash_currency_denomination" model="ir.actions.act_window">
+        <field name="name">Cash Denominations</field>
+        <field name="res_model">cash.currency.denomination</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_currency': 1}</field>
+    </record>
+
+    <!-- Denominations section on the currency form -->
+    <record id="view_currency_form_cash_denominations" model="ir.ui.view">
+        <field name="name">res.currency.form.cash.denominations</field>
+        <field name="model">res.currency</field>
+        <field name="inherit_id" ref="base.view_currency_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <separator string="Cash Denominations"/>
+                <field name="cash_denomination_ids"
+                       context="{'active_test': False, 'default_currency_id': id}"
+                       readonly="not id">
+                    <list editable="bottom">
+                        <field name="value"/>
+                        <field name="name" readonly="1"/>
+                        <field name="product_id" optional="hide" readonly="1"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+</odoo>

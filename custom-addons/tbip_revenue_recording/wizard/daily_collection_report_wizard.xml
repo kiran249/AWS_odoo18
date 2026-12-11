@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+                            WIZARD FORM
+    ========================================================== -->
+
+    <record id="view_daily_collection_report_wizard_form" model="ir.ui.view">
+
+        <field name="name">daily.collection.report.wizard.form</field>
+        <field name="model">daily.collection.report.wizard</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Daily Collections Report">
+
+                <sheet>
+
+                    <!-- ============================
+                            FILTER SCREEN
+                    ============================= -->
+
+                    <group invisible="wizard_state != 'filter'">
+
+                        <group>
+
+                            <field name="date_from"/>
+
+                            <field name="date_to"/>
+
+                            <field name="source_type"/>
+
+                            <field name="state"/>
+
+                        </group>
+
+                        <group>
+
+                            <field name="journal_id" invisible="0"/>
+
+                            <field name="payment_mode_id"/>
+
+                            <field name="segment1"/>
+
+                            <field name="group_by" invisible="1"/>
+
+                        </group>
+
+                    </group>
+
+
+                    <!-- ============================
+                            PREVIEW SCREEN
+                    ============================= -->
+
+                    <div invisible="wizard_state != 'preview'">
+
+                        <field
+                            name="preview_html"
+                            widget="html"
+                            nolabel="1"
+                            readonly="1"/>
+
+                    </div>
+
+                </sheet>
+
+
+                <!-- ============================
+                        FILTER FOOTER
+                ============================= -->
+
+                <footer invisible="wizard_state != 'filter'">
+
+                    <button
+                        name="action_preview"
+                        type="object"
+                        string="Preview"
+                        class="btn-primary"/>
+
+                    <button
+                        string="Cancel"
+                        special="cancel"
+                        class="btn-secondary"/>
+
+                </footer>
+
+
+                <!-- ============================
+                        PREVIEW FOOTER
+                ============================= -->
+
+                <footer invisible="wizard_state != 'preview'">
+
+                    <button
+                        name="action_print_pdf"
+                        type="object"
+                        string="Print PDF"
+                        class="btn-primary"/>
+
+                    <button
+                        name="action_back"
+                        type="object"
+                        string="Back"
+                        class="btn-secondary"/>
+
+                    <button
+                        string="Close"
+                        special="cancel"/>
+
+                </footer>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- =========================================================
+                        WINDOW ACTION
+    ========================================================== -->
+
+    <record id="action_daily_collection_report_wizard" model="ir.actions.act_window">
+
+        <field name="name">Daily Collections Report</field>
+
+        <field name="res_model">daily.collection.report.wizard</field>
+
+        <field name="view_mode">form</field>
+
+        <field name="target">new</field>
+
+    </record>
+
+
+   
+
+    
+
+</odoo>

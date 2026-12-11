@@ -1,0 +1,13 @@
+<odoo>
+<record id="view_analytic_account_form_self_processing" model="ir.ui.view">
+    <field name="name">account.analytic.account.form.self.processing</field>
+    <field name="model">account.analytic.account</field>
+    <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+    <field name="arch" type="xml">
+        <field name="block_entries" position="after">
+            <field name="treasury_type" invisible="segments != 'segment1'"/>
+            <field name="self_processing" invisible="segments != 'segment1'"/>
+        </field>
+    </field>
+</record>
+</odoo>

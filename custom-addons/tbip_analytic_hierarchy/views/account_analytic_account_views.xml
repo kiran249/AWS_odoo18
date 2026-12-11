@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Hierarchy view for Analytic Accounts -->
+        <record id="view_account_analytic_account_hierarchy" model="ir.ui.view">
+            <field name="name">account.analytic.account.hierarchy</field>
+            <field name="model">account.analytic.account</field>
+            <field name="arch" type="xml">
+                <hierarchy>
+                    <field name="color"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <templates>
+                        <t t-name="hierarchy-box">
+                            <div t-attf-class="o_hierarchy_node_header d-flex justify-content-center align-items-center o_hierarchy_node_color_{{ record.color.raw_value }}">
+                                <field name="name"/>
+                            </div>
+                            <div class="o_hierarchy_node_body d-flex flex-column p-1">
+                                <span t-out="record.code.raw_value"/>
+                            </div>
+                        </t>
+                    </templates>
+                </hierarchy>
+            </field>
+        </record>
+
+        <!-- Add hierarchy to the default Analytic Accounts action so users
+             can switch to it from the standard view switcher alongside
+             list, kanban, and form. -->
+        <record id="analytic.action_account_analytic_account_form" model="ir.actions.act_window">
+            <field name="view_mode">list,kanban,form,hierarchy</field>
+        </record>
+
+    </data>
+</odoo>

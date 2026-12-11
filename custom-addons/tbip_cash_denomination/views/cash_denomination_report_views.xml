@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cash_denomination_line_search" model="ir.ui.view">
+        <field name="name">cash.denomination.transaction.line.search</field>
+        <field name="model">cash.denomination.transaction.line</field>
+        <field name="arch" type="xml">
+            <search string="Denomination Transactions">
+                <field name="variant_id"/>
+                <field name="location_id"/>
+                <field name="user_id"/>
+                <filter name="inbound" string="Receipts"
+                        domain="[('move_type', '=', 'inbound')]"/>
+                <filter name="outbound" string="Payments"
+                        domain="[('move_type', '=', 'outbound')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_move_type" string="Type"
+                            context="{'group_by': 'move_type'}"/>
+                    <filter name="group_denomination" string="Denomination"
+                            context="{'group_by': 'variant_id'}"/>
+                    <filter name="group_location" string="Location"
+                            context="{'group_by': 'location_id'}"/>
+                    <filter name="group_cashier" string="Cashier"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cash_denomination_line_pivot" model="ir.ui.view">
+        <field name="name">cash.denomination.transaction.line.pivot</field>
+        <field name="model">cash.denomination.transaction.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Denomination Transactions">
+                <field name="variant_id" type="row"/>
+                <field name="date" interval="day" type="col"/>
+                <field name="count" type="measure"/>
+                <field name="subtotal" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cash_denomination_line_graph" model="ir.ui.view">
+        <field name="name">cash.denomination.transaction.line.graph</field>
+        <field name="model">cash.denomination.transaction.line</field>
+        <field name="arch" type="xml">
+            <graph string="Denomination Transactions" type="bar">
+                <field name="variant_id"/>
+                <field name="subtotal" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cash_denomination_line_list" model="ir.ui.view">
+        <field name="name">cash.denomination.transaction.line.list</field>
+        <field name="model">cash.denomination.transaction.line</field>
+        <field name="arch" type="xml">
+            <list string="Denomination Transactions" create="false">
+                <field name="date"/>
+                <field name="transaction_id"/>
+                <field name="move_type"/>
+                <field name="variant_id"/>
+                <field name="denomination_value"/>
+                <field name="count" sum="Notes"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="subtotal" sum="Total"/>
+                <field name="location_id" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+</odoo>

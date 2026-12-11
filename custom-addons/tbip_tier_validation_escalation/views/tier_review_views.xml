@@ -1,0 +1,24 @@
+<odoo>
+	<record id="view_tier_review_list_inherit_escalation"
+		model="ir.ui.view">
+		<field name="name">tier.definition.list.inherit.escalation</field>
+		<field name="model">tier.review</field>
+		<field name="inherit_id"
+			ref="tbip_base_tier_validation.tier_review_view_tree" />
+		<field name="arch" type="xml">
+
+
+			<xpath expr="//field[@name='reviewed_date']" position="before">
+				<field name="assigned_datetime" />
+
+			</xpath>
+
+
+
+		</field>
+	</record>
+
+
+
+
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+
+    <menuitem
+        id="menu_account_draft_review"
+        name="Review Draft Entries"
+        parent="account.menu_finance_entries"
+        action="action_account_draft_review"
+        sequence="90"
+    />
+
+
+</odoo>

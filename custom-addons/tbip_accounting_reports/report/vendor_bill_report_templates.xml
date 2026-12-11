@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_vendor_bill_report" model="report.paperformat">
+        <field name="name">Vendor Bill Report (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">50</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">45</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_vendor_bill_report_pdf" model="ir.actions.report">
+        <field name="name">Vendor Bill Report</field>
+        <field name="model">vendor.bill.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_accounting_reports.vendor_bill_report_pdf</field>
+        <field name="report_file">tbip_accounting_reports.vendor_bill_report_pdf</field>
+        <field name="print_report_name">
+            'Vendor Bill Report' if object.move_type == 'in_invoice' else 'Vendor Debit Note Report'
+        </field>
+        <field name="paperformat_id" ref="paperformat_vendor_bill_report"/>
+    </record>
+
+    <template id="vendor_bill_report_content">
+
+        <style>
+            .vb-report tr {
+                page-break-inside: avoid;
+            }
+            .vb-report thead {
+                display: table-header-group;
+            }
+            .vb-report tfoot {
+                display: table-row-group;
+            }
+        </style>
+
+        <t t-set="show_bill_type"
+           t-value="wizard.move_type in ('in_invoice', 'in_refund')"/>
+
+        <div class="mb-3">
+
+            <div class="text-center" style="font-size: 20px;">
+                <strong>
+                    <t t-out="labels['title']"/>
+                </strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #555; border-bottom: 1px solid #999; padding-bottom: 6px;">
+
+                <div style="white-space: nowrap;">
+                    Period:
+                    <strong>
+                        <t t-out="date_from.strftime('%d/%m/%Y')"/>
+                    </strong>
+                    to
+                    <strong>
+                        <t t-out="date_to.strftime('%d/%m/%Y')"/>
+                    </strong>
+                </div>
+
+                <div style="text-align: right; font-size: 11px;">
+
+                    <div>
+                        Status:
+                        <strong>
+                            <t t-out="state_label"/>
+                        </strong>
+                    </div>
+
+                    <t t-if="hide_treasury">
+                        <div>
+                            Treasury:
+                            <strong>
+                                <t t-out="treasury_label"/>
+                            </strong>
+                        </div>
+                    </t>
+
+                    <t t-if="hide_organization">
+                        <div>
+                            Organization:
+                            <strong>
+                                <t t-out="organization_label"/>
+                            </strong>
+                        </div>
+                    </t>
+
+                    <t t-if="show_bill_type and hide_bill_type">
+                        <div>
+                            Bill Type:
+                            <strong>
+                                <t t-out="bill_type_label"/>
+                            </strong>
+                        </div>
+                    </t>
+
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <table class="table table-sm vb-report"
+                   style="font-size: 9px; width: 100%; border-collapse: collapse; border: 1px solid #000;">
+
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+
+                        <th style="border: 1px solid #000;">
+                            Sl.No
+                        </th>
+
+                        <th style="border: 1px solid #000;">
+                            <t t-out="labels['number']"/>
+                        </th>
+
+                        <th style="border: 1px solid #000;">
+                            <t t-out="labels['date']"/>
+                        </th>
+
+                        <th style="border: 1px solid #000;">
+                            <t t-out="labels['partner']"/>
+                        </th>
+
+                        <th t-if="show_organization_column"
+                            style="border: 1px solid #000;">
+                            Organization
+                        </th>
+
+                        <th t-if="show_treasury_column"
+                            style="border: 1px solid #000;">
+                            Treasury
+                        </th>
+
+                        <th t-if="show_bill_type_column"
+                            style="border: 1px solid #000;">
+                            Bill Type
+                        </th>
+
+                        <th style="border: 1px solid #000;">
+                            Status
+                        </th>
+
+                        <th class="text-end"
+                            style="border: 1px solid #000;">
+                            Subtotal
+                        </th>
+
+                        <th class="text-end"
+                            style="border: 1px solid #000;">
+                            Total Tax
+                        </th>
+
+                        <th class="text-end"
+                            style="border: 1px solid #000;">
+                            Total Amount
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <t t-if="bills">
+
+                        <t t-foreach="bills" t-as="bill">
+
+                            <tr>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="bill_index + 1"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="bill.name"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-if="bill.invoice_date">
+                                        <t t-out="bill.invoice_date.strftime('%d/%m/%Y')"/>
+                                    </t>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="bill.partner_id.display_name or ''"/>
+                                </td>
+
+                                <td t-if="show_organization_column"
+                                    style="border: 1px solid #000;">
+                                    <t t-out="bill.segment1.display_name or ''"/>
+                                </td>
+
+                                <td t-if="show_treasury_column"
+                                    style="border: 1px solid #000;">
+                                    <t t-out="dict(bill._fields['treasury_type']._description_selection(bill.env)).get(bill.treasury_type, '')"/>
+                                </td>
+
+                                <td t-if="show_bill_type_column"
+                                    style="border: 1px solid #000;">
+                                    <t t-out="bill.bill_type_id.display_name or ''"/>
+                                </td>
+
+                                <td style="border: 1px solid #000;">
+                                    <t t-out="dict(bill._fields['state']._description_selection(bill.env)).get(bill.state, '')"/>
+                                </td>
+
+                                <td class="text-end"
+                                    style="border: 1px solid #000;">
+                                    <t t-out="bill.amount_untaxed"
+                                       t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                </td>
+
+                                <td class="text-end"
+                                    style="border: 1px solid #000;">
+                                    <t t-out="bill.amount_tax"
+                                       t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                </td>
+
+                                <td class="text-end"
+                                    style="border: 1px solid #000;">
+                                    <t t-out="bill.amount_total"
+                                       t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                </td>
+
+                            </tr>
+
+                        </t>
+
+                    </t>
+
+                    <t t-else="">
+                        <tr>
+                            <td t-att-colspan="total_columns"
+                                class="text-center"
+                                style="border: 1px solid #000;">
+                                No Documents Found.
+                            </td>
+                        </tr>
+                    </t>
+
+                </tbody>
+
+                <tfoot>
+
+                    <t t-foreach="currency_totals" t-as="tot">
+
+                        <tr class="fw-bold"
+                            style="background-color: #f2f2f2;">
+
+                            <td t-att-colspan="total_columns_before_amount"
+                                class="text-end"
+                                style="border: 1px solid #000;">
+
+                                Total (
+                                <t t-out="tot['currency'].name"/>
+                                )
+
+                            </td>
+
+                            <td class="text-end"
+                                style="border: 1px solid #000;">
+                                <t t-out="tot['untaxed_amount']"
+                                   t-options='{"widget": "monetary", "display_currency": tot["currency"]}'/>
+                            </td>
+
+                            <td class="text-end"
+                                style="border: 1px solid #000;">
+                                <t t-out="tot['tax_amount']"
+                                   t-options='{"widget": "monetary", "display_currency": tot["currency"]}'/>
+                            </td>
+
+                            <td class="text-end"
+                                style="border: 1px solid #000;">
+                                <t t-out="tot['amount']"
+                                   t-options='{"widget": "monetary", "display_currency": tot["currency"]}'/>
+                            </td>
+
+                        </tr>
+
+                    </t>
+
+                </tfoot>
+
+            </table>
+        </div>
+
+    </template>
+
+    <template id="vendor_bill_report_preview">
+        <div class="container-fluid">
+            <t t-call="tbip_accounting_reports.vendor_bill_report_content"/>
+        </div>
+    </template>
+
+    <template id="vendor_bill_report_pdf">
+
+        <t t-call="web.html_container">
+
+            <t t-call="web.external_layout">
+
+                <div class="page">
+
+                    <t t-call="tbip_accounting_reports.vendor_bill_report_content"/>
+
+                    <div style="page-break-inside: avoid; margin-top: 50px; border: 0 !important; outline: 0 !important;">
+
+                        <div style="height: 50px; border: 0 !important;"></div>
+
+                        <div style="font-size: 11px; border: 0 !important;">
+                            <strong>Generated By: </strong>
+                            <span t-out="env.user.name"/>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

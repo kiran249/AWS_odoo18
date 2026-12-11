@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Root -->
+
+
+
+    <menuitem
+        id="menu_dmfas_root"
+        name="Debt Management"
+        parent="account.menu_finance"
+        sequence="10"/>
+    
+    <menuitem
+        id="menu_configuration"
+        name="Configuration"
+        parent="menu_dmfas_root"
+        action="action_wso2_connection"
+        sequence="9"/>
+    
+    <menuitem
+        id="menu_dmfas_integration"
+        name="Integration"
+        parent="menu_dmfas_root"
+        sequence="10"/>
+
+        
+        <menuitem
+            id="menu_staging_root"
+            name="Staging"
+            parent="menu_dmfas_integration"
+            sequence="25"
+        />
+        
+        <menuitem
+            id="menu_lender_granter_staging"
+            name="Lender/Granter"
+            parent="menu_staging_root"
+            action="action_lender_granter_staging"
+            sequence="1"/>
+
+        <menuitem
+            id="menu_debt_schedule_staging"
+            name="Debt Schedules"
+            parent="menu_staging_root"
+            action="action_debt_schedule_staging"
+            sequence="2"/>
+
+        <menuitem
+            id="menu_disbursement_schedule_staging"
+            name="Disbursement Schedules"
+            parent="menu_staging_root"
+            action="action_disbursement_schedule_staging"
+            sequence="3"/>
+
+        <menuitem
+            id="menu_payment_request_staging"
+            name="Payment Requests"
+            parent="menu_staging_root"
+            action="action_payment_request_staging"
+            sequence="4"
+        />
+
+        <menuitem
+            id="menu_deposit_notification_staging"
+            name="Deposit Notifications"
+            parent="menu_staging_root"
+            action="action_deposit_notification_staging"
+            sequence="5"
+        />
+
+
+        <menuitem
+            id="menu_dmfas_audit_log"
+            name="Audit Log Entry"
+            parent="menu_dmfas_integration"
+            action="action_auit_log_entry"
+            sequence="30"/>
+        
+    
+    
+
+    <menuitem
+        id="menu_dmfas_uploads"
+        name="Uploads"
+        parent="menu_dmfas_root"
+        sequence="11"/>
+
+        <menuitem
+            id="menu_dmfas_upload_file"
+            name="Upload File"
+            parent="menu_dmfas_uploads"
+            action="action_dmfas_upload_wizard"
+            sequence="1"/> 
+
+    <!-- Templates -->
+
+    <menuitem
+        id="menu_dmfas_templates"
+        name="Templates"
+        parent="menu_dmfas_root"
+        sequence="12"/>
+
+        <menuitem
+            id="menu_templates"
+            name="Templates"
+            parent="menu_dmfas_templates"
+            action="action_debt_templates"
+            sequence="1"/>
+
+        <menuitem
+            id="menu_template_download"
+            name="Template Download"
+            parent="menu_dmfas_templates"
+            action="action_template_download_wizard"
+            sequence="1"/>
+    
+    <!-- <menuitem
+        id="menu_monitoring"
+        name="Monitoring"
+        parent="menu_dmfas_root"
+        sequence="13"/>
+
+        <menuitem
+            id="menu_endpoint_configuration"
+            name="Endpoint Configuration"
+            parent="menu_monitoring"
+            action="action_endpoint_configuration"
+            sequence="1"/>
+
+        <menuitem
+            id="menu_health_check"
+            name="Health Check"
+            parent="menu_monitoring"
+            action="action_health_check"
+            sequence="2"/>
+        <menuitem
+            id="menu_alerts"
+            name="Alerts"
+            parent="menu_monitoring"
+            action="action_integration_alert"
+            sequence="3"/> -->
+
+</odoo>

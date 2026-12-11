@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+
+    <menuitem id="menu_smart_cash_root"
+              name="Smart Cash Management"
+              parent="account.menu_finance" 
+              sequence="10"/>
+
+    <menuitem id="menu_smart_cash_request"
+              name="Smart Cash Requests"
+              parent="menu_smart_cash_root"
+              action="action_smart_cash_request"
+            sequence="15"/>
+
+</odoo>

@@ -1,0 +1,32 @@
+<odoo>
+    <data>
+        <record id="rule_budget_instructions_line_segment1" model="ir.rule">
+            <field name="name">Budget Instructions Line: Segment1 Access</field>
+            <field name="model_id" ref="tbip_budget_instructions.model_budget_instructions_line" />
+            <field name="domain_force">
+                [(1, '=', 1)] if not user.allowed_segment1_ids else ['|', ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)]
+            </field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]" />
+            <field name="perm_read" eval="True" />
+            <field name="perm_write" eval="False" />
+            <field name="perm_create" eval="False" />
+            <field name="perm_unlink" eval="False" />
+        </record>
+
+        <record id="rule_budget_instructions_advance_line_segment1" model="ir.rule">
+            <field name="name">Budget Instructions Advance Line: Segment1 Access</field>
+            <field name="model_id"
+                ref="tbip_budget_instructions.model_budget_instructions_advance_line" />
+            <field name="domain_force">
+                [(1, '=', 1)] if not user.allowed_segment1_ids else ['|', ('segment1', '=', False),
+                ('segment1', 'child_of', user.allowed_segment1_ids.ids)]
+            </field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]" />
+            <field name="perm_read" eval="True" />
+            <field name="perm_write" eval="False" />
+            <field name="perm_create" eval="False" />
+            <field name="perm_unlink" eval="False" />
+        </record>
+    </data>
+</odoo>

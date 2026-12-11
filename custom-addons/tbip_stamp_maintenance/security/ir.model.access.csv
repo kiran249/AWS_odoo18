@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stamp_receipt_log_user,stamp.receipt.log.user,model_stamp_receipt_log,stock.group_stock_user,1,0,1,0
+access_stamp_receipt_log_line_user,stamp.receipt.log.line.user,model_stamp_receipt_log_line,stock.group_stock_user,1,0,1,0
+access_stamp_cancel_wizard_manager,stamp.cancel.wizard.manager,model_stamp_cancel_wizard,stock.group_stock_manager,1,1,1,1

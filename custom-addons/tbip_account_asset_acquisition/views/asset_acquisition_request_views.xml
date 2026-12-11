@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_asset_acquisition_request_list" model="ir.ui.view">
+        <field name="name">asset.acquisition.request.list</field>
+        <field name="model">asset.acquisition.request</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="classification_id" optional="show"/>
+                <field name="acquisition_method_id"/>
+                <field name="segment1" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="asset_count" string="Assets"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_asset_acquisition_request_form" model="ir.ui.view">
+        <field name="name">asset.acquisition.request.form</field>
+        <field name="model">asset.acquisition.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_validate_details" type="object" string="Validate" class="btn-primary" confirm="One asset will be created and registered per unit of each product line once this request is approved. Do you want to continue?" invisible="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_assets" type="object" class="oe_stat_button" icon="fa-cubes" invisible="not asset_count">
+                            <field name="asset_count" widget="statinfo" string="Assets"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Source">
+                            <field name="source"/>
+                            <field name="source_reference"/>
+                            <field name="acquisition_method_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                            <field name="method_type" invisible="1"/>
+                        </group>
+                        <group string="Classification">
+                            <field name="category_id" readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit':True}"/>
+                            <field name="classification_id"/>
+                            <field name="detail_type" invisible="1"/>
+                            <field name="partner_id" required="source == 'manual' and method_type == 'donation'" options="{'no_create': True, 'no_create_edit':True}"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="acquisition_date"/>
+                            <field name="in_service_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Segments">
+                            <field name="segment1"/>
+                            <field name="segment2"/>
+                            <field name="segment3"/>
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                            <field name="segment7"/>
+                            <field name="segment8"/>
+                            <field name="segment9"/>
+                            <field name="segment10"/>
+                        </group>
+
+                        <group string="Location" invisible="source == 'manual'">
+                            <field name="geo_plan_id" invisible="1"/>
+
+                            <field name="province_id" domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', False)] if geo_plan_id else [('id', '=', False)]"/>
+                            <field name="district_id" domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', province_id)] if geo_plan_id and province_id else [('id', '=', False)]"/>
+
+
+                            <field name="sub_district_id" domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', district_id)] if geo_plan_id and district_id else [('id', '=', False)]"/>
+                            <field name="village_id" domain="[('plan_id', '=', geo_plan_id), ('parent_id', '=', sub_district_id)] if geo_plan_id and sub_district_id else [('id', '=', False)]"/>
+
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Fixed Assets" name="products">
+                            <field name="line_ids" readonly="state != 'draft'" context="{'default_category_id': category_id}">
+                                <list editable="bottom">
+                                    <field name="category_id" column_invisible="1"/>
+                                    <field name="product_id" string="Fixed Asset" domain="[('is_asset', '=', True), ('asset_category_id', '=', parent.category_id)]" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_cost"/>
+                                    <field name="subtotal"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="asset_count" string="Assets" optional="show"/>
+                                    <button name="action_view_assets" type="object" string="View Assets" icon="fa-cubes" invisible="not asset_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Category Details" name="category_details" invisible="not detail_type">
+
+                            <!-- Building -->
+                            <group string="Building Details" invisible="detail_type != 'building'">
+                                <group>
+                                    <field name="building_description" readonly="state != 'draft'"/>
+                                    <field name="building_address" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="building_size" readonly="state != 'draft'"/>
+                                    <field name="building_number_of_floors" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Equipment -->
+                            <group string="Equipment Details" invisible="detail_type != 'equipment'">
+                                <group>
+                                    <field name="equipment_description" readonly="state != 'draft'"/>
+                                    <field name="equipment_make" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="equipment_model" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Vehicle -->
+                            <group string="Vehicle Details" invisible="detail_type != 'vehicle'">
+                                <group>
+                                    <field name="vehicle_category" readonly="state != 'draft'"/>
+                                    <field name="vehicle_make" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="vehicle_model" readonly="state != 'draft'"/>
+                                    <field name="vehicle_plate_number" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Computer / Laptop -->
+                            <group string="Computer / Laptop Details" invisible="detail_type != 'computer'">
+                                <group>
+                                    <field name="computer_description" readonly="state != 'draft'"/>
+                                    <field name="computer_make" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="computer_model" readonly="state != 'draft'"/>
+                                    <field name="computer_ownership_details" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Land -->
+                            <group string="Land Details" invisible="detail_type != 'land'">
+                                <group>
+                                    <field name="land_value" readonly="state != 'draft'"/>
+                                    <field name="land_address" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="land_use_description" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Heritage -->
+                            <group string="Heritage Asset Details" invisible="detail_type != 'heritage'">
+                                <group>
+                                    <field name="heritage_description" readonly="state != 'draft'"/>
+                                    <field name="heritage_location" readonly="state != 'draft'"/>
+                                    <field name="heritage_condition" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="heritage_custodian_department" readonly="state != 'draft'"/>
+                                    <field name="heritage_legal_basis" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Software License -->
+                            <group string="Software License Details" invisible="detail_type != 'software_license'">
+                                <group>
+                                    <field name="software_license_name" readonly="state != 'draft'"/>
+                                    <field name="software_license_vendor" readonly="state != 'draft'"/>
+                                    <field name="software_license_version" readonly="state != 'draft'"/>
+                                    <field name="software_license_seats" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="software_license_key_reference" readonly="state != 'draft'"/>
+                                    <field name="software_license_expiry_date" readonly="state != 'draft'"/>
+                                    <field name="software_license_acquisition_cost" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                            <!-- Spectrum -->
+                            <group string="Spectrum &amp; Frequency Rights" invisible="detail_type != 'spectrum_right'">
+                                <group>
+                                    <field name="spectrum_band" readonly="state != 'draft'"/>
+                                    <field name="spectrum_frequency_range" readonly="state != 'draft'"/>
+                                    <field name="spectrum_license_number" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="spectrum_issuing_authority" readonly="state != 'draft'"/>
+                                    <field name="spectrum_license_period" readonly="state != 'draft'"/>
+                                    <field name="spectrum_assigned_cost" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+
+                        </page>
+                        <page string="Additional Information">
+                            <group>
+                                <field name ="warranty_details"/>
+                            </group>
+                            <group>
+                                <field name="description"/>
+                            </group>
+
+                        </page>
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids" domain="[('res_model', '=', 'asset.acquisition.request'), ('res_id', '=', id)]" context="{'default_res_model': 'asset.acquisition.request', 'default_res_id': id}" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1" string="Min Validity"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1" default="'asset.acquisition.request'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_asset_acquisition_request" model="ir.actions.act_window">
+        <field name="name">Asset Acquisition Requests</field>
+        <field name="res_model">asset.acquisition.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

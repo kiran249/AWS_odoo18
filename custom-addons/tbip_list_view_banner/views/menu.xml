@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--<menuitem id="menu_list_view_banner_root"
+              name="List View Banner"
+              groups="base.group_system"
+              
+              
+              sequence="80"/>-->
+
+    <menuitem id="menu_list_view_banner_config"
+              name="Banner"
+              parent="tbip_base.menu_impactpro_configurations"
+              action="action_list_view_banner_config"
+              sequence="80"/>
+</odoo>

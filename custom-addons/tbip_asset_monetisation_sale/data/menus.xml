@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <!-- Monetisation parent menu (after Acquisition) -->
+        <menuitem id="menu_monetisation_root"
+                  name="Monetisation"
+                  parent="tbip_account_assets.menu_eh_assets_root"
+                  sequence="15"/>
+
+        <!-- Sale section -->
+        <menuitem id="menu_monetisation_sale"
+                  name="Sale"
+                  parent="menu_monetisation_root"
+                  sequence="10"/>
+        <menuitem id="menu_monetisation_sale_orders"
+                  name="Asset Sales"
+                  parent="menu_monetisation_sale"
+                  action="action_monetisation_sale"
+                  sequence="10"/>
+
+        <!-- Rental section -->
+        <menuitem id="menu_monetisation_rental"
+                  name="Rental"
+                  parent="menu_monetisation_root"
+                  sequence="20"/>
+        <menuitem id="menu_monetisation_rental_orders"
+                  name="Asset Rentals"
+                  parent="menu_monetisation_rental"
+                  action="action_monetisation_rental"
+                  sequence="10"/>
+        <menuitem id="menu_rental_contracts"
+                  name="Rental Contracts"
+                  parent="menu_monetisation_rental"
+                  action="action_rental_order_contract"
+                  sequence="20"/>
+
+        <!-- Lease section -->
+        <menuitem id="menu_monetisation_lease"
+                  name="Lease"
+                  parent="menu_monetisation_root"
+                  sequence="30"/>
+        <menuitem id="menu_monetisation_lease_orders"
+                  name="Asset Leases"
+                  parent="menu_monetisation_lease"
+                  action="action_monetisation_lease"
+                  sequence="10"/>
+        <menuitem id="menu_lease_contracts"
+                  name="Lease Contracts"
+                  parent="menu_monetisation_lease"
+                  action="action_lease_contract"
+                  sequence="20"/>
+    </data>
+</odoo>

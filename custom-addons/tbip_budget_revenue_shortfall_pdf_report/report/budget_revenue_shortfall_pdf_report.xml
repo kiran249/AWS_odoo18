@@ -1,0 +1,88 @@
+<odoo>
+    <data>
+
+        <template id="budget_revenue_shortfall_pdf_report">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-set="company" t-value="doc.company_id or user.company_id"/>
+                    <t t-call="web.basic_layout">
+
+                        <div class="budget_report">
+                            <div class="header">
+                                <div class="col-12 text-center">
+                                    <t t-if="company.logo">
+                                        <img t-att-src="image_data_uri(company.logo)" width="175px" height="40px"
+                                             style="margin-bottom: 5px;"/>
+                                        <br/>
+                                    </t>
+                                </div>
+
+                                <div class="col-12 text-center">
+                                    <t t-if="company.name">
+                                        <strong style="font-size: 16px;">
+                                            <span t-esc="company.name"/>
+                                        </strong>
+                                        <br/>
+                                    </t>
+
+                                    <!-- Address -->
+                                    <t t-if="company.street">
+                                        <span t-esc="company.street"/>
+                                        <br/>
+                                    </t>
+
+                                    <t t-if="company.street2">
+                                        <span t-esc="company.street2"/>
+                                        <br/>
+                                    </t>
+
+                                    <t t-if="company.city or company.zip">
+                                        <span>
+                                            <t t-esc="company.city or ''"/>
+                                            <t t-if="company.city and company.zip">,</t>
+                                            <t t-esc="company.zip or ''"/>
+                                        </span>
+                                        <br/>
+                                    </t>
+
+                                    <t t-if="company.state_id">
+                                        <span t-esc="company.state_id.name"/>
+                                        <br/>
+                                    </t>
+
+                                    <t t-if="company.country_id">
+                                        <span t-esc="company.country_id.name"/>
+                                    </t>
+                                </div>
+                                <div class="col-12 text-center" style="margin-top:10px; margin-bottom:8px;">
+                                    <strong style="font-size:14px; text-transform:uppercase; letter-spacing:1px;">Revenue Shortfall Report
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <div class="page" style="margin-top: 0px; padding-top: 0px;">
+                                <div t-if="doc.budget_content">
+                                    <t t-set="processed_content" t-value="doc._process_budget_content()"/>
+                                    <t t-raw="processed_content"/>
+                                </div>
+                            </div>
+
+                            <div class="footer">
+                                <div t-if="report_type == 'pdf'" class="text-muted" style="text-align: center;">
+                                    Page
+                                    <span class="page"/>
+                                    /
+                                    <span class="topage"/>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

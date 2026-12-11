@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 TechnoBrain Group
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+     Fix for spreadsheet_oca 18.0: the collapsed-breadcrumbs dropdown (4+ levels,
+     e.g. Contacts > Document > Spreadsheets > Sheet) and the
+     small-screen view switcher still use the Odoo 16/17 Dropdown API
+     (togglerClass + "toggler" slot), which raises an OwlError in debug mode and
+     renders the menu items as the toggler otherwise. Same markup as web 18.
+     Remove once fixed upstream in OCA/spreadsheet. -->
+<templates xml:space="preserve">
+    <t t-inherit="spreadsheet_oca.Breadcrumbs" t-inherit-mode="extension">
+        <xpath expr="//Dropdown[@togglerClass]" position="replace">
+            <Dropdown>
+                <button class="btn btn-light btn-sm px-1 p-0">
+                    <i class="fa fa-ellipsis-h" />
+                </button>
+                <t t-set-slot="content">
+                    <t
+                        t-foreach="collapsedBreadcrumbs"
+                        t-as="breadcrumb"
+                        t-key="breadcrumb.jsId"
+                    >
+                        <DropdownItem
+                            onSelected="() => this.onBreadcrumbClicked(breadcrumb.jsId)"
+                        >
+                            <t t-call="web.Breadcrumb.Name" />
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
+        </xpath>
+    </t>
+
+    <!-- Same issue in the control panel view switcher (small screens) -->
+    <t t-inherit="spreadsheet_oca.SpreadsheetControlPanel" t-inherit-mode="extension">
+        <xpath expr="//Dropdown[@togglerClass]" position="replace">
+            <div class="o_cp_switch_buttons d-xl-none btn-group">
+                <Dropdown>
+                    <button class="btn btn-secondary">
+                        <t
+                            t-set="activeView"
+                            t-value="env.config.viewSwitcherEntries.find((view) => view.active)"
+                        />
+                        <i class="oi-fw" t-att-class="activeView.icon" />
+                    </button>
+                    <t t-set-slot="content">
+                        <t
+                            t-foreach="env.config.viewSwitcherEntries"
+                            t-as="view"
+                            t-key="view.type"
+                        >
+                            <DropdownItem
+                                onSelected="() => this.onViewClicked(view.type)"
+                                class="view.active ? 'selected' : ''"
+                            >
+                                <i class="oi-fw" t-att-class="view.icon" />
+                                <span class="ms-1" t-out="view.name" />
+                            </DropdownItem>
+                        </t>
+                    </t>
+                </Dropdown>
+            </div>
+        </xpath>
+    </t>
+</templates>

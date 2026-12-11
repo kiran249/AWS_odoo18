@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_dmfas_upload_wizard_form" model="ir.ui.view">
+        <field name="name">dmfas.upload.wizard.form</field>
+        <field name="model">dmfas.upload.wizard</field>
+        <field name="arch" type="xml">
+
+            <form string="Upload File">
+
+                <!-- Upload Screen -->
+                <group invisible="state != 'upload'">
+
+                    <field name="upload_type"/>
+                    <field name="upload_file" filename="file_name"/>
+                    <field name="file_name"/>
+
+                </group>
+
+                <!-- Error Screen -->
+                <group invisible="state != 'error'">
+
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Import failed.</strong><br/>
+                        <field name="error_count" nolabel="1" readonly="1"/>
+                        validation error(s) were found.<br/>
+                        No records were imported.
+                    </div>
+
+                    <field name="error_file" filename="error_file_name" readonly="1"/>
+                    <field name="error_file_name" readonly="1" invisible="1"/>
+
+                </group>
+
+                <footer>
+
+                    <!-- Upload Buttons -->
+                    <button
+                        name="action_upload"
+                        string="Upload"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'upload'"/>
+
+
+                   <!-- Download Error Report -->
+                    <button
+                        name="action_download_error_report"
+                        string="Download Error Report"
+                        type="object"
+                        class="btn-danger"
+                        invisible="state != 'error'"
+                    />
+
+                     <button
+                        name="action_back_to_upload"
+                        string="Re-upload File"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'error'"
+                    />
+
+                    <button
+                        name="action_download_template"
+                        string="Download Template"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'upload'"/>
+
+                    <button
+                        string="Cancel"
+                        special="cancel"/>
+
+                </footer>
+
+            </form>
+
+        </field>
+    </record>
+
+
+    <!-- Action -->
+
+    <record id="action_dmfas_upload_wizard" model="ir.actions.act_window">
+        <field name="name">Upload File</field>
+        <field name="res_model">dmfas.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_dmfas_upload_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

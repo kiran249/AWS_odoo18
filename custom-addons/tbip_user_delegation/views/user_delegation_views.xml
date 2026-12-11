@@ -1,0 +1,52 @@
+<odoo>
+
+    <record id="view_user_delegation_form" model="ir.ui.view">
+        <field name="name">user.delegation.form</field>
+        <field name="model">user.delegation</field>
+        <field name="arch" type="xml">
+            <form string="User Delegation">
+                <sheet>
+
+                    <!-- Basic Info -->
+                    <group>
+                        <group>
+                            <field name="user_id" required="1" readonly="not need_delegation" />
+                            <field name="need_delegation" invisible="1" />
+                            <field name="delegate_to_user_id" required="1" readonly="not need_delegation"/>
+                        </group>
+                        <group>
+                            <field name="model_id" required="1" readonly="not need_delegation"/>
+                            <field name="model" invisible="1" readonly="not need_delegation"/>
+                            <field name="document" readonly="not need_delegation"/>
+                        </group>
+                    </group>
+
+                    <!-- Date Range -->
+                    <group string="Delegation Period" col="2">
+                        <field name="date_from" required="1" readonly="not need_delegation"/>
+                        <field name="date_to" required="1" readonly="not need_delegation"/>
+                    </group>
+
+                    <!-- Segments -->
+                    <group string="Segments" col="4">
+                        <group>
+                            <field name="segment1" readonly="not need_delegation"/>
+                            <field name="segment2" readonly="not need_delegation"/>
+                            <field name="segment3" readonly="not need_delegation"/>
+                            <field name="segment4" readonly="not need_delegation"/>
+                            <field name="segment5" readonly="not need_delegation"/>
+                        </group>
+                        <group>
+                            <field name="segment6" readonly="not need_delegation"/>
+                            <field name="segment7" readonly="not need_delegation"/>
+                            <field name="segment8" readonly="not need_delegation"/>
+                            <field name="segment9" readonly="not need_delegation"/>
+                            <field name="segment10" readonly="not need_delegation"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+
+        </field>
+    </record>
+</odoo>

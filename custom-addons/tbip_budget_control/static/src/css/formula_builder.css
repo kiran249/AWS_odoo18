@@ -1,0 +1,29 @@
+.o_formula_builder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Operand + Clear (BIG) */
+.o_btn_operand {
+    width: 120px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-weight: 500;
+}
+
+/* Operators (SMALL) */
+.o_btn_operator {
+    width: 60px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-weight: 600;
+}
+
+

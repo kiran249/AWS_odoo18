@@ -1,0 +1,86 @@
+<odoo>
+    <!-- List View -->
+    <record id="view_procurement_plan_consolidated_tier_one_list" model="ir.ui.view">
+        <field name="name">procurement.plan.consolidated.tier.one.list</field>
+        <field name="model">procurement.plan.consolidated</field>
+        <field name="arch" type="xml">
+            <list string="Tier One Consolidations">
+                <field name="name"/>
+                <field name="ordinator_id" string="Ordinator"/>
+                <field name="segment1" string="Organization"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-warning="state == 'in_review'"
+                       decoration-danger="state == 'draft'"/>
+                <field name="total_estimated_amounts"
+                       widget="monetary"
+                       string="Total Estimated Amount"
+                       sum="Grand Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_procurement_plan_consolidated_tier_one_form" model="ir.ui.view">
+        <field name="name">procurement.plan.consolidated.tier.one.form</field>
+        <field name="model">procurement.plan.consolidated</field>
+        <field name="arch" type="xml">
+            <form string="Tier One Consolidation">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="ordinator_id" string="Ordinator"/>
+                        <field name="create_uid" string="Created By"/>
+                        <field name="segment1"/>
+                        <field name="state" widget="badge"/>
+                    </group>
+                    <notebook>
+                        <page string="Consolidated Lines">
+                            <field name="consolidated_line_ids">
+                                <list string="Consolidated Lines">
+                                    <field name="plan_id"/>
+                                    <field name="segment1"/>
+                                    <field name="estimated_amounts"
+                                           widget="monetary"
+                                           sum="Total Estimated Amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"
+                                           decoration-warning="state == 'pending_approval'"
+                                           decoration-success="state == 'approved'"
+                                           decoration-danger="state == 'draft'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_tier_one_consolidations" model="ir.actions.act_window">
+        <field name="name">Tier One Consolidations</field>
+        <field name="res_model">procurement.plan.consolidated</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_procurement_plan_consolidated_tier_one_list"/>
+        <field name="context">{'group_by': ['tier_level_label']}</field>
+        <field name="groups_id" eval="[(4, ref('tbip_ifmis_procurement.group_ordinator_all_organization'))]"/>
+    </record>
+<!-- 
+    <record id="action_tier_one_consolidations_form" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_tier_one_consolidations"/>
+        <field name="view_id" ref="view_procurement_plan_consolidated_tier_one_form"/>
+        <field name="view_mode">form</field>
+        <field name="sequence">2</field>
+    </record> -->
+
+    <!-- Menu Item -->
+    <menuitem
+        id="menu_tier_one_consolidations"
+        name="Tier One Consolidations"
+        action="action_tier_one_consolidations"
+        parent="tbip_ifmis_procurement.menu_procurement_plan_main" 
+        groups="tbip_ifmis_procurement.group_ordinator_all_organization"
+        sequence="10"/>
+</odoo>

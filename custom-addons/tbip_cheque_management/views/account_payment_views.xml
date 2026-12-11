@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_cheque_fields" model="ir.ui.view">
+        <field name="name">account.payment.form.cheque.fields</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">                
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_cheque_management" type="object"
+                        class="oe_stat_button" icon="fa-money"
+                        invisible="cheque_management_count == 0">
+                    <field name="cheque_management_count" widget="statinfo" string="Cheque"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_cheque_fields_invisible" model="ir.ui.view">
+        <field name="name">account.payment.form.cheque.fields.invisible</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="tbip_payment_allocation.account_payment_form_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='cheque_no']" position="before">
+                <field name="location_id" invisible="not show_cheque_fields" options="{'no_create': True}"/>
+                <field name="low_cheque_stock_warning" invisible="1"/>
+                <label for="cheque_book_id" invisible="not show_cheque_fields"/>
+                <div class="o_row" invisible="not show_cheque_fields">
+                    <field name="cheque_book_id" nolabel="1"/>
+                    <button name="action_notify_low_cheque_stock" type="object"
+                            string="Notify Low Stock" class="btn-warning"
+                            icon="fa-exclamation-triangle"
+                            invisible="not low_cheque_stock_warning or low_cheque_stock_notified"/>
+                </div>
+                <field name="cheque_leaf_id" invisible="not show_cheque_fields"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='cheque_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>

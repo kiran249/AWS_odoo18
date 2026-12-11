@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Stock Location Form: add allow_negative_stock after usage, visible only for internal/transit -->
+    <record id="tbip_view_location_form" model="ir.ui.view">
+        <field name="name">tbip_negative_stock_restriction.stock.location.form</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <field name="usage" position="after">
+                <field
+                    name="allow_negative_stock"
+                    invisible="usage not in ['internal', 'transit']"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+   <menuitem id="menu_deposit_transfer_root"
+              name="Deposit Transfers"
+              parent="account.menu_finance" 
+              sequence="5"/>
+
+    <menuitem id="public_deposit_menu"
+              name="Public Deposit"
+              parent="menu_deposit_transfer_root"
+              action="action_public_deposit"
+              sequence="5"/>
+
+    <menuitem id="menu_public_deposit_separator"
+          name="Deposits"
+          parent="account.menu_finance_configuration"
+          sequence="9"/>
+          
+    <menuitem id="menu_public_deposit_types"
+              name="Public Deposit Types"
+              parent="menu_public_deposit_separator"
+              action="action_public_deposit_type"
+              sequence="10"/>
+
+   
+    
+</odoo>

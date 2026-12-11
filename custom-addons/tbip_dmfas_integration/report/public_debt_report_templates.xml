@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_public_debt" model="ir.actions.report">
+        <field name="name">Public Debt Report</field>
+        <field name="model">public.debt.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_dmfas_integration.report_public_debt_document</field>
+        <field name="report_file">tbip_dmfas_integration.report_public_debt_document</field>
+        <field name="print_report_name">'Public_Debt_Report_%s' % object.debt_detail_id.name</field>
+    </record>
+
+    <template id="report_public_debt_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc._get_report_data()"/>
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-size: 12px;">
+
+                        <h3 style="text-align:center; margin-bottom:20px;">
+                            PUBLIC DEBT REPORT - <t t-out="data['loan_ref']"/>
+                        </h3>
+
+                        <table style="width:100%; margin-bottom:20px;">
+                            <tr>
+                                <td style="width:35%;"><b>Contract value:</b></td>
+                                <td style="width:20%;"><t t-out="data['currency']"/></td>
+                                <td><t t-out="'{:,.2f}'.format(data['contract_value'])"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Date of master agreement:</b></td>
+                                <td></td>
+                                <td><t t-out="data['agreement_date']"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Interest rates:</b></td>
+                                <td>Annual</td>
+                                <td><t t-out="data['interest_rate']"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Term (duration) of contract:</b></td>
+                                <td></td>
+                                <td><t t-out="data['term_text']"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Actual disbursement:</b></td>
+                                <td><t t-out="data['currency']"/></td>
+                                <td><t t-out="'{:,.2f}'.format(data['actual_disbursement'])"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Repayment:</b></td>
+                                <td>Times/Year</td>
+                                <td><t t-out="data['per_year']"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Late payment fee:</b></td>
+                                <td>Annual rate (of arrears)</td>
+                                <td></td>
+                            </tr>
+                        </table>
+
+                        <table style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr style="background-color:#D9E1F2;">
+                                    <th style="border:1px solid #000; padding:4px; text-align:center;">No</th>
+                                    <th style="border:1px solid #000; padding:4px; text-align:center;">Payment Date</th>
+                                    <th style="border:1px solid #000; padding:4px; text-align:center;">Outstanding Balance</th>
+                                    <th style="border:1px solid #000; padding:4px; text-align:center;">Principal</th>
+                                    <th style="border:1px solid #000; padding:4px; text-align:center;">Interest</th>
+                                    <th style="border:1px solid #000; padding:4px; text-align:center;">Total repayment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="data['rows']" t-as="r">
+                                    <tr>
+                                        <td style="border:1px solid #000; padding:3px; text-align:center;"><t t-out="r['no']"/></td>
+                                        <td style="border:1px solid #000; padding:3px; text-align:center;"><t t-out="r['date'].strftime('%d-%b-%y')"/></td>
+                                        <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(r['balance'])"/></td>
+                                        <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(r['principal'])"/></td>
+                                        <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(r['interest'])"/></td>
+                                        <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(r['total'])"/></td>
+                                    </tr>
+                                </t>
+                                <tr style="font-weight:bold;">
+                                    <td colspan="3" style="border:1px solid #000; padding:3px;">Total</td>
+                                    <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(data['total_principal'])"/></td>
+                                    <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(data['total_interest'])"/></td>
+                                    <td style="border:1px solid #000; padding:3px; text-align:right;"><t t-out="'{:,.2f}'.format(data['total_repayment'])"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

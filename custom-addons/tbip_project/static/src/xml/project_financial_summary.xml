@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="tbip_project.ProjectFinancialSummary">
+    <div class="o_tbip_fin_summary">
+
+        <div class="o_tbip_cards">
+
+            <!-- Cost: approved estimate, with the post-tender award beneath -->
+            <div class="o_tbip_card">
+                <span class="o_tbip_label">Cost</span>
+                <span class="o_tbip_value" t-esc="money(data.estimate)"/>
+                <span class="o_tbip_sub">
+                    <t t-if="data.overEstimate">
+                        <span class="o_tbip_warn">
+                            Final <t t-esc="money(data.final)"/> &#8212;
+                            over by <t t-esc="money(data.variance)"/>
+                        </span>
+                    </t>
+                    <t t-else="">Final <t t-esc="money(data.final)"/></t>
+                </span>
+            </div>
+
+            <!-- Billed, as a share of the cost base -->
+            <div class="o_tbip_card">
+                <span class="o_tbip_label">Billed</span>
+                <div class="o_tbip_row">
+                    <span class="o_tbip_value" t-esc="money(data.billed)"/>
+                    <svg class="o_tbip_ring" viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="16" class="o_tbip_ring_bg"/>
+                        <circle t-if="data.billedRing &gt; 0"
+                                cx="20" cy="20" r="16" class="o_tbip_ring_fg"
+                                t-att-stroke-dasharray="ringDash(data.billedRing)"/>
+                        <text x="20" y="21" class="o_tbip_ring_txt"
+                              t-esc="percent(data.billedRing)"/>
+                    </svg>
+                </div>
+                <span class="o_tbip_sub">of <t t-esc="money(data.base)"/></span>
+            </div>
+
+            <!-- Paid, as a share of what has been billed -->
+            <div class="o_tbip_card">
+                <span class="o_tbip_label">Paid</span>
+                <div class="o_tbip_row">
+                    <span class="o_tbip_value" t-esc="money(data.paid)"/>
+                    <svg class="o_tbip_ring" viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="16" class="o_tbip_ring_bg"/>
+                        <circle t-if="data.paidRing &gt; 0"
+                                cx="20" cy="20" r="16"
+                                class="o_tbip_ring_fg o_tbip_ring_paid"
+                                t-att-stroke-dasharray="ringDash(data.paidRing)"/>
+                        <text x="20" y="21" class="o_tbip_ring_txt"
+                              t-esc="percent(data.paidRing)"/>
+                    </svg>
+                </div>
+                <span class="o_tbip_sub">of <t t-esc="money(data.base)"/></span>
+            </div>
+
+            <!-- Pending: billed but not yet paid -->
+            <div class="o_tbip_card">
+                <span class="o_tbip_label">Pending</span>
+                <div class="o_tbip_row">
+                    <span class="o_tbip_value" t-esc="money(data.pending)"/>
+                    <svg class="o_tbip_ring" viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="16" class="o_tbip_ring_bg"/>
+                        <circle t-if="data.pendingRing &gt; 0"
+                                cx="20" cy="20" r="16"
+                                class="o_tbip_ring_fg o_tbip_ring_pending"
+                                t-att-stroke-dasharray="ringDash(data.pendingRing)"/>
+                        <text x="20" y="21" class="o_tbip_ring_txt"
+                              t-esc="percent(data.pendingRing)"/>
+                    </svg>
+                </div>
+                <span class="o_tbip_sub">of <t t-esc="money(data.base)"/></span>
+            </div>
+        </div>
+
+        <!-- One stacked bar: these figures are nested, so they partition the
+             cost base rather than forming independent slices. -->
+        <div class="o_tbip_bar" role="img"
+             t-attf-aria-label="Paid {{ percent(data.paidPct / 100) }} of the cost base">
+            <div class="o_tbip_seg o_tbip_seg_paid"
+                 t-attf-style="width: #{data.paidPct}%"/>
+            <div class="o_tbip_seg o_tbip_seg_pending"
+                 t-attf-style="width: #{data.pendingPct}%"/>
+            <div class="o_tbip_seg o_tbip_seg_unbilled"
+                 t-attf-style="width: #{data.unbilledPct}%"/>
+        </div>
+
+        <div class="o_tbip_legend">
+            <span><i class="o_tbip_dot o_tbip_dot_paid"/>Paid</span>
+            <span><i class="o_tbip_dot o_tbip_dot_pending"/>Pending</span>
+            <span><i class="o_tbip_dot o_tbip_dot_unbilled"/>Not yet billed</span>
+            <span class="o_tbip_base">of <t t-esc="money(data.base)"/></span>
+        </div>
+    </div>
+</t>
+
+</templates>

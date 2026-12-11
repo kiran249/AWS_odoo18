@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_segment_struct,access_segment_struct,model_segment_struct,base.group_user,1,1,1,1
+access_segment_level_struct,access_segment_level_struct,model_segment_level_struct,base.group_user,1,1,1,1
+access_analytic_account_segment_line,access_analytic_account_segment_line,model_analytic_account_segment_line,base.group_user,1,1,1,1

@@ -1,0 +1,665 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!--
+        Accounting Document PDF for account.move:
+            in_invoice  -> Vendor Bill
+            out_invoice -> Sale Invoice
+            out_refund  -> Customer Credit Note
+            in_refund   -> Vendor Debit Note
+
+        Header, Vendor/Details, Segments, Original Bill and signatures are
+        div based so the company layout cannot draw table boxes around
+        them. Only the invoice lines and totals use tables.
+
+        Zero amounts print blank. Dates print as DD-MM-YYYY.
+    -->
+
+    <!-- A4 portrait with extra bottom room so the last block (signatures)
+         is never hidden behind the company footer. -->
+    <record id="paperformat_accounting_document" model="report.paperformat">
+        <field name="name">A4 - Accounting Document</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">52</field>
+        <field name="margin_bottom">42</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">52</field>
+        <field name="dpi">90</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <record id="action_report_accounting_document" model="ir.actions.report">
+        <field name="name">Accounting Document</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_accounting_reports.report_accounting_document</field>
+        <field name="report_file">tbip_accounting_reports.report_accounting_document</field>
+        <field name="print_report_name">'Accounting Document - %s' % ((object.name or 'Draft').replace('/', '_'))</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="tbip_accounting_reports.paperformat_accounting_document"/>
+    </record>
+
+    <!-- Styles: every selector is scoped under .tar_doc_page. -->
+    <template id="accounting_document_styles">
+        <style type="text/css">
+            .tar_doc_page {
+                font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+                font-size: 10.5pt;
+                color: #1f2d3d;
+                line-height: 1.45;
+                padding: 6pt 0;
+            }
+            .tar_doc_page table {
+                border: 0;
+                border-collapse: collapse;
+            }
+            .tar_doc_page table td,
+            .tar_doc_page table th {
+                border: 0;
+            }
+
+            /* Header band (div based, no box, no line) */
+            .tar_doc_page .tar_doc_header {
+                width: 100%;
+                margin-bottom: 14pt;
+                padding-bottom: 6pt;
+                overflow: hidden;
+                border: 0;
+                background: transparent;
+            }
+            .tar_doc_page .tar_doc_header_main {
+                float: left;
+                width: 65%;
+            }
+            .tar_doc_page .tar_doc_header_side {
+                float: right;
+                width: 35%;
+                text-align: right;
+                padding-top: 14pt;
+            }
+            .tar_doc_page .tar_doc_eyebrow {
+                font-size: 9pt;
+                font-weight: 700;
+                color: #A67C45;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                margin-bottom: 4pt;
+            }
+            .tar_doc_page .tar_doc_title {
+                font-size: 22pt;
+                font-weight: 700;
+                color: #1a2332;
+                margin: 0;
+                letter-spacing: -0.01em;
+            }
+            .tar_doc_page .tar_doc_header_date {
+                margin-top: 6pt;
+                font-size: 9.5pt;
+                color: #4a5560;
+            }
+            .tar_doc_page .tar_doc_header_date strong {
+                color: #1a2332;
+            }
+
+            /* Status pill */
+            .tar_doc_page .tar_doc_status {
+                display: inline-block;
+                padding: 3pt 10pt;
+                border-radius: 10pt;
+                font-size: 8.5pt;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+            }
+            .tar_doc_page .tar_doc_status.posted { background: #d4edda; color: #155724; }
+            .tar_doc_page .tar_doc_status.draft  { background: #fff3cd; color: #856404; }
+            .tar_doc_page .tar_doc_status.cancel { background: #f8d7da; color: #721c24; }
+
+            /* Two-column sections (div based: no table boxes) */
+            .tar_doc_page .tar_doc_cols {
+                width: 100%;
+                overflow: hidden;
+                margin-bottom: 14pt;
+                page-break-inside: avoid;
+            }
+            .tar_doc_page .tar_doc_col {
+                float: left;
+                width: 47%;
+            }
+            .tar_doc_page .tar_doc_col.tar_doc_col_right {
+                float: right;
+            }
+            .tar_doc_page .tar_doc_section {
+                margin-bottom: 14pt;
+                page-break-inside: avoid;
+            }
+            .tar_doc_page .tar_doc_card_title {
+                color: #A67C45;
+                text-transform: uppercase;
+                font-size: 8pt;
+                letter-spacing: 0.12em;
+                font-weight: 700;
+                margin-bottom: 6pt;
+            }
+            .tar_doc_page .tar_doc_label {
+                color: #5a6570;
+                text-transform: uppercase;
+                font-size: 8pt;
+                letter-spacing: 0.08em;
+                font-weight: 700;
+                margin-bottom: 2pt;
+            }
+            .tar_doc_page .tar_doc_value {
+                color: #1a2332;
+                font-size: 11pt;
+                font-weight: 600;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+            .tar_doc_page .tar_doc_sub {
+                color: #4a5560;
+                font-size: 9pt;
+                margin-top: 2pt;
+            }
+
+            /* Key / value rows (div based) */
+            .tar_doc_page .tar_doc_kv_row {
+                width: 100%;
+                overflow: hidden;
+                padding: 2.5pt 0;
+                font-size: 9.5pt;
+            }
+            .tar_doc_page .tar_doc_kv_key {
+                float: left;
+                width: 42%;
+                color: #5a6570;
+                text-transform: uppercase;
+                font-size: 8pt;
+                letter-spacing: 0.08em;
+                font-weight: 700;
+                padding-top: 1pt;
+            }
+            .tar_doc_page .tar_doc_kv_val {
+                float: right;
+                width: 58%;
+                color: #1a2332;
+                font-weight: 600;
+                text-align: right;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+
+            /* Segments (div based, 2 per row) */
+            .tar_doc_page .tar_doc_segment_row {
+                width: 100%;
+                overflow: hidden;
+                page-break-inside: avoid;
+            }
+            .tar_doc_page .tar_doc_segment {
+                float: left;
+                width: 47%;
+                padding: 3pt 0 5pt 0;
+            }
+            .tar_doc_page .tar_doc_segment.tar_doc_segment_last {
+                float: right;
+            }
+            .tar_doc_page .tar_doc_segment .tar_doc_value {
+                font-size: 10pt;
+            }
+
+            /* Invoice lines table */
+            .tar_doc_page .tar_doc_subtitle {
+                font-size: 12pt;
+                font-weight: 700;
+                color: #1a2332;
+                margin: 14pt 0 6pt 0;
+                letter-spacing: 0.01em;
+            }
+            .tar_doc_page .tar_doc_table {
+                width: 100%;
+                font-size: 10pt;
+            }
+            .tar_doc_page .tar_doc_table thead th {
+                background: #1a2332;
+                color: #fdf6e3;
+                padding: 7pt 10pt;
+                font-weight: 700;
+                text-align: left;
+                font-size: 8.5pt;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+            }
+            .tar_doc_page .tar_doc_table tbody td {
+                padding: 7pt 10pt;
+                border-bottom: 0.4pt solid #e6e0d4;
+                color: #1f2d3d;
+                vertical-align: top;
+            }
+            .tar_doc_page .tar_doc_table thead th:first-child,
+            .tar_doc_page .tar_doc_table tbody td:first-child {
+                padding-left: 12pt;
+            }
+            .tar_doc_page .tar_doc_table thead th:last-child,
+            .tar_doc_page .tar_doc_table tbody td:last-child {
+                padding-right: 12pt;
+            }
+            .tar_doc_page .tar_doc_table .tar_doc_col_desc    { width: 32%; }
+            .tar_doc_page .tar_doc_table .tar_doc_col_account { width: 22%; }
+            .tar_doc_page .tar_doc_table .tar_doc_col_qty     { width: 10%; text-align: right; }
+            .tar_doc_page .tar_doc_table .tar_doc_col_price   { width: 12%; text-align: right; }
+            .tar_doc_page .tar_doc_table .tar_doc_col_tax     { width: 10%; text-align: right; }
+            .tar_doc_page .tar_doc_table .tar_doc_col_amount  { width: 14%; text-align: right; }
+            .tar_doc_page .tar_doc_table tr.tar_doc_line_section td {
+                background: #ffffff;
+                color: #1a2332;
+                font-weight: 700;
+                font-size: 9.5pt;
+            }
+            .tar_doc_page .tar_doc_table tr.tar_doc_line_note td {
+                font-style: italic;
+                color: #4a5560;
+            }
+            .tar_doc_page .tar_doc_amount {
+                font-variant-numeric: tabular-nums;
+                font-feature-settings: "tnum";
+                font-family: "DM Mono", "Menlo", "Consolas", monospace;
+                white-space: nowrap;
+                text-align: right;
+            }
+            .tar_doc_page .tar_doc_product {
+                font-weight: 700;
+                color: #1a2332;
+            }
+            .tar_doc_page .tar_doc_small {
+                font-size: 8.5pt;
+                color: #4a5560;
+            }
+            .tar_doc_page .tar_doc_account_code {
+                font-weight: 700;
+                color: #1a2332;
+                font-family: "DM Mono", "Menlo", monospace;
+                font-size: 9.5pt;
+            }
+
+            /* Totals (no borders) */
+            .tar_doc_page .tar_doc_totals_wrap {
+                width: 100%;
+                margin-top: 10pt;
+                page-break-inside: avoid;
+            }
+            .tar_doc_page .tar_doc_totals {
+                width: 100%;
+                font-size: 10pt;
+            }
+            .tar_doc_page .tar_doc_totals td {
+                padding: 6pt 12pt;
+            }
+            .tar_doc_page .tar_doc_totals td.tar_doc_amount {
+                text-align: right;
+            }
+            .tar_doc_page .tar_doc_totals tr.tar_doc_total td {
+                background: #1a2332;
+                color: #fdf6e3;
+                font-weight: 700;
+                padding: 9pt 12pt;
+                font-size: 10.5pt;
+            }
+            .tar_doc_page .tar_doc_totals tr.tar_doc_total td.tar_doc_amount {
+                color: #E2C08F;
+            }
+
+            /* Text panels (narration, cancellation reason) */
+            .tar_doc_page .tar_doc_panel {
+                margin-top: 16pt;
+                background: #ffffff;
+                font-size: 10pt;
+                line-height: 1.5;
+                color: #1f2d3d;
+                page-break-inside: avoid;
+            }
+            .tar_doc_page .tar_doc_panel .tar_doc_label {
+                margin-bottom: 4pt;
+            }
+
+            /* Signatures (div based: no table borders from the layout) */
+            .tar_doc_page .tar_doc_signature {
+                margin-top: 36pt;
+                margin-bottom: 12pt;
+                width: 100%;
+                overflow: hidden;
+                page-break-inside: avoid;
+            }
+            .tar_doc_page .tar_doc_signature_cell {
+                float: left;
+                width: 42%;
+                margin: 0 4%;
+            }
+            .tar_doc_page .tar_doc_signature_line {
+                border-top: 0.6pt solid #1a2332;
+                margin-top: 34pt;
+                padding-top: 5pt;
+                font-size: 9pt;
+                font-weight: 700;
+                color: #1a2332;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                text-align: center;
+            }
+        </style>
+    </template>
+
+    <!-- Document title (translatable). Expects `move`. -->
+    <template id="accounting_document_title">
+        <t t-if="move.move_type == 'in_invoice'">Vendor Bill</t>
+        <t t-elif="move.move_type == 'out_invoice'">Sale Invoice</t>
+        <t t-elif="move.move_type == 'out_refund'">Customer Credit Note</t>
+        <t t-elif="move.move_type == 'in_refund'">Vendor Debit Note</t>
+        <t t-else="" t-out="dict(move._fields['move_type']._description_selection(move.env)).get(move.move_type) or 'Journal Entry'"/>
+    </template>
+
+    <!-- Original bill block for a debit note raised against a bill. -->
+    <template id="accounting_document_original_bill">
+        <div class="tar_doc_cols">
+            <div class="tar_doc_col">
+            <div class="tar_doc_card_title">Original Bill</div>
+                <div class="tar_doc_kv_row">
+                    <div class="tar_doc_kv_key">Bill No.</div>
+                    <div class="tar_doc_kv_val"><t t-out="move.reversal_bill_id.name or '-'"/></div>
+                        </div>
+                <div t-if="move.reversal_bill_id.invoice_date" class="tar_doc_kv_row">
+                    <div class="tar_doc_kv_key">Bill Date</div>
+                    <div class="tar_doc_kv_val"><t t-out="fdate(move.reversal_bill_id.invoice_date)"/></div>
+                </div>
+                <div t-if="move.reversal_order_id" class="tar_doc_kv_row">
+                    <div class="tar_doc_kv_key">Payment Order</div>
+                    <div class="tar_doc_kv_val"><t t-out="move.reversal_order_id.sudo().display_name"/></div>
+                </div>
+                <div t-if="move.reversal_payment_date" class="tar_doc_kv_row">
+                    <div class="tar_doc_kv_key">Payment Date</div>
+                    <div class="tar_doc_kv_val"><t t-out="fdate(move.reversal_payment_date)"/></div>
+                </div>
+                <div t-if="move.reversal_expenditure_period" class="tar_doc_kv_row">
+                    <div class="tar_doc_kv_key">Period</div>
+                    <div class="tar_doc_kv_val"><t t-out="move.reversal_expenditure_period"/></div>
+                </div>
+            </div>
+            <div class="tar_doc_col tar_doc_col_right">
+                        <div class="tar_doc_card_title">Bill Amounts</div>
+                <div t-foreach="[
+                                    ('Gross Amount', move.reversal_gross_amount),
+                                    ('Tax Amount', move.reversal_tax_amount),
+                                    ('Net Pay', move.reversal_net_amount),
+                                    ('Billed', move.reversal_bill_amount_total),
+                                    ('Already Reversed', move.previously_reversed_amount),
+                                    ('Balance', move.remaining_reversible_amount),
+                    ]" t-as="bill_amount" t-if="fmt(bill_amount[1])" class="tar_doc_kv_row">
+                    <div class="tar_doc_kv_key"><t t-out="bill_amount[0]"/></div>
+                    <div class="tar_doc_kv_val tar_doc_amount"><t t-out="fmt(bill_amount[1])"/></div>
+                        </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="accounting_document_body">
+        <t t-call="web.external_layout">
+            <t t-set="move" t-value="move.with_context(lang=lang)"/>
+            <t t-set="o" t-value="move"/>
+            <t t-set="currency" t-value="move.currency_id"/>
+            <!-- Amount with currency after the digits; zero prints blank. -->
+            <t t-set="fmt" t-value="lambda amount: '' if currency.is_zero(amount or 0.0) else '{:,.{p}f} {c}'.format(amount, p=currency.decimal_places, c=currency.name or '')"/>
+            <t t-set="fnum" t-value="lambda value, digits: '' if not value else '{:,.{p}f}'.format(value, p=digits)"/>
+            <t t-set="fdate" t-value="lambda d: d.strftime('%d-%m-%Y') if d else ''"/>
+            <t t-set="is_purchase" t-value="move.move_type in ('in_invoice', 'in_refund')"/>
+            <t t-set="segments" t-value="[(move.env['account.analytic.plan'].sudo().search([('segments', '=', fname)], limit=1).name or fname.capitalize(), move[fname]) for fname in ('segment1', 'segment2', 'segment3', 'segment4', 'segment5', 'segment6') if move[fname]]"/>
+            <t t-set="segment_rows" t-value="[row for row in (segments[0:2], segments[2:4], segments[4:6]) if row]"/>
+            <t t-set="lines" t-value="move.invoice_line_ids.sorted(key=lambda l: (-l.sequence, l.date, l.move_name, -l.id), reverse=True)"/>
+            <t t-call="tbip_accounting_reports.accounting_document_styles"/>
+            <div class="page tar_doc_page">
+
+                <!-- Header band -->
+                <div class="tar_doc_header">
+                    <div class="tar_doc_header_main">
+                            <div class="tar_doc_eyebrow">
+                                <t t-call="tbip_accounting_reports.accounting_document_title"/>
+                            </div>
+                        <div class="tar_doc_title">
+                                <t t-out="move.name if move.name and move.name != '/' else 'Draft'"/>
+                        </div>
+                    </div>
+                    <div class="tar_doc_header_side">
+                            <span t-attf-class="tar_doc_status #{move.state}">
+                                <t t-out="dict(move._fields['state']._description_selection(move.env)).get(move.state, '')"/>
+                            </span>
+                            <div class="tar_doc_header_date">
+                                Date <strong t-out="fdate(move.invoice_date or move.date)"/>
+                            </div>
+                            <div class="tar_doc_header_date">
+                                Report Generated By <strong t-out="user.name"/>
+                            </div>
+                    </div>
+                </div>
+
+                <!-- Partner / document details -->
+                <div class="tar_doc_cols">
+                    <div class="tar_doc_col">
+                                <div class="tar_doc_card_title">
+                                    <t t-if="is_purchase">Vendor</t>
+                                    <t t-else="">Customer</t>
+                                </div>
+                                <div class="tar_doc_value">
+                                    <t t-out="move.partner_id.display_name or '-'"/>
+                                </div>
+                                <div t-if="move.partner_id.vat" class="tar_doc_sub">
+                                    VAT <t t-out="move.partner_id.vat"/>
+                                </div>
+                                <t t-if="is_purchase and move.partner_bank_id">
+                                    <div class="tar_doc_label" style="margin-top: 10pt;">Recipient Bank</div>
+                                    <div class="tar_doc_value" style="font-size: 10pt;">
+                                        <t t-out="move.partner_bank_id.acc_number"/>
+                                    </div>
+                                    <div t-if="move.partner_bank_id.bank_id" class="tar_doc_sub">
+                                        <t t-out="move.partner_bank_id.bank_id.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                    <div class="tar_doc_col tar_doc_col_right">
+                                <div class="tar_doc_card_title">Details</div>
+                        <div t-if="move.invoice_date_due and move.move_type in ('in_invoice', 'out_invoice')" class="tar_doc_kv_row">
+                            <div class="tar_doc_kv_key">Due Date</div>
+                            <div class="tar_doc_kv_val"><t t-out="fdate(move.invoice_date_due)"/></div>
+                            </div>
+                        <div t-if="move.date and move.invoice_date and move.date != move.invoice_date" class="tar_doc_kv_row">
+                            <div class="tar_doc_kv_key">Accounting Date</div>
+                            <div class="tar_doc_kv_val"><t t-out="fdate(move.date)"/></div>
+                        </div>
+                        <div t-if="move.ref" class="tar_doc_kv_row">
+                            <div class="tar_doc_kv_key">Reference</div>
+                            <div class="tar_doc_kv_val"><t t-out="move.ref"/></div>
+                        </div>
+                        <div t-if="move.journal_id" class="tar_doc_kv_row">
+                            <div class="tar_doc_kv_key">Journal</div>
+                            <div class="tar_doc_kv_val"><t t-out="move.journal_id.name"/></div>
+                        </div>
+                        <div t-if="is_purchase and move.bill_type_id" class="tar_doc_kv_row">
+                            <div class="tar_doc_kv_key">Bill Type</div>
+                            <div class="tar_doc_kv_val"><t t-out="move.bill_type_id.display_name"/></div>
+                        </div>
+                        <div t-if="is_purchase and move.treasury_type" class="tar_doc_kv_row">
+                            <div class="tar_doc_kv_key">Treasury Type</div>
+                            <div class="tar_doc_kv_val"><t t-out="dict(move._fields['treasury_type']._description_selection(move.env)).get(move.treasury_type)"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Segments: 2 per row, value uses the full column width -->
+                <div t-if="segments" class="tar_doc_section">
+                    <div class="tar_doc_card_title">Segments</div>
+                    <div t-foreach="segment_rows" t-as="segment_row" class="tar_doc_segment_row">
+                        <div t-foreach="segment_row" t-as="segment"
+                             t-attf-class="tar_doc_segment #{'tar_doc_segment_last' if segment_last and not segment_first else ''}">
+                            <div class="tar_doc_label"><t t-out="segment[0]"/></div>
+                            <div class="tar_doc_value"><t t-out="segment[1].display_name"/></div>
+                                    </div>
+                                </div>
+                </div>
+
+                <!-- Original bill (debit note raised against a bill) -->
+                <t t-if="move.is_payment_reversal" t-call="tbip_accounting_reports.accounting_document_original_bill"/>
+
+                <!-- Invoice lines -->
+                <div class="tar_doc_subtitle">Invoice Lines</div>
+                <table class="tar_doc_table">
+                    <thead>
+                        <tr>
+                            <th class="tar_doc_col_desc">Description</th>
+                            <th class="tar_doc_col_account">Account</th>
+                            <th class="tar_doc_col_qty">Quantity</th>
+                            <th class="tar_doc_col_price">Unit Price</th>
+                            <th class="tar_doc_col_tax">Taxes</th>
+                            <th class="tar_doc_col_amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="lines" t-as="line">
+                            <tr t-if="line.display_type == 'line_section'" class="tar_doc_line_section">
+                                <td colspan="6"><t t-out="line.name"/></td>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_note'" class="tar_doc_line_note">
+                                <td colspan="6"><t t-out="line.name"/></td>
+                            </tr>
+                            <tr t-else="">
+                                <td class="tar_doc_col_desc">
+                                    <div t-if="line.product_id" class="tar_doc_product">
+                                        <t t-out="line.product_id.display_name"/>
+                                    </div>
+                                    <div t-if="line.name and line.name != line.product_id.display_name"
+                                         t-att-class="'tar_doc_small' if line.product_id else ''">
+                                        <t t-out="line.name"/>
+                                    </div>
+                                </td>
+                                <td class="tar_doc_col_account">
+                                    <div class="tar_doc_account_code"><t t-out="line.account_id.code or ''"/></div>
+                                    <div t-if="line.account_id.name" class="tar_doc_small"><t t-out="line.account_id.name"/></div>
+                                </td>
+                                <td class="tar_doc_col_qty tar_doc_amount">
+                                    <t t-out="fnum(line.quantity, 2)"/>
+                                    <div t-if="line.quantity and line.product_uom_id" class="tar_doc_small">
+                                        <t t-out="line.product_uom_id.name"/>
+                                    </div>
+                                </td>
+                                <td class="tar_doc_col_price tar_doc_amount">
+                                    <t t-out="fnum(line.price_unit, currency.decimal_places)"/>
+                                </td>
+                                <td class="tar_doc_col_tax">
+                                    <span t-if="line.tax_ids" class="tar_doc_small">
+                                        <t t-out="', '.join(line.tax_ids.mapped('name'))"/>
+                                    </span>
+                                </td>
+                                <td class="tar_doc_col_amount tar_doc_amount">
+                                    <t t-out="fmt(line.price_subtotal)"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- Totals -->
+                <table class="tar_doc_totals_wrap">
+                    <tr>
+                        <td style="width: 52%;"/>
+                        <td style="width: 48%; padding: 0;">
+                            <table class="tar_doc_totals">
+                                <t t-if="not currency.is_zero(move.amount_tax)">
+                                    <tr>
+                                        <td>Untaxed Amount</td>
+                                        <td class="tar_doc_amount"><t t-out="fmt(move.amount_untaxed)"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Taxes</td>
+                                        <td class="tar_doc_amount"><t t-out="fmt(move.amount_tax)"/></td>
+                                    </tr>
+                                </t>
+                                <tr class="tar_doc_total">
+                                    <td>Total</td>
+                                    <td class="tar_doc_amount"><t t-out="fmt(move.amount_total)"/></td>
+                                </tr>
+                                <tr t-if="move.state == 'posted' and not currency.is_zero(move.amount_residual) and currency.compare_amounts(move.amount_residual, move.amount_total) != 0">
+                                    <td>Amount Due</td>
+                                    <td class="tar_doc_amount"><t t-out="fmt(move.amount_residual)"/></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Narration -->
+                <div t-if="not is_html_empty(move.narration)" class="tar_doc_panel">
+                    <div class="tar_doc_label">Narration</div>
+                    <div><t t-out="move.narration"/></div>
+                </div>
+
+                <!-- Debit Note cancellation reason -->
+                <div t-if="move.move_type == 'in_refund' and move.cancellation_reason" class="tar_doc_panel">
+                    <div class="tar_doc_label">Reason for Cancellation</div>
+                    <div><t t-out="move.cancellation_reason"/></div>
+                </div>
+
+                <!-- Reviewers: tier reviews that were actually done (done_by set) -->
+                <t t-set="done_reviews" t-value="move.sudo().review_ids.filtered(lambda r: r.done_by).sorted(key=lambda r: (r.reviewed_date or r.create_date, r.id))"/>
+                <t t-set="last_approval" t-value="done_reviews.filtered(lambda r: r.status == 'approved')[-1:]"/>
+                <div t-if="done_reviews" style="page-break-inside: avoid;">
+                    <div class="tar_doc_subtitle">Reviewers</div>
+                    <table class="tar_doc_table">
+                        <thead>
+                            <tr>
+                                <th style="width: 26%;">Done By</th>
+                                <!-- <th style="width: 16%;">Validated</th> -->
+                                <th style="width: 20%;">Date</th>
+                                <th style="width: 38%;">Comment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="done_reviews" t-as="review" style="page-break-inside: avoid;">
+                                <td><t t-out="review.done_by.name"/></td>
+                                <!-- <td><t t-out="review.display_status"/></td> -->
+                                <td style="white-space: nowrap;"><t t-out="context_timestamp(review.reviewed_date).strftime('%d-%m-%Y %H:%M') if review.reviewed_date else ''"/></td>
+                                <td><t t-out="review.comment or ''"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Signatures -->
+                <div class="tar_doc_signature">
+                    <div class="tar_doc_signature_cell" style="margin-left: 0;">
+                        <div class="tar_doc_signature_line" style="text-align: left;">
+                            Prepared by : <span t-out="move.create_uid.name"/>
+                        </div>
+                    </div>
+                    <div class="tar_doc_signature_cell">
+                        <div class="tar_doc_signature_line">
+                            Approved by : <span t-out="last_approval.done_by.name or ''"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_accounting_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="move">
+                <t t-set="lang" t-value="move.partner_id.lang or move.env.lang"/>
+                <t t-call="tbip_accounting_reports.accounting_document_body" t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

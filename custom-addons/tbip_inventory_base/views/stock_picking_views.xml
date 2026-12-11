@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Justification wizard -->
+    <record id="view_adjustment_justification_wizard_form" model="ir.ui.view">
+        <field name="name">stock.adjustment.justification.wizard.form</field>
+        <field name="model">stock.adjustment.justification.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Justification">
+                <field name="move_id" invisible="1"/>
+                <field name="readonly_mode" invisible="1"/>
+                <group>
+                    <field name="justification" nolabel="1"
+                           readonly="readonly_mode"
+                           placeholder="Explain the higher-than-normal loss..."/>
+                </group>
+                <footer>
+                    <button name="action_save" string="Save" type="object"
+                            class="btn-primary" invisible="readonly_mode"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Move lot/serial detail popup (form on stock.move) -->
+    <record id="view_adjustment_move_detail_form" model="ir.ui.view">
+        <field name="name">stock.move.adjustment.detail.form</field>
+        <field name="model">stock.move</field>
+        <field name="arch" type="xml">
+            <form string="Lot/Serial Details">
+                <group>
+                    <group>
+                        <field name="product_id" readonly="1"/>
+                        <field name="adjustment_location_id" readonly="1"/>
+                        <field name="tracking" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="adjustment_type" readonly="1"/>
+                        <field name="adjustment_qty" readonly="1"/>
+                    </group>
+                </group>
+                <field name="adjustment_detail_ids"
+                       readonly="parent_adjustment_state != 'draft'">
+                    <list editable="bottom">
+                        <field name="tracking" column_invisible="1"/>
+                        <field name="product_id" column_invisible="1"/>
+                        <field name="lot_id"
+                               options="{'no_create_edit': True}"
+                               context="{'default_product_id': product_id}"/>
+                        <field name="lot_name" column_invisible="1"/>
+                        <field name="current_lot_qty" readonly="1"/>
+                        <field name="quantity"/>
+                    </list>
+                </field>
+                <field name="parent_adjustment_state" invisible="1"/>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary"/>
+                    <button string="Discard" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Adjustment picking form -->
+    <record id="view_picking_form_adjustment" model="ir.ui.view">
+        <field name="name">stock.picking.form.adjustment</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Stock Adjustment">
+                <header>
+                    <button name="action_adjustment_validate" string="Validate"
+                            type="object" class="btn-primary"
+                            invisible="state != 'approved'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="is_adjustment" invisible="1"/>
+                        <field name="state" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="picking_type_id"
+                                   invisible="1"/>
+                            <field name="scheduled_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                            <field name="segment1" readonly="state != 'draft'"/>
+                            <field name="segment2" readonly="state != 'draft'"/>
+                            <field name="segment3" readonly="state != 'draft'"/>
+                            <field name="segment4" readonly="state != 'draft'"/>
+                            <field name="segment5" readonly="state != 'draft'"/>
+                            <field name="segment6" readonly="state != 'draft'"/>
+                            <field name="segment7" readonly="state != 'draft'"/>
+                            <field name="segment8" readonly="state != 'draft'"/>
+                            <field name="segment9" readonly="state != 'draft'"/>
+                            <field name="segment10" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="origin"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Adjustment Lines">
+                            <field name="move_ids_without_package"
+                                   readonly="state != 'draft'"
+                                   context="{'default_picking_type_id': picking_type_id}">
+                                <list editable="bottom"
+                                      decoration-warning="exceeds_wastage_limit">
+                                    <field name="is_adjustment"
+                                           column_invisible="1"/>
+                                    <field name="tracking" column_invisible="1"/>
+                                    <field name="product_id"/>
+                                    <field name="adjustment_location_id"/>
+                                    <field name="product_uom"
+                                           column_invisible="1"/>
+                                    <field name="current_qty" readonly="1"
+                                           force_save="1"/>
+                                    <field name="adjustment_type"/>
+                                    <field name="adjustment_qty"
+                                           readonly="tracking in ('lot','serial')"/>
+                                    <field name="resulting_qty" readonly="1"/>
+                                    <field name="reason_id" required="adjustment_type == 'decrease'"/>
+                                    <!-- <field name="reason_id" required="adjustment_type in ('increase', 'decrease')"/> -->
+                                    <field name="reason_is_wastage"
+                                           column_invisible="1"/>
+                                    <field name="wastage_percent" readonly="1"
+                                           optional="show"/>
+                                    <field name="allowed_wastage_qty" readonly="1"
+                                           optional="show"/>
+                                    <field name="exceeds_wastage_limit"
+                                           column_invisible="1"/>
+                                    <field name="has_justification"
+                                           column_invisible="1"/>
+                                    <button name="action_open_adjustment_lot_details"
+                                            type="object" string="Lots/Serials"
+                                            icon="fa-list" class="btn-link"
+                                            invisible="tracking not in ('lot','serial')"/>
+                                    <button name="action_open_adjustment_justification"
+                                            type="object" string="Justification"
+                                            icon="fa-pencil-square-o"
+                                            class="btn-link"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Authorization Documents">
+                            <field name="document_record_ids"
+                                   domain="[('res_model', '=', 'stock.picking'), ('res_id', '=', id)]"
+                                   context="{'default_res_model': 'stock.picking', 'default_res_id': id}"
+                                   options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom"
+                                      options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id"
+                                           options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1" string="Min Validity"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"
+                                           default="stock.picking"/>
+                                </list>
+                            </field>
+                        </page>
+
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Adjustment picking list -->
+    <record id="view_picking_list_adjustment" model="ir.ui.view">
+        <field name="name">stock.picking.list.adjustment</field>
+        <field name="model">stock.picking</field>
+        <field name="arch" type="xml">
+            <list string="Stock Adjustments"
+                  decoration-muted="state == 'draft'"
+                  decoration-info="state == 'pending_approval'"
+                  decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="scheduled_date"/>
+                <field name="state"/>
+                <field name="state" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search -->
+    <record id="view_picking_search_adjustment" model="ir.ui.view">
+        <field name="name">stock.picking.search.adjustment</field>
+        <field name="model">stock.picking</field>
+        <field name="arch" type="xml">
+            <search string="Stock Adjustments">
+                <field name="name"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state','=','draft')]"/>
+                <filter name="pending" string="Pending Approval"
+                        domain="[('state','=','pending_approval')]"/>
+                <filter name="approved" string="Approved"
+                        domain="[('state','=','approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Approval Status"
+                            context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action: only adjustment pickings -->
+    <record id="action_stock_adjustment_picking" model="ir.actions.act_window">
+        <field name="name">Stock Adjustments</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_id.is_adjustment','=',True)]</field>
+        <field name="search_view_id" ref="view_picking_search_adjustment"/>
+        <field name="context">{'default_is_adjustment_menu': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a stock adjustment
+            </p>
+        </field>
+    </record>
+
+    <!-- Bind dedicated views to the action -->
+    <record id="action_stock_adjustment_picking_list"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_picking_list_adjustment"/>
+        <field name="act_window_id" ref="action_stock_adjustment_picking"/>
+    </record>
+    <record id="action_stock_adjustment_picking_form"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_picking_form_adjustment"/>
+        <field name="act_window_id" ref="action_stock_adjustment_picking"/>
+    </record>
+
+</odoo>

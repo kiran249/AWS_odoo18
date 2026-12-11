@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="font_phetsarath_ot" model="tbip.custom.font">
+        <field name="name">Phetsarath OT</field>
+        <field name="font_family">Phetsarath OT</field>
+        <field name="source">bundled</field>
+        <field name="sequence">30</field>
+        <field name="static_folder">PhetsarathOT</field>
+        <field name="bundled_regular_filename">PhetsarathOT-Regular.ttf</field>
+        <field name="unicode_range">U+0E80-0EFF</field>
+        <field name="lang_ids" eval="[(6, 0, [ref('base.lang_lo_LA')])]"/>
+    </record>
+
+    <!-- Times New Roman - system font (assumed installed on user OS).
+         No file bundled; the font-family name is used directly and the
+         browser looks it up locally. -->
+    <record id="font_times_new_roman" model="tbip.custom.font">
+        <field name="name">Times New Roman</field>
+        <field name="font_family">Times New Roman</field>
+        <field name="source">bundled</field>
+        <field name="sequence">40</field>
+        <field name="static_folder">TimesNewRoman</field>
+        <field name="bundled_regular_filename">times.ttf</field>
+    </record>
+
+
+</odoo>

@@ -1,0 +1,62 @@
+// Budget Preparation Status Report - same look as the Budget Preparation Report
+.o_tbip_bpsr {
+    .o_tbip_bpsr_page {
+        background-color: $o-view-background-color;
+        padding: $o-sheet-vpadding $o-horizontal-padding;
+        overflow: auto;
+        height: 100%;
+    }
+
+    .o_tbip_bpsr_filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 2rem;
+        font-size: 1rem;
+        padding: 0.5rem 0 1rem;
+        border-bottom: 1px solid $border-color;
+        margin-bottom: 1rem;
+    }
+
+    .o_tbip_bpsr_summary .badge {
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .o_tbip_bpsr_table {
+        thead th {
+            background-color: $gray-100;
+            border-bottom: 2px groove $border-color;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        .o_tbip_bpsr_name { width: 9rem; white-space: nowrap; }
+        .o_tbip_bpsr_year { width: 7rem; white-space: nowrap; }
+        .o_tbip_bpsr_ceiling { width: 14rem; }
+        .o_tbip_bpsr_status { width: 16rem; }
+        .o_tbip_bpsr_status .badge { font-weight: 500; }
+
+        // Organisation group rows
+        tr.o_tbip_bpsr_group > td {
+            font-weight: bold;
+            color: $o-brand-primary;
+            background-color: rgba($o-brand-primary, 0.06);
+            border-top: 1px solid $border-color;
+        }
+
+        tr.o_tbip_bpsr_line {
+            cursor: pointer;
+            > td:first-child { padding-left: 2rem; }
+        }
+
+        .o_tbip_bpsr_caret {
+            cursor: pointer;
+            &:focus-visible {
+                outline: 2px solid $o-brand-primary;
+                border-radius: 2px;
+            }
+        }
+    }
+}

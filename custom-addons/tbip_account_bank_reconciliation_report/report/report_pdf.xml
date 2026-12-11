@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<odoo>
+    <record id="action_report_bank_reconciliation_pdf" model="ir.actions.report">
+        <field name="name">ImpactPRO Bank Reconciliation (PDF)</field>
+        <field name="model">bank.reconciliation.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field
+            name="report_name"
+        >tbip_account_bank_reconciliation_report.tbip_bank_recon_pdf</field>
+        <field
+            name="report_file"
+        >tbip_account_bank_reconciliation_report.tbip_bank_recon_pdf</field>
+        <field
+            name="print_report_name"
+        >'Bank_Reconciliation_%s' % (object.date)</field>
+    </record>
+</odoo>

@@ -1,0 +1,12 @@
+<odoo>
+    <data>
+        <record id="bill_correction_tag_returned" model="bill.correction.tag">
+            <field name="name">Payment Returned for Correction</field>
+            <field name="color">2</field>   <!-- 2 = orange, the closest amber in the palette -->
+        </record>
+        <record id="tag_payment_rejected" model="bill.correction.tag">
+            <field name="name">Payment Rejected by reviewer</field>
+            <field name="color">1</field>
+        </record>
+    </data>
+</odoo>

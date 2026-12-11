@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="budget_adjustment_t1_inherit_tbip_budget_fund" model="ir.ui.view">
+        <field name="name">budget.adjustment.t1.inherit.tbip_budget_fund</field>
+        <field name="model">budget.adjustment.t1</field>
+        <field name="inherit_id" ref="tbip_budget_adjustments.view_budget_adjustment_t1_form"/>
+        <field name="arch" type="xml">
+            
+
+            <xpath expr="//sheet" position="inside">
+
+                <div class="oe_button_box" name="button_box">
+
+                    <button name="action_view_contingency_moves"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-exchange">
+
+                        <field name="contingency_move_count"
+                            widget="statinfo"
+                            string="Contingency Entries"/>
+
+                    </button>
+
+                    <button name="action_view_surrender_moves"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-exchange">
+
+                        <field name="surrender_move_count"
+                            widget="statinfo"
+                            string="Surrender Entries"/>
+
+                    </button>
+
+                </div>
+
+            </xpath>
+
+            <xpath expr="//field[@name='total_receiving']" position="before">
+                <field name="contingency_balance" readonly="1"/>
+                <field name="surrender_balance" readonly="1"/>
+                <field name="contingency_status"
+                    string="Contingency Status"
+                    widget="badge"
+                    readonly="1"/>
+
+                <field name="surrender_status"
+                    string="Surrender Status"
+                    widget="badge"
+                    readonly="1"/>
+            </xpath>
+           
+        </field>
+    </record>
+
+</odoo>

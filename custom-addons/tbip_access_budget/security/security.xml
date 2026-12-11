@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    
+
+    <record id="module_category_budget" model="ir.module.category">
+        <field name="name">Budget</field>
+        <field name="sequence">99</field>
+    </record>
+
+    
+
+    <record id="module_category_managing_board_panel" model="ir.module.category">
+        <field name="name">Managing Board Panel</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">100</field>
+    </record>
+
+    <record id="module_category_budget_planning" model="ir.module.category">
+        <field name="name">Budget Planning Division</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">101</field>
+    </record>
+
+    <record id="module_category_central_budget" model="ir.module.category">
+        <field name="name">Central Budget Management Division</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">102</field>
+    </record>
+
+    <record id="module_category_local_budget" model="ir.module.category">
+        <field name="name">Local Budget Management Division</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">103</field>
+    </record>
+
+    <record id="module_category_armed_force_budget" model="ir.module.category">
+        <field name="name">Armed Force Budget Management Division</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">104</field>
+    </record>
+
+    <record id="module_category_budget_evaluation" model="ir.module.category">
+        <field name="name">Budget Planning Evaluation Division</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">105</field>
+    </record>
+
+    <record id="module_category_tech_units_state_fund" model="ir.module.category">
+        <field name="name">Technical Units and State Fund Management Division</field>
+        <field name="parent_id" ref="tbip_access_budget.module_category_budget"/>
+        <field name="sequence">106</field>
+    </record>
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- Managing Board Panel                                  -->
+    <!-- ===================================================== -->
+
+    <record id="group_managing_board_panel" model="res.groups">
+        <field name="name">Managing Board Panel</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_deputy_director_general" model="res.groups">
+        <field name="name">Deputy Director General</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_managing_board_panel"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_managing_board_panel'))]"/>
+    </record>
+
+    <record id="group_director_general" model="res.groups">
+        <field name="name">Director of General</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_managing_board_panel"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_deputy_director_general'))]"/>
+    </record>
+
+    <!-- ===================================================== -->
+    <!-- Budget Planning Division                               -->
+    <!-- ===================================================== -->
+
+    <record id="group_budget_planning_division" model="res.groups">
+        <field name="name">Budget Planning Division</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_budget_planning_technical" model="res.groups">
+        <field name="name">Technical Official</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_budget_planning"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_budget_planning_division'))]"/>
+    </record>
+
+    <record id="group_budget_planning_deputy_director" model="res.groups">
+        <field name="name">Deputy Director of Division </field>
+        <field name="category_id" ref="tbip_access_budget.module_category_budget_planning"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_budget_planning_technical'))]"/>
+    </record>
+
+    <record id="group_budget_planning_director" model="res.groups">
+        <field name="name">Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_budget_planning"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_budget_planning_deputy_director'))]"/>
+    </record>
+
+    <!-- ===================================================== -->
+    <!-- Central Budget Management Division                     -->
+    <!-- ===================================================== -->
+
+    <record id="group_central_budget_management_division" model="res.groups">
+        <field name="name">Central Budget Management Division</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_central_budget_technical" model="res.groups">
+        <field name="name">Technical Official</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_central_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_central_budget_management_division'))]"/>
+    </record>
+
+    <record id="group_central_budget_deputy_director" model="res.groups">
+        <field name="name">Deputy Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_central_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_central_budget_technical'))]"/>
+    </record>
+
+    <record id="group_central_budget_director" model="res.groups">
+        <field name="name">Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_central_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_central_budget_deputy_director'))]"/>
+    </record>
+
+    <!-- ===================================================== -->
+    <!-- Local Budget Management Division                       -->
+    <!-- ===================================================== -->
+
+    <record id="group_local_budget_management_division" model="res.groups">
+        <field name="name">Local Budget Management Division</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_local_budget_technical" model="res.groups">
+        <field name="name">Technical Official</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_local_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_local_budget_management_division'))]"/>
+    </record>
+
+    <record id="group_local_budget_deputy_director" model="res.groups">
+        <field name="name">Deputy Director</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_local_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_local_budget_technical'))]"/>
+    </record>
+
+    <record id="group_local_budget_director" model="res.groups">
+        <field name="name">Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_local_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_local_budget_deputy_director'))]"/>
+    </record>
+
+    <!-- ===================================================== -->
+    <!-- Armed Force Budget Management Division                 -->
+    <!-- ===================================================== -->
+
+    <record id="group_armed_force_budget_management_division" model="res.groups">
+        <field name="name">Armed Force Budget Management Division</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_armed_force_budget_technical" model="res.groups">
+        <field name="name">Technical Official</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_armed_force_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_armed_force_budget_management_division'))]"/>
+    </record>
+
+    <record id="group_armed_force_budget_deputy_director" model="res.groups">
+        <field name="name">Deputy Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_armed_force_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_armed_force_budget_technical'))]"/>
+    </record>
+
+    <record id="group_armed_force_budget_director" model="res.groups">
+        <field name="name">Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_armed_force_budget"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_armed_force_budget_deputy_director'))]"/>
+    </record>
+
+    <!-- ===================================================== -->
+    <!-- Budget Planning Evaluation Division                    -->
+    <!-- ===================================================== -->
+
+    <record id="group_budget_planning_evaluation_division" model="res.groups">
+        <field name="name">Budget Planning Evaluation Division</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_budget_evaluation_technical" model="res.groups">
+        <field name="name">Technical Official</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_budget_evaluation"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_budget_planning_evaluation_division'))]"/>
+    </record>
+
+    <record id="group_budget_evaluation_deputy_director" model="res.groups">
+        <field name="name">Deputy Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_budget_evaluation"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_budget_evaluation_technical'))]"/>
+    </record>
+
+    <record id="group_budget_evaluation_director" model="res.groups">
+        <field name="name">Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_budget_evaluation"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_budget_evaluation_deputy_director'))]"/>
+    </record>
+
+    <!-- ===================================================== -->
+    <!-- Technical Units and State Fund Management Division     -->
+   
+    <!-- ===================================================== -->
+
+    <record id="group_tech_units_state_fund_division" model="res.groups">
+        <field name="name">Technical Units and State Fund Management Division</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_tech_units_state_fund_technical" model="res.groups">
+        <field name="name">Technical Official</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_tech_units_state_fund"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_tech_units_state_fund_division'))]"/>
+    </record>
+
+    <record id="group_tech_units_state_fund_deputy_director" model="res.groups">
+        <field name="name">Deputy Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_tech_units_state_fund"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_tech_units_state_fund_technical'))]"/>
+    </record>
+
+    <record id="group_tech_units_state_fund_director" model="res.groups">
+        <field name="name">Director of Division</field>
+        <field name="category_id" ref="tbip_access_budget.module_category_tech_units_state_fund"/>
+        <field name="implied_ids" eval="[(4, ref('tbip_access_budget.group_tech_units_state_fund_deputy_director'))]"/>
+    </record>
+
+</odoo>
+

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_stock_adjustment_picking_root"
+              name="Adjustments"
+              parent="stock.menu_stock_adjustments"
+              action="action_stock_adjustment_picking"
+              sequence="95"/>
+
+    <menuitem id="menu_stock_adjustment_reason"
+              name="Adjustment Reasons"
+              parent="stock.menu_stock_config_settings"
+              action="action_stock_adjustment_reason"
+              sequence="90"/>
+</odoo>

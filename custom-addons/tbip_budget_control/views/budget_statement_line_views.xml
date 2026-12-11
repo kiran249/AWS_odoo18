@@ -1,0 +1,640 @@
+<odoo>
+
+    <!-- ===================================================== -->
+    <!-- REVENUE FORMS -->
+    <!-- ===================================================== -->
+
+    <!-- FY-2 -->
+    <record id="view_budget_statement_revenue_minus2_form" model="ir.ui.view">
+        <field name="name">budget.statement.revenue.minus2.form</field>
+        <field name="model">budget.statement.revenue.line</field>
+        <field name="arch" type="xml">
+            <form string="Revenue FY-2">
+                <sheet>
+                <group>
+                    <group>
+                        <field name="budget_ceiling_type_id" readonly="1"/>
+                        <field name="fy_minus_2_actual" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                    	<field name="fy_minus_2_approved" readonly="1" string="Approved"/>
+                    </group>
+                 </group>
+					<notebook>
+                    <page name="Details">
+                    <button name="action_fetch_from_preparation_minus2"
+                            type="object"
+                            string="Fetch Data"
+                            class="btn-primary"
+                            invisible ="record_type == 'consolidated'"/>
+                            
+                    <button name="action_fetch_consolidated_minus2"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="record_type != 'consolidated' or value_type in ['state_recurrent', 'state_capital']"/>
+				                
+				     
+				     <button name="action_fetch_state_consolidated_minus2"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="value_type not in ['state_recurrent', 'state_capital']"/>
+				                
+				    
+				                
+				                
+                    <field name="revenue_minus2_ids" nolabel="1" force_save="1" context="{'default_year_type': 'minus_2'}">
+                    
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                        			<field name="segment1" />
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%" column_invisible="1"/>
+                            <field name="current_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_1_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_2_amount" widget="monetary" sum="total" width="150%" />
+							<field name="label_current_amount" column_invisible="1"/>
+							<field name="label_plus_1_amount" column_invisible="1"/>
+							<field name="label_plus_2_amount" column_invisible="1"/>
+                        </list>
+                       
+                    </field>
+                     </page>
+                        </notebook>
+                    
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- FY-1 -->
+    <record id="view_budget_statement_revenue_minus1_form" model="ir.ui.view">
+        <field name="name">budget.statement.revenue.minus1.form</field>
+        <field name="model">budget.statement.revenue.line</field>
+        <field name="arch" type="xml">
+            <form string="Revenue FY-1">
+                <sheet>
+                    <group>
+                    <group>
+                        <field name="budget_ceiling_type_id" readonly="1"/>                     
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                    	<field name="fy_minus_1_approved" readonly="1" string="Approved"/>
+                    </group>
+                 	</group>
+	
+					<notebook>
+                    <page name="Details">
+                    <button name="action_fetch_from_preparation_minus1"
+                            type="object"
+                            string="Fetch Data"
+                            class="btn-primary"
+                            invisible ="record_type == 'consolidated'"/>
+                   
+                    <button name="action_fetch_consolidated_minus1"
+			                type="object"
+			                string="Fetch Consolidated"
+			                class="btn-primary"
+			                invisible="record_type != 'consolidated' or value_type in ['state_recurrent', 'state_capital']"/>
+			                
+			        <button name="action_fetch_state_consolidated_minus1"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="value_type not in ['state_recurrent', 'state_capital']"/>
+                
+                    <field name="revenue_minus1_ids" nolabel="1" force_save="1" context="{'default_year_type': 'minus_1'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                        	<field name="segment1" />
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%" column_invisible="1"/>
+                            <field name="current_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_1_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_2_amount" widget="monetary" sum="total" width="150%" />
+                        	<field name="label_current_amount" column_invisible="1"/>
+							<field name="label_plus_1_amount" column_invisible="1"/>
+							<field name="label_plus_2_amount" column_invisible="1"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- CURRENT -->
+    <record id="view_budget_statement_revenue_current_form" model="ir.ui.view">
+        <field name="name">budget.statement.revenue.current.form</field>
+        <field name="model">budget.statement.revenue.line</field>
+        <field name="arch" type="xml">
+            <form string="Revenue Current">
+                <sheet>
+                    <group>
+	                    <group>
+	                        <field name="budget_ceiling_type_id" readonly="1"/>
+	                        <field name="fy_minus_2_actual" readonly="1"/>
+	                        <field name="currency_id" invisible="1"/>
+	                        <field name="company_id" invisible="1"/>
+	                    </group>
+	                    <group>
+	                    	<field name="fy_approved" readonly="1" string="Approved"/>
+                            <field name="preparation_l1_id" />
+	                    </group>
+                 	</group>
+
+					<notebook>
+                    <page name="Details">
+                    <button name="action_fetch_from_preparation_current"
+                            type="object"
+                            string="Fetch Data"
+                            class="btn-primary"
+                            invisible ="record_type == 'consolidated'"/>
+                    
+                    <button name="action_fetch_consolidated_current"
+			                type="object"
+			                string="Fetch Consolidated"
+			                class="btn-primary"
+			                invisible="record_type != 'consolidated' or value_type in ['state_recurrent', 'state_capital']"/>
+			                
+			        <button name="action_fetch_state_consolidated_current"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="value_type not in ['state_recurrent', 'state_capital']"/>
+                            
+                    <field name="revenue_current_ids" nolabel="1" force_save="1" context="{'default_year_type': 'current'}">
+                        <list editable="bottom">
+                       		<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                        	<field name="segment1" />
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%" column_invisible="1"/>
+                            <field name="current_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_1_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_2_amount" widget="monetary" sum="total" width="150%" />
+                        	<field name="label_current_amount" column_invisible="1"/>
+							<field name="label_plus_1_amount" column_invisible="1"/>
+							<field name="label_plus_2_amount" column_invisible="1"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- EXPENDITURE FORMS -->
+    <!-- ===================================================== -->
+
+    <!-- FY-2 -->
+    <record id="view_budget_statement_expenditure_minus2_form" model="ir.ui.view">
+        <field name="name">budget.statement.expenditure.minus2.form</field>
+        <field name="model">budget.statement.expenditure.line</field>
+        <field name="arch" type="xml">
+            <form string="Expenditure FY-2">
+                <sheet>
+                    <group>
+                    <group>
+                        <field name="budget_ceiling_type_id" readonly="1"/>
+                        <field name="fy_minus_2_actual" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                    	<field name="fy_minus_2_approved" readonly="1" string="Approved"/>
+                    </group>
+                 </group>
+
+					<notebook>
+                    <page name="Details">
+                    <button name="action_fetch_from_preparation_expenditure_minus2"
+                            type="object"
+                            string="Fetch Data"
+                            class="btn-primary"
+                            invisible ="record_type == 'consolidated'"/>
+                    
+                    <button name="action_fetch_consolidated_minus2"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="record_type != 'consolidated' or value_type in ['state_recurrent', 'state_capital']"/>
+				                
+				     
+				     <button name="action_fetch_state_consolidated_minus2"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="value_type not in ['state_recurrent', 'state_capital']"/>
+				                
+                    <field name="expenditure_minus2_ids" nolabel="1" force_save="1" context="{'default_year_type': 'minus_2'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                        	<field name="segment1" />
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%" column_invisible="1"/>
+                            <field name="current_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_1_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_2_amount" widget="monetary" sum="total" width="150%" />
+                        	<field name="label_current_amount" column_invisible="1"/>
+							<field name="label_plus_1_amount" column_invisible="1"/>
+							<field name="label_plus_2_amount" column_invisible="1"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- FY-1 -->
+    <record id="view_budget_statement_expenditure_minus1_form" model="ir.ui.view">
+        <field name="name">budget.statement.expenditure.minus1.form</field>
+        <field name="model">budget.statement.expenditure.line</field>
+        <field name="arch" type="xml">
+            <form string="Expenditure FY-1">
+                <sheet>
+                    <group>
+                    <group>
+                        <field name="budget_ceiling_type_id" readonly="1"/>                     
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                    	<field name="fy_minus_1_approved" readonly="1" string="Approved"/>
+                    </group>
+                 	</group>
+
+					<notebook>
+                    <page name="Details">
+                    <button name="action_fetch_from_preparation_expenditure_minus1"
+                            type="object"
+                            string="Fetch Data"
+                            class="btn-primary"
+                            invisible ="record_type == 'consolidated'"/>
+                            
+                    <button name="action_fetch_consolidated_minus1"
+			                type="object"
+			                string="Fetch Consolidated"
+			                class="btn-primary"
+			                invisible="record_type != 'consolidated' or value_type in ['state_recurrent', 'state_capital']"/>
+			                
+			        <button name="action_fetch_state_consolidated_minus1"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="value_type not in ['state_recurrent', 'state_capital']"/>
+                            
+                    <field name="expenditure_minus1_ids" nolabel="1" force_save="1" context="{'default_year_type': 'minus_1'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                        	<field name="segment1" />
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%" column_invisible="1"/>
+                            <field name="current_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_1_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_2_amount" widget="monetary" sum="total" width="150%" />
+                        	<field name="label_current_amount" column_invisible="1"/>
+							<field name="label_plus_1_amount" column_invisible="1"/>
+							<field name="label_plus_2_amount" column_invisible="1"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- CURRENT -->
+    <record id="view_budget_statement_expenditure_current_form" model="ir.ui.view">
+        <field name="name">budget.statement.expenditure.current.form</field>
+        <field name="model">budget.statement.expenditure.line</field>
+        <field name="arch" type="xml">
+            <form string="Expenditure Current">
+                <sheet>
+                    <group>
+	                    <group>
+	                        <field name="budget_ceiling_type_id" readonly="1"/>
+	                        <field name="fy_minus_2_actual" readonly="1"/>
+	                        <field name="currency_id" invisible="1"/>
+	                        <field name="company_id" invisible="1"/>
+	                    </group>
+	                    <group>
+	                    	<field name="fy_approved" readonly="1" string="Approved"/>
+	                    </group>
+                 	</group>
+
+					<notebook>
+                    <page name="Details">
+                    <button name="action_fetch_from_preparation_expenditure_current"
+                            type="object"
+                            string="Fetch Data"
+                            class="btn-primary"
+                            invisible ="record_type == 'consolidated'"/>
+                            
+                    <button name="action_fetch_consolidated_current"
+			                type="object"
+			                string="Fetch Consolidated"
+			                class="btn-primary"
+			                invisible="record_type != 'consolidated' or value_type in ['state_recurrent', 'state_capital']"/>
+			                
+			        <button name="action_fetch_state_consolidated_current"
+				                type="object"
+				                string="Fetch Consolidated"
+				                class="btn-primary"
+				                invisible="value_type not in ['state_recurrent', 'state_capital']"/>
+
+                    <field name="expenditure_current_ids" nolabel="1" force_save="1" context="{'default_year_type': 'current'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                        	<field name="segment1" />
+                                    <field name="segment2"/>
+                                    <field name="segment3"/>
+                                    <field name="segment4"/>
+                                    <field name="segment5"/>
+                                    <field name="segment6"/>
+                                    <field name="segment7"/>
+                                    <field name="segment8"/>
+                                    <field name="segment9"/>
+                                    <field name="segment10"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%" column_invisible="1"/>
+                            <field name="current_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_1_amount" widget="monetary" sum="total" width="150%" />
+							<field name="plus_2_amount" widget="monetary" sum="total" width="150%" />
+                        	<field name="label_current_amount" column_invisible="1"/>
+							<field name="label_plus_1_amount" column_invisible="1"/>
+							<field name="label_plus_2_amount" column_invisible="1"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- GENERAL FORMS -->
+    <!-- ===================================================== -->
+
+    <!-- FY-2 -->
+   <!--  <record id="view_budget_statement_general_minus2_form" model="ir.ui.view">
+        <field name="name">budget.statement.general.minus2.form</field>
+        <field name="model">budget.statement.general.line</field>
+        <field name="arch" type="xml">
+            <form string="General FY-2">
+                <sheet>
+                    <group>
+                    <group>
+                        <field name="budget_ceiling_type_id" readonly="1"/>
+                        <field name="fy_minus_2_actual" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                    	<field name="fy_minus_2_approved" readonly="1" string="Approved"/>
+                    </group>
+                 </group>
+
+					<notebook>
+                    <page name="Details">
+                    <field name="general_minus2_ids" nolabel="1" force_save="1" context="{'default_year_type': 'minus_2'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    FY-1
+    <record id="view_budget_statement_general_minus1_form" model="ir.ui.view">
+        <field name="name">budget.statement.general.minus1.form</field>
+        <field name="model">budget.statement.general.line</field>
+        <field name="arch" type="xml">
+            <form string="General FY-1">
+                <sheet>
+                    <group>
+                    <group>
+                        <field name="budget_ceiling_type_id" readonly="1"/>                     
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                    	<field name="fy_minus_1_approved" readonly="1" string="Approved"/>
+                    </group>
+                 	</group>
+
+					<notebook>
+                    <page name="Details">
+                    <field name="general_minus1_ids" nolabel="1" force_save="1" context="{'default_year_type': 'minus_1'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    CURRENT
+    <record id="view_budget_statement_general_current_form" model="ir.ui.view">
+        <field name="name">budget.statement.general.current.form</field>
+        <field name="model">budget.statement.general.line</field>
+        <field name="arch" type="xml">
+            <form string="General Current">
+                <sheet>
+                    <group>
+	                    <group>
+	                        <field name="budget_ceiling_type_id" readonly="1"/>
+	                        <field name="fy_minus_2_actual" readonly="1"/>
+	                        <field name="currency_id" invisible="1"/>
+	                        <field name="company_id" invisible="1"/>
+	                    </group>
+	                    <group>
+	                    	<field name="fy_approved" readonly="1" string="Approved"/>
+	                    </group>
+                 	</group>
+
+					<notebook>
+                    <page name="Details">
+                    <field name="general_current_ids" nolabel="1" force_save="1" context="{'default_year_type': 'current'}">
+                        <list editable="bottom">
+                        	<field name="year_type" column_invisible="1"/>
+                        	<field name="currency_id" column_invisible="1"/>
+                            <field name="account_id"/>
+                            <field name="approved_amount" widget="monetary" sum="total" width="150%"/>
+                        </list>
+                    </field>
+                    </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record> -->
+
+
+    <!-- ===================================================== -->
+    <!-- ACTIONS - REVENUE -->
+    <!-- ===================================================== -->
+
+    <record id="action_budget_statement_revenue_minus2" model="ir.actions.act_window">
+        <field name="name">Revenue FY-2</field>
+        <field name="res_model">budget.statement.revenue.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_revenue_minus2_form"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_statement_revenue_minus1" model="ir.actions.act_window">
+        <field name="name">Revenue FY-1</field>
+        <field name="res_model">budget.statement.revenue.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_revenue_minus1_form"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_statement_revenue_current" model="ir.actions.act_window">
+        <field name="name">Revenue Current</field>
+        <field name="res_model">budget.statement.revenue.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_revenue_current_form"/>
+        <field name="target">current</field>
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- ACTIONS - EXPENDITURE -->
+    <!-- ===================================================== -->
+
+    <record id="action_budget_statement_expenditure_minus2" model="ir.actions.act_window">
+        <field name="name">Expenditure FY-2</field>
+        <field name="res_model">budget.statement.expenditure.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_expenditure_minus2_form"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_statement_expenditure_minus1" model="ir.actions.act_window">
+        <field name="name">Expenditure FY-1</field>
+        <field name="res_model">budget.statement.expenditure.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_expenditure_minus1_form"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_statement_expenditure_current" model="ir.actions.act_window">
+        <field name="name">Expenditure Current</field>
+        <field name="res_model">budget.statement.expenditure.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_expenditure_current_form"/>
+        <field name="target">current</field>
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- ACTIONS - GENERAL -->
+    <!-- ===================================================== -->
+
+    <!-- <record id="action_budget_statement_general_minus2" model="ir.actions.act_window">
+        <field name="name">General FY-2</field>
+        <field name="res_model">budget.statement.general.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_general_minus2_form"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_statement_general_minus1" model="ir.actions.act_window">
+        <field name="name">General FY-1</field>
+        <field name="res_model">budget.statement.general.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_general_minus1_form"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_budget_statement_general_current" model="ir.actions.act_window">
+        <field name="name">General Current</field>
+        <field name="res_model">budget.statement.general.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_statement_general_current_form"/>
+        <field name="target">current</field>
+    </record> -->
+
+</odoo>

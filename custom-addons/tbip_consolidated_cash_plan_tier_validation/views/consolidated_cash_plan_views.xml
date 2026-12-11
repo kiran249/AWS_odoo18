@@ -1,0 +1,95 @@
+<odoo>
+<record id="consolidated_cash_plan_inherit_tbip_consolidated_cash_plan_tier_validation" model="ir.ui.view">
+        <field name="name">consolidated.cash.plan.inherit.tbip_consolidated_cash_plan_tier_validation</field>
+        <field name="model">consolidated.cash.plan</field>
+        <field name="inherit_id" ref="tbip_cash_management.view_consolidated_cash_plan_form" />
+        <field name="arch" type="xml">
+        
+          
+           <xpath expr="//notebook" position="inside">
+             <page name="move_history" string="Approval History" invisible="not move_history_ids">
+	             <field name="move_history_ids" readonly="1">
+		             <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+		             	<field name="sequence"/>
+				        <field name="requested_by"/>
+				        <field name="description"/>
+				        <field name="status"/>
+				        <field name="todo_by"/>
+				        <field name="done_by"/>
+				        <field name="validation_date_formatted"/>
+				        <field name="comment"/>
+				       
+		             </list>
+	           
+	             </field>
+             </page>
+             </xpath>
+			 
+			<xpath expr="//field[@name='segment1']" position="after">
+	                <field name="is_treasury_verified" invisible="1"/>
+	        </xpath>
+
+			<xpath expr="//header/field[@name='state']" position="before">
+	                <button name="action_verify"
+						string="Verify"
+						type="object"
+						groups="tbip_cash_management.group_national_treasury_officer"
+						invisible="not (state == 'approved' and not is_treasury_verified)" 	   
+						confirm="Are you sure you want to verify?"                       
+						class="btn-primary"/>
+	        </xpath>
+             
+             <xpath expr="//group[1]" position="inside">
+              <field name="validate_label" invisible="1"/>
+	           	<field name="reject_label" invisible="1"/>
+	           	<field name="forward_label" invisible="1"/>
+           		<field name="return_label" invisible="1"/>  
+             </xpath>
+        </field>
+    </record>
+    
+     <record id="view_consolidated_cash_plan_tree_inherit" model="ir.ui.view">
+	    <field name="name">consolidated.cash.plan.tree.inherit</field>
+	    <field name="model">consolidated.cash.plan</field>
+	    <field name="inherit_id" ref="tbip_cash_management.view_consolidated_cash_plan_list"/>
+	    <field name="arch" type="xml">
+	        <xpath expr="//list" position="inside">
+	            <header>
+	                <button name="action_batch_validate_tier"
+	                        string="Validate Tier"
+	                        type="object"
+	                        class="btn-success"/>
+
+	                <button name="action_batch_reject_tier"
+	                        string="Reject Tier"
+	                        type="object"
+	                        class="btn-danger"/>
+	            </header>
+	        </xpath>
+	    </field>
+	</record>
+	
+	
+    
+    
+     <record id="action_consolidated_cash_plan_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_cash_management.model_consolidated_cash_plan"/>
+        <field name="state">code</field>
+        <field name="code">
+        if record:
+            record.action_approve()
+        </field>
+	</record>
+	
+    <record id="action_consolidated_cash_plan_draft" model="ir.actions.server">
+	    <field name="name">Set to Draft</field>
+	    <field name="model_id" ref="tbip_cash_management.model_consolidated_cash_plan"/>
+	    <field name="state">code</field>
+	    <field name="code">
+	        if record:
+	            record.action_reset_to_draft()
+	    </field>
+	</record>
+    
+</odoo>

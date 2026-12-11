@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- T4689 Journal Entry Audit Trail -->
+    <record id="action_report_bill_audit_trail" model="ir.actions.report">
+        <field name="name">Journal Entry Audit Trail</field>
+        <field name="model">bill.audit.trail.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tbip_bill_processing_reports.report_bill_audit_trail_document</field>
+        <field name="report_file">tbip_bill_processing_reports.report_bill_audit_trail_document</field>
+        <field name="print_report_name">'Journal_Entry_Audit_Trail'</field>
+        <field name="paperformat_id" ref="paperformat_bill_report_landscape"/>
+    </record>
+
+    <template id="report_bill_audit_trail_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="tbip_bill_processing_reports.report_bill_layout">
+                    <!-- Body = master PDF template with the report in
+                         {{object.audit_trail_content}}. -->
+                    <div class="page" style="font-size: 11px;">
+                        <t t-out="doc._get_print_html()"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

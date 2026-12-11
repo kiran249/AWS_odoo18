@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+
+	<record id="account_journal_form_view_inherit_tbip_base" model="ir.ui.view">
+			<field name="name">account.journal.form.inherit.tbip_base</field>
+			<field name="model">account.journal</field>
+			<field name="inherit_id" ref="account.view_account_journal_form" />
+			<field name="arch" type="xml">
+				<xpath expr="//page[4]" position="after">
+				<page name="segments" string="Segments">
+		             <group>
+			             <group>
+			            	<field name="segment1" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment2" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment3" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment4" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment5" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment6" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment7" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment8" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment9" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			                <field name="segment10" options="{'no_create': True, 'no_create_edit':True}" readonly="state != 'draft'"/>
+			             </group>
+			             <group>
+			             </group>
+		             </group>
+	             </page>							
+				</xpath>
+				<xpath expr="//field[@name='type']" position="after">
+					<field name="treasury_type" invisible="type != 'bank'"/>
+				</xpath>
+				
+				<xpath expr="//sheet" position="before">
+			    <header>
+			        <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved"/>
+			    </header>
+				</xpath>
+							
+			</field>
+	</record>
+	
+	
+</odoo>

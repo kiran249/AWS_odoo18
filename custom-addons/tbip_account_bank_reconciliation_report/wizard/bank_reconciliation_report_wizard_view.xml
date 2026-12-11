@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="bank_reconciliation_report_wizard_form" model="ir.ui.view">
+        <field name="name">bank.reconciliation.report.wizard.form</field>
+        <field name="model">bank.reconciliation.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="ImpactPRO Bank Reconciliation Report">
+                <group>
+                    <group>
+                        <field name="date" />
+                        <field name="journal_id" />
+                        <field name="foreign_currency" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company" />
+                        <field name="company_currency_id" invisible="1" />
+                        <field name="bank_balance" invisible="1"/>
+                        <field name="monetary_format" />
+                    </group>
+                </group>
+                <group string="Report Content">
+                    <group>
+                        <field name="show_summary" />
+                        <field name="only_with_records" />
+                    </group>
+                </group>
+                <group string="Sections to Include">
+                    <group>
+                        <field name="show_deposit_in_transit" />
+                        <field name="show_check_outstanding" />
+                        <field name="show_payment_not_in_bank" />
+                        <field name="show_deposit_not_in_gl" />
+                    </group>
+                    <group>
+                        <field name="show_payment_not_in_gl" />
+                    </group>
+                </group>
+                <footer>
+                    <button
+                        name="action_print_pdf"
+                        string="Print PDF"
+                        type="object"
+                        class="btn-primary"
+                    />
+                    <button
+                        name="action_print_and_review"
+                        string="Print &amp; Send for Review"
+                        type="object"
+                        class="btn-primary"
+                    />
+                    <button
+                        special="cancel"
+                        string="Cancel"
+                        class="btn-secondary"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record
+        id="action_bank_reconciliation_report_wizard"
+        model="ir.actions.act_window"
+    >
+        <field name="name">Bank Reconciliation</field>
+        <field name="res_model">bank.reconciliation.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_tbip_bank_reconciliation_root"
+        name="Bank Reconciliation"
+        parent="account.menu_finance"
+        groups="account.group_account_invoice,account.group_account_readonly,account.group_account_user,account.group_account_manager"
+        sequence="7"
+    />
+    <menuitem
+        id="menu_bank_reconciliation_report_wizard"
+        name="Bank Reconciliation Report"
+        action="action_bank_reconciliation_report_wizard"
+        parent="menu_tbip_bank_reconciliation_root"
+        groups="account.group_account_invoice,account.group_account_readonly,account.group_account_user,account.group_account_manager"
+        sequence="10"
+    />
+</odoo>

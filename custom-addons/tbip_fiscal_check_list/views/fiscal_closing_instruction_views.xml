@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Page to write and send the closing instruction (opened from the year checklist) -->
+    <record id="fiscal_closing_instruction_form" model="ir.ui.view">
+        <field name="name">fiscal.closing.instruction.form</field>
+        <field name="model">fiscal.closing.instruction</field>
+        <field name="arch" type="xml">
+            <form string="Closing Instruction">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent"/>
+                </header>
+                <field name="fiscalyear_id" invisible="1"/>
+                <field name="allowed_organization_ids" invisible="1"/>
+                <sheet>
+                    <group>
+                        <field name="subject" readonly="state == 'sent'"/>
+                        <!-- <field name="organization_ids" widget="many2many_tags" options="{'no_create': True}"
+                            placeholder="All organizations" domain="[('id', 'in', allowed_organization_ids)]"
+                            readonly="state == 'sent'"/> -->
+                        <field name="recipient_ids" widget="many2many_tags" options="{'no_create': True}"
+                            readonly="state == 'sent'"/>
+                    </group>
+                    <group invisible="state != 'sent'">
+                        <field name="sent_date"/>
+                        <field name="sent_by_id"/>
+                    </group>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <field name="body" widget="html" nolabel="1" readonly="state == 'sent'"
+                        options="{'codeview': true, 'disableVideo': true}" placeholder="Enter the closing instructions here..."/>
+                </sheet>
+                <footer>
+                    <button string="Send" name="action_send" type="object" class="btn-primary"
+                            data-hotkey="q" invisible="state == 'sent'"
+                            confirm="Send this instruction to the selected users? It cannot be edited afterwards."/>
+                    <button string="Close" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="fiscal_closing_instruction_list" model="ir.ui.view">
+        <field name="name">fiscal.closing.instruction.list</field>
+        <field name="model">fiscal.closing.instruction</field>
+        <field name="arch" type="xml">
+            <list string="Closing Instructions" decoration-muted="state == 'draft'">
+                <field name="fiscalyear_id"/>
+                <field name="subject"/>
+                <field name="sent_date"/>
+                <field name="sent_by_id"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'sent'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fiscal_closing_instruction" model="ir.actions.act_window">
+        <field name="name">Closing Instructions</field>
+        <field name="res_model">fiscal.closing.instruction</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- <menuitem id="menu_fiscal_closing_instruction"
+              name="Closing Instructions Notification"
+              sequence="7"
+              parent="tbip_fiscal_year.menu_fiscal_year_closing"
+              action="action_fiscal_closing_instruction"/> -->
+</odoo>

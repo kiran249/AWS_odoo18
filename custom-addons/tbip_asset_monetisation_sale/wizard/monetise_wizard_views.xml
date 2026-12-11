@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_asset_monetise_wizard_form" model="ir.ui.view">
+        <field name="name">asset.monetise.wizard.form</field>
+        <field name="model">asset.monetise.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Monetise Asset">
+                <group>
+                    <field name="asset_id"/>
+                    <field name="monetisation_type" widget="radio"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            string="Continue" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

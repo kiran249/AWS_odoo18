@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_account_analytic_account_form_inherit_lock_date" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.inherit.lock.date</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook" position="before">
+
+                <field name="plan_segments" invisible="1"/>
+
+                <separator
+                    string="Soft Lock Date"
+                    invisible="plan_segments != 'segment1'"
+                />
+                <label for="fiscalyear_lock_to_date" string="Global Lock To Date" invisible="plan_segments != 'segment1'"/>
+
+                <field name="fiscalyear_lock_to_date" string="Global Lock To Date" invisible="plan_segments != 'segment1'"/>
+                <field name="journal_type_ids" invisible="plan_segments != 'segment1'">
+                    <list editable="bottom" create="0">
+                        <field name="sale_lock_date" string="Revenue"/>
+                        <field name="purchase_lock_date" string="Procurement"/>
+                        <field name="bank_lock_date" string="Bank"/>
+                        <field name="cash_lock_date" string="Cash"/>
+                        <field name="credit_lock_date" string="Credit"/>
+                        <field name="general_lock_date" string="Miscellaneous"/>
+                    </list>
+                </field>
+
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

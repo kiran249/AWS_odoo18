@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <!-- <record id="view_payment_request_form" model="ir.ui.view">
+        <field name="name">payment.request.form</field>
+        <field name="model">account.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payment Request">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="treasury_type" required="1"/>
+                            <field name="bill_id"
+                                    domain="[('treasury_type', '=', treasury_type),
+                                                ('move_type', '=', 'in_invoice'),
+                                                ('sub_status_id.status_type', '!=', 'blacklisted'),
+                                                ('state', '=', 'posted')]"/>
+                            <field name="partner_id" string="Vendor"/>
+                            <field name="purchase_id"/>
+                            <field name="payment_type" widget="radio"/>
+                            <field name="amount"/>
+                            <field name="date"/>
+                            <field name="partner_type"/>
+                            <field name="memo"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="journal_id"/>
+                            <field name="payment_method_line_id"/>
+                            <field name="partner_bank_id" string="Vendor Bank Account"/>
+                            <field name="segment1"/>
+                            <field name="segment3"/>
+                            <field name="segment4"/>
+                            <field name="segment5"/>
+                            <field name="segment6"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record> -->
+
+    <record id="view_invoice_list_view_inherit_payment_request" model="ir.ui.view">
+        <field name="name">account.move.payment.request.list</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside" >
+                <field name="segment1" string="Organisation" optional="hide"/>
+                <field name="partner_id" string="Vendor" optional="hide"/>
+                <field name="invoice_date" optional="hide"/>
+                <field name="bill_type" optional="hide"/>
+                <field name="bill_type_priority" string="Bill Type Priority" optional="hide"/>
+                <field name="sequence" widget="handle"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="view_account_payment_request_list" model="ir.ui.view">
+        <field name="name">account.payment.request.list</field>
+        <field name="model">account.payment</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Payment Requests">
+                <field name="sequence" widget="handle"/>
+                <field name="date"/>
+                <field name="name"/>
+                <field name="journal_id"/>
+                <field name="payment_method_line_id"/>
+                <field name="partner_id" string="Vendor"/>
+                <field name="amount_signed"/>
+                <field name="amount_company_currency_signed"/>
+                <field name="treasury_type" optional="hide"/>
+                <field name="bill_id" optional="hide"/>
+                <field name="bill_type" optional="hide"/>
+                <field name="bill_date" optional="hide"/>
+                <field name="priority" optional="hide"/>
+                <field name="segment1" string="Organisation" optional="hide"/>
+                <field name="state" optional="hide"/>
+                <field name="currency_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+
+
+    <record id="view_account_payment_form_treasury" model="ir.ui.view">
+        <field name="name">account.payment.form.treasury</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_type']" position="before">
+                <field name="treasury_type"
+                    invisible="not context.get('is_payment_request')"/>
+                <field name="bill_id"
+                    invisible="not context.get('is_payment_request')"
+                    domain="[('treasury_type', '=', treasury_type),
+                                                ('move_type', '=', 'in_invoice'),
+                                                ('sub_status_id.status_type', '!=', 'blacklisted'),
+                                                ('state', '=', 'posted')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <!-- <record id="action_payment_request" model="ir.actions.act_window">
+        <field name="name">Payment Request</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_payment_request_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_payment_request_form')})]"/>
+        <field name="domain">[('treasury_type', '!=', False)]</field>
+        <field name="context">{'default_payment_type': 'outbound'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Payment Request
+            </p>
+        </field>
+    </record> -->
+
+    <record id="action_account_payments_request" model="ir.actions.act_window">
+        <field name="name">Payment Request</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('treasury_type', '!=', False)]</field>
+        <field name="context">{'is_payment_request': True, 'default_payment_type': 'outbound', 'default_partner_type': 'supplier', 'search_default_outbound_filter': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_account_payment_request_list')})]"/>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_payment_request"
+          name="Payment Request"
+          parent="account.menu_finance_payables"
+          action="action_account_payments_request"
+          sequence="60"/>
+
+</odoo>

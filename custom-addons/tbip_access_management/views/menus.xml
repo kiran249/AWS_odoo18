@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Top-level parent menu -->
+        <menuitem
+            id="menu_access_management_root"
+            name="Access Management"
+            sequence="75"
+            groups="tbip_access_management.group_access_management_user"  parent="base.menu_administration"
+        />
+
+        <!-- Single sub-menu: Access Rules -->
+        <menuitem
+            id="menu_access_management_rules"
+            name="Access Roles"
+            parent="menu_access_management_root"
+            action="action_tbip_access_rule"
+            sequence="10"
+            groups="tbip_access_management.group_access_management_user"
+        />
+
+    </data>
+</odoo>

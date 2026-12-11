@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_payment_request_list" model="ir.ui.view">
+        <field name="name">debt.commitment.payment.request.list</field>
+        <field name="model">debt.commitment.payment.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="payment_request_id"/>
+                <field name="debt_service_schedule_id"/>
+                <field name="loan_reference_number"/>
+                <field name="lender_name"/>
+                <!-- Currency Fields (Hidden) -->
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_currency_id" column_invisible="1"/>
+
+                <!-- Original Currency Amounts -->
+                <field name="principal_amount"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"/>
+
+                <field name="interest_amount"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"/>
+
+                <field name="penalty_amount"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"/>
+
+                <field name="total_amount"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"/>
+
+                <!-- Converted Amounts (LAK) -->
+                <field name="principal_amount_lak"
+                    widget="monetary"
+                    options="{'currency_field': 'company_currency_id'}"/>
+
+                <field name="interest_amount_lak"
+                    widget="monetary"
+                    options="{'currency_field': 'company_currency_id'}"/>
+
+                <field name="penalty_amount_lak"
+                    widget="monetary"
+                    options="{'currency_field': 'company_currency_id'}"/>
+                <field name="total_amount_lak"
+                    widget="monetary"
+                    options="{'currency_field': 'company_currency_id'}"
+                    string="Converted Total Amount"/>
+                <field name="state"/>
+                <field name="payment_status"/>
+                <field name="due_status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payment_request_form" model="ir.ui.view">
+        <field name="name">debt.commitment.payment.request.form</field>
+        <field name="model">debt.commitment.payment.request</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+                
+                    <field name="state"
+                        widget="statusbar"/>
+
+                </header>
+
+                <sheet>
+                    
+                     <div class="oe_button_box"
+                            name="button_box">
+
+                        <button
+                            name="action_view_vendor_bill"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            invisible="not vendor_bill_id">
+
+                            <field
+                                name="vendor_bill_count"
+                                widget="statinfo"
+                                string="Vendor Bill"/>
+
+                        </button>
+
+                        <button
+                            name="action_view_payment"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-money"
+                            invisible="not payment_id">
+
+                            <field
+                                name="payment_count"
+                                widget="statinfo"
+                                string="Payment"/>
+
+                        </button>
+
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="payment_request_id"/>
+                        </h1>
+                    </div>
+
+                   <group>
+
+                        <group>
+                            <field name="debt_service_schedule_id" readonly="state not in ['draft', 'error']"/>
+                            <field name="due_date" readonly="state not in ['draft', 'error']"/>
+                            <field name="currency" invisible="1" readonly="state not in ['draft', 'error']"/>
+                            <field name="currency_id" invisible="0" readonly="state not in ['draft', 'error']"/>
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="payment_status" widget="badge" invisible="not payment_status" readonly="state not in ['draft', 'error']"/>
+                            <field name="debt_schedule_id" invisible="not debt_schedule_id" readonly="1"/>
+                        </group>
+
+                        <group>
+                            <field name="partner_id"
+                                    readonly="state not in ['draft', 'error']" options="{'no_create': True}"/>
+                            <field name="lender_name" readonly="state not in ['draft', 'error']"/>
+                            <field name="lender_country" readonly="state not in ['draft', 'error']"/>
+                            <field name="lender_address" readonly="state not in ['draft', 'error']"/>
+                        </group>
+
+                    </group>
+
+                     <group>
+                        <group>
+                            <field name="loan_start_date" readonly="state not in ['draft', 'error']"/>
+                            <field name="debt_detail_id" readonly="state not in ['draft', 'error']"/>
+                            <field name="loan_type" readonly="state not in ['draft', 'error']"/>
+                            <field name="borrowing_duration" readonly="1" invisible="not borrowing_duration"/>
+                        </group>
+                        <group>
+                            <field name="loan_end_date" readonly="state not in ['draft', 'error']"/>
+                            <field name="loan_reference_number" readonly="state not in ['draft', 'error']" invisible="1"/>
+                            <field name="sanction_order_number" readonly="state not in ['draft', 'error']"/> 
+                            <field name="attachment_ids" widget="many2many_binary" readonly="state not in ['draft', 'error']"/>  
+                        </group>
+
+                    </group>
+
+                     <group>
+                        <group>
+                            <field name="segment1" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment2" options="{'no_create': True, 'no_create_edit':True}" readonly="1"/>
+                            <field name="segment3" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="segment4" options="{'no_create': True, 'no_create_edit':True}" invisible="0" readonly="1"/>
+                            <field name="segment5" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment6" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment7" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment8" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment9" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment10" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                        </group>
+                    </group>
+
+
+                    <group>
+
+                        <group string="Accounts">
+                            <field name="principal_account_id" readonly="state not in ['draft', 'error']"/>
+                            <field name="interest_account_id" readonly="state not in ['draft', 'error']"/>
+                            <field name="penalty_account_id" readonly="state not in ['draft', 'error']"/>
+                        </group>
+
+                        <group string="Amounts">
+                            <field name="principal_amount" readonly="state not in ['draft', 'error']"/>
+                            <field name="interest_amount" readonly="state not in ['draft', 'error']"/>
+                            <field name="penalty_amount" readonly="state not in ['draft', 'error']"/>
+                            <field name="total_amount" readonly="state not in ['draft', 'error']"/>
+                        </group>
+
+                        <group string="Converted Amounts">
+                            <field name="principal_amount_lak" readonly="1"/>
+                            <field name="interest_amount_lak" readonly="1"/>
+                            <field name="penalty_amount_lak" readonly="1"/>
+                            <field name="exchange_rate" readonly="1"/>
+                        </group>
+
+                    </group>
+                    <group>
+
+                        <group string="Bank Information">
+                            <field name="partner_bank_id" invisible="not partner_bank_id" readonly="1"/>
+                            <field name="lender_bank_name" readonly="state not in ['draft', 'error']"/>
+                            <field name="lender_bank_branch" readonly="state not in ['draft', 'error']"/>
+                            <field name="lender_bank_iban_number" readonly="state not in ['draft', 'error']"/>
+
+                        </group>
+                        <group>
+
+                            <field name="lender_bank_swift_code" readonly="state not in ['draft', 'error']"/>
+                            <field name="lender_bank_account_number" readonly="state not in ['draft', 'error']"/>
+                            <field name="partner_bank_name" invisible="1"/>
+                            <field name="partner_bank_bic" invisible="1"/>
+                        </group>
+
+                    </group>
+
+                   <!-- <group string="Accounting">
+
+                        <group>
+
+                            <field name="vendor_bill_id" readonly="1"/>
+
+                            <field name="payment_id" readonly="1"/>
+
+                        </group>
+
+                    </group> -->
+
+                    <notebook>
+                        <page string="Borrowing Terms">
+                            <field name="borrowing_terms"/>
+                        </page>
+
+                        <page string="Summary Log">
+                            <field name="summary_log_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="change_date"/>
+                                    <field name="user_id"/>
+                                    <field name="change_type"/>
+                                    <field name="field_label"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="summary"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Errors">
+                            <field name="error_message"/>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+
+            </form>
+
+        </field>
+    </record>
+
+
+     <record id="action_debt_commitment_payment_request" model="ir.actions.act_window">
+        <field name="name">Draft Loan Repayment Bill</field>
+        <field name="res_model">debt.commitment.payment.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

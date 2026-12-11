@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- PAYMENT: 'Reconciled' banner at the top of the form. -->
+    <record id="view_account_payment_form_recon_ribbon" model="ir.ui.view">
+        <field name="name">account.payment.form.recon.reviewed</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="reconciliation_reviewed" invisible="1" />
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-success text-center mb-0 py-2"
+                     role="status"
+                     invisible="not reconciliation_reviewed">
+                    <i class="fa fa-check-circle me-1" />
+                    <strong>Reconciled</strong>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- BILL / INVOICE / JOURNAL ENTRY: 'Reconciled' banner. -->
+    <record id="view_account_move_form_recon_ribbon" model="ir.ui.view">
+        <field name="name">account.move.form.recon.reviewed</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="reconciliation_reviewed" invisible="1" />
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-success text-center mb-0 py-2"
+                     role="status"
+                     invisible="not reconciliation_reviewed">
+                    <i class="fa fa-check-circle me-1" />
+                    <strong>Reconciled</strong>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

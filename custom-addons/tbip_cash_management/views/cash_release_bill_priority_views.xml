@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Outstanding bills behind a release's Bill Priority, highest priority first.
+         Grouped by Bill Type from the action. Bill Priority is hidden: an integer
+         column is summed on the group rows, which pushed the group name into a
+         narrow first column and cut it off. -->
+    <record id="view_cash_release_priority_bill_list" model="ir.ui.view">
+        <field name="name">account.move.cash.release.priority.list</field>
+        <field name="model">account.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Bills by Priority" create="0" delete="0"
+                  default_order="bill_type_priority asc, invoice_date_due asc, id asc"
+                  decoration-danger="invoice_date_due and invoice_date_due &lt; current_date">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="bill_type_priority" column_invisible="1"/>
+                <field name="name" string="Bill Number" decoration-bf="1"/>
+                <field name="bill_type_id" string="Bill Type" optional="show"/>
+                <field name="priority_type_id" string="Priority Type" optional="hide"/>
+                <field name="invoice_date" string="Bill Date"/>
+                <field name="invoice_date_due" string="Due Date"/>
+                <field name="partner_id" string="Vendor"/>
+                <field name="segment1" string="Organisation" optional="show"/>
+                <field name="ref" string="Vendor Reference" optional="hide"/>
+                <field name="amount_total" string="Total" widget="monetary"
+                       options="{'currency_field': 'currency_id'}" sum="Total"/>
+                <field name="amount_residual" string="Amount Due" widget="monetary"
+                       options="{'currency_field': 'currency_id'}" sum="Total"
+                       decoration-bf="1"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state == 'approved'"
+                       decoration-success="state == 'posted'"/>
+                <field name="payment_state" string="Payment" widget="badge" optional="show"
+                       decoration-danger="payment_state == 'not_paid'"
+                       decoration-warning="payment_state == 'partial'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cash_release_priority_bill_search" model="ir.ui.view">
+        <field name="name">account.move.cash.release.priority.search</field>
+        <field name="model">account.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Bills by Priority">
+                <field name="name" string="Bill Number"/>
+                <field name="partner_id" string="Vendor"/>
+                <field name="segment1" string="Organisation"/>
+                <field name="bill_type_id" string="Bill Type"/>
+                <filter name="filter_overdue" string="Overdue"
+                        domain="[('invoice_date_due', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_partial" string="Partially Paid"
+                        domain="[('payment_state', '=', 'partial')]"/>
+                <separator/>
+                <filter name="filter_bill_date" string="Bill Date" date="invoice_date"/>
+                <filter name="filter_due_date" string="Due Date" date="invoice_date_due"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_bill_type" string="Bill Type"
+                            context="{'group_by': 'bill_type_id'}"/>
+                    <filter name="group_org" string="Organisation"
+                            context="{'group_by': 'segment1'}"/>
+                    <filter name="group_vendor" string="Vendor"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_due" string="Due Date"
+                            context="{'group_by': 'invoice_date_due:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════ T1 Cash Limit Release ═══════════ -->
+    <record id="view_cash_release_t1_form_bill_priority" model="ir.ui.view">
+        <field name="name">cash.release.t1.form.bill.priority</field>
+        <field name="model">cash.release.t1</field>
+        <field name="inherit_id" ref="tbip_cash_management.view_cash_release_t1_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Bill Priority" name="bill_priority">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <button name="action_load_bill_priority" type="object"
+                                string="Load Bill Priority" icon="fa-refresh"
+                                class="btn-secondary" invisible="state != 'draft'"/>
+                        <button name="action_view_priority_bills" type="object"
+                                string="View Bills" icon="fa-list" class="btn-link"
+                                invisible="not bill_priority_ids"/>
+                        <span class="ms-auto text-muted">Outstanding Bills:</span>
+                        <field name="bill_amount_due" widget="monetary" nolabel="1"
+                               options="{'currency_field': 'currency_id'}"/>
+                    </div>
+                    <field name="bill_priority_ids" nolabel="1" readonly="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="bill_type_id" column_invisible="1"/>
+                            <field name="priority"/>
+                            <field name="bill_type_label" string="Bill Type"/>
+                            <field name="segment1" optional="show"/>
+                            <field name="segment2" optional="hide"/>
+                            <field name="segment3" optional="hide"/>
+                            <field name="segment4" optional="hide"/>
+                            <field name="segment5" optional="hide"/>
+                            <field name="segment6" optional="hide"/>
+                            <field name="segment7" optional="hide"/>
+                            <field name="segment8" optional="hide"/>
+                            <field name="segment9" optional="hide"/>
+                            <field name="segment10" optional="hide"/>
+                            <field name="bill_count" sum="Total"/>
+                            <field name="amount_due" sum="Total"/>
+                            <field name="overdue_amount" sum="Total"/>
+                            <field name="cumulative_amount"/>
+                        </list>
+                    </field>
+                    <p class="text-muted small mt-2">
+                        Approved and posted vendor bills of the organisation and its departments, not yet paid,
+                        due by the end of the period, in bill type priority order.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ═══════════ T1 and T2 Allocation ═══════════ -->
+    <record id="view_cash_release_t2_form_bill_priority" model="ir.ui.view">
+        <field name="name">cash.release.t2.form.bill.priority</field>
+        <field name="model">cash.release.t2</field>
+        <field name="inherit_id" ref="tbip_cash_management.view_cash_release_t2_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']/list/field[@name='segment1']" position="after">
+                <button name="action_view_organisation_bills" type="object"
+                        icon="fa-list-ol" title="Bills by priority" class="btn-link"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Bill Priority" name="bill_priority">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <button name="action_load_bill_priority" type="object"
+                                string="Load Bill Priority" icon="fa-refresh"
+                                class="btn-secondary" invisible="state != 'draft'"/>
+                        <button name="action_view_priority_bills" type="object"
+                                string="View Bills" icon="fa-list" class="btn-link"
+                                invisible="not bill_priority_ids"/>
+                        <span class="ms-auto text-muted">Outstanding Bills:</span>
+                        <field name="bill_amount_due" widget="monetary" nolabel="1"
+                               options="{'currency_field': 'currency_id'}"/>
+                    </div>
+                    <field name="bill_priority_ids" nolabel="1" readonly="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="bill_type_id" column_invisible="1"/>
+                            <field name="priority"/>
+                            <field name="bill_type_label" string="Bill Type"/>
+                            <field name="segment1" optional="show"/>
+                            <field name="segment2" optional="hide"/>
+                            <field name="segment3" optional="hide"/>
+                            <field name="segment4" optional="hide"/>
+                            <field name="segment5" optional="hide"/>
+                            <field name="segment6" optional="hide"/>
+                            <field name="segment7" optional="hide"/>
+                            <field name="segment8" optional="hide"/>
+                            <field name="segment9" optional="hide"/>
+                            <field name="segment10" optional="hide"/>
+                            <field name="bill_count" sum="Total"/>
+                            <field name="amount_due" sum="Total"/>
+                            <field name="overdue_amount" sum="Total"/>
+                            <field name="cumulative_amount"/>
+                        </list>
+                    </field>
+                    <p class="text-muted small mt-2">
+                        Approved and posted vendor bills of the organisations in this allocation, not yet paid,
+                        due by the end of the period, in bill type priority order.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

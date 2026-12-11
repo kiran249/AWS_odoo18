@@ -1,0 +1,113 @@
+<odoo>
+   <record id="view_partner_form_inherit_status" model="ir.ui.view">
+    <field name="name">res.partner.form.inherit.status</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+     
+        <xpath expr="//form/sheet/notebook/page[@name='internal_notes']" position="before">
+            <page string="Authorization Documents">
+                <field name="document_record_ids"
+                   domain="[('res_model', '=', 'res.partner'), ('res_id', '=', id)]"
+                   context="{
+                       'default_res_model': 'res.partner',
+                       'default_res_id': id
+                   }"
+                    options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                        <field name="sequence" string="#" readonly="1"/>
+
+                        <field name="res_model" column_invisible="1"/>
+                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                        <field name="description" readonly="1"/>
+                        <field name="required" readonly="1"/>
+
+                        <field name="expiry_track" column_invisible="1"/>
+                        <field name="validity_days" column_invisible="1"/>
+
+                        <field name="file_type"/>
+
+                        <field name="file"
+                               widget="binary"
+                               filename="file_name"/>
+
+                        <field name="file_name" column_invisible="1"/>
+
+                        <field name="expiry_date"
+                               options="{'min_date': 'today'}"/>
+                        <field name="validity_days" readonly="1"/>
+                        <field name="expires_in" readonly="1"/>
+                        <field name="res_model" column_invisible="1" default="'res.partner'"/>
+                    </list>
+                </field>
+            </page>
+
+
+        </xpath>
+        
+        <!-- <xpath expr="//field[@name='vat']" position="attributes">
+        <attribute name='string'>TIN</attribute>
+        </xpath> -->
+         <xpath expr="//field[@name='vat']" position="after">
+         <field name="valid_from"/>
+         <field name="valid_to"/>         
+         </xpath>
+         
+         <xpath expr="//field[@name='child_ids']/form//field[@name='email']" position="attributes">
+         <attribute name="required">1</attribute>
+         </xpath>
+         
+         <xpath expr="//field[@name='child_ids']/form//field[@name='mobile']" position="attributes">
+         <attribute name="required">1</attribute>
+         </xpath>
+
+    </field>
+</record>
+
+
+
+
+
+
+<record id="view_partner_tree_inherit" model="ir.ui.view">
+    <field name="name">res.partner.tree.inherit</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_tree"/>
+    <field name="arch" type="xml">
+        <xpath expr="//field[@name='country_id']" position="after">
+            <field name="state_id"/>
+        </xpath>
+    </field>
+</record>
+
+
+
+<!-- <record id="action_account_supplier_active" model="ir.actions.act_window">
+    <field name="name">All Vendors</field>
+    <field name="res_model">res.partner</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="domain">[
+        '|', ('parent_id', '=', False),
+            ('is_company', '=', True),
+            ('supplier_rank', '&gt;', 0)
+    ]</field>
+    <field name="context">{'default_supplier_rank': 1}</field>
+</record>
+<menuitem id="menu_account_supplier_active"
+          name="All Vendors"
+          parent="account.menu_finance_payables"
+          action="action_account_supplier_active"
+          sequence="210"/> -->
+
+    
+    <record id="account.res_partner_action_supplier" model="ir.actions.act_window">          
+            <field name="domain">[]</field>	           
+    </record>
+    
+    <!-- <record id="account.menu_account_supplier" model="ir.ui.menu">
+        <field name="name">Vendors</field>
+    </record> -->
+
+</odoo>

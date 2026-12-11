@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<record id="view_partner_form_inherit_payroll_flags" model="ir.ui.view">
+    <field name="name">res.partner.form.inherit.payroll.flags</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//field[@name='category_id']" position="after">
+            <field name="enable_payroll_operations" invisible="1"/>
+            <field name="is_common"
+                   invisible="not enable_payroll_operations"/>
+            <field name="is_tax_authority"
+                   invisible="not enable_payroll_operations"/>
+            <field name="is_sso"
+                   invisible="not enable_payroll_operations"/>
+        </xpath>
+    </field>
+</record>
+</odoo>

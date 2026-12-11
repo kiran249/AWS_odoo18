@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <menuitem id="menu_revision_config"
+              name="Revision Configuration"
+              parent="tbip_base.menu_impactpro_configurations"
+              action="action_revision_config"
+              sequence="3"
+              />
+
+</odoo>

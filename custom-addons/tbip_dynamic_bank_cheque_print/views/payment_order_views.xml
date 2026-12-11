@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Payment Order: "Print Cheque" button on each payment line -->
+    <record id="view_payment_order_form_cheque_print" model="ir.ui.view">
+        <field name="name">payment.order.form.cheque.print</field>
+        <field name="model">payment.order</field>
+        <field name="inherit_id" ref="tbip_payment_processing.view_payment_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_request_line_ids']/list/field[@name='is_returned_for_correction']" position="after">
+                <field name="cheque_print_status" string="Cheque Print Status" optional="hidden"
+                       widget="badge" decoration-success="cheque_print_status == 'printed'"
+                       decoration-muted="cheque_print_status == 'not_printed'"/>
+                <field name="can_print_cheque" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_request_line_ids']/list/button[@name='action_open_payment_request']" position="before">
+                <button name="action_open_cheque_wizard"
+                        string="Print Cheque" type="object" icon="fa-print"
+                        class="btn-secondary btn-sm o_po_line_action"
+                        invisible="not can_print_cheque"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

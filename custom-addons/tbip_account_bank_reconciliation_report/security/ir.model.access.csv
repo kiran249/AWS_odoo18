@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tbip_recon_wizard_invoice,tbip.recon.wizard.invoice,model_bank_reconciliation_report_wizard,,1,1,1,1
+access_tbip_recon_wizard_user,tbip.recon.wizard.user,model_bank_reconciliation_report_wizard,,1,1,1,1
+access_tbip_recon_wizard_manager,tbip.recon.wizard.manager,model_bank_reconciliation_report_wizard,,1,1,1,1
+access_tbip_recon_review_user,tbip.recon.review.user,model_bank_reconciliation_review,,1,1,1,1
+access_tbip_recon_review_manager,tbip.recon.review.manager,model_bank_reconciliation_review,,1,1,1,1
+access_tbip_recon_review_invoice,tbip.recon.review.invoice,model_bank_reconciliation_review,,1,1,1,1
+access_tbip_recon_reviewline_user,tbip.recon.reviewline.user,model_bank_reconciliation_review_line,,1,1,1,1
+access_tbip_recon_reviewline_manager,tbip.recon.reviewline.manager,model_bank_reconciliation_review_line,,1,1,1,1
+access_tbip_recon_reviewline_invoice,tbip.recon.reviewline.invoice,model_bank_reconciliation_review_line,,1,1,1,1

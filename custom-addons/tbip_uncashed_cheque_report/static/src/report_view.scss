@@ -1,0 +1,18 @@
+.o_uncashed_cheque_report {
+    .o_uncashed_cheque_report_table {
+        thead th {
+            background-color: $o-gray-100;
+            font-weight: normal;
+            border-bottom: 1px solid $o-gray-400;
+        }
+        .o_uncashed_cheque_report_group {
+            cursor: pointer;
+            &:hover {
+                background-color: $o-gray-100;
+            }
+        }
+        .o_uncashed_cheque_report_total td {
+            border-top: 2px solid $o-gray-500;
+        }
+    }
+}

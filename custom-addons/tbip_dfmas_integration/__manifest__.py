@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "DFMAS - Integration",
+    "version": "18.0.0.4",
+    "summary": "DFMAS-Integration",
+    "description": """ 
+    """,
+    "category": "Accounting",
+    "author": "Techno Brain Group",
+    "website": "https://www.technobraingroup.com",
+    "module_type": "official",
+    "depends": ['account','tbip_base','base','product'],
+    'images': "tbip_dfmas_integration/static/description/icon.png",
+    "data": [
+        'security/ir.model.access.csv',
+        'data/ir_cron_data.xml',
+        'views/wso2_connection_view.xml',
+        'views/audit_log_entry_view.xml',
+        #'views/res_config_settings_view.xml',
+        'views/lender_granter_staging_view.xml',
+        'views/debt_schedule_view.xml',
+        'views/disbursement_schedule_staging_view.xml',
+        'views/payment_request_staging_view.xml',
+        'views/deposit_notification_staging_view.xml',
+        'views/dmfas_file_upload_view.xml',
+        #'views/endpoint_configuration_view.xml',
+        #'views/health_check_view.xml',
+        #'views/integration_alert_view.xml',
+        'views/debt_template_view.xml',
+        'views/template_download_wizard_view.xml',
+        'views/menus_view.xml',
+    ],
+    
+    "license": "AGPL-3",
+    "installable": True,
+    "auto_install": False,
+    "application": False,
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_project_type_output_list" model="ir.ui.view">
+        <field name="name">project.type.output.list</field>
+        <field name="model">project.type.output</field>
+        <field name="arch" type="xml">
+            <list string="Types of Project">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="nature_type"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_project_type_output_form" model="ir.ui.view">
+        <field name="name">project.type.output.form</field>
+        <field name="model">project.type.output</field>
+        <field name="arch" type="xml">
+            <form string="Type of Project">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="type"/>
+                        <field name="nature_type"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_project_type_output" model="ir.actions.act_window">
+        <field name="name">Types of Project</field>
+        <field name="res_model">project.type.output</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

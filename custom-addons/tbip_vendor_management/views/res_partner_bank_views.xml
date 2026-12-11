@@ -1,0 +1,47 @@
+<odoo>
+<record id="view_partner_bank_form_inherit_lao_vendor" model="ir.ui.view">
+    <field name="name">res.partner.bank.form.inherit.vendor.management</field>
+    <field name="model">res.partner.bank</field>
+    <field name="inherit_id" ref="account.view_partner_bank_form_inherit_account"/>
+    <field name="arch" type="xml">
+ 
+        <field name="partner_id" position="after">
+        <field name="branch_partner_id"/>
+         </field>
+          <field name="bank_id" position="after">
+          <field name="country_id"/>
+          </field>
+         <field name="bank_id" position="attributes">
+            <attribute name="required">1</attribute>
+             <attribute name="domain">['|', ('country', '=', country_id), ('country', '=', False)]</attribute>
+        </field>
+        <xpath expr="//field[@name='acc_number']" position="attributes">
+            <attribute name="widget">char_counter</attribute>
+        </xpath>
+            <field name="bank_id" position="after">
+        <field name="bank_swift_code"/>
+         </field>
+           <xpath expr="//field[@name='has_money_transfer_warning']/parent::div" position="after">
+            <field name="change_requires_reason" invisible="1"/>
+            <field name="change_justification"
+                   invisible="not change_requires_reason"
+                   required="change_requires_reason"/>
+        </xpath>
+    </field>  
+</record>
+
+<!-- many2many on the bank form -->
+<record id="view_res_bank_form_special_chars" model="ir.ui.view">
+    <field name="name">res.bank.form.special.chars</field>
+    <field name="model">res.bank</field>
+    <field name="inherit_id" ref="base.view_res_bank_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//field[@name='bic']" position="after">
+            <field name="bank_special_char_ids"
+                   widget="many2many_tags"
+                   options="{'no_create': True,'no_create_edit': True}"/>
+        </xpath>
+    </field>
+</record>
+
+</odoo>

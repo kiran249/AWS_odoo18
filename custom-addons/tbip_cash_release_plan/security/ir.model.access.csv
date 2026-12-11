@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_cash_plan,access_cash_plan,model_cash_plan,base.group_user,1,1,1,1
+access_cash_plan_line,access_cash_plan_line,model_cash_plan_line,base.group_user,1,1,1,1

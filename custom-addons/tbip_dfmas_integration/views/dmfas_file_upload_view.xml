@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form -->
+
+    <record id="view_dmfas_upload_wizard_form" model="ir.ui.view">
+        <field name="name">dmfas.upload.wizard.form</field>
+        <field name="model">dmfas.upload.wizard</field>     
+        <field name="arch" type="xml">
+            <form string="Upload DMFAS File">
+                <group>
+                    <field name="upload_type"/>
+                    <field name="upload_file" filename="file_name"/>
+                    <field name="file_name"/>
+                </group>
+
+                <footer>
+                    <button name="action_upload"
+                            string="Upload"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"/>
+                </footer>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- Action -->
+
+    <record id="action_dmfas_upload_wizard" model="ir.actions.act_window">
+        <field name="name">Upload File</field>
+        <field name="res_model">dmfas.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_dmfas_upload_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

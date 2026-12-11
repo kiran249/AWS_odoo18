@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_user_delegation_form_tier_validation" model="ir.ui.view">
+        <field name="name">user.delegation.form.tier.validation</field>
+        <field name="model">user.delegation</field>
+        <field
+            name="inherit_id"
+            ref="tbip_user_delegation.view_user_delegation_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet" position="before">
+                <header>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,pending_approval,approved" />
+                    <field name="validate_label" invisible="1" />
+                    <field name="reject_label" invisible="1" />
+                    <field name="forward_label" invisible="1" />
+                    <field name="return_label" invisible="1" />
+                </header>
+            </xpath>
+
+            <xpath expr="//form/sheet" position="inside">
+                <notebook>
+                    <page name="move_history" string="Approval History">
+                        <field name="move_history_ids" readonly="1">
+                            <list editable="top"
+                                decoration-success="status == 'approved'"
+                                decoration-danger="status == 'rejected'">
+                                <field name="sequence" />
+                                <field name="requested_by" />
+                                <field name="description" />
+                                <field name="status" />
+                                <field name="todo_by" />
+                                <field name="done_by" />
+                                <field name="validation_date" />
+                                <field name="comment" />
+                            </list>
+                        </field>
+                    </page>
+                    <page name="delegated_approvals" string="Delegated Approvals">
+                                <field name="delegated_review_ids" readonly="1">
+                                    <list create="0" delete="0"
+                                        decoration-success="status == 'approved'"
+                                        decoration-danger="status == 'rejected'"
+                                        decoration-warning="status == 'pending'">
+                                        <field name="delegated_document" />
+                                        <field name="name" string="Description" />
+                                        <field name="reviewer_id" string="Delegated To" />
+                                        <field name="status" widget="badge"
+                                            decoration-success="status == 'approved'"
+                                            decoration-danger="status == 'rejected'"
+                                            decoration-warning="status == 'pending'" />
+                                        <field name="done_by" string="Action By" />
+                                        <field name="reviewed_date" string="Action Date" />
+                                        <field name="comment" />
+                                        <button name="action_open_delegated_document"
+                                                type="object"
+                                                string="Open"
+                                                icon="fa-external-link"
+                                                class="btn-link" />
+                                    </list>
+                                </field>
+                            </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Status badge on the review list. -->
+    <!-- <record id="view_user_delegation_list_tier_validation" model="ir.ui.view">
+        <field name="name">user.delegation.list.tier.validation</field>
+        <field name="model">user.delegation</field>
+        <field
+            name="inherit_id"
+            ref="tbip_user_delegation.view_user_delegation_list"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='difference']" position="after">
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-danger="state == 'rejected'" />
+            </xpath>
+        </field>
+    </record> -->
+
+    <!-- Server actions selectable on the tier definition's Post Approve /
+         Post Reject action fields (domain model_id=model_id). -->
+    <record id="action_delegation_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id"
+               ref="tbip_user_delegation.model_user_delegation" />
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_approve()
+        </field>
+    </record>
+
+    <record id="action_delegation_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id"
+               ref="tbip_user_delegation.model_user_delegation" />
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_reset_to_draft()
+        </field>
+    </record>
+
+    <!-- <record id="action_delegation_confirm" model="ir.actions.server">
+        <field name="name">Confirm Delegation</field>
+        <field name="model_id"
+               ref="tbip_user_delegation.model_user_delegation" />
+        <field name="state">code</field>
+        <field name="code">
+if record:
+    record.action_confirm_reconciled()
+        </field>
+    </record> -->
+
+</odoo>

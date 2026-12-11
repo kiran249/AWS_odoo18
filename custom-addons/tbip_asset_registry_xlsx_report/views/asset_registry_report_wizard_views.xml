@@ -1,0 +1,51 @@
+<odoo>
+
+    <record id="view_tbip_asset_registry_report_wizard_form" model="ir.ui.view">
+        <field name="name">tbip.asset.registry.report.wizard.form</field>
+        <field name="model">tbip.asset.registry.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Asset Registry Report">
+                <p class="text-muted">
+                    Assets of <b>all states</b> are included.
+                    Leave a filter empty to include all.
+                </p>
+                <field name="available_geolocation_ids" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="company_id"
+                               options="{'no_create': True, 'no_open': True}"
+                               groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1"
+                               groups="!base.group_multi_company"/>
+                        <field name="organisation_id" placeholder="All"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="geolocation_id" placeholder="All"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <group>
+                        <field name="classification_id" placeholder="All"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="category_id" placeholder="All"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Print XLSX Report" name="action_print_xlsx"
+                            type="object" class="btn-primary" icon="fa-file-excel-o"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tbip_asset_registry_report_wizard" model="ir.actions.act_window">
+        <field name="name">Asset Registry Report</field>
+        <field name="res_model">tbip.asset.registry.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tbip_asset_registry_report_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

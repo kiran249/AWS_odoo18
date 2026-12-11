@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tbip_bcvr_wizard_readonly,tbip.budget.ceiling.variance.report.wizard readonly,model_tbip_budget_ceiling_variance_report_wizard,account.group_account_readonly,1,1,1,0
+access_tbip_bcvr_wizard_user,tbip.budget.ceiling.variance.report.wizard user,model_tbip_budget_ceiling_variance_report_wizard,account.group_account_user,1,1,1,0

@@ -1,0 +1,27 @@
+<odoo>
+<record id="view_po_closure_wizard_form" model="ir.ui.view">
+    <field name="name">purchase.order.cancellation.wizard.form</field>
+    <field name="model">purchase.order.cancellation.wizard</field>
+    <field name="arch" type="xml">
+        <form>
+            <field name="purchase_order_id" invisible="1"/>
+            <field name="action_type" invisible="1"/>
+            <field name="has_draft_bills" invisible="1"/>
+            <div class="alert alert-warning" role="alert" invisible="not has_draft_bills">
+                This contract has bills that are not posted. They must be cancelled before you continue.
+            </div>
+            <group>
+                <field name="draft_bill_ids" widget="many2many_tags" invisible="not has_draft_bills"/>
+                <field name="justification" placeholder="Reason..."/>
+            </group>
+            <footer>
+                <button name="action_confirm" string="Confirm" type="object"
+                        class="btn-primary" invisible="has_draft_bills"/>
+                <button name="action_cancel_bills_and_continue" string="Cancel Bills and Continue"
+                        type="object" class="btn-primary" invisible="not has_draft_bills"/>
+                <button string="Cancel" special="cancel"/>
+            </footer>
+        </form>
+    </field>
+</record>
+</odoo>

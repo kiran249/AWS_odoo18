@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Annual and period cells (Q1–Q4, or months) of one block (revenue,
+         expenditure or net); "N/A" when the organisation plans none of it. -->
+    <t t-name="tbip_cash_plan_dashboard.BlockCells">
+        <t t-if="show">
+            <td t-attf-class="text-end fw-bold {{tone ? netClass(block.annual) : ''}}"><t t-esc="fmt(block.annual)"/></td>
+            <t t-foreach="periodColumns" t-as="column" t-key="column.key">
+                <t t-set="value" t-value="cellValue(block, column)"/>
+                <td t-attf-class="text-end {{tone ? netClass(value) : ''}} {{isActiveColumn(column) ? 'o_tcp_active' : ''}}"><t t-esc="fmt(value)"/></td>
+            </t>
+        </t>
+        <t t-else="">
+            <t t-foreach="['annual'].concat(periodColumns.map((c) => c.key))" t-as="cell" t-key="cell">
+                <td class="text-center text-muted">N/A</td>
+            </t>
+        </t>
+    </t>
+
+    <t t-name="tbip_cash_plan_dashboard.Dashboard">
+        <div class="o_tcp_dashboard">
+
+            <!-- ── Filters ───────────────────────────────────────────── -->
+            <div class="o_tcp_filters">
+                <label class="o_tcp_filter">
+                    <span>Fiscal Year</span>
+                    <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilter('fiscalYearId', ev)">
+                        <option t-foreach="state.fiscalYears" t-as="fy" t-key="fy.id" t-att-value="fy.id"
+                                t-att-selected="fy.id === state.fiscalYearId"><t t-esc="fy.name"/></option>
+                    </select>
+                </label>
+                <label class="o_tcp_filter">
+                    <span>Plan Type</span>
+                    <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilter('planType', ev)">
+                        <option value="annual" t-att-selected="state.planType === 'annual'">Annual</option>
+                        <option value="monthly" t-att-selected="state.planType === 'monthly'">Monthly</option>
+                    </select>
+                </label>
+                <div class="o_tcp_filter">
+                    <span>Time Period</span>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" t-attf-class="btn {{state.periodType === 'quarter' ? 'btn-primary' : 'btn-outline-secondary'}}"
+                                t-on-click="() => this.setPeriodType('quarter')">Quarter</button>
+                        <button type="button" t-attf-class="btn {{state.periodType === 'month' ? 'btn-primary' : 'btn-outline-secondary'}}"
+                                t-on-click="() => this.setPeriodType('month')">Month</button>
+                    </div>
+                </div>
+                <label class="o_tcp_filter">
+                    <span>Quarter</span>
+                    <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilter('quarter', ev)">
+                        <option value="0" t-att-selected="!state.quarter">All Quarters</option>
+                        <option t-foreach="quarterOptions" t-as="q" t-key="q.value" t-att-value="q.value"
+                                t-att-selected="q.value === state.quarter"><t t-esc="q.label"/></option>
+                    </select>
+                </label>
+                <label class="o_tcp_filter">
+                    <span>Month</span>
+                    <select class="form-select form-select-sm" t-att-disabled="state.periodType !== 'month'"
+                            t-on-change="(ev) => this.onFilter('month', ev)">
+                        <option value="0" t-att-selected="!state.month">All Months</option>
+                        <option t-foreach="monthOptions" t-as="m" t-key="m.value" t-att-value="m.value"
+                                t-att-selected="m.value === state.month"><t t-esc="m.label"/></option>
+                    </select>
+                </label>
+                <label class="o_tcp_filter o_tcp_filter_wide">
+                    <span>Parent Organisation</span>
+                    <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilter('parentId', ev)">
+                        <option value="" t-att-selected="!state.parentId">All</option>
+                        <option t-foreach="parentOptions" t-as="org" t-key="org.id" t-att-value="org.id"
+                                t-att-selected="org.id === state.parentId"><t t-esc="org.label"/></option>
+                    </select>
+                </label>
+                <label class="o_tcp_filter o_tcp_filter_wide">
+                    <span>Organisation</span>
+                    <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilter('orgId', ev)">
+                        <option value="" t-att-selected="!state.orgId">
+                            All<t t-if="state.parentId"> (Under <t t-esc="parentName"/>)</t>
+                        </option>
+                        <option t-foreach="organisationOptions" t-as="org" t-key="org.id" t-att-value="org.id"
+                                t-att-selected="org.id === state.orgId"><t t-esc="org.label"/></option>
+                    </select>
+                </label>
+                <label class="o_tcp_filter o_tcp_filter_check">
+                    <span>Public Debt</span>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="o_tcp_include_debt"
+                               t-att-checked="state.includeDebt" t-on-change="onIncludeDebt"/>
+                        <label class="form-check-label" for="o_tcp_include_debt">Include debt inflows and debt servicing</label>
+                    </div>
+                </label>
+                <div class="o_tcp_filter_actions">
+                    <button class="btn btn-primary btn-sm" t-att-disabled="state.loading" t-on-click="apply">Apply</button>
+                    <button class="btn btn-light btn-sm border" t-att-disabled="state.loading" t-on-click="reset">Reset</button>
+                </div>
+            </div>
+
+            <div t-if="state.loading and !state.data" class="o_tcp_message">
+                <i class="fa fa-circle-o-notch fa-spin me-2"/>Loading…
+            </div>
+            <div t-elif="state.error" class="o_tcp_message">
+                <i class="fa fa-info-circle me-2"/><t t-esc="state.error"/>
+                <div t-if="scopeId" class="mt-2">
+                    <a href="#" t-on-click.prevent="() => this.drill(false)">Back to all organisations</a>
+                </div>
+            </div>
+
+            <t t-elif="state.data">
+                <div t-attf-class="o_tcp_body {{state.loading ? 'o_tcp_busy' : ''}}">
+
+                    <!-- Expenditure counts only once Treasury approved the
+                         Tier I consolidation (FPDD FIN.P10.2.04). -->
+                    <div t-if="missingSubmissions" class="o_tcp_warning">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        Expenditure of <b><t t-esc="missingSubmissions"/></b> of
+                        <t t-esc="submissions.expected"/> ministries and provinces is not included:
+                        their Tier I consolidated cash plan is not approved by Treasury yet.
+                        <a href="#" class="ms-1" t-on-click.prevent="() => { this.state.submissionOpen = true; }">See which</a>
+                    </div>
+
+                    <!-- ── KPI cards ─────────────────────────────────── -->
+                    <div class="o_tcp_kpis">
+                        <div class="o_tcp_kpi o_tcp_kpi_revenue">
+                            <span class="o_tcp_kpiicon"><i class="fa fa-database"/></span>
+                            <div>
+                                <div class="o_tcp_kpititle">Total Revenue Plan</div>
+                                <div class="o_tcp_kpivalue"><t t-esc="fmt(kpi.revenue)"/> <small><t t-esc="unitLabel"/></small></div>
+                                <div class="o_tcp_kpinote">
+                                    From <t t-esc="kpi.revenue_orgs"/> revenue-collecting organisation<t t-if="kpi.revenue_orgs !== 1">s</t>
+                                </div>
+                                <div class="o_tcp_kpinote" t-if="data.include_debt and kpi.debt_inflow">
+                                    incl. debt and grant inflows <t t-esc="fmt(kpi.debt_inflow)"/>
+                                </div>
+                                <div class="o_tcp_kpichange" t-if="data.previous_year and kpi.change.revenue !== null">
+                                    <i t-attf-class="fa {{kpi.change.revenue &lt; 0 ? 'fa-arrow-down text-danger' : 'fa-arrow-up text-success'}}"/>
+                                    <b><t t-esc="changeLabel(kpi.change.revenue)"/></b>
+                                    <small>vs <t t-esc="data.previous_year"/></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_tcp_kpi o_tcp_kpi_expenditure">
+                            <span class="o_tcp_kpiicon"><i class="fa fa-file-text"/></span>
+                            <div>
+                                <div class="o_tcp_kpititle">Total Expenditure Plan</div>
+                                <div class="o_tcp_kpivalue"><t t-esc="fmt(kpi.expenditure)"/> <small><t t-esc="unitLabel"/></small></div>
+                                <div class="o_tcp_kpinote">
+                                    From <t t-esc="kpi.expenditure_orgs"/> organisation<t t-if="kpi.expenditure_orgs !== 1">s</t>
+                                </div>
+                                <div class="o_tcp_kpinote" t-if="data.include_debt and kpi.debt_outflow">
+                                    incl. debt servicing <t t-esc="fmt(kpi.debt_outflow)"/>
+                                </div>
+                                <div class="o_tcp_kpichange" t-if="data.previous_year and kpi.change.expenditure !== null">
+                                    <i t-attf-class="fa {{kpi.change.expenditure &lt; 0 ? 'fa-arrow-down text-success' : 'fa-arrow-up text-danger'}}"/>
+                                    <b><t t-esc="changeLabel(kpi.change.expenditure)"/></b>
+                                    <small>vs <t t-esc="data.previous_year"/></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_tcp_kpi o_tcp_kpi_net">
+                            <span class="o_tcp_kpiicon"><i class="fa fa-balance-scale"/></span>
+                            <div>
+                                <div class="o_tcp_kpititle">Net Cash Position (A − B)</div>
+                                <div t-attf-class="o_tcp_kpivalue {{kpi.net &lt; 0 ? 'text-danger' : ''}}"><t t-esc="fmt(kpi.net)"/> <small><t t-esc="unitLabel"/></small></div>
+                                <div class="o_tcp_kpinote">Revenue − Expenditure</div>
+                                <div class="o_tcp_kpichange" t-if="data.previous_year and kpi.change.net !== null">
+                                    <i t-attf-class="fa {{kpi.change.net &lt; 0 ? 'fa-arrow-down text-danger' : 'fa-arrow-up text-success'}}"/>
+                                    <b><t t-esc="changeLabel(kpi.change.net)"/></b>
+                                    <small>vs <t t-esc="data.previous_year"/></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_tcp_kpi o_tcp_kpi_opening">
+                            <span class="o_tcp_kpiicon"><i class="fa fa-briefcase"/></span>
+                            <div>
+                                <div class="o_tcp_kpititle">Opening Cash Balance (TSA)</div>
+                                <div class="o_tcp_kpivalue"><t t-esc="fmt(kpi.opening)"/> <small><t t-esc="unitLabel"/></small></div>
+                                <div class="o_tcp_kpinote"><t t-esc="openingSourceLabel"/></div>
+                            </div>
+                        </div>
+                        <div class="o_tcp_kpi o_tcp_kpi_closing">
+                            <span class="o_tcp_kpiicon"><i class="fa fa-university"/></span>
+                            <div>
+                                <div class="o_tcp_kpititle">Expected Closing Balance</div>
+                                <div t-attf-class="o_tcp_kpivalue {{kpi.closing &lt; 0 ? 'text-danger' : ''}}"><t t-esc="fmt(kpi.closing)"/> <small><t t-esc="unitLabel"/></small></div>
+                                <div class="o_tcp_kpinote">Opening + Net Cash Position</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Tier I consolidation status ──────────────────── -->
+                    <section class="o_tcp_card" t-if="submissions.expected">
+                        <div class="o_tcp_cardhead o_tcp_cardhead_toggle" t-on-click="toggleSubmissions">
+                            <h3>
+                                <i t-attf-class="fa fa-fw {{state.submissionOpen ? 'fa-angle-down' : 'fa-angle-right'}} text-muted"/>
+                                <b>Submission Status</b> – Tier I Consolidation
+                            </h3>
+                            <span class="o_tcp_unitnote">
+                                <t t-esc="submissions.included"/> of <t t-esc="submissions.expected"/>
+                                ministries and provinces included
+                                <t t-if="isMonthlyApplied and submissions.monthly_expected">
+                                    · Monthly figures: <t t-esc="submissions.monthly_approved"/> of
+                                    <t t-esc="submissions.monthly_expected"/> ministry-months approved
+                                </t>
+                            </span>
+                        </div>
+                        <div class="o_tcp_tablewrap" t-if="state.submissionOpen">
+                            <table class="table table-sm o_tcp_table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="o_tcp_center">No.</th>
+                                        <th>Ministry / Province</th>
+                                        <th class="o_tcp_center">Status</th>
+                                        <th class="o_tcp_center">In the figures</th>
+                                        <t t-if="isMonthlyApplied">
+                                            <th t-foreach="monthLabels" t-as="label" t-key="label_index"
+                                                class="o_tcp_monthcell" title="Monthly Consolidated Cash Plan"><t t-esc="label"/></th>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="submissions.rows" t-as="row" t-key="row.id">
+                                        <td class="o_tcp_center"><t t-esc="row_index + 1"/></td>
+                                        <td><t t-esc="row.name"/></td>
+                                        <td class="o_tcp_center">
+                                            <span t-attf-class="o_tcp_badge {{submissionStatus(row).css}}"><t t-esc="submissionStatus(row).label"/></span>
+                                        </td>
+                                        <td class="o_tcp_center">
+                                            <i t-if="row.status === 'approved'" class="fa fa-check text-success"/>
+                                            <i t-else="" class="fa fa-times text-muted"/>
+                                        </td>
+                                        <t t-if="isMonthlyApplied and row.months">
+                                            <td t-foreach="row.months" t-as="month" t-key="month_index" class="o_tcp_monthcell">
+                                                <i t-attf-class="fa {{monthStatus(month).icon}}" t-att-title="monthStatus(month).title"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- ── Organisation-wise plan, with drill down ────── -->
+                    <section class="o_tcp_card">
+                        <div class="o_tcp_cardhead">
+                            <h3>
+                                <b>Organisation-wise</b> Revenue and Expenditure Cash Plan
+                                <b t-if="scopeName">(<t t-esc="scopeName"/>)</b>
+                            </h3>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="o_tcp_unitnote">Amount in <t t-esc="unitLabel"/></span>
+                                <button class="btn btn-sm btn-light border" t-on-click="exportTable">
+                                    <i class="fa fa-download me-1"/>Export
+                                </button>
+                            </div>
+                        </div>
+                        <nav class="o_tcp_breadcrumb" t-if="data.path.length">
+                            <a href="#" t-on-click.prevent="() => this.drill(false)">All organisations</a>
+                            <t t-foreach="data.path" t-as="step" t-key="step.id">
+                                <i class="fa fa-angle-right mx-2 text-muted"/>
+                                <a t-if="!step_last" href="#" t-on-click.prevent="() => this.drill(step.id)"><t t-esc="step.name"/></a>
+                                <b t-else=""><t t-esc="step.name"/></b>
+                            </t>
+                        </nav>
+                        <div class="o_tcp_tablewrap">
+                            <table class="table table-sm o_tcp_table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" class="o_tcp_center">No.</th>
+                                        <th rowspan="2">Organisation</th>
+                                        <th rowspan="2" class="o_tcp_center">Org Type</th>
+                                        <th t-att-colspan="periodColumns.length + 1" class="o_tcp_head_revenue o_tcp_center">Revenue Cash Plan (A)</th>
+                                        <th t-att-colspan="periodColumns.length + 1" class="o_tcp_head_expenditure o_tcp_center">Expenditure Cash Plan (B)</th>
+                                        <th t-att-colspan="periodColumns.length + 1" class="o_tcp_head_net o_tcp_center">Net Cash Position (A − B)</th>
+                                    </tr>
+                                    <tr>
+                                        <t t-foreach="['revenue', 'expenditure', 'net']" t-as="block" t-key="block">
+                                            <th t-attf-class="text-end o_tcp_head_{{block}}">Annual</th>
+                                            <t t-foreach="periodColumns" t-as="column" t-key="column.key">
+                                                <th t-attf-class="text-end o_tcp_head_{{block}} {{isActiveColumn(column) ? 'o_tcp_active' : ''}}"><t t-esc="column.label"/></th>
+                                            </t>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data.org_rows" t-as="row" t-key="row.id + (row.own ? '-own' : '')">
+                                        <td class="o_tcp_center"><t t-esc="row_index + 1"/></td>
+                                        <td class="o_tcp_orgname">
+                                            <a t-if="row.drill" href="#" title="Open the organisations beneath"
+                                               t-on-click.prevent="() => this.drill(row.id)">
+                                                <i class="fa fa-fw fa-angle-right"/><t t-esc="row.name"/>
+                                            </a>
+                                            <span t-else="" class="ps-3"><t t-esc="row.name"/></span>
+                                            <a href="#" class="ms-2" title="Open the plans" t-on-click.prevent="() => this.openPlans(false, row.own ? false : row.id)">
+                                                <i class="fa fa-external-link text-muted"/>
+                                            </a>
+                                        </td>
+                                        <td class="o_tcp_center">
+                                            <span t-attf-class="o_tcp_badge {{orgType(row).css}}"><t t-esc="orgType(row).label"/></span>
+                                        </td>
+                                        <t t-call="tbip_cash_plan_dashboard.BlockCells">
+                                            <t t-set="block" t-value="row.revenue"/>
+                                            <t t-set="show" t-value="hasRevenue(row)"/>
+                                            <t t-set="tone" t-value="false"/>
+                                        </t>
+                                        <t t-call="tbip_cash_plan_dashboard.BlockCells">
+                                            <t t-set="block" t-value="row.expenditure"/>
+                                            <t t-set="show" t-value="hasExpenditure(row)"/>
+                                            <t t-set="tone" t-value="false"/>
+                                        </t>
+                                        <t t-call="tbip_cash_plan_dashboard.BlockCells">
+                                            <t t-set="block" t-value="row.net"/>
+                                            <t t-set="show" t-value="true"/>
+                                            <t t-set="tone" t-value="true"/>
+                                        </t>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="o_tcp_total">
+                                        <td/>
+                                        <td><t t-esc="totalLabel"/></td>
+                                        <td class="o_tcp_center">-</td>
+                                        <t t-call="tbip_cash_plan_dashboard.BlockCells">
+                                            <t t-set="block" t-value="data.org_total.revenue"/>
+                                            <t t-set="show" t-value="true"/>
+                                            <t t-set="tone" t-value="false"/>
+                                        </t>
+                                        <t t-call="tbip_cash_plan_dashboard.BlockCells">
+                                            <t t-set="block" t-value="data.org_total.expenditure"/>
+                                            <t t-set="show" t-value="true"/>
+                                            <t t-set="tone" t-value="false"/>
+                                        </t>
+                                        <t t-call="tbip_cash_plan_dashboard.BlockCells">
+                                            <t t-set="block" t-value="data.org_total.net"/>
+                                            <t t-set="show" t-value="true"/>
+                                            <t t-set="tone" t-value="true"/>
+                                        </t>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- ── Monthly cash plan of the scope ─────────────── -->
+                    <section class="o_tcp_card">
+                        <div class="o_tcp_cardhead">
+                            <h3>
+                                Monthly Cash Plan –
+                                <t t-if="scopeName"><t t-esc="scopeName"/></t>
+                                <t t-else="">National Consolidated View</t>
+                                (<t t-esc="data.fiscal_year.name"/>)
+                            </h3>
+                            <span class="o_tcp_unitnote">Amount in <t t-esc="unitLabel"/></span>
+                        </div>
+                        <div class="o_tcp_tablewrap">
+                            <table class="table table-sm o_tcp_table o_tcp_monthly mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th t-foreach="monthLabels" t-as="label" t-key="label_index"
+                                            t-attf-class="text-end {{data.positions.length !== 12 and data.positions.includes(label_index) ? 'o_tcp_active' : ''}}">
+                                            <t t-esc="label"/>
+                                        </th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="monthlyLines" t-as="line" t-key="line.kind">
+                                        <tr t-attf-class="o_tcp_grouprow {{line.kind === 'net' ? 'o_tcp_total o_tcp_total_net' : ''}}"
+                                            t-on-click="() => this.toggleMonthly(line.kind)">
+                                            <td t-att-class="line.kind === 'net' ? '' : 'fw-bold'">
+                                                <i t-attf-class="fa fa-fw {{state.monthlyOpen[line.kind] ? 'fa-angle-down' : 'fa-angle-right'}} text-muted"/>
+                                                <t t-esc="line.label"/>
+                                            </td>
+                                            <td t-foreach="data.months[line.kind]" t-as="value" t-key="value_index"
+                                                t-attf-class="text-end {{line.kind === 'net' ? netClass(value) : ''}}"><t t-esc="fmt(value)"/></td>
+                                            <td t-attf-class="text-end fw-bold {{line.kind === 'net' ? netClass(data.org_total.net.annual) : ''}}"><t t-esc="fmt(data.org_total[line.kind].annual)"/></td>
+                                        </tr>
+                                        <t t-if="state.monthlyOpen[line.kind]">
+                                            <tr t-foreach="monthlyOrgRows(line.kind)" t-as="row" t-key="row.id + (row.own ? '-own' : '')" class="o_tcp_orgrow">
+                                                <td class="o_tcp_orgname ps-4">
+                                                    <a t-if="row.drill" href="#" title="Open the organisations beneath"
+                                                       t-on-click.prevent="() => this.drill(row.id)">
+                                                        <i class="fa fa-fw fa-angle-right"/><t t-esc="row.name"/>
+                                                    </a>
+                                                    <span t-else="" class="ps-3"><t t-esc="row.name"/></span>
+                                                </td>
+                                                <td t-foreach="row[line.kind].months" t-as="value" t-key="value_index"
+                                                    t-attf-class="text-end {{line.kind === 'net' ? netClass(value) : ''}}"><t t-esc="fmt(value)"/></td>
+                                                <td t-attf-class="text-end {{line.kind === 'net' ? netClass(row.net.annual) : ''}}"><t t-esc="fmt(row[line.kind].annual)"/></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

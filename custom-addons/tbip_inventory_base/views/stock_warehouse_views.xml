@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_form_segments" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.segments</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='code']" position="after">
+<!--                <group string="Segments" name="warehouse_segments">-->
+                    <field name="segment1" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment2" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment3" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment4" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment5" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment6" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment7" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment8" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment9" options="{'no_create': True, 'no_create_edit':True}" />
+                    <field name="segment10" options="{'no_create': True, 'no_create_edit':True}" />
+<!--                </group>-->
+            </xpath>
+        </field>
+    </record>
+</odoo>

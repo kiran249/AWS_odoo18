@@ -1,0 +1,12 @@
+/* Advance Budget lines: let columns size to their content (including the
+   dynamic year-based headers) instead of truncating. */
+.o_field_widget[name="advance_budget_line_ids"] .o_list_table thead th span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+.o_field_widget[name="advance_budget_line_ids"] .o_list_table th,
+.o_field_widget[name="advance_budget_line_ids"] .o_list_table td {
+    white-space: nowrap;
+    width: auto;
+}

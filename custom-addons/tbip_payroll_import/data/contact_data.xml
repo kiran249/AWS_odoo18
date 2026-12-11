@@ -1,0 +1,19 @@
+<odoo noupdate="1">
+    <record id="res_partner_common" model="res.partner">
+        <field name="name">Common</field>
+        <field name="is_common">True</field>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="res_partner_tax_authority" model="res.partner">
+        <field name="name">Tax Authority</field>
+        <field name="is_tax_authority">True</field>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="res_partner_sso" model="res.partner">
+        <field name="name">SSO</field>
+        <field name="is_sso">True</field>
+        <field name="supplier_rank">1</field>
+    </record>
+</odoo>

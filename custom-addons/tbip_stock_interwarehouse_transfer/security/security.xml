@@ -1,0 +1,18 @@
+<odoo>
+
+    <record id="stock_inter_warehouse_user_rule_hide_system_defined" model="ir.rule">
+        <field name="name">Stock Inter-warhouse Transfer Detail: Segment 1 Access</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="domain_force">['|',
+            ('segment1', '=', False),
+            ('segment1', 'child_of', user.allowed_segment1_ids.ids)
+            ] if user.allowed_segment1_ids else [(1, '=', 1)]</field>
+    </record>
+    <record id="stock_interwarehouse_admin_rule_show_all" model="ir.rule">
+            <field name="name">Show All Stock InterWare House for Admins</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        </record>
+
+</odoo>

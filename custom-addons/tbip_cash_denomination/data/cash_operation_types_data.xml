@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Cash operation types (internal transfers).
+
+             Default source/destination locations are intentionally left
+             empty: the denomination wizard resolves the actual Treasury
+             and Counterpart locations from Settings at run time
+             (picking_type.default_location_*_id OR the wizard locations),
+             so these operation types stay independent of any specific
+             location record.
+             ============================================================ -->
+
+        <!-- Cash Receipt: money coming in (Counterpart -> Treasury) -->
+        <record id="picking_type_cash_receipt" model="stock.picking.type">
+            <field name="name">Cash Receipt</field>
+            <field name="sequence_code">CASH/RECEIPT</field>
+            <field name="code">internal</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="use_create_lots" eval="True"/>
+            <field name="use_existing_lots" eval="True"/>
+        </record>
+
+        <!-- Cash Payment: money going out (Treasury -> Counterpart) -->
+        <record id="picking_type_cash_payment" model="stock.picking.type">
+            <field name="name">Cash Payment</field>
+            <field name="sequence_code">CASH/PAYMENT</field>
+            <field name="code">internal</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="use_create_lots" eval="True"/>
+            <field name="use_existing_lots" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_translation_root"
+              name="Translations"
+              parent="base.menu_custom"
+              groups="tbip_translation_workbench.group_translator"
+              sequence="0"/>
+
+    <menuitem id="menu_translation_tasks"
+              name="Translation Tasks"
+              parent="menu_translation_root"
+              action="action_translation_task"
+              groups="tbip_translation_workbench.group_translation_manager"
+              sequence="10"/>
+
+    <!-- <menuitem id="menu_translation_load"
+              name="Load Module Strings"
+              parent="menu_translation_root"
+              action="action_translation_load_wizard"
+              groups="tbip_translation_workbench.group_translation_manager"
+              sequence="20"/> -->
+
+    <menuitem id="menu_translation_lines"
+              name="My Translations"
+              parent="menu_translation_root"
+              action="action_translation_line"
+              groups="tbip_translation_workbench.group_translator"
+              sequence="30"/>
+
+</odoo>

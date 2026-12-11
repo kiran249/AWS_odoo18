@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form: Segment Level Structure tab -->
+    <record id="view_account_analytic_account_form_inherit_segment" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.inherit.segment</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Code Breakdown" name="segment_level_structure">
+                        <button name="action_split_segment_code" type="object"
+                                string="Refresh" class="btn-secondary mb-2" icon="fa-refresh"/>
+                        <field name="segment_code_line_ids">
+                            <list create="false" delete="false" edit="false">
+                                <field name="sequence"/>
+                                <field name="name"/>
+                                <field name="digits"/>
+                                <field name="code"/>
+                                <field name="code_name" column_invisible="1"/>
+                            </list>
+
+                            <form create="false" delete="false" edit="false">
+                            <group>
+                                <group>
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name ="account_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>                            
+                                </group>
+                                <group>
+                                    <field name="digits"/>
+                                    <field name="code"/>
+                                    <field name="code_name"/>
+                                </group>
+                            </group>  
+                            </form>                        
+                           
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search: Group By entries (one per level field) are added in _get_view -->
+    <record id="view_account_analytic_account_search_inherit_segment" model="ir.ui.view">
+        <field name="name">account.analytic.account.search.inherit.segment</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_search"/>
+        <field name="arch" type="xml">
+             <xpath expr="//search" position="inside">
+                <separator/>
+                <group string="Segments" name="segment_filters"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="action_server_split_segment_code" model="ir.actions.server">
+        <field name="name">Refresh Segment Split</field>
+        <field name="model_id" ref="analytic.model_account_analytic_account"/>
+        <field name="binding_model_id" ref="analytic.model_account_analytic_account"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_manager'))]"/>
+        <field name="code">records.action_split_segment_code()</field>
+    </record>
+
+
+
+</odoo>

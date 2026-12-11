@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_partner_ledger_model_form_tbip_accounting_method">
+                <field name="name">partner.ledger.wiz.form.tbip_accounting_method</field>
+                <field name="model">partner.ledger.wiz</field>
+                <field name="inherit_id" ref="zb_financial_reports.view_partner_ledger_model_form"/>
+                <field name="arch" type="xml">
+                    <xpath expr="//field[@name='account_ids']" position="attributes">
+                    <attribute name="domain">[('system_defined', '=', False)]</attribute>                     
+                    </xpath>                                   
+                </field>
+     </record>
+</odoo>

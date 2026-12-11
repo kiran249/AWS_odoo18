@@ -1,0 +1,37 @@
+{
+    'name': 'ImpactPRO Accounting Reports',
+    'version': '18.0.0.2',
+    'summary': 'Central module for ImpactPRO Accounting Reports.',
+    'description': """
+        Holds all accounting reporting wizards, QWeb templates and PDF reports.
+    """,
+    'category': 'Accounting',
+    'author': 'Techno Brain Group',
+    'company': 'Techno Brain Shared Services Private Limited',
+    'maintainer': 'Techno Brain Group',
+    'website': 'https://www.technobraingroup.com',
+    'depends': [
+        'account',
+        'tbip_base',
+        'tbip_bill_management',
+        'tbip_payment_processing',
+    ],
+    'data': [
+        'security/ir.model.access.csv',
+        'wizard/vendor_bill_report_wizard_views.xml',
+        'wizard/daily_payment_treasury_report_views.xml',
+        'wizard/historical_payment_contract_wizard.xml',
+        "report/accounting_document_report.xml",
+        'report/vendor_bill_report_templates.xml',
+        'report/daily_payment_treasury_report.xml',
+        'report/historical_payment_contract_report.xml',
+        "views/account_move_views.xml",
+    ],
+    'assets': {},
+    'images': "tbip_accounting_reports/static/description/icon.png",
+    'demo': [],
+    'license': 'AGPL-3',
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      
+  <record id="view_res_company_form_inherit_ifmis_accounting" model="ir.ui.view">
+    <field name="name">res.company.form.inherit.ifmis.accounting</field>
+    <field name="model">res.company</field>
+    <field name="inherit_id" ref="base.view_company_form"/>
+    <field name="arch" type="xml">
+    
+        <xpath expr="//field[@name='name']" position="attributes">
+            <attribute name="string">Organization</attribute>
+        </xpath>
+        <xpath expr="//notebook" position="inside">
+            <page string="Segments">
+                <group>
+                    <field name="allowed_analytic_plan_ids" 
+                           widget="many2many_tags"                           
+                           string="Active Segments"
+                           domain="[('segments','!=',False)]"
+                           options="{'no_create': True,'no_create_edit': True}"/>
+                    <field name="exempted_org" widget="many2many_tags"  options="{'no_create': False}" string="Exempted Organisations" domain="segment1_domain"/> 
+                    <!-- invisible="not enable_budget_control and not enable_cash_plan_control" -->
+                </group>
+            </page>
+        </xpath>
+        
+        <xpath expr="//field[@name='company_registry']" position="attributes">
+            <attribute name="string">Organization ID</attribute>
+        </xpath>
+        
+        <xpath expr="//field[@name='parent_id']" position="attributes">
+            <attribute name="string">Parent Organization</attribute>
+        </xpath>
+        
+    </field>
+  </record>
+  <record id="view_company_tree_inherit_org" model="ir.ui.view">
+    <field name="name">res.company.tree.inherit.organisation</field>
+    <field name="model">res.company</field>
+    <field name="inherit_id" ref="base.view_company_tree"/>
+    <field name="arch" type="xml">
+
+        <!-- Example: change column label -->
+        <xpath expr="//field[@name='name']" position="attributes">
+            <attribute name="string">Organization</attribute>
+        </xpath>
+
+    </field>
+</record>
+
+  <record id="base.menu_users" model="ir.ui.menu">
+    <field name="name">Users &amp; Organizations</field>
+</record>
+
+<record id="base.menu_action_res_company_form" model="ir.ui.menu">
+    <field name="name">Organizations</field>
+</record>
+
+<record id="base.action_res_company_form" model="ir.actions.act_window">
+    <field name="name">Organizations</field>
+</record>
+    
+</odoo>

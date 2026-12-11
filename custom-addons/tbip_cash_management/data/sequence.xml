@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_annual_cash_plan_revenue_t1" model="ir.sequence">
+	        <field name="name">Annual Cash Plan – Revenue Tier 1</field>
+	        <field name="code">annual.cash.plan.revenue.t1</field>
+	        <field name="prefix">ARF/T1/</field>
+	        <field name="padding">5</field>
+	        <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+	        <field name="company_id" eval="False"/>
+	    </record>
+	
+	    <record id="seq_annual_cash_plan_revenue_t2" model="ir.sequence">
+	        <field name="name">Annual Cash Plan – Revenue Tier 2</field>
+	        <field name="code">annual.cash.plan.revenue.t2</field>
+	        <field name="prefix">ARF/T2/</field>
+	        <field name="padding">5</field>
+	        <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+	        <field name="company_id" eval="False"/>
+	    </record>
+	
+	    <!-- Expenditure: ACP/T1/00001, ACP/T2/00001 -->
+	    <record id="seq_annual_cash_plan_expenditure_t1" model="ir.sequence">
+	        <field name="name">Annual Cash Plan – Expenditure Tier 1</field>
+	        <field name="code">annual.cash.plan.expenditure.t1</field>
+	        <field name="prefix">ACP/T1/</field>
+	        <field name="padding">5</field>
+	        <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+	        <field name="company_id" eval="False"/>
+	    </record>
+	
+	    <record id="seq_annual_cash_plan_expenditure_t2" model="ir.sequence">
+	        <field name="name">Annual Cash Plan – Expenditure Tier 2</field>
+	        <field name="code">annual.cash.plan.expenditure.t2</field>
+	        <field name="prefix">ACP/T2/</field>
+	        <field name="padding">5</field>
+	        <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+	        <field name="company_id" eval="False"/>
+	    </record>
+	
+	    <!-- Debt: DSP/00001 -->
+	    <record id="seq_annual_cash_plan_debt_expense" model="ir.sequence">
+	        <field name="name">Public Debt Annual Cash Plan</field>
+	        <field name="code">annual.cash.plan.debt.expenditure</field>
+	        <field name="prefix">PDCP/</field>
+	        <field name="padding">5</field>
+	        <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+	        <field name="company_id" eval="False"/>
+	    </record>
+	    
+	    <record id="seq_annual_cash_plan_debt_revenue" model="ir.sequence">
+	        <field name="name">Public Debt Annual Cash Plan</field>
+	        <field name="code">annual.cash.plan.debt.revenue</field>
+	        <field name="prefix">PDGR/</field>
+	        <field name="padding">5</field>
+	        <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+	        <field name="company_id" eval="False"/>
+	    </record>
+        
+        <!-- Consolidated Revenue Forecast – Ministry -->
+		<record id="seq_consolidated_cash_plan_revenue" model="ir.sequence">
+		    <field name="name">Consolidated Cash Plan – Revenue Forecast</field>
+		    <field name="code">consolidated.cash.plan.revenue</field>
+		    <field name="prefix">CCRF/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Consolidated Expenditure Cash Plan – Ministry -->
+		<record id="seq_consolidated_cash_plan_expenditure" model="ir.sequence">
+		    <field name="name">Consolidated Cash Plan – Expenditure</field>
+		    <field name="code">consolidated.cash.plan.expenditure</field>
+		    <field name="prefix">CCEP/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Consolidated Public Debt Cash Plan -->
+		<record id="seq_consolidated_cash_plan_debt_expenditure" model="ir.sequence">
+		    <field name="name">Consolidated Public Debt Cash Plan</field>
+		    <field name="code">consolidated.cash.plan.debt.expenditure</field>
+		    <field name="prefix">CPDCP/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Consolidated Public Debt and Grant Forecast -->
+		<record id="seq_consolidated_cash_plan_debt_revenue" model="ir.sequence">
+		    <field name="name">Consolidated Public Debt and Grant Forecast</field>
+		    <field name="code">consolidated.cash.plan.debt.revenue</field>
+		    <field name="prefix">CDGF/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+	    
+	    <!-- National Consolidated Revenue Forecast -->
+		<record id="seq_national_consolidated_cash_plan_revenue" model="ir.sequence">
+		    <field name="name">National Consolidated Cash Plan – Revenue Forecast</field>
+		    <field name="code">national.consolidated.cash.plan.revenue</field>
+		    <field name="prefix">NCRF/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- National Consolidated Expenditure Cash Plan -->
+		<record id="seq_national_consolidated_cash_plan_expenditure" model="ir.sequence">
+		    <field name="name">National Consolidated Cash Plan – Expenditure</field>
+		    <field name="code">national.consolidated.cash.plan.expenditure</field>
+		    <field name="prefix">NCEP/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<record id="seq_national_consolidated_cash_plan_combined" model="ir.sequence">
+		    <field name="name">National Consolidated Cash Plan (Combined)</field>
+		    <field name="code">national.consolidated.cash.plan.combined</field>
+		    <field name="prefix">NCCCP/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+	    
+	    <!-- Monthly Revenue Forecast – Tier 1 -->
+		<record id="seq_monthly_cash_plan_revenue_t1" model="ir.sequence">
+		    <field name="name">Monthly Cash Plan – Revenue Forecast Tier 1</field>
+		    <field name="code">monthly.cash.plan.revenue.t1</field>
+		    <field name="prefix">MRF/T1/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Monthly Revenue Forecast – Tier 2 -->
+		<record id="seq_monthly_cash_plan_revenue_t2" model="ir.sequence">
+		    <field name="name">Monthly Cash Plan – Revenue Forecast Tier 2</field>
+		    <field name="code">monthly.cash.plan.revenue.t2</field>
+		    <field name="prefix">MRF/T2/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Monthly Cash Plan – Expenditure Tier 1 -->
+		<record id="seq_monthly_cash_plan_expenditure_t1" model="ir.sequence">
+		    <field name="name">Monthly Cash Plan – Expenditure Tier 1</field>
+		    <field name="code">monthly.cash.plan.expenditure.t1</field>
+		    <field name="prefix">MCP/T1/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Monthly Cash Plan – Expenditure Tier 2 -->
+		<record id="seq_monthly_cash_plan_expenditure_t2" model="ir.sequence">
+		    <field name="name">Monthly Cash Plan – Expenditure Tier 2</field>
+		    <field name="code">monthly.cash.plan.expenditure.t2</field>
+		    <field name="prefix">MCP/T2/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+
+		<!-- Monthly Public Debt Cash Plan (Expenditure) -->
+		<record id="seq_monthly_cash_plan_debt_expenditure" model="ir.sequence">
+			<field name="name">Monthly Public Debt Cash Plan</field>
+			<field name="code">monthly.cash.plan.debt.expenditure</field>
+			<field name="prefix">MPDCP/</field>
+			<field name="padding">5</field>
+			<field name="number_next">1</field>
+			<field name="number_increment">1</field>
+			<field name="company_id" eval="False"/>
+		</record>
+
+		<!-- Monthly Public Debt and Grant Forecast (Revenue) -->
+		<record id="seq_monthly_cash_plan_debt_revenue" model="ir.sequence">
+			<field name="name">Monthly Public Debt and Grant Forecast</field>
+			<field name="code">monthly.cash.plan.debt.revenue</field>
+			<field name="prefix">MPDGF/</field>
+			<field name="padding">5</field>
+			<field name="number_next">1</field>
+			<field name="number_increment">1</field>
+			<field name="company_id" eval="False"/>
+		</record>
+		
+        
+        <!-- Monthly Consolidated Revenue Forecast – Ministry -->
+		<record id="seq_monthly_consolidated_cash_plan_revenue" model="ir.sequence">
+		    <field name="name">Monthly Consolidated Cash Plan – Revenue Forecast</field>
+		    <field name="code">monthly.consolidated.cash.plan.revenue</field>
+		    <field name="prefix">MCRF/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- Monthly Consolidated Expenditure – Ministry -->
+		<record id="seq_monthly_consolidated_cash_plan_expenditure" model="ir.sequence">
+		    <field name="name">Monthly Consolidated Cash Plan – Expenditure</field>
+		    <field name="code">monthly.consolidated.cash.plan.expenditure</field>
+		    <field name="prefix">MCEP/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- National Monthly Consolidated Revenue Forecast -->
+		<record id="seq_national_monthly_consolidated_cash_plan_revenue" model="ir.sequence">
+		    <field name="name">National Monthly Consolidated Cash Plan – Revenue Forecast</field>
+		    <field name="code">national.monthly.consolidated.cash.plan.revenue</field>
+		    <field name="prefix">NMCRF/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+		
+		<!-- National Monthly Consolidated Expenditure -->
+		<record id="seq_national_monthly_consolidated_cash_plan_expenditure" model="ir.sequence">
+		    <field name="name">National Monthly Consolidated Cash Plan – Expenditure</field>
+		    <field name="code">national.monthly.consolidated.cash.plan.expenditure</field>
+		    <field name="prefix">NMCEP/</field>
+		    <field name="padding">5</field>
+		    <field name="number_next">1</field>
+		    <field name="number_increment">1</field>
+		    <field name="company_id" eval="False"/>
+		</record>
+        
+        <record id="seq_cash_limit_release_plan" model="ir.sequence">
+	        <field name="name">Cash Limit Release Plan</field>
+	        <field name="code">cash.limit.release.plan</field>
+	        <field name="prefix">CLRP/</field>
+	        <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+	    </record>
+
+		<record id="seq_cash_limit_adjustment" model="ir.sequence">
+	        <field name="name">Cash Limit Adjustment</field>
+	        <field name="code">cash.limit.adjustment</field>
+	        <field name="prefix">CLA/</field>
+	        <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+	    </record>
+
+		<record id="seq_other_commitment_plan_salary_t1" model="ir.sequence">
+            <field name="name">Salary &amp; Allowance Commitment Plan – Tier 1</field>
+            <field name="code">other.commitment.salary.tier1</field>
+            <field name="prefix">SAC/T1/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_other_commitment_plan_salary_t2" model="ir.sequence">
+            <field name="name">Salary &amp; Allowance Commitment Plan – Tier 2</field>
+            <field name="code">other.commitment.salary.tier2</field>
+            <field name="prefix">SAC/T2/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_other_commitment_plan_other_t1" model="ir.sequence">
+            <field name="name">Other Expenditure Commitment Plan – Tier 1</field>
+            <field name="code">other.commitment.other.tier1</field>
+            <field name="prefix">OEC/T1/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_other_commitment_plan_other_t2" model="ir.sequence">
+            <field name="name">Other Expenditure Commitment Plan – Tier 2</field>
+            <field name="code">other.commitment.other.tier2</field>
+            <field name="prefix">OEC/T2/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Salary & Allowance Cash Plan: SACP/T1/00001, SACP/T2/00001 -->
+        <record id="seq_salary_allowance_cash_plan_t1" model="ir.sequence">
+            <field name="name">Salary &amp; Allowance Cash Plan – Tier 1</field>
+            <field name="code">salary.allowance.cash.plan.tier1</field>
+            <field name="prefix">SACP/T1/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_salary_allowance_cash_plan_t2" model="ir.sequence">
+            <field name="name">Salary &amp; Allowance Cash Plan – Tier 2</field>
+            <field name="code">salary.allowance.cash.plan.tier2</field>
+            <field name="prefix">SACP/T2/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+		<!-- <record id="seq_cash_release_t1" model="ir.sequence">
+            <field name="name">T1 Cash Release</field>
+            <field name="code">cash.release.t1</field>
+            <field name="prefix">CRT1/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_cash_release_t2" model="ir.sequence">
+            <field name="name">T2 Cash Release</field>
+            <field name="code">cash.release.t2</field>
+            <field name="prefix">CRT2/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+		<record id="seq_cash_release_t1_adjustment" model="ir.sequence">
+            <field name="name">T1 Cash Release Adjustment</field>
+            <field name="code">cash.release.t1.adjustment</field>
+            <field name="prefix">CRT1A/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record> -->
+
+		<record id="seq_cash_release_t1" model="ir.sequence">
+            <field name="name">Cash Limit Release</field>
+            <field name="code">cash.release.t1</field>
+            <field name="prefix">CLR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_cash_release_t2" model="ir.sequence">
+            <field name="name">Cash Limit Sub Allocation</field>
+            <field name="code">cash.release.t2</field>
+            <field name="prefix">SCA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_cash_release_t1_adjustment" model="ir.sequence">
+            <field name="name">Cash Limit Release Adjustment</field>
+            <field name="code">cash.release.t1.adjustment</field>
+            <field name="prefix">CLRA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

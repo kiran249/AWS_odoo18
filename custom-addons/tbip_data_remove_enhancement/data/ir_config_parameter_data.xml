@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Models thetbip_data_remove steps must never empty. The analytic
+         accounts are the TBIP organisation segments (segment1..n). -->
+    <record id="param_protected_models" model="ir.config_parameter">
+        <field name="key">tbip_data_remove_enhancement.protected_models</field>
+        <field name="value">account.analytic.account,account.analytic.plan</field>
+    </record>
+
+    <!-- Module prefixes: one removal profile is created per prefix with the
+         models defined by the installed modules (Load / Refresh Modules). -->
+    <record id="param_module_prefixes" model="ir.config_parameter">
+        <field name="key">tbip_data_remove_enhancement.module_prefixes</field>
+        <field name="value">tbip_,zb_</field>
+    </record>
+
+    <!-- Core Remove All steps left out (keys: account, quality, website,
+         quality_setting, inventory, purchase, mrp, sales, project, pos,
+         expense, account_chart, message). -->
+    <record id="param_remove_all_skip_steps" model="ir.config_parameter">
+        <field name="key">tbip_data_remove_enhancement.remove_all_skip_steps</field>
+        <field name="value">account_chart,project</field>
+    </record>
+
+</odoo>

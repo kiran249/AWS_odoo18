@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- BUDGET ADJUSTMENT TIER VALIDATION -->
+        <record id="tier_definition_budget_adjustment_validation" model="tier.definition">
+            <field name="name">Budget Adjustment Tier Validation</field>
+            <field name="model_id" ref="tbip_budget_adjustments.model_budget_adjustment"/>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="server_action_id" ref="tbip_budget_adjustments_tier_validation.action_budget_adjustment_approved"/>
+            <field name="rejected_server_action_id" ref="tbip_budget_adjustments_tier_validation.action_budget_adjustment_draft"/>
+        </record>
+
+    </data>
+</odoo>

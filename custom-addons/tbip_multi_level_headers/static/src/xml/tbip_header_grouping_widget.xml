@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+    <xpath expr="//thead/tr[1]" position="before">
+
+      <t t-if="tbipGroupHeaders?.length">
+        <tr class="o_tbip_group_header_row">
+
+          <td t-if="tbipGroupRowColCount"
+              t-att-colspan="tbipGroupRowColCount"
+              t-att-style="'background:#f8fafc; min-width:' + (tbipGroupRowColCount * 110) + 'px;'"/>
+
+          <t t-foreach="tbipGroupHeaders" t-as="grp" t-key="grp_index">
+            <td t-att-colspan="grp.span"
+                t-att-class="grp.label ? 'text-center fw-bold py-1' : ''"
+                t-att-style="grp.label
+                  ? 'background:' + (grp.color || '#dbeafe') +
+                    '; color:' + (grp.color ? '#ffffff' : 'inherit') +
+                    '; border-left:1px solid black; border-right:1px solid black;' +
+                    '; min-width:' + (grp.span * 110) + 'px;'
+                  : 'min-width:' + (grp.span * 110) + 'px;'">
+              <t t-esc="grp.label"/>
+            </td>
+          </t>
+
+        </tr>
+      </t>
+
+    </xpath>
+  </t>
+
+</templates>

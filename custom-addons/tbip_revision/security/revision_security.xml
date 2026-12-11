@@ -1,0 +1,8 @@
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<!--<odoo>-->
+<!--    <record id="group_revision_user" model="res.groups">-->
+<!--        <field name="name">Revision User</field>-->
+<!--        <field name="category_id" ref="base.module_category_usability"/>-->
+<!--        <field name="comment">Users in this group see the Create Revision / Restore buttons and the Revisions smart button on revision-enabled models.</field>-->
+<!--    </record>-->
+<!--</odoo>-->

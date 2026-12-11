@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_advance_category_user,advance.category.user,model_advance_category,base.group_user,1,1,1,1
+access_purchase_payment_milestone_user,purchase.payment.milestone.user,model_purchase_payment_milestone,base.group_user,1,1,1,1
+access_bill_claim_type_user,bill.claim.type user,model_bill_claim_type,base.group_user,1,1,1,1

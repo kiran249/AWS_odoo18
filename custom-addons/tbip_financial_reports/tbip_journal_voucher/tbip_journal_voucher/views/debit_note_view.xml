@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+	<record id="action_move_debit_note_in_invoice_view" model="ir.actions.act_window">
+            <field name="name">Debit Notes</field>
+            <field name="res_model">account.move</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="view_id" ref="account.view_invoice_tree"/>
+            <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+            <field name="domain">[('move_type', '=', 'out_invoice'),('debit_note_bool', '=', True)]</field>
+            <field name="context">{'default_move_type': 'out_invoice','default_debit_note_bool':True}</field>
+            <field name="help" type="html">
+              <p class="o_view_nocontent_smiling_face">
+                Create Debit Notes
+              </p>
+            </field>
+    </record>
+    
+    <record id="account.action_move_out_invoice_type" model="ir.actions.act_window">
+        <field name="domain">[('move_type', '=', 'out_invoice'),('debit_note_bool','=',False)]</field>
+    </record>
+	
+	<menuitem 
+		 action="action_move_debit_note_in_invoice_view" 
+		 name="Debit Notes" 
+		 id="menu_debit_note_new_type" 
+		 parent="account.menu_finance_receivables" 
+		 sequence="2"/>
+	    
+</odoo>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<record id="view_purchase_order_form_inherit_milestone"
+        model="ir.ui.view">
+
+    <field name="name">purchase.order.form.milestone</field>
+    <field name="model">purchase.order</field>
+
+    <field name="inherit_id"
+           ref="purchase.purchase_order_form"/>
+
+    <field name="arch" type="xml">
+
+        <!-- After Order Lines Page -->
+         <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="advance_percentage" widget="percentage"  readonly="state == 'purchase'" invisible="document_type != 'contract'"/>
+                <field name="recoupment_rate" widget="percentage" readonly="state == 'purchase'" invisible="document_type != 'contract'"/>
+            </xpath>
+        <!-- <xpath expr="//div[@name='date_approve']" position="after">
+            <label for="start_date"/>
+            <div class="o_row">
+                <field name="start_date"/>
+            </div>
+
+            <label for="end_date" invisible="document_type != 'contract'"/>
+            <div class="o_row" invisible="document_type != 'contract'">
+                <field name="end_date" required="document_type == 'contract'"/>
+            </div>
+        </xpath> -->
+        <xpath expr="//page[@name='products']" position="after">
+
+            <page string="Payment Milestones" invisible="document_type != 'contract'">
+        
+                <field name="payment_milestone_ids"  readonly="state == 'purchase'">
+        
+                    <list editable="bottom">
+        
+                        <field name="name"/>
+                         <field name="purchase_line_id"/>
+                        <field name="product_ids" widget="many2many_tags"/>
+                        <field name="analytic_distribution"
+                       widget="analytic_distribution"
+                       optional="hide"
+                       options="{'multi_edit': true}"
+                       
+                />
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="schedule_date"/>
+                         <field name="budget_code_id" />
+                        <field name="budget_balance" />
+                        <field name="budget_alert"/>
+                        <field name="percentage"  widget="percentage" string="Milestone %"/>
+                        <field name="amount" widget="monetary"/>
+                        <field name="taxes_id" widget="many2many_tags"/>
+                        <field name="remaining_milestone_balance" widget="monetary"/>
+                        <field name="required_completion_certificate"/>
+                        <field name="retention_rate"  widget="percentage"/>
+                        
+                        <field name="retention_amount" readonly="1" widget="monetary" force_save="1"/>
+                        <field name="payable_amount" readonly="1" widget="monetary"/>
+                        <field name="is_milestone_achieved"/>
+                        <field name="state" readonly="1"/>
+                        <!--<button name="action_open_vendor_bill"
+                        type="object"
+                        string="Vendor Bill"
+                        class="btn-primary"/>-->
+                    </list>
+        
+                </field>
+        
+            </page>
+        
+        </xpath>
+
+    </field>
+
+</record>
+</odoo>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_fiscal_year_form_checklist" model="ir.ui.view">
+        <field name="name">account.fiscal.year.view_account_fiscal_year_form_checklist</field>
+        <field name="model">account.fiscal.year</field>
+        <field name="inherit_id" ref="tbip_fiscal_year.view_account_fiscal_year_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_open_close_wizard']" position="before">
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_run_checklist" string="Run Checklist" type="object"
+                        invisible="state == 'done'"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_print_closing_report']" position="after">
+                <button name="action_print_check_list" type="object" string="Print Check List"/>
+            </xpath>
+            <xpath expr="//field[@name='period_ids']/list/field[@name='state']" position="before">
+                <field name="checklist_status" widget="badge" optional="show"
+                       decoration-success="checklist_status == 'ok'"
+                       decoration-warning="checklist_status == 'warning'"
+                       decoration-danger="checklist_status == 'block'"/>
+            </xpath>
+            <xpath expr="//field[@name='period_ids']/list/button[@name='action_open_period'][1]" position="before">
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_run_checklist" type="object" string="Run Checklist" title="Run Checklist"
+                        invisible="state == 'done'"/>
+            </xpath>
+            <xpath expr="//page[@name='periods']" position="after">
+                <!-- ============ Closing Checklist ============ -->
+                <page string="Closing Checklist" name="checklist">
+                    <div class="text-muted mb-2"><field name="checklist_summary" nolabel="1"/></div>
+                    <!-- Organizations filter: editable for fiscal year managers, empty = show all -->
+                    <group>
+                        <group>
+                            <field name="allowed_organization_ids" invisible="1"/>
+                            <field name="organization_ids" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   domain="[('id', 'in', allowed_organization_ids)]"
+                                   placeholder="All organizations"
+                                   groups="tbip_fiscal_year.group_fiscal_year"/>
+                            <field name="organization_ids" widget="many2many_tags" readonly="1"
+                                   placeholder="All organizations"
+                                   groups="!tbip_fiscal_year.group_fiscal_year"/>
+                        </group>
+                    </group>
+                    <separator string="Fiscal Year Checks" invisible="not check_year_ids"/>
+                    <field name="check_year_ids" nolabel="1" invisible="not check_year_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="A. Outstanding (Open) Bills" invisible="not check_bills_ids"/>
+                    <field name="check_bills_ids" nolabel="1" invisible="not check_bills_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="B. Open Projects" invisible="not check_project_ids"/>
+                    <field name="check_project_ids" nolabel="1" invisible="not check_project_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="C. Open Purchase Orders/Contracts" invisible="not check_purchase_ids"/>
+                    <field name="check_purchase_ids" nolabel="1" invisible="not check_purchase_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="D. Open Revenue Reciept" invisible="not check_revenue_ids"/>
+                    <field name="check_revenue_ids" nolabel="1" invisible="not check_revenue_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="E. Open Assets" invisible="not check_asset_ids"/>
+                    <field name="check_asset_ids" nolabel="1" invisible="not check_asset_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="F. Open Payments" invisible="not check_payment_ids"/>
+                    <field name="check_payment_ids" nolabel="1" invisible="not check_payment_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="G. Open Obligations" invisible="not check_obligation_ids"/>
+                    <field name="check_obligation_ids" nolabel="1" invisible="not check_obligation_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="H. Open Bank Reconciliation" invisible="not check_reconciliation_ids"/>
+                    <field name="check_reconciliation_ids" nolabel="1" invisible="not check_reconciliation_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="I.Open  Budget" invisible="not check_budget_ids"/>
+                    <field name="check_budget_ids" nolabel="1" readonly="1" invisible="not check_budget_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <!-- <separator string="Other Accounting Checks" invisible="not check_accounting_ids"/>
+                    <field name="check_accounting_ids" nolabel="1" invisible="not check_accounting_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/> -->
+
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_fiscal_period_view_form_checklist" model="ir.ui.view">
+        <field name="name">account.fiscal.period.account_fiscal_period_view_form_checklist</field>
+        <field name="model">account.fiscal.period</field>
+        <field name="inherit_id" ref="tbip_fiscal_year.account_fiscal_period_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_open_period'][1]" position="before">
+                <button groups="tbip_fiscal_year.group_fiscal_year" name="action_run_checklist" string="Run Checklist" type="object" invisible="state == 'done'"/>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='company_id']" position="after">
+                <field name="checklist_status" widget="badge"
+                       decoration-success="checklist_status == 'ok'"
+                       decoration-warning="checklist_status == 'warning'"
+                       decoration-danger="checklist_status == 'block'"/>
+            </xpath>
+            <xpath expr="//page[@name='audit']" position="before">
+                <page string="Period Checklist" name="checklist">
+                    <div class="text-muted mb-2"><field name="checklist_summary" nolabel="1"/></div>
+                    <!-- Organizations filter: editable for fiscal year managers, empty = show all -->
+                    <group>
+                        <group>
+                            <field name="allowed_organization_ids" invisible="1"/>
+                            <field name="organization_ids" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   domain="[('id', 'in', allowed_organization_ids)]"
+                                   placeholder="All organizations"
+                                   groups="tbip_fiscal_year.group_fiscal_year"/>
+                            <field name="organization_ids" widget="many2many_tags" readonly="1"
+                                   placeholder="All organizations"
+                                   groups="!tbip_fiscal_year.group_fiscal_year"/>
+                        </group>
+                    </group>
+                    <separator string="A. Outstanding (Open) Bills" invisible="not check_bills_ids"/>
+                    <field name="check_bills_ids" nolabel="1" invisible="not check_bills_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="B. Open Projects" invisible="not check_project_ids"/>
+                    <field name="check_project_ids" nolabel="1" invisible="not check_project_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="C. Open Purchase Orders/Contracts" invisible="not check_purchase_ids"/>
+                    <field name="check_purchase_ids" nolabel="1" invisible="not check_purchase_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="D. Revenue" invisible="not check_revenue_ids"/>
+                    <field name="check_revenue_ids" nolabel="1" invisible="not check_revenue_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="E. Open Assets" invisible="not check_asset_ids"/>
+                    <field name="check_asset_ids" nolabel="1" invisible="not check_asset_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="F. Open Payments" invisible="not check_payment_ids"/>
+                    <field name="check_payment_ids" nolabel="1" invisible="not check_payment_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="G. Open Obligations" invisible="not check_obligation_ids"/>
+                    <field name="check_obligation_ids" nolabel="1" invisible="not check_obligation_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="H. Open Bank Reconciliation" invisible="not check_reconciliation_ids"/>
+                    <field name="check_reconciliation_ids" nolabel="1" invisible="not check_reconciliation_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <separator string="I.Open Budget" invisible="not check_budget_ids"/>
+                    <field name="check_budget_ids" nolabel="1" readonly="1" invisible="not check_budget_ids"
+                        context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/>
+                    <!-- <separator string="Other Accounting Checks" invisible="not check_accounting_ids"/>
+                    <field name="check_accounting_ids" nolabel="1" invisible="not check_accounting_ids"
+                           context="{'list_view_ref': 'tbip_fiscal_check_list.fiscal_check_result_list'}"/> -->
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_fiscal_period_view_tree_checklist" model="ir.ui.view">
+        <field name="name">account.fiscal.period.account_fiscal_period_view_tree_checklist</field>
+        <field name="model">account.fiscal.period</field>
+        <field name="inherit_id" ref="tbip_fiscal_year.account_fiscal_period_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="checklist_status" widget="badge"
+                       decoration-success="checklist_status == 'ok'"
+                       decoration-warning="checklist_status == 'warning'"
+                       decoration-danger="checklist_status == 'block'"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

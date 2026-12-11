@@ -1,0 +1,12 @@
+.o_highlight_bool {
+    cursor: pointer;
+    font-size: 1.35rem;
+    line-height: 1;
+    display: inline-flex;
+
+    &.o_hb_on   { color: #28a745; }   // green check
+    &.o_hb_off  { color: #d0d5db; }   // muted cross when unset
+    &.o_hb_readonly { cursor: default; }
+
+    &:hover:not(.o_hb_readonly) { opacity: 0.8; }
+}

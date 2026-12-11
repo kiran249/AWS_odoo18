@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="asset_classification_tangible_fixed" model="asset.classification">
+            <field name="name">Tangible Fixed Assets</field>
+            <field name="code">tangible_fixed</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="asset_classification_intangible_fixed" model="asset.classification">
+            <field name="name">Intangible Fixed Assets</field>
+            <field name="code">intangible_fixed</field>
+            <field name="sequence">20</field>
+        </record>
+    </data>
+</odoo>

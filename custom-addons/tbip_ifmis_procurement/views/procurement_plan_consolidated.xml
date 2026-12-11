@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_procurement_plan_consolidated_list" model="ir.ui.view">
+        <field name="name">procurement.plan.consolidated.list</field>
+        <field name="model">procurement.plan.consolidated</field>
+        <field name="arch" type="xml">
+            <list string="Procurement Plans">
+                <field name="name"/>
+                <field name="fiscal_year"/>
+                <field name="segment1" string="Organization" />
+                
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_consolidated_form" model="ir.ui.view">
+        <field name="name">procurement.plan.consolidated.form</field>
+        <field name="model">procurement.plan.consolidated</field>
+        <field name="arch" type="xml">
+            <form string="Procurement Plan">
+                <header>
+                    <button name="action_approve_all_lines"
+                        string="Approve All Plans"
+                        type="object"
+                        class="btn-success"
+                        confirm="Are you sure you want to approve all pending lines?"
+                        invisible="not has_hod_approved_lines or not is_current_user_ordinator"/>
+			        <field name="state" widget="statusbar" readonly="1" />
+                </header>
+                
+                <sheet>
+                	<div class="oe_title">
+						<h1>
+							<field name="name" readonly="1"/>
+						</h1>
+					</div>
+                	<group>
+	                    <group>
+	                        <field name="fiscal_year" options="{'no_create': True, 'no_create_edit':True}" required="1"/>
+	                        
+                            <field name="child_apps" widget="many2many_tags" options="{'no_create': True, 'no_create_edit':True}"
+                            domain="[('state', '=', 'approved')]" string="Child Plans" invisible="1"/>
+                            <field name="segment1" required="1" options="{'no_create': True, 'no_create_edit':True}" domain="[('ordinator_id','=',uid),('block_entries','=',False),('parent_id','=',False)]"/>
+							<field name="ordinator_id" string="Ordinator" />
+	                    </group>
+	                    <group>
+                            <field name="has_updated_lines" string="Lines Updated" readonly="1" />
+                            <field name="unit_coverage" string="Unit Coverage" readonly="1"/>
+                            <field name="create_uid"/>
+	                        <field name="create_date"/>
+	                        <field name="write_date" string="Updated On"/>
+                            <field name="version" readonly="1" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+	                    </group>
+	                  </group>
+
+                        <!-- Banner shown when returned lines have been re-approved -->
+                        <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2"
+                            invisible="not has_updated_lines"
+                            role="alert">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa fa-refresh fa-lg"/>
+                                <span>
+                                    Some procurement plans have been updated. 
+                                    Please review the highlighted lines below before proceeding.
+                                </span>
+                            </div>
+                            <button name="action_dismiss_banner"
+                                    type="object"
+                                    class="btn-close"
+                                    aria-label="Close"/>
+                        </div>
+	                    <notebook>
+	                        <page string="Plan Lines" invisible="1">
+                            <button name="action_generate_consolidated_lines"
+                                string="Load"
+                                invisible="load_visibility"
+                                type="object"
+                                class="oe_highlight"/>
+                                <field name="line_ids" readonly="1">
+                                    <list>
+                                        <field name="sno" readonly="1" column_invisible="1"/>
+                                        <field name="category"/>
+                                        <field name="categ_id" optional="hide"/>
+                                        <field name="product_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                                        <field name="description"/>
+                                        <field name="uom_id" string="UOM" force_save="1" width="60%"/>
+                                        <field name="price_unit" string="Est. Unit Price" width="80%"/>
+                                        <field name="mon1" string="Mon-1" width="60%"/>
+                                        <field name="mon2" string="Mon-2" width="60%"/>
+                                        <field name="mon3" string="Mon-3" width="60%"/>
+                                        <field name="mon4" string="Mon-4" width="60%"/>
+                                        <field name="mon5" string="Mon-5" width="60%"/>
+                                        <field name="mon6" string="Mon-6" width="60%"/>
+                                        <field name="mon7" string="Mon-7" width="60%"/>
+                                        <field name="mon8" string="Mon-8" width="60%"/>
+                                        <field name="mon9" string="Mon-9" width="60%"/>
+                                        <field name="mon10" string="Mon-10" width="60%"/>
+                                        <field name="mon11" string="Mon-11" width="60%"/>
+                                        <field name="mon12" string="Mon-12" width="60%"/>
+                                        <field name="qty" string="Total Qty" readonly="1"/>
+                                        <field name="total" string="Est. Total" readonly="1"/>
+                                        <field name="plan_consol_id" column_invisible="1"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                        <field name="coa_segment" string="COA_Segment(Source of Fund)" optional="hide"/>
+                                        <field name="responsible_id" optional="hide"/>
+                                        <button name="action_view_source_lines"
+                                            type="object"
+                                            icon="fa-arrow-right"
+                                            class="btn-secondary"
+                                            title="View Source Lines"
+                                            />
+                                    </list>
+                                </field>
+                                <group name="total_group" col="6">
+                                    <div class="oe_subtotal_footer d-flex flex-column align-items-end ms-auto mt-3" style="width: 100%;">
+                                        <group>
+                                                <field name="amount_total" readonly="1" widget="monetary"/>
+                                        </group>
+                                    </div>
+                                </group>
+                            </page>
+                            
+                            <page string="Consolidated Lines">
+                                <button name="load_consolidated_lines"
+                                    string="Load"                            
+                                    type="object"
+                                    class="oe_highlight"
+                                    invisible="1"
+                                    />
+                                <button name="action_refresh_lines"
+                                    string="Refresh Lines"
+                                    type="object"
+                                    icon="fa-refresh"
+                                    class="btn-secondary"
+                                    />
+                                
+                                <field name="consolidated_line_ids" readonly="1">
+                                <!-- <list>
+                                  <field name="sequence"/>                               
+						            <field name="plan_id" string="Plan"/>
+						            <field name="segment1"/>
+						            <field name="currency_id" column_invisible="1"/>
+						            <field name="fiscal_year_id" column_invisible="1"/>
+						            <field name="category"/>
+						            <field name="categ_id"/>
+						            <field name="description"/>
+						            <field name="estimated_amounts" sum="total"/>
+						            <field name="plan_line_id" column_invisible="1"/>
+						            <button name="action_open_plan_line"
+								        type="object"
+								        icon="fa-arrow-right"
+								        string="View Details"    
+								        class="oe_highlight"
+								        attrs="{'invisible': [('plan_line_id','=',False)]}"/>
+                                </list> -->
+                                <list string="Consolidated Lines"
+                                    decoration-info="is_updated"
+                                    decoration-warning="state == 'hod_approved' and is_updated == False"
+                                    decoration-success="state == 'approved'"
+                                    decoration-danger="state == 'pending_approval'">
+                                    
+                                    <field name="is_updated" column_invisible="1"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="sequence"/>
+                                    <field name="plan_id" />
+                                    <field name="segment1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="estimated_amounts" widget="monetary" sum="Total" width="180px"/>
+
+                                    <field name="state" widget="badge" string="Status" 
+                                        decoration-success="state == 'approved'"
+                                        decoration-danger="state == 'pending_approval'"
+                                        decoration-warning="state == 'hod_approved'"/>
+
+                                    <field name="consolidated_line_id" />
+
+                                    <button name="action_view_lines"
+                                            type="object"
+                                            string="View Procurement Details"
+                                            icon="fa-arrow-right"
+                                            class="oe_highlight"/>
+
+                                    <button name="action_review_plan"
+                                            string="Review Actions"
+                                            type="object"
+                                            icon="fa-eye"
+                                            invisible="state == 'approved'"
+                                            class="btn-primary"/>                         
+
+                                    <!-- <button name="action_approve_line" string="Approve"
+                                            type="object" icon="fa-check" class="text-success"
+                                            invisible="state != 'pending_approval'" 
+                                            confirm="Are you sure you want to approve this plan?"/>
+
+                                    <button name="action_return_line" string="Return"
+                                            type="object" icon="fa-times" class="text-danger"
+                                            invisible="state != 'pending_approval'"/> -->
+                                </list>
+                                <form>
+                                <group>
+                                <group>
+                                                             
+						         <field name="plan_id" string="Plan"  options="{'no_open': True}"/>
+						          <field name="segment1"  options="{'no_open': True}"/>
+						            <field name="fiscal_year_id" options="{'no_open': True}"/>
+						            </group>
+						            <group>
+						            <field name="category"/>
+						            <field name="categ_id"  options="{'no_open': True}"/>
+						            <field name="description"/>
+						            <field name="estimated_amounts" sum="total"/>
+                                    <field name="reviewed_by" string="By"/>
+                                    <field name="reviewed_by" string="Date"/>
+						            
+						            <button name="action_open_plan_line"
+								        type="object"
+								        icon="fa-arrow-right"
+								        string="View Details"    
+								        class="oe_highlight"
+								        attrs="{'invisible': [('plan_line_id','=',False)]}"/>
+						            </group>
+                                </group>
+                                </form>
+                                </field>
+
+                            </page>
+                            <page string="Unit Submissions">
+                                <widget name="unit_submission_board"/>
+                            </page>
+
+	                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_consolidated_search" model="ir.ui.view">
+        <field name="name">procurement.plan.consolidated.search</field>
+        <field name="model">procurement.plan.consolidated</field>
+        <field name="arch" type="xml">
+            <search string="Search Procurement Plans">
+                <field name="name" string="Plan Name"/>
+                <field name="fiscal_year"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Fiscal Year" name="group_by_year" domain="[]" context="{'group_by': 'fiscal_year'}"/>
+                    
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+     <record id="view_procurement_plan_consol_line_pivot" model="ir.ui.view">
+        <field name="name">procurement.plan.consolidated.lines.pivot</field>
+        <field name="model">procurement.plan.consolidated.lines</field>
+        <field name="arch" type="xml">
+            <pivot string="Procurement Consolidated Analysis">
+
+                <field name="fiscal_year_id" type="col"/>
+	            <field name="segment1" type="row"/>
+	            <field name="category" type="row"/>
+  
+	            <field name="estimated_amounts" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <record id="view_procurement_plan_consolidated_line_search" model="ir.ui.view">
+    <field name="name">procurement.plan.consolidated.lines.search</field>
+    <field name="model">procurement.plan.consolidated.lines</field>
+    <field name="arch" type="xml">
+        <search string="Procurement Consolidated Analysis">
+		
+			<field name="plan_id" string="Plan"/>
+            <field name="segment1" string="Organization"/>
+            <field name="fiscal_year_id" string="Fiscal Year"/>
+            <field name="category" string="Procurement Category"/>
+            <field name="categ_id" string="Product Category"/>
+            
+            <group expand="0" string="Group By">
+                <filter string="Plan" name="group_plan" context="{'group_by': 'plan_id'}"/>
+                <filter string="Organization" name="group_segment"  context="{'group_by': 'segment1'}"/>
+                <filter string="Fiscal Year" name="group_fiscal_year" context="{'group_by': 'fiscal_year_id'}"/>
+                <filter string="Procurement Category" name="group_category"  context="{'group_by': 'category'}"/>
+                <filter string="Procurement Sub Category" name="group_categ" context="{'group_by': 'categ_id'}"/>
+            </group>
+     
+           <filter 
+                string="Approved &amp; Active Plan" 
+                name="filter_approved_active" 
+                domain="[('state', '=', 'approved'), ('sub_status.status_type', '=', 'active')]"
+                invisible="1"/>
+
+            <separator/>
+        </search>
+    </field>
+</record>
+
+    <record id="action_procurement_plan_consol_analysis" model="ir.actions.act_window">
+        <field name="name">Procurement Consolidated Analysis</field>
+        <field name="res_model">procurement.plan.consolidated.lines</field>
+        <field name="view_mode">pivot</field>
+        <field name="context">{
+        'search_default_filter_approved_active': 1,
+        
+    }</field>
+    </record>
+
+
+
+
+        <record id="action_procurement_plan_consol" model="ir.actions.act_window">
+        <field name="name">Consolidated Plans</field>
+        <field name="res_model">procurement.plan.consolidated</field>
+        <field name="view_mode">list,form,pivot</field>
+    </record>
+
+
+    <record id="view_procurement_plan_unit_status_list" model="ir.ui.view">
+        <field name="name">procurement.plan.unit.status.list</field>
+        <field name="model">procurement.plan.unit.status</field>
+        <field name="arch" type="xml">
+            <list string="Unit Submissions" class="o_unit_status_list" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_send_reminder" type="object" string="Send Reminder" icon="fa-bell"
+                            class="btn-primary"
+                            confirm="Send a reminder to the people the selected units are waiting on? Units already submitted / approved, reminded today, or with no HoD are skipped."/>
+                </header>
+                <field name="unit_code" string="Code" class="text-muted"/>
+                <field name="unit_name" string="Unit"/>
+                <field name="status" string="Status" widget="badge"
+                       decoration-muted="status in ('not_started', 'pending')"
+                       decoration-warning="status in ('draft', 'pending_hod')"
+                       decoration-info="status in ('submitted', 'awaiting_adhoc')"
+                       decoration-success="status == 'approved'"/>
+                <field name="plan_id" string="Plan"/>
+                <field name="line_count" string="Lines"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="estimated_amounts" string="Est. Amount" sum="Total"/>
+                <field name="reminder_count" string="Reminders" optional="show"/>
+                <field name="last_reminder_date" string="Last Reminder" optional="show"/>
+                <field name="last_reminder_to" string="Reminded" optional="hide"/>
+                <field name="remind_to" string="Remind To" optional="show"/>
+                <button name="action_open_plan" type="object" string="Open Plan" icon="fa-external-link"
+                        invisible="not plan_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_unit_status_search" model="ir.ui.view">
+        <field name="name">procurement.plan.unit.status.search</field>
+        <field name="model">procurement.plan.unit.status</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="unit_name" string="Unit"/>
+                <field name="unit_code" string="Code"/>
+                <field name="plan_id"/>
+                <filter name="not_started" string="Not Started" domain="[('status', 'in', ('not_started', 'pending'))]"/>
+                <filter name="in_progress" string="In Progress" domain="[('status', 'in', ('draft', 'pending_hod'))]"/>
+                <filter name="submitted" string="Submitted" domain="[('status', 'in', ('submitted', 'awaiting_adhoc'))]"/>
+                <filter name="approved" string="Approved" domain="[('status', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_server_unit_status_send_reminder" model="ir.actions.server">
+        <field name="name">Send Reminder</field>
+        <field name="model_id" ref="model_procurement_plan_unit_status"/>
+        <field name="binding_model_id" ref="model_procurement_plan_unit_status"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_send_reminder()</field>
+    </record>
+
+    <record id="view_procurement_plan_unit_reminder_list" model="ir.ui.view">
+        <field name="name">procurement.plan.unit.reminder.list</field>
+        <field name="model">procurement.plan.unit.reminder</field>
+        <field name="arch" type="xml">
+            <list string="Reminder Log" create="false" edit="false" delete="false">
+                <field name="create_date" string="Sent On"/>
+                <field name="unit_name" string="Unit"/>
+                <field name="status" string="Status When Sent" widget="badge"/>
+                <field name="plan_id" string="Plan"/>
+                <field name="user_ids" string="Sent To" widget="many2many_tags"/>
+                <field name="channel" string="Sent As"/>
+                <field name="deadline" string="Deadline Given" optional="show"/>
+                <field name="sent_by_id" string="Sent By" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_procurement_plan_unit_reminder_search" model="ir.ui.view">
+        <field name="name">procurement.plan.unit.reminder.search</field>
+        <field name="model">procurement.plan.unit.reminder</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="unit_name" string="Unit"/>
+                <field name="user_ids" string="Sent To"/>
+                <field name="sent_by_id"/>
+                <filter name="today" string="Today"
+                        domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_date" string="Day" context="{'group_by': 'create_date:day'}"/>
+                    <filter name="group_unit" string="Unit" context="{'group_by': 'unit_name'}"/>
+                    <filter name="group_sent_by" string="Sent By" context="{'group_by': 'sent_by_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

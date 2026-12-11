@@ -1,0 +1,7 @@
+<odoo>
+
+    <record id="group_deposit_creation" model="res.groups">
+        <field name="name">Deposit Creation</field>
+    </record>
+
+</odoo>

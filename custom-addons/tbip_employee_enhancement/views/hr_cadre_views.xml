@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_hr_cadre_tree" model="ir.ui.view">
+        <field name="name">hr.cadre.tree</field>
+        <field name="model">hr.cadre</field>
+        <field name="arch" type="xml">
+            <list string="Cadres">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_hr_cadre_form" model="ir.ui.view">
+        <field name="name">hr.cadre.form</field>
+        <field name="model">hr.cadre</field>
+        <field name="arch" type="xml">
+            <form string="Cadre">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_hr_cadre" model="ir.actions.act_window">
+        <field name="name">Cadres</field>
+        <field name="res_model">hr.cadre</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_debt_details_list" model="ir.ui.view">
+        <field name="name">debt.details.list</field>
+        <field name="model">debt.details</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_debt_details_form" model="ir.ui.view">
+        <field name="name">debt.details.form</field>
+        <field name="model">debt.details</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+                    <button name="action_activate" type="object" string="Activate"
+                            class="btn-primary"
+                            invisible="loan_status != 'draft'"/>
+                    <field name="loan_status" widget="statusbar" statusbar_visible="draft,active,disbursed"/>
+                    
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_deposits" type="object"
+                                class="oe_stat_button" icon="fa-money"
+                                invisible="deposit_count == 0">
+                            <field name="deposit_count" widget="statinfo" string="Deposits"/>
+                        </button>
+                    </div>
+
+                   <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <field name="loan_status" invisible="1"/>
+
+                    <group>
+
+                        <group>
+                            <field name="loan_start_date" readonly="loan_status != 'draft'"/>
+                            <field name="maturity_date" readonly="loan_status != 'draft'"/>
+                            <field name="loan_amount"/>
+                            <field name="partner_id" readonly="loan_status != 'draft'"/>
+                            <field name="disbursement_date" readonly="loan_status != 'draft'"/>
+                            <field name="fund_type" readonly="loan_status != 'draft'"/>
+                            <field name="deposit_amount"/>
+                        </group>
+
+                        <group>
+                            <field name="loan_end_date" readonly="loan_status != 'draft'"/>
+                            <field name="interest_rate" readonly="loan_status != 'draft'"/>
+                            <field name="outstanding_principle_balance"/>
+                            <field name="outstanding_interest_balance"/>
+                            <field name="partnership_type"/>
+                            <field name="currency_id" invisible="0" readonly="loan_status != 'draft'"/>
+                            <field name="exchange_rate" readonly="loan_status != 'draft'"/>
+                        </group>
+
+                        
+                    </group>
+
+                    <group>
+                        <group>
+                            <field name="segment1" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment2" options="{'no_create': True, 'no_create_edit':True}" readonly="loan_status != 'draft'"/>
+                            <field name="segment3" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="segment4" options="{'no_create': True, 'no_create_edit':True}" readonly="loan_status != 'draft'"/>
+                            <field name="segment5" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment6" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment7" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment8" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment9" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                            <field name="segment10" options="{'no_create': True, 'no_create_edit':True}" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Debt Schedules" name="debt_schedules">
+                            <field name="schedule_ids" readonly="1">
+                                <list default_order="expected_repayment_date">
+                                    <field name="debt_service_schedule_id"/>
+                                    <field name="loan_reference_number"/>
+                                    <field name="due_date"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="due_principal_amount" widget="monetary"
+                                    options="{'currency_field': 'currency_id'}" sum="Total"/>
+                                    <field name="due_interest_amount" widget="monetary" sum="Total"
+                                    options="{'currency_field': 'currency_id'}"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                    <field name="principal_amount_lak" widget="monetary" sum="Total"
+                                    options="{'currency_field': 'company_currency_id'}"/>
+                                    <field name="interest_amount_lak" widget="monetary" sum="Total"
+                                    options="{'currency_field': 'company_currency_id'}"/>
+                                    <field name="exchange_rate" optional="hide"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                         
+                        
+
+                    </notebook>
+
+                   
+
+                    
+                </sheet>
+
+                <chatter/>
+
+            </form>
+
+        </field>
+    </record>
+
+    <record id="action_debt_details" model="ir.actions.act_window">
+        <field name="name">Loan Details</field>
+        <field name="res_model">debt.details</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+     <menuitem
+        id="menu_debt_details"
+        name="Loans"
+        parent="tbip_dmfas_integration.menu_staging_root"
+        action="action_debt_details"
+        sequence="2"
+    />
+
+</odoo>

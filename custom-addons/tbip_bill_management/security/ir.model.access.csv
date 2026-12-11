@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_requisition_category_user,requisition.category.user,model_requisition_category,base.group_user,1,1,1,1
+access_organization_account_mapping_user,organization.account.mapping.user,model_organization_account_mapping,base.group_user,1,1,1,1
+access_revenue_collection_line_user,revenue.collection.line.user,model_revenue_collection_line,base.group_user,1,1,1,1
+access_government_guarantee_user,government.guarantee.user,model_government_guarantee,base.group_user,1,1,1,1
+access_bill_budget_line_selector,bill.budget.line.selector,model_bill_budget_line_selector,base.group_user,1,1,1,1
+access_bill_budget_line_selector_row,bill.budget.line.selector.row,model_bill_budget_line_selector_row,base.group_user,1,1,1,1

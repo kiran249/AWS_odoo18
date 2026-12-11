@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tbip_bpsr_wizard_form_v2" model="ir.ui.view">
+        <field name="name">tbip.budget.prepration.status.report.wizard.form.v2</field>
+        <field name="model">tbip.budget.prepration.status.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Budget Preparation Status Report">
+                <div invisible="state != 'filters'">
+                <p class="text-muted">
+                    Budget preparation status of each agency / budget unit, grouped by
+                    Organisation. Leave a filter empty to include everything.
+                </p>
+                <group>
+                    <group>
+                        <field name="company_id"
+                               options="{'no_create': True, 'no_open': True}"
+                               groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1"
+                               groups="!base.group_multi_company"/>
+                        <field name="fiscal_year_id" placeholder="All Years"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="organisation_id" placeholder="All Organisations"
+                               options="{'no_create': True, 'no_open': True}"
+                               domain="[('tier_type_id.tier', '=', '1')]"/>
+                    </group>
+                    <group>
+                        <field name="ceiling_type" placeholder="All Ceiling Types"/>
+                        <field name="status" placeholder="All Statuses"/>
+                    </group>
+                </group>
+                </div>
+
+                <div invisible="state != 'preview'" style="min-height: 650px;">
+                    <field name="preview_html" nolabel="1" readonly="1"
+                           style="width: 100%; min-height: 650px;"/>
+                </div>
+                <field name="state" invisible="1"/>
+
+                <footer>
+                    <!-- filters -->
+                    <button string="Preview" name="action_preview" type="object"
+                            class="btn-primary" data-hotkey="q"
+                            invisible="state != 'filters'"/>
+                    <!-- preview -->
+                    <button string="Back" name="action_back" type="object"
+                            invisible="state != 'preview'"/>
+                    <button string="Print PDF" name="action_print_pdf" type="object"
+                            class="btn-primary" invisible="state != 'preview'"/>
+                    <button string="Export Excel" name="action_export_excel" type="object"
+                            class="btn-primary" invisible="state != 'preview'"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tbip_budget_prepration_status_report_wizard" model="ir.actions.act_window">
+        <field name="name">Budget Preparation Status Report</field>
+        <field name="res_model">tbip.budget.prepration.status.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tbip_bpsr_wizard_form_v2"/>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+
+</odoo>

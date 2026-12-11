@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_budget_allocation_parameters_form" model="ir.ui.view">
+        <field name="name">budget.allocation.parameters.form</field>
+        <field name="model">budget.allocation.parameters</field>
+        <field name="arch" type="xml">
+            <form string="Budget Allocation Parameters">
+                <header>
+                    <button name="action_load_accounts" type="object"
+                            string="Load Accounts" class="btn-primary"
+                            confirm="This will remove all existing lines and reload them from the selected chapters. Continue?" invisible="state != 'draft'"/>
+                    <button name="%(action_budget_allocation_mass_update_wizard)d"
+                            type="action" string="Mass Update"
+                            context="{'default_parameters_id': id}"
+                            invisible="not line_ids or state != 'draft'"/>
+                    <button name="action_update_to_all_accounts" type="object"
+                            string="Update to All Accounts" class="btn-primary"
+                            invisible="state != 'approved'"
+                            confirm="This will overwrite the budget allocation parameters on every account listed. Continue?"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id"/>
+                        </group>
+                        <group>
+                            <field name="account_chapter_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Allocation Lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="account_id"
+                                           options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                                    <field name="sub_group_id" optional="hide"/>
+                                    <field name="account_budget_type"/>
+                                    <field name="account_allocation_method"/>
+                                    <field name="allocation_percentage"
+                                           invisible="account_allocation_method != 'percentage'"/>
+                                    <field name="account_periodicity"/>
+                                    <field name="account_budget_allocation_status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_allocation_parameters_list" model="ir.ui.view">
+        <field name="name">budget.allocation.parameters.list</field>
+        <field name="model">budget.allocation.parameters</field>
+        <field name="arch" type="xml">
+            <list string="Budget Allocation Parameters">
+                <field name="fiscal_year_id"/>
+                <field name="line_count"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_budget_allocation_parameters_search" model="ir.ui.view">
+        <field name="name">budget.allocation.parameters.search</field>
+        <field name="model">budget.allocation.parameters</field>
+        <field name="arch" type="xml">
+            <search string="Budget Allocation Parameters">
+                <field name="fiscal_year_id"/>
+                <field name="account_chapter_ids"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="pending" string="Pending Approval" domain="[('state','=','pending_approval')]"/>
+                <filter name="approved" string="Approved" domain="[('state','=','approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_budget_allocation_parameters" model="ir.actions.act_window">
+        <field name="name">Budget Allocation Parameters</field>
+        <field name="res_model">budget.allocation.parameters</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_budget_allocation_parameters"
+              name="Allocation Parameters"
+              parent="menu_budget_distribution_root"
+              action="action_budget_allocation_parameters"
+              sequence="45"/>
+
+</odoo>

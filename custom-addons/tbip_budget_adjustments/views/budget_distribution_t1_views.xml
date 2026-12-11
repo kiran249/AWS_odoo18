@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+       <record id="view_budget_distribution_t1_form_adjustment" model="ir.ui.view">
+              <field name="name">budget.distribution.t1.form.adjustment</field>
+              <field name="model">budget.distribution.t1</field>
+              <field name="inherit_id" ref="tbip_budget_distribution.view_budget_distribution_t1_form"/>
+              <field name="arch" type="xml">
+
+                     <xpath expr="//field[@name='segment1']" position="after">
+                            <field name="adjustment_id" readonly="1" invisible="not adjustment_id" options="{'no_open': True}"/>
+                            <field name="adjustment_t1_id" readonly="1" invisible="not adjustment_t1_id" options="{'no_open': True}"/>
+                     </xpath>
+
+                     <xpath expr="//field[@name='revenue_line_ids']//field[@name='approved_distribution']" position="after">
+                            <field name="adjusted_amount" widget="monetary" sum="Total" readonly="1"
+                                   column_invisible="not parent.adjustment_id and not parent.adjustment_t1_id"/>
+                            <field name="revised_distribution" widget="monetary" sum="Total" readonly="1"
+                                   column_invisible="not parent.adjustment_id and not parent.adjustment_t1_id"/>
+                     </xpath>
+
+                     <xpath expr="//field[@name='expenditure_line_ids']//field[@name='approved_distribution']" position="after">
+                            <field name="old_adjustment_amount" widget="monetary" sum="Total" readonly="1"
+                                   column_invisible="not parent.adjustment_id and not parent.adjustment_t1_id"/>
+                            <field name="adjusted_amount" widget="monetary" sum="Total" readonly="1"
+                                   column_invisible="not parent.adjustment_id and not parent.adjustment_t1_id"/>
+                            <field name="revised_distribution" widget="monetary" sum="Total" readonly="1"
+                                   column_invisible="not parent.adjustment_id and not parent.adjustment_t1_id"/>
+                     </xpath>
+
+                     <!-- <xpath expr="//field[@name='distribution_line_ids']//field[@name='approved_distribution']" position="after">
+                            <field name="adjusted_amount" widget="monetary" sum="Total" readonly="1"/>
+                            <field name="revised_distribution" widget="monetary" sum="Total" readonly="1"/>
+                     </xpath> -->
+
+              </field>
+       </record>
+</odoo>
+       

@@ -1,0 +1,70 @@
+// dynamic_list_view
+// Drag-and-drop column reorder visuals.
+
+.draggable-th {
+    cursor: grab;
+    user-select: none;
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.dragging-source {
+    opacity: 0.35;
+}
+
+// Floating column preview that follows the pointer while dragging.
+// Shows the dragged column's header plus a few body cells, like the
+// original Odoo 15 module.
+.drag-column-clone {
+    position: fixed;
+    z-index: 10000;
+    pointer-events: none;
+    background: #fff;
+    border: 1px solid #cccccc;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    opacity: 0.92;
+    overflow: hidden;
+
+    table {
+        margin: 0;
+        background: #fff;
+    }
+
+    th,
+    td {
+        border: 1px solid #cccccc;
+        padding: 0.4rem 0.6rem;
+        background: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    th {
+        background: #f5f0f3;
+        font-weight: 600;
+    }
+}
+
+// Vertical bar showing where the column will be dropped.
+.drop-indicator {
+    position: fixed;
+    width: 3px;
+    background: #875A7B;
+    z-index: 9999;
+    pointer-events: none;
+    box-shadow: 0 0 4px rgba(135, 90, 123, 0.6);
+}
+
+// Reset-columns button shown only when a saved order exists.
+// Lives in the control panel buttons area, next to "New".
+.reset-column-order-btn {
+    margin-left: 6px;
+    vertical-align: middle;
+
+    i {
+        font-size: 0.8125rem;
+    }
+}

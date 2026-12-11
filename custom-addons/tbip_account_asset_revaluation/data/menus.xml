@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <menuitem id="menu_asset_revalue"
+                  name="Revaluations"
+                  parent="tbip_account_assets.menu_eh_assets_operations"
+                  action="action_asset_revalue"
+                  sequence="50"/>
+    </data>
+</odoo>

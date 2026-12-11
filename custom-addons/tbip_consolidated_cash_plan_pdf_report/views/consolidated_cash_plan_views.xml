@@ -1,0 +1,31 @@
+<odoo>
+    <data>
+        <record id="view_consolidated_cash_plan_form_inherit_pdf" model="ir.ui.view">
+            <field name="name">consolidated.cash.plan.form.inherit.pdf</field>
+            <field name="model">consolidated.cash.plan</field>
+            <field name="inherit_id" ref="tbip_cash_management.view_consolidated_cash_plan_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[1]" position="after">
+                    <page string="Cash Plan Content">
+                        <group>
+                            <field name="model_name" invisible="1"/>
+                            <field name="consolidated_cash_plan_content" invisible="1"/>
+                            <field name="cash_plan_content"
+                                widget="html"
+                                nolabel="1"
+                                placeholder="Cash Plan Content"
+                                options="{
+                                    'codeview': true,
+                                    'dynamic_placeholder': true,
+                                    'disableVideo': true,
+                                    'dynamic_placeholder_model_reference_field': 'model_name',
+                                    'sanitize': false
+                                }"
+                                forcesave="1"/>
+                            </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

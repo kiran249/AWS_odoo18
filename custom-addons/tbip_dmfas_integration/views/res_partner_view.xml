@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_partner_view_form_tbip_dmfas" model="ir.ui.view">
+
+        <field name="name">res.partner.view.form.tbip.dmfas</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="is_lending_agencies"/>
+            </xpath>
+
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="partnership_type"/>
+            </xpath>
+
+        </field>
+
+    </record>
+
+
+    <record id="action_lending_agencies" model="ir.actions.act_window">
+        <field name="name">Lending Agencies</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_lending_agencies', '=', True)]</field>
+        <field name="context">{'default_is_lending_agencies': True}</field>
+    </record>
+
+    <menuitem
+        id="menu_lending_agencies"
+        name="Lending Agencies"
+        parent="tbip_dmfas_integration.menu_dmfas_root"
+        action="action_lending_agencies"
+        sequence="20"
+    />
+
+</odoo>

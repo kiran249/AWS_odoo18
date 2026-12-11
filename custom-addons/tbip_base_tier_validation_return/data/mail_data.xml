@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record
+        id="mt_tier_validation_returned"
+        model="mail.message.subtype"
+        forcecreate="1"
+    >
+        <field name="name">Tier Validation Returned Notification</field>
+        <field name="default" eval="False" />
+        <field name="internal" eval="True" />
+        <field name="hidden" eval="False" />
+    </record>
+</odoo>

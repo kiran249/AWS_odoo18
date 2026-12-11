@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_location_product,stock.location.product,model_stock_location_product,stock.group_stock_user,1,0,0,0
+access_stock_location_product_variant,stock.location.product.variant,model_stock_location_product_variant,stock.group_stock_user,1,0,0,0
+access_stock_location_report,stock.location.report,model_stock_location_report,stock.group_stock_user,1,1,1,1

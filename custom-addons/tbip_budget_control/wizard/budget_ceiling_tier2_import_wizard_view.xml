@@ -1,0 +1,97 @@
+<odoo>
+    <record id="view_budget_ceiling_tier2_import_wizard_form" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.import.wizard.form</field>
+        <field name="model">budget.ceiling.tier2.import.wizard</field>
+        <field name="arch" type="xml">
+
+            <form string="Import Ceiling Tier2 Details">
+
+                <field name="state" invisible="1"/>
+                <field name="year_type" invisible="1"/>
+
+                <!-- HEADER -->
+                <div class="mb-2">
+                    <span class="o_form_label">Tier 2 Ceiling</span>
+                    <span class="ms-2">
+                        <field name="tier2_display_name" readonly="1" class="oe_inline"/>
+                    </span>
+                </div>
+
+                <!-- IMPORT CONTEXT BANNER -->
+                <div class="alert alert-info mb-3" role="alert" invisible="state != 'upload'">
+                    <strong>Importing into:</strong>
+                    <span class="ms-1">
+                        <field name="year_type" readonly="1" class="oe_inline"/>
+                    </span>
+
+                    <br/>
+                    <small class="text-muted">
+                        Make sure the template you upload was exported for this exact combination.
+                        Use <strong>Export Template</strong> from the same view to get the correct file.
+                    </small>
+                </div>
+
+                <!-- UPLOAD (ONLY FIELD SHOWN) -->
+                <group invisible="state != 'upload'">
+                    <field name="template" filename="template_name"/>
+                    <field name="template_name" invisible="1"/>
+                </group>
+
+                <!-- DESCRIPTION -->
+                <div invisible="state != 'upload'">
+                    <separator/>
+                    <p class="text-muted">
+                        Upload an Excel file (.xlsx) with the same structure as the exported template.
+                        Organization codes are used to match records. Only numeric values are
+                        accepted in the Proposed Amount column.
+                    </p>
+                </div>
+
+                <!-- ERROR BLOCK (SIMPLIFIED + CENTERED) -->
+                <div invisible="state != 'error'">
+
+                    <div class="alert alert-danger text-center" role="alert">
+                        <strong>
+                            <i class="fa fa-exclamation-triangle me-1" title="Warning" />
+                            <field name="error_count" readonly="1" class="d-inline"/>
+                            validation error(s) found in the uploaded file.
+                        </strong>
+
+                        <p class="mb-0 mt-2">
+                            Please download the error report below, fix the issues in your import template, and re-upload.
+                        </p>
+                    </div>
+
+                    <!-- CENTERED DOWNLOAD --><div class="text-center my-3">
+    <field name="error_file"
+           filename="error_file_name"
+           widget="binary"
+           class="d-inline-block"/>
+    <field name="error_file_name" invisible="1"/>
+</div>
+                </div>
+
+                <!-- FOOTER -->
+                <footer>
+                    <button name="action_import"
+                            type="object"
+                            string="Import"
+                            class="btn-primary"
+                            invisible="state != 'upload'"/>
+
+                    <button name="action_back_to_upload"
+                            type="object"
+                            string="Re-upload File"
+                            class="btn-primary"
+                            invisible="state != 'error'"/>
+
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+
+            </form>
+
+        </field>
+    </record>
+</odoo>

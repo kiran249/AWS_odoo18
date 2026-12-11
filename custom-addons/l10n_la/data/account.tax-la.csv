@@ -1,0 +1,20 @@
+"id","name","description","invoice_label","amount","amount_type","type_tax_use","tax_group_id","repartition_line_ids/repartition_type","repartition_line_ids/document_type","repartition_line_ids/tag_ids","repartition_line_ids/account_id","include_base_amount","description@lao"
+"tax_vat_10_sale","VAT 10% (Sales)","10%","VAT 10%",10,"percent","sale","tax_group_vat","base","invoice","","",False,"ພາສີມູນຄ່າເພີ່ມ 10% (ຂາຍ)"
+"tax_vat_10_sale","VAT 10% (Sales) Inv","","",,"","","","tax","invoice","","account_2110",False,""
+"tax_vat_10_purchase","VAT 10% (Purchase)","10%","VAT 10%",10,"percent","purchase","tax_group_vat","base","invoice","","",False,"ພາສີມູນຄ່າເພີ່ມ 10% (ຊື້)"
+"tax_vat_10_purchase","VAT 10% (Purchase) Inv","","",,"","","","tax","invoice","","account_1500",False,""
+"tax_vat_0_sale","VAT 0% (Exempt Sales)","0%","VAT 0%",0,"percent","sale","tax_group_vat","base","invoice","","",False,"ພາສີມູນຄ່າເພີ່ມ 0% (ຂາຍ)"
+"tax_vat_0_sale","VAT 0% (Exempt Sales) Inv","","",,"","","","tax","invoice","","",False,""
+"tax_vat_0_purchase","VAT 0% (Exempt Purchase)","0%","VAT 0%",0,"percent","purchase","tax_group_vat","base","invoice","","",False,"ພາສີມູນຄ່າເພີ່ມ 0% (ຊື້)"
+"tax_vat_0_purchase","VAT 0% (Exempt Purchase) Inv","","",,"","","","tax","invoice","","",False,""
+
+id,name,description,invoice_label,amount,amount_type,type_tax_use,tax_group_id,repartition_line_ids/repartition_type,repartition_line_ids/document_type,repartition_line_ids/tag_ids,repartition_line_ids/account_id,include_base_amount,description@lao
+tax_purchase_vat10,10%,Deductible VAT 10%,Deductible VAT 10%,10.0,percent,purchase,tax_group_la_10,base,invoice,,,False,
+tax_purchase_vat10,10%,Deductible VAT 10%,Deductible VAT 10%,10.0,percent,purchase,tax_group_la_10,tax,invoice,la_tag_vat_purchase_10,chart133199,False,
+tax_purchase_vat10,10%,Deductible VAT 10%,Deductible VAT 10%,10.0,percent,purchase,tax_group_la_10,base,refund,,,False,
+tax_purchase_vat10,10%,Deductible VAT 10%,Deductible VAT 10%,10.0,percent,purchase,tax_group_la_10,tax,refund,la_tag_vat_purchase_10,chart133199,False,
+
+tax_sale_vat10,10%,Value Added Tax (VAT) 10%,Value Added Tax (VAT) 10%,10.0,percent,sale,tax_group_la_10,base,invoice,,,False,
+tax_sale_vat10,10%,Value Added Tax (VAT) 10%,Value Added Tax (VAT) 10%,10.0,percent,sale,tax_group_la_10,tax,invoice,la_tag_vat_sales_10,chart3331199,False,
+tax_sale_vat10,10%,Value Added Tax (VAT) 10%,Value Added Tax (VAT) 10%,10.0,percent,sale,tax_group_la_10,base,refund,,,False,
+tax_sale_vat10,10%,Value Added Tax (VAT) 10%,Value Added Tax (VAT) 10%,10.0,percent,sale,tax_group_la_10,tax,refund,la_tag_vat_sales_10,chart3331199,False,

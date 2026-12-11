@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_adjustment_reason_list" model="ir.ui.view">
+        <field name="name">stock.adjustment.reason.list</field>
+        <field name="model">stock.adjustment.reason</field>
+        <field name="arch" type="xml">
+            <list string="Adjustment Reasons" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_wastage"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_adjustment_reason_form" model="ir.ui.view">
+        <field name="name">stock.adjustment.reason.form</field>
+        <field name="model">stock.adjustment.reason</field>
+        <field name="arch" type="xml">
+            <form string="Adjustment Reason">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="sequence"/>
+                        <field name="is_wastage"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_adjustment_reason_search" model="ir.ui.view">
+        <field name="name">stock.adjustment.reason.search</field>
+        <field name="model">stock.adjustment.reason</field>
+        <field name="arch" type="xml">
+            <search string="Adjustment Reasons">
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="wastage" string="Wastage"
+                        domain="[('is_wastage', '=', True)]"/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_adjustment_reason" model="ir.actions.act_window">
+        <field name="name">Adjustment Reasons</field>
+        <field name="res_model">stock.adjustment.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_stock_adjustment_reason_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define the reasons available for stock adjustments
+            </p>
+            <p>
+                Mark a reason as "Is Wastage" to have adjustments using it
+                checked against the product's wastage limit.
+            </p>
+        </field>
+    </record>
+
+</odoo>

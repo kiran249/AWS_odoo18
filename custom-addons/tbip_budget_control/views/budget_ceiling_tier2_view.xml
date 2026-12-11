@@ -1,0 +1,256 @@
+<odoo>
+
+    <!-- ===================== LIST ===================== -->
+    <record id="view_budget_ceiling_tier2_tree" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.tree</field>
+        <field name="model">budget.ceiling.tier2</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year_id"/>
+                <field name="budget_ceiling_type_id"/>
+                <field name="segment1"/>
+                <field name="state" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'pending_approval'" decoration-success="state == 'approved'" />
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== MAIN FORM ===================== -->
+    <record id="view_budget_ceiling_tier2_form" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.form</field>
+        <field name="model">budget.ceiling.tier2</field>
+        <field name="arch" type="xml">
+            <form string="Tier 2 Ceiling">
+                <header>
+                    <field name="duration_in_state" invisible="1"/>
+                    <field name="state" widget="statusbar_time" statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="fiscal_year_id" required="1"/>
+                            <field name="budget_ceiling_type_id" required="1" domain="[('type', '!=', 'capital_expenditure')]"/>
+                        </group>
+                        <group>
+                            <field name="show_segment1" invisible="1"/>
+                            <field name="ceiling_type_option" invisible="1"/>
+                            <field name="segment1_domain" invisible="1"/>
+                            <field name="segment1" domain="segment1_domain"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Accounts">
+
+                            <button name="action_fetch_accounts_from_tier1" string="Fetch Accounts from Tier 1" type="object" class="btn-primary" icon="fa-download"/>
+
+                            <field name="line_ids">
+                                <list editable="bottom" create="0">
+                                    <field name="segment1" column_invisible="1"/>
+                                    <field name="account_id" readonly="1"/>
+
+                                    <field name="proposed_amount"/>
+                                    <button name="action_open_current_details" type="object" icon="fa-arrow-right" string="Details"/>
+
+                                    <field name="proposed_amount_fy1"/>
+                                    <button name="action_open_fy1_details" type="object" icon="fa-arrow-right" string="Details"/>
+
+                                    <field name="proposed_amount_fy2"/>
+                                    <button name="action_open_fy2_details" type="object" icon="fa-arrow-right" string="Details"/>
+
+                                    <field name="label_proposed_amount" column_invisible="1"/>
+                                    <field name="label_proposed_amount_fy1" column_invisible="1"/>
+                                    <field name="label_proposed_amount_fy2" column_invisible="1"/>
+
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== CURRENT FY ===================== -->
+    <record id="view_budget_ceiling_tier2_line_form_current" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.line.form.current</field>
+        <field name="model">budget.ceiling.tier2.line</field>
+        <field name="arch" type="xml">
+            <form string="Current FY Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="segment1" readonly="1"/>
+                            <field name="proposed_amount" readonly="1" string="Proposed Amount"/>
+                        </group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="balance" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Details">
+
+                            <button name="action_load_current_organizations" string="Load Organizations" type="object" class="btn-primary"/>
+                            <button name="action_export_template" string="Export Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current'}"/>
+                            <button name="action_open_import_tier2_wizard" string="Import Template" type="object" class="btn-secondary mx-2" context="{'active_year_type': 'current'}"/>
+                            <field name="organization_detail_ids" nolabel="1">
+                                <list editable="bottom" create="0">
+                                    <field name="segment1" readonly="1"/>
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="proposed_amount" sum="total" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+1 ===================== -->
+    <record id="view_budget_ceiling_tier2_line_form_fy1" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.line.form.fy1</field>
+        <field name="model">budget.ceiling.tier2.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+1 Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="segment1" readonly="1"/>
+                            <field name="proposed_amount_fy1" readonly="1" string="Proposed Amount"/>
+                        </group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="balance_fy1" widget="monetary" string="Variance"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Details">
+
+                            <button name="action_load_fy1_organizations" string="Load Organizations" type="object" class="btn-primary"/>
+
+                            <field name="organization_fy1_ids" nolabel="1">
+                                <list editable="bottom" create="0">
+                                    <field name="segment1" readonly="1"/>
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="proposed_amount" sum="total" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== FY+2 ===================== -->
+    <record id="view_budget_ceiling_tier2_line_form_fy2" model="ir.ui.view">
+        <field name="name">budget.ceiling.tier2.line.form.fy2</field>
+        <field name="model">budget.ceiling.tier2.line</field>
+        <field name="arch" type="xml">
+            <form string="FY+2 Details">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="segment1" readonly="1"/>
+                            <field name="proposed_amount_fy2" readonly="1" string="Proposed Amount"/>
+                        </group>
+                        <group>
+                            <field name="account_id" readonly="1"/>
+                            <field name="balance_fy2" widget="monetary" string="Variance"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Details">
+
+                            <button name="action_load_fy2_organizations" string="Load Organizations" type="object" class="btn-primary"/>
+
+                            <field name="organization_fy2_ids" nolabel="1">
+                                <list editable="bottom" create="0">
+                                    <field name="segment1" readonly="1"/>
+                                    <field name="segment2" optional="hide"/>
+                                    <field name="segment3" optional="hide"/>
+                                    <field name="segment4" optional="hide"/>
+                                    <field name="segment5" optional="hide"/>
+                                    <field name="segment6" optional="hide"/>
+                                    <field name="segment7" optional="hide"/>
+                                    <field name="segment8" optional="hide"/>
+                                    <field name="segment9" optional="hide"/>
+                                    <field name="segment10" optional="hide"/>
+                                    <field name="proposed_amount" sum="total" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== ACTIONS ===================== -->
+    <record id="action_tier2_line_current" model="ir.actions.act_window">
+        <field name="name">Current FY Details</field>
+        <field name="res_model">budget.ceiling.tier2.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier2_line_form_current"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier2_line_fy1" model="ir.actions.act_window">
+        <field name="name">FY+1 Details</field>
+        <field name="res_model">budget.ceiling.tier2.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier2_line_form_fy1"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_tier2_line_fy2" model="ir.actions.act_window">
+        <field name="name">FY+2 Details</field>
+        <field name="res_model">budget.ceiling.tier2.line</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_budget_ceiling_tier2_line_form_fy2"/>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

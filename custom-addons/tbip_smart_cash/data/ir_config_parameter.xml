@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Cutoff date (MM-DD) for blocking new requests at FY end -->
+        <record id="param_cutoff_mmdd" model="ir.config_parameter">
+            <field name="key">smart_cash.request_cutoff_mmdd</field>
+            <field name="value">12-25</field>
+        </record>
+
+        <!-- FY-end reversal trigger date (MM-DD) -->
+        <record id="param_reversal_mmdd" model="ir.config_parameter">
+            <field name="key">smart_cash.reversal_mmdd</field>
+            <field name="value">03-31</field>
+        </record>
+
+        <!-- Code of the Treasury bank journal (source of card loadings) -->
+        <record id="param_treasury_code" model="ir.config_parameter">
+            <field name="key">smart_cash.treasury_journal_code</field>
+            <field name="value">TREAS</field>
+        </record>
+
+        <!-- Toggle cash plan availability gate (default: off) -->
+        <record id="param_cash_plan_check" model="ir.config_parameter">
+            <field name="key">smart_cash.enable_cash_plan_check</field>
+            <field name="value">False</field>
+        </record>
+
+        <!-- Model providing approved monthly cash plans per SU -->
+        <record id="param_cash_plan_model" model="ir.config_parameter">
+            <field name="key">smart_cash.cash_plan_model</field>
+            <field name="value">budget.distribution</field>
+        </record>
+    </data>
+</odoo>

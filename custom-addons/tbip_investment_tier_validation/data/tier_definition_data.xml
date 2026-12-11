@@ -1,0 +1,16 @@
+<odoo>
+    <data noupdate="1">
+
+        <record id="tier_definition_investment_registration" model="tier.definition">
+            <field name="name">Investment Registration Approval</field>
+            <field name="model_id"
+                   ref="tbip_investment_tier_validation.model_investment_registration"/>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="sequence">1</field>
+            <field name="approve_sequence">1</field>
+            <field name="server_action_id" ref="tbip_investment_tier_validation.action_investment_registration_approved"/>
+            <field name="rejected_server_action_id" ref="tbip_investment_tier_validation.action_investment_registration_draft"/>
+        </record>
+
+    </data>
+</odoo>

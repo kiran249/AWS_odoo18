@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_endpoint_config_tree" model="ir.ui.view">
+        <field name="name">endpoint.configuration.list</field>
+        <field name="model">endpoint.configuration</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="endpoint_url"/>
+                <field name="http_method"/>
+                <field name="current_status"/>
+                <field name="last_checked_on"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+
+    <record id="view_endpoint_config_form" model="ir.ui.view">
+        <field name="name">endpoint.configuration.form</field>
+        <field name="model">endpoint.configuration</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <sheet>
+
+                    <group>
+
+                        <group>
+                            <field name="name"/>
+                            <field name="endpoint_url"/>
+                            <field name="http_method"/>
+                        </group>
+
+                        <group>
+                            <field name="expected_timeout"/>
+                            <field name="current_status" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+
+                    </group>
+
+                    <group>
+                        <field name="last_checked_on" readonly="1"/>
+                    </group>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <record id="action_endpoint_configuration" model="ir.actions.act_window">
+        <field name="name">Endpoint Configuration</field>
+        <field name="res_model">endpoint.configuration</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+</odoo>

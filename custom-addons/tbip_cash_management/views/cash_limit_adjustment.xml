@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_cash_limit_adjustment_form" model="ir.ui.view">
+        <field name="name">cash.limit.adjustment.form</field>
+        <field name="model">cash.limit.adjustment</field>
+        <field name="arch" type="xml">
+            <form string="Cash Limit Adjustment">
+                <header>
+                    <!-- <button name="action_submit" string="Submit" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state != 'pending'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'pending'"/> -->
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+
+                            <field name="fiscal_year_id"
+                                   readonly="state != 'draft'"
+                                   domain="[('date_to','&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                            <field name="segment1"
+                                   domain="segment1_domain"
+                                   readonly="state != 'draft'"/>
+                            <field name="month_selection" readonly="state != 'draft'"/>
+                            <field name="segment1_domain" invisible="1"/>
+                            <field name="tier" invisible="1"/>
+                            <field name="monthly_cash_plan_id" force_save="1"/>
+                            <field name="monthly_planned_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="release_plan_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="adjustment_requested_date" readonly="state != 'draft'" required="1"/>
+                            <field name="original_available_balance" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="unreleased_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="adjustment_type" readonly="state != 'draft'"/>
+                            <field name="adjustment_amount" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="state != 'draft'"/>
+                            <field name="current_available_balance" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="justification" readonly="state != 'draft'" required="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Authorization Documents">
+                                <field name="document_record_ids" domain="[('res_model', '=', 'procurement.plan'), ('res_id', '=', id)]" context="{                                     'default_res_model': 'procurement.plan',                                     'default_res_id': id                                 }" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+
+                                    <list editable="bottom" options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                        <field name="sequence" string="#" readonly="1"/>
+
+                                        <field name="res_model" column_invisible="1"/>
+                                        <field name="document_id" options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+
+                                        <field name="description" readonly="1"/>
+                                        <field name="required" readonly="1"/>
+
+                                        <field name="expiry_track" column_invisible="1"/>
+                                        <field name="validity_days" column_invisible="1"/>
+
+                                        <field name="file_type"/>
+
+                                        <field name="file" widget="binary" filename="file_name"/>
+
+                                        <field name="file_name" column_invisible="1"/>
+
+                                        <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                        <field name="validity_days" readonly="1"/>
+                                        <field name="expires_in" readonly="1"/>
+                                        <field name="res_model" column_invisible="1" default="'procurement.plan'"/>
+                                    </list>
+                                </field>
+                            </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_cash_limit_adjustment_tree" model="ir.ui.view">
+        <field name="name">cash.limit.adjustment.tree</field>
+        <field name="model">cash.limit.adjustment</field>
+        <field name="arch" type="xml">
+            <list string="Cash Limit Adjustments" default_order="name desc">
+                <field name="name"/>
+                <field name="segment1"/>
+                <field name="release_plan_id"/>
+                <field name="original_available_balance" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="adjustment_type"/>
+                <field name="adjustment_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="current_available_balance" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state in ('draft', 'pending')" 
+                       decoration-success="state == 'approved'" 
+                       decoration-danger="state == 'rejected'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action Tier 1 -->
+    <record id="action_cash_limit_adjustment_tier1" model="ir.actions.act_window">
+        <field name="name">Tier 1 Adjustments</field>
+        <field name="res_model">cash.limit.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier1')]</field>
+        <field name="context">
+            {'default_tier': 'tier1','search_default_group_month': 1}
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Tier 1 Cash Limit Adjustment
+            </p>
+        </field>
+    </record>
+
+    <!-- Action Tier 2 -->
+    <record id="action_cash_limit_adjustment_tier2" model="ir.actions.act_window">
+        <field name="name">Tier 2 Adjustments</field>
+        <field name="res_model">cash.limit.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tier','=','tier2')]</field>
+        <field name="context">
+            {'default_tier': 'tier2','search_default_group_month': 1}
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Tier 2 Cash Limit Adjustment
+            </p>
+        </field>
+    </record>
+</odoo>

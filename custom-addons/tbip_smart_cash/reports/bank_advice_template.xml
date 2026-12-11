@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_smart_cash_bank_advice_document">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="o">
+
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <p>
+                            The Manager,<br/>
+                            <t t-if="o.bank_id">
+                                <span t-field="o.bank_id.name"/>
+                            </t>
+                            <t t-else="">
+                                __________________ Bank
+                            </t>
+                            <br/>
+                            Vientiane<br/>
+                            Lao PDR
+                        </p>
+
+                        <br/>
+
+                        <p>
+                            <strong>Date :</strong>
+                            <span t-field="o.bank_advice_date"/>
+                        </p>
+
+                        <p>
+                            <strong>Attention:</strong>
+                            _______________________
+                        </p>
+
+                        <br/>
+
+                        <h4 style="text-align:center;">
+                            REQUEST FOR OPENING SMART CASH ACCOUNT
+                        </h4>
+
+                        <p style="text-align:center;">
+                            <strong>
+                                FOR THE
+                                <span t-field="o.segment1"/>
+                            </strong>
+                        </p>
+
+                        <br/>
+
+                        <p style="text-align:justify;">
+                            This is to request you to open a Lao Kip Smart Cash
+                            Account for the above Ministry and issue a Smart Card.
+                            The title of the account shall be
+                            "<strong>
+                                <span t-field="o.segment1"/>
+                                Smart Cash Account
+                            </strong>"
+                            and the maximum withdrawal limit shall be
+                            <strong>
+                                <span t-field="o.currency_id"/>
+                                <span t-field="o.financial_limit"/>
+                            </strong>.
+                        </p>
+
+                        <p style="text-align:justify;">
+                            The mode of operation for this Smart Cash Account
+                            shall be the same as other Smart Cash Accounts
+                            maintained by your Bank.
+                        </p>
+
+                        <p>
+                            The card should be issued to the Officer with the
+                            following particulars.
+                        </p>
+
+                        <p>
+                            <strong>Name:</strong>
+                            <t t-if="o.treasurer_id">
+                                <span t-field="o.treasurer_id.name"/>
+                            </t>
+                            <t t-else="">
+                                __________________________
+                            </t>
+                        </p>
+
+                        <p>
+                            <strong>Title:</strong>
+                            Treasurer
+                        </p>
+
+                        <p>
+                            <strong>Identity Card No:</strong>
+                            <t t-if="o.treasurer_employee_id">
+                                <span t-field="o.treasurer_employee_id"/>
+                            </t>
+                            <t t-else="">
+                                __________________________
+                            </t>
+                        </p>
+
+                        <br/>
+
+                        <p style="text-align:justify;">
+                            Enclosed please find the copy of the request
+                            submitted by the Ministry requesting the opening of
+                            this Smart Cash Account.
+                        </p>
+
+                        <p>
+                            Please notify us as soon as possible once the
+                            account has been opened.
+                        </p>
+
+                        <br/><br/>
+
+                        <p>
+                            Yours Sincerely,
+                        </p>
+
+                        <br/>
+
+                        <p>
+                            ____________________________________
+                        </p>
+
+                        <p>
+                            Director General - National Treasury
+                        </p>
+
+                        <br/><br/>
+
+                        <!-- <p>
+                            <strong>CC:</strong>
+                        </p>
+
+                        <ul>
+                            <li>Auditor General</li>
+                        </ul> -->
+
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

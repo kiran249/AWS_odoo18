@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_requisition_category_tree" model="ir.ui.view">
+        <field name="name">requisition.category.tree</field>
+        <field name="model">requisition.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="requisition_category"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_requisition_category_form" model="ir.ui.view">
+        <field name="name">requisition.category.form</field>
+        <field name="model">requisition.category</field>
+        <field name="arch" type="xml">
+            <form string="Requisition Category">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="requisition_category"/>
+                        <field name="active"/>
+                        
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_requisition_category" model="ir.actions.act_window">
+        <field name="name">Requisition Categories</field>
+        <field name="res_model">requisition.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_requisition_category"
+              name="Requisition Categories"
+              parent="tbip_base.menu_vendor_bills_configs"
+              action="action_requisition_category"
+              sequence="13"/>
+
+</odoo>

@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="tbip_bank_recon_pdf">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="d" t-value="doc.get_report_data()" />
+                <t t-set="fc" t-value="d['foreign_currency']" />
+                <t t-set="company" t-value="d['company']" />
+                <t t-call="web.basic_layout">
+                    <div class="recon_report">
+                        <style>
+                            .recon-hdr { text-align:center; line-height:1.35; }
+                            .recon-hdr .org { font-weight:bold; font-size:16px; }
+                            .recon-hdr .rpt { font-size:13px; font-weight:bold; }
+                            .recon-hdr .sub { font-size:11px; }
+                            .recon-acc { font-size:11px; margin-top:4px; font-weight:bold; text-align:center; }
+                            table.recon { width:100%; border-collapse:collapse; border:1px solid #555; font-size:10px; }
+                            table.recon th { padding:6px; border:1px solid #555; text-align:left; font-weight:bold; background:#f0f0f0; }
+                            table.recon td { padding:5px; border:1px solid #555; vertical-align:top; }
+                            .amt { text-align:right; }
+                            .ind { padding-left:22px !important; }
+                            .b { font-weight:bold; background:#f7f7f7; }
+                            .sec { font-style:italic; background:#fafafa; }
+                            .ctr { text-align:center; }
+                            .sumtbl { width:80%; margin:0 auto; }
+                            .sign { width:80%; margin:26px auto 0 auto; font-size:11px; }
+                            .noborder td { border:none !important; }
+                        </style>
+
+                        <!-- HEADER (repeats on every page) -->
+                        <div class="header">
+                            <div class="text-center">
+                                <t t-if="company.logo">
+                                    <img t-att-src="image_data_uri(company.logo)" style="max-height:45px; margin-bottom:4px;" />
+                                    <br />
+                                </t>
+                            </div>
+                            <div class="recon-hdr">
+                                <div class="org" t-out="company.name" />
+                                <div class="rpt">Bank Reconciliation Report</div>
+                                <div class="sub" t-if="company.street or company.city">
+                                    <span t-if="company.street" t-esc="company.street" />
+                                    <t t-if="company.street and company.city">, </t>
+                                    <span t-if="company.city" t-esc="company.city" />
+                                    <span t-if="company.country_id"> - <t t-esc="company.country_id.name" /></span>
+                                </div>
+                                <div class="sub">AS OF <span t-out="d['date']" t-options="{'widget': 'date'}" /></div>
+                            </div>
+                            <div class="recon-acc" t-if="d['journal'].bank_account_id">
+                                Account No. <span t-out="d['journal'].bank_account_id.acc_number" />
+                            </div>
+                            <div class="recon-acc" t-if="d['report_currency']">
+                                Currency: <span t-out="d['report_currency'].name" />
+                                <span t-if="d['report_currency'].symbol">(<t t-out="d['report_currency'].symbol" />)</span>
+                            </div>
+                            <hr style="margin:6px 0; border-top:1px solid #999;" />
+                        </div>
+
+                        <!-- BODY -->
+                        <div class="page">
+                        <t t-if="d['show_summary']">
+                        <br />
+
+                        <table class="recon sumtbl">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">Description</th>
+                                    <th style="text-align:center;">Section</th>
+                                    <th style="text-align:center;" t-if="fc">Amount (<span t-out="d['foreign_currency_id'].name" />)</th>
+                                    <th style="text-align:center;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="b">Bank Balance</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['bank_balance'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['bank_balance'])" /></td>
+                                </tr>
+                                <tr><td class="sec">Add:</td><td /><td t-if="fc" /><td /></tr>
+                                <tr>
+                                    <td class="ind">Deposit in Transit</td>
+                                    <td class="ctr">Deposit in Transit</td>
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['deposit_in_transit_total'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['deposit_in_transit_total'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Sub Total</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['bank_add_subtotal'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['bank_add_subtotal'])" /></td>
+                                </tr>
+                                <tr><td class="sec">Deduct:</td><td /><td t-if="fc" /><td /></tr>
+                                <tr>
+                                    <td class="ind">Check Outstanding</td>
+                                    <td class="ctr">Check Outstanding</td>
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['check_outstanding_total'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['check_outstanding_total'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind">Payment not recorded in Bank St.</td>
+                                    <td class="ctr">Payment not in Bank St.</td>
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['payment_not_in_bank_total'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['payment_not_in_bank_total'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Sub Total</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['bank_deduct_subtotal'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['bank_deduct_subtotal'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Net Difference</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['bank_net'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['bank_net'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Adjusted Balance</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['bank_adjusted'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['bank_adjusted'])" /></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="b">Book Balance</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['book_balance'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['book_balance'])" /></td>
+                                </tr>
+                                <tr><td class="sec">Add:</td><td /><td t-if="fc" /><td /></tr>
+                                <tr>
+                                    <td class="ind">Amount to be Cleared</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['amount_to_be_cleared'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['amount_to_be_cleared'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind">Deposit not recorded in General Ledger</td>
+                                    <td class="ctr">Deposit not in G/L</td>
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['deposit_not_in_gl_total'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['deposit_not_in_gl_total'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Sub Total</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['book_add_subtotal'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['book_add_subtotal'])" /></td>
+                                </tr>
+                                <tr><td class="sec">Deduct:</td><td /><td t-if="fc" /><td /></tr>
+                                <tr>
+                                    <td class="ind">Payment not recorded in General Ledger</td>
+                                    <td class="ctr">Payment not in G/L</td>
+                                    <td t-if="fc" class="amt"><span t-out="doc.format_amount(d['payment_not_in_gl_total'])" /></td>
+                                    <td class="amt"><span t-out="doc.format_amount(d['payment_not_in_gl_total'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Sub Total</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['book_deduct_subtotal'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['book_deduct_subtotal'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Net Difference</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['book_net'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['book_net'])" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="b">Adjusted Balance</td>
+                                    <td class="ctr" />
+                                    <td t-if="fc" class="amt b"><span t-out="doc.format_amount(d['book_adjusted'])" /></td>
+                                    <td class="amt b"><span t-out="doc.format_amount(d['book_adjusted'])" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="recon sign noborder">
+                            <tr>
+                                <td class="text-center">
+                                    <span t-out="d['prepared_by']" /><br />
+                                    ______________________<br />Prepared by
+                                </td>
+                                <td class="text-center">
+                                    <span t-if="d['approved_by']" t-out="d['approved_by']" /><br />
+                                    ______________________<br />Approved by
+                                </td>
+                            </tr>
+                        </table>
+                        </t>
+
+                        <t t-foreach="d['sections']" t-as="section">
+                            <div
+                                t-if="d['show_summary'] or not section_first"
+                                style="page-break-before: always;"
+                            />
+                            <div class="recon-hdr" style="margin-top:6px;">
+                                <div class="rpt" t-out="section['title']" />
+                            </div>
+                            <br />
+                            <table class="recon">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:left;">Reference</th>
+                                        <th style="text-align:center;" t-if="fc">Amount (<span t-out="d['foreign_currency_id'].name" />)</th>
+                                        <th style="text-align:center;">Amount</th>
+                                        <th style="text-align:center;">Date</th>
+                                        <th style="text-align:center;">Remark</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="section['rows']" t-as="row">
+                                        <td t-out="row['reference']" />
+                                        <td t-if="fc" class="amt"><span t-out="doc.format_amount(row['amount_fc'])" /></td>
+                                        <td class="amt"><span t-out="doc.format_amount(row['amount'])" /></td>
+                                        <td t-out="row['date']" t-options="{'widget': 'date'}" />
+                                        <td t-out="row['remark']" />
+                                    </tr>
+                                    <tr t-if="not section['rows']">
+                                        <td t-att-colspan="fc and 5 or 4" class="text-center"><em>No records</em></td>
+                                    </tr>
+                                    <tr t-if="section['rows']">
+                                        <td class="b">Total</td>
+                                        <td t-if="fc" class="amt b"><span t-out="doc.format_amount(section['total_fc'])" /></td>
+                                        <td class="amt b"><span t-out="doc.format_amount(section['total'])" /></td>
+                                        <td /><td />
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        </div>
+
+                        <!-- FOOTER (repeats on every page) -->
+                        <div class="footer">
+                            <div t-if="report_type == 'pdf'" style="text-align:center; font-size:9px; border-top:1px solid #999; padding-top:3px;">
+                                Page <span class="page" /> / <span class="topage" />
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

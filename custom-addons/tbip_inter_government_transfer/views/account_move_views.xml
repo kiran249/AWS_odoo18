@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="view_move_form_inter_government_transfer" model="ir.ui.view">
+    <field name="name">account.move.form.inter.government.transfer</field>
+    <field name="model">account.move</field>
+    <field name="inherit_id" ref="account.view_move_form"/>
+    <field name="arch" type="xml">
+
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="inter_government_transfer"  invisible="1"/>
+            </xpath>
+
+           <xpath expr="//button[@name='button_draft']" position="attributes">
+                <attribute name="invisible">
+                    not show_reset_to_draft_button or inter_government_transfer
+                </attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='button_set_checked']" position="attributes">
+                <attribute name="invisible">
+                    checked or state == 'draft' or inter_government_transfer
+                </attribute>
+            </xpath>
+            <xpath expr="//button[@name='%(account.action_view_account_move_reversal)d']" position="attributes">
+                <attribute name="invisible">
+                    move_type != 'entry' or state != 'posted' or payment_state == 'reversed' or inter_government_transfer
+                </attribute>
+            </xpath>
+
+            <xpath expr="//group[@id='header_left_group']/div[@class='o_col']" position="after">
+                 
+                <field name="create_date" widget="date" date="true" invisible="not inter_government_transfer"/>
+                <field name="available_payment_amount" widget="monitary" invisible="not inter_government_transfer"/>
+            </xpath>
+           
+
+            <xpath expr="//field[@name='segment1']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment2']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment3']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment4']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment5']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment6']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment7']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment8']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment9']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='segment10']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//label[@for='pay_from']" position="attributes">
+                
+                <attribute name="invisible">move_type != 'entry' or inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='pay_from']" position="attributes">
+                <attribute name="readonly">state != 'draft'</attribute>
+                <attribute name="invisible">move_type != 'entry' or inter_government_transfer</attribute>
+
+            </xpath>
+
+            <xpath expr="//field[@name='sec_account_id']" position="attributes">
+               <attribute name="invisible">move_type != 'entry' or inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='amount']" position="attributes">
+                <attribute name="invisible">move_type != 'entry' or inter_government_transfer</attribute>
+            </xpath>
+
+           
+
+            <xpath expr="//field[@name='ref'][@invisible=&quot;move_type in ('in_invoice', 'in_receipt', 'in_refund', 'out_invoice', 'out_refund')&quot;]"
+                position="attributes">
+                <attribute name="invisible">
+                    move_type in ('in_invoice', 'in_receipt', 'in_refund', 'out_invoice', 'out_refund') or inter_government_transfer
+                </attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="required"> not inter_government_transfer</attribute>
+            </xpath>
+            <xpath expr="//label[@for='journal_id']" position="attributes">
+                
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//label[@for='currency_id']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//div[@name='journal_div']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+
+            <xpath expr="//notebook" position="before">
+
+                <group col="2" invisible="not inter_government_transfer">
+
+                    <!-- LEFT: Transfer From -->
+                    <group string="Transfer From">
+                        <field name="segment1_from" required="inter_government_transfer" readonly="state != 'draft'"/>
+                        <field name="segment2_from" readonly="state != 'draft'"/>
+                        <field name="segment3_from" readonly="state != 'draft'"/>
+                        <field name="segment4_from" readonly="state != 'draft'"/>
+                        <field name="segment5_from" readonly="state != 'draft'"/>
+                        <field name="segment6_from" readonly="state != 'draft'"/>
+                        <field name="segment7_from" readonly="state != 'draft'"/>
+                        <field name="segment8_from" readonly="state != 'draft'"/>
+                        <field name="segment9_from" readonly="state != 'draft'"/>
+                        <field name="segment10_from" readonly="state != 'draft'"/>
+                        <field name="from_journal" domain="[('id', '!=', to_journal), ('type', 'in', ['cash', 'bank'])]" readonly="state != 'draft'"/>
+                        <field name="from_account_number"/>
+                        
+                        <field name="amount" readonly="state != 'draft'"/>
+                    </group>
+
+                    <!-- RIGHT: Transfer To -->
+                    <group string="Transfer To">
+                        <field name="segment1_to" required="inter_government_transfer"/>
+                        <field name="segment2_to" readonly="state != 'draft'"/>
+                        <field name="segment3_to" readonly="state != 'draft'"/>
+                        <field name="segment4_to" readonly="state != 'draft'"/>
+                        <field name="segment5_to" readonly="state != 'draft'"/>
+                        <field name="segment6_to" readonly="state != 'draft'"/>
+                        <field name="segment7_to" readonly="state != 'draft'"/>
+                        <field name="segment8_to" readonly="state != 'draft'"/>
+                        <field name="segment9_to" readonly="state != 'draft'"/>
+                        <field name="segment10_to" readonly="state != 'draft'"/>
+                        <field name="to_journal" domain="[('id', '!=', from_journal), ('type', 'in', ['cash', 'bank'])]" readonly="state != 'draft'"/>
+                        <field name="to_account_number"/>
+                    </group>
+
+                </group>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_account_move_form_inherit_treasury_type_invisible" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.treasury.type.invisible</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="tbip_bill_processing.view_account_move_form_inherit_treasury_type"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="inter_government_transfer"  invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='treasury_type']" position="attributes">
+                <attribute name="invisible">inter_government_transfer</attribute>
+            </xpath>
+            <xpath expr="//field[@name='priority_type_id']" position="attributes">
+                <attribute name="invisible">
+                    state not in ('approved', 'posted') or inter_government_transfer </attribute>
+            </xpath>
+            
+
+        </field>
+    </record>
+
+    
+
+    <record id="view_move_line_tree_inherit_description" model="ir.ui.view">
+        <field name="name">account.view_move_line_tree.inherit.description</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="string">Description</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_move_tree_inter_government_transfer" model="ir.ui.view">
+        <field name="name">account.move.tree.inter.government.transfer</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="inter_government_transfer"  invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="from_journal"
+                    column_invisible="not context.get('hide_igt_columns')"/>
+
+                <field name="to_journal"
+                    column_invisible="not context.get('hide_igt_columns')"/>
+            </xpath>
+            <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="column_invisible">context.get('hide_igt_columns')</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="column_invisible">context.get('hide_igt_columns')</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='ref']" position="attributes">
+                <attribute name="column_invisible">context.get('hide_igt_columns')</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- <record id="view_move_form_inter_government_transfer" model="ir.ui.view">
+        <field name="name">account.move.form.inter.government.transfer</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//button[@name='button_draft']" position="attributes">
+                <attribute name="invisible">
+                    inter_government_transfer = 'True'
+                </attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='button_set_checked']" position="attributes">
+                <attribute name="invisible">
+                    checked or state == 'draft' or inter_government_transfer = 'True'
+                </attribute>
+            </xpath>
+
+        </field>
+    </record> -->
+
+    <record id="action_journal_entry_inter_government_transfer" model="ir.actions.act_window">
+        <field name="name">Inter Government Transfer</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="account.view_move_tree"/>
+        <field name="search_view_id" ref="account.view_account_move_filter"/>
+
+        <field name="context">
+            {
+                'default_move_type': 'entry',
+                'view_no_maturity': True,
+                'contra_voucher': True,
+                'default_inter_government_transfer': True,
+                'hide_igt_columns': True
+            }
+        </field>
+
+        <field name="domain">
+            [
+                ('journal_payment_type', '=', 'contra'),
+                ('inter_government_transfer', '=', True)
+            ]
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_inter_government_transfer_root"
+        name="Inter Government Transfer"
+        parent="account.menu_finance" 
+        sequence="5"
+       />
+    
+    <menuitem id="menu_inter_government_transfer" name="Inter Government Transfer" action="action_journal_entry_inter_government_transfer" parent="menu_inter_government_transfer_root" sequence="10"/>
+
+
+</odoo>

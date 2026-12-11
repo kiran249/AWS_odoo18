@@ -1,0 +1,19 @@
+<odoo>
+    <menuitem id="menu_processed_bills_root"
+              name="Processed Bills"
+              parent="account.menu_finance"
+              sequence="4"/>
+
+    <menuitem id="menu_bill_notifications"
+              name="Notifications"
+              parent="menu_processed_bills_root"
+              action="action_bill_notifications"
+              sequence="10"/>
+
+    <menuitem id="menu_processed_bills"
+          name="Processed Bills"
+          parent="menu_processed_bills_root"
+          action="action_processed_bills"
+          groups="tbip_bill_processing.group_treasury_operation_officers"
+          sequence="20"/>
+</odoo>

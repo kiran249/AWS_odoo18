@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- Group that controls who may reset a running/approved asset back
+             to draft. Only users added to this group see the
+             "Set to Draft" button on the asset registry form. -->
+        <record id="group_asset_set_to_draft" model="res.groups">
+            <field name="name">Asset: Allow Set to Draft</field>
+            <field name="category_id"
+                   ref="base.module_category_hidden"/>
+        </record>
+
+    </data>
+</odoo>

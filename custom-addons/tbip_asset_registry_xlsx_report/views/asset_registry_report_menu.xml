@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_tbip_asset_registry_report"
+              name="Asset Registry Report"
+              parent="tbip_account_assets.menu_asset_reporting"
+              action="action_tbip_asset_registry_report_wizard"
+              sequence="10"/>
+
+</odoo>

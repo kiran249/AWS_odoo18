@@ -1,0 +1,104 @@
+<odoo>
+    <data>
+
+        <record id="view_pdf_template_tree" model="ir.ui.view">
+            <field name="name">pdf.template.list</field>
+            <field name="model">pdf.template</field>
+            <field name="arch" type="xml">
+                <list string="PDF Templates">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="model_id"/>
+                    <field name="model_name"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_pdf_template_form" model="ir.ui.view">
+            <field name="name">pdf.template.form</field>
+            <field name="model">pdf.template</field>
+            <field name="arch" type="xml">
+                <form string="PDF Template">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name" placeholder="e.g. Asset Sale Agreement"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="model_id"/>
+                                <field name="model_name" invisible="1"/>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Template Body" name="body">
+                                <field name="body_html"
+                                       widget="html"
+                                       nolabel="1"
+                                       placeholder="Author the report body with dynamic placeholders"
+                                       options="{
+                                           'codeview': true,
+                                           'dynamic_placeholder': true,
+                                           'disableVideo': true,
+                                           'dynamic_placeholder_model_reference_field': 'model_name',
+                                           'sanitize': false
+                                       }"
+                                       forcesave="1"/>
+                            </page>
+                            <page string="Internal Note" name="note">
+                                <field name="note" nolabel="1"
+                                       placeholder="When to use this template (not printed)"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_pdf_template_search" model="ir.ui.view">
+            <field name="name">pdf.template.search</field>
+            <field name="model">pdf.template</field>
+            <field name="arch" type="xml">
+                <search string="PDF Templates">
+                    <field name="name"/>
+                    <field name="model_id"/>
+                    <field name="model_name"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Model" name="group_model"
+                                context="{'group_by': 'model_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_pdf_template" model="ir.actions.act_window">
+            <field name="name">PDF Templates</field>
+            <field name="res_model">pdf.template</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_pdf_template_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a reusable PDF template
+                </p>
+                <p>
+                    Author one HTML template per model with dynamic
+                    placeholders, then select it on the record to render.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_pdf_template_root"
+                  name="PDF Templates"
+                  parent="tbip_base.menu_impactpro_configurations"
+                  action="action_pdf_template"
+                  sequence="90"/>
+
+    </data>
+</odoo>

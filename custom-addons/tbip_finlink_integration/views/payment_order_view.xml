@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_payment_order_form_finlink" model="ir.ui.view">
+        <field name="name">payment.order.form.finlink</field>
+        <field name="model">payment.order</field>
+        <field name="inherit_id" ref="tbip_payment_processing.view_payment_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Send to FinLink button -->
+            <xpath expr="//button[@name='action_open_status_import']" position="before">
+                <button name="action_send_to_finlink"
+                        string="Send to FinLink"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'approved' or (finlink_total_rows and finlink_total_rows == finlink_total_row_success)"/>
+                <button name="action_inquire_finlink_status"
+                    type="object"
+                    string="Inquire FinLink Status"
+                    class="btn-primary" invisible="1"/>
+            </xpath>
+
+            <!-- FinLink Tab -->
+            <xpath expr="//notebook/page[1]" position="after">
+                <page string="FinLink">
+                    <group>
+                        <group string="FinLink Details">
+                            <field name="finlink_reference"/>
+                            <field name="finlink_batch_instruction_no" invisible="1"/>
+                            <field name="finlink_transaction_date"/>
+                            <field name="finlink_total_rows"/>
+                            <field name="finlink_total_row_success"/>
+                        </group>
+
+                        <group string="FinLink Response">
+                            <field name="finlink_status"/>
+                            <field name="finlink_response_code"/>
+                            <field name="finlink_response_message"/>
+                            <field name="finlink_trace_id"/>
+                        </group>
+                    </group>
+                    <group string="Per Payment Request Result">
+                        <field name="finlink_item_results" nolabel="1" colspan="2"/>
+                    </group>
+                </page>
+            </xpath>
+
+            <xpath expr="//field[@name='payment_request_line_ids']/list/field[@name='payment_state']"
+                   position="after">
+                <field name="finlink_response_message" string="Message" optional="show"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_payment_order_tree_finlink" model="ir.ui.view">
+        <field name="name">payment.order.tree.finlink</field>
+        <field name="model">payment.order</field>
+        <field name="inherit_id"
+            ref="tbip_payment_processing.view_payment_order_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//list" position="inside">
+
+                <header>
+                    <button name="action_send_batch_to_finlink"
+                            string="Send Batch to FinLink"
+                            type="object"
+                            class="btn-primary"/>
+                </header>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

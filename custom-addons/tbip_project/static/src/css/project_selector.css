@@ -1,0 +1,24 @@
+/* Select Combination button on the plan line list.
+
+   A fixed 140px width made the button wider than the cell it sits in, so it
+   spilled over the Organization column beside it. The button now sizes to the
+   column and truncates its label instead; the full text stays available as the
+   button's title tooltip. */
+.project_selector_btn {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Select Combination pop-up: one tick per row. The list's own row selector is
+   client-side only (the wizard can't read it), so it is hidden; the
+   "selected" checkbox is the tick that counts. */
+.o_combo_selector_list .o_list_record_selector {
+    display: none !important;
+}
+.o_combo_selector_list th[data-name="selected"],
+.o_combo_selector_list td[name="selected"] {
+    width: 40px !important;
+    text-align: center;
+}

@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_payroll_import,payroll.import,model_payroll_import,base.group_user,1,1,1,1
+access_payroll_import_line,payroll.import.line,model_payroll_import_line,base.group_user,1,1,1,1
+access_payroll_import_line_amount,payroll.import.line.amount,model_payroll_import_line_amount,base.group_user,1,1,1,1
+access_payroll_import_wizard_user,payroll.import.wizard.user,model_payroll_import_wizard,base.group_user,1,1,1,1
+access_payroll_export_account_wizard,payroll.export.account.wizard,model_payroll_export_account_wizard,base.group_user,1,1,1,1
+access_mass_sso_collection,mass.sso.collection,model_mass_sso_collection,account.group_account_user,1,1,1,1
+access_mass_sso_collection_line,mass.sso.collection.line,model_mass_sso_collection_line,account.group_account_user,1,1,1,1

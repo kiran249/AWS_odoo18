@@ -1,0 +1,79 @@
+<odoo>
+    <record id="strategic_capital_exp_ceiling_inherit_tier_validation" model="ir.ui.view">
+        <field name="name">strategic.expenditure.ceiling.inherit.tier.validation</field>
+        <field name="model">strategic.expenditure.ceiling</field>
+        <field name="inherit_id" ref="tbip_budget_control.view_strategic_expenditure_ceiling_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+            <page string="Authorization Documents">
+                            <field name="document_record_ids"
+                                   domain="[('res_model', '=', 'strategic.expenditure.ceiling'), ('res_id', '=', id)]"
+                                   context="{'default_res_model': 'strategic.expenditure.ceiling', 'default_res_id': id}"
+                                   options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                <list editable="bottom"
+                                      options="{'no_create': True,'no_create_edit': True, 'no_open': True}">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"/>
+                                    <field name="document_id"
+                                           options="{'no_create': True,'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="required" readonly="1"/>
+                                    <field name="expiry_track" column_invisible="1"/>
+                                    <field name="file_type"/>
+                                    <field name="file" widget="binary" filename="file_name"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="expiry_date" options="{'min_date': 'today'}"/>
+                                    <field name="validity_days" readonly="1" string="Min Validity"/>
+                                    <field name="expires_in" readonly="1"/>
+                                    <field name="res_model" column_invisible="1"
+                                           default="'strategic.expenditure.ceiling'"/>
+                                </list>
+                            </field>
+             </page>
+                <page name="move_history" string="Approval History">
+                    <field name="move_history_ids" readonly="1">
+                        <list editable="top" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'">
+                            <field name="sequence"/>
+                            <field name="requested_by"/>
+                            <field name="description"/>
+                            <field name="status"/>
+                            <field name="todo_by"/>
+                            <field name="done_by"/>
+                            <field name="validation_date"/>
+                            <field name="comment"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <xpath expr="//field[@name='fiscal_year_id']" position="after">
+                <field name="validate_label" invisible="1"/>
+                <field name="reject_label" invisible="1"/>
+                <field name="forward_label" invisible="1"/>
+                <field name="return_label" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_strategic_capital_exp_ceiling_approved" model="ir.actions.server">
+        <field name="name">Set to Approve</field>
+        <field name="model_id" ref="tbip_budget_control.model_strategic_expenditure_ceiling"/>
+        <field name="binding_model_id" ref="tbip_budget_control.model_strategic_expenditure_ceiling"/>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    records.action_approve()
+        </field>
+    </record>
+
+    <record id="action_strategic_capital_exp_ceiling_draft" model="ir.actions.server">
+        <field name="name">Set to Draft</field>
+        <field name="model_id" ref="tbip_budget_control.model_strategic_expenditure_ceiling"/>
+        <field name="binding_model_id" ref="tbip_budget_control.model_strategic_expenditure_ceiling"/>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    records.action_reset_to_draft()
+        </field>
+    </record>
+</odoo>

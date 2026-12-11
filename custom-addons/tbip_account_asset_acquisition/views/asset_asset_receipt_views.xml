@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!--
+        Receipt-generated assets are now linked to their product via
+        the standard product_id field, and to their provenance via
+        source_receipt_id (the incoming picking) and
+        source_purchase_order_id. The old "Fixed Asset" tab that
+        listed source receipt lines has been removed; these three
+        fields are placed next to the vendor (partner) field on the
+        main form instead. Each is hidden when empty so
+        manually-created assets stay clean.
+    -->
+    <record id="view_eh_asset_form_source_products"
+            model="ir.ui.view">
+        <field name="name">asset.asset.form.source.references</field>
+        <field name="model">asset.asset</field>
+        <field name="inherit_id"
+               ref="tbip_account_assets.view_eh_asset_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+<!--                <field name="product_id"-->
+<!--                       readonly="1"-->
+<!--                       options="{'no_open': False}"-->
+<!--                       invisible="not product_id"/>-->
+                <field name="source_receipt_id"
+                       readonly="1"
+                       options="{'no_open': False}"
+                       invisible="not source_receipt_id"/>
+                <field name="source_purchase_order_id"
+                       readonly="1"
+                       options="{'no_open': False}"
+                       invisible="not source_purchase_order_id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

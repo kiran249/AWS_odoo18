@@ -1,0 +1,12 @@
+// Budget line pop-up: the theme forces black on one2many list cells
+// (td.o_field_cell, !important), so out-rank it to show the rows with zero /
+// negative balance (decoration-danger) in red.
+.o_bill_budget_line_selector.o_field_one2many table.o_list_table > tbody > tr.o_data_row.text-danger > td.o_field_cell {
+    color: #dc3545 !important;
+}
+
+// Bill lines: Budget Balance in red when the budget line cannot cover the line
+// amount (decoration-danger on the field), same theme override.
+.o_field_one2many[name="invoice_line_ids"] table.o_list_table > tbody > tr > td.o_field_cell.text-danger[name="budget_balance"] {
+    color: #dc3545 !important;
+}

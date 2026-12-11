@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_template_form_stamp_fields" model="ir.ui.view">
+        <field name="name">product.template.form.stamp.fields</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <group name="group_standard_price" position="inside">
+                <field name="is_stamp_product"/>
+            </group>
+        </field>
+    </record>
+    <record id="view_product_normal_form_stamp_fields" model="ir.ui.view">
+        <field name="name">product.product.form.stamp.fields</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <field name="barcode" position="after">
+                <field name="stamp_face_value" invisible="not is_stamp_product"/>
+                <field name="is_stamp_product" invisible="1"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_template_form_serial_range_tracked" model="ir.ui.view">
+        <field name="name">product.template.form.serial.range.tracked</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_template_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tracking']/ancestor::div[hasclass('o_row')][1]"
+                position="after">
+                <label for="is_serial_range_tracked" class="oe_inline"
+                    invisible="type != 'consu' or tracking != 'lot'"/>
+                <div class="o_row w-100" invisible="type != 'consu' or tracking != 'lot'">
+                    <field name="is_serial_range_tracked"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

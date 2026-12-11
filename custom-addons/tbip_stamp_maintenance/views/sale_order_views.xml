@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_stamp_fields" model="ir.ui.view">
+        <field name="name">sale.order.form.stamp.fields</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="before">
+                <field name="has_stamp_lines" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="before">
+                <field name="is_stamp_product" column_invisible="1"/>
+                <field name="stamp_location_id" column_invisible="1"/>
+                <field name="source_lot_id"
+                       domain="[('product_id', '=', product_id), ('stamp_status', '=', 'in_stock'), ('current_location_ids', 'child_of', stamp_location_id)]"
+                       column_invisible="not parent.has_stamp_lines"
+                       invisible="not is_stamp_product"
+                       options="{'no_create': True}"/>
+                <field name="start_serial" optional="show" force_save="1"
+                       column_invisible="not parent.has_stamp_lines" invisible="not is_stamp_product"/>
+                <field name="end_serial" optional="show" force_save="1"
+                       column_invisible="not parent.has_stamp_lines" invisible="not is_stamp_product"/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']" position="inside">
+                <field name="has_stamp_lines" invisible="1"/>
+                <field name="stamp_sale_purpose" required="has_stamp_lines" invisible="not has_stamp_lines"/>
+            </xpath>
+            <field name="warehouse_id" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

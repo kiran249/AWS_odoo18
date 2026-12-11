@@ -1,0 +1,315 @@
+// Unit Submission Status board (consolidated plan).
+// Colours use Bootstrap variables so the board follows light / dark themes.
+
+$usb-muted: #98a2b3;
+$usb-warning: #f79009;
+$usb-info: #2e90fa;
+$usb-success: #12b76a;
+
+.o_usb {
+    --usb-border: var(--bs-border-color, #e4e7ec);
+    --usb-soft: var(--bs-tertiary-bg, #f9fafb);
+    --usb-text-2: var(--bs-secondary-color, #667085);
+    padding: 4px 0 8px;
+
+    .o_usb_empty {
+        padding: 32px;
+        text-align: center;
+        color: var(--usb-text-2);
+    }
+
+    // ── KPI cards ──────────────────────────────────────────
+    .o_usb_kpis {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+
+        @media (max-width: 992px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .o_usb_kpi {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 14px 16px;
+        border: 1px solid var(--usb-border);
+        border-radius: 10px;
+        background: var(--bs-body-bg, #fff);
+        text-align: left;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+        transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+        position: relative;
+        overflow: hidden;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--usb-tone, #{$usb-muted});
+        }
+        &:hover {
+            box-shadow: 0 4px 10px rgba(16, 24, 40, 0.08);
+            transform: translateY(-1px);
+        }
+        &.active {
+            border-color: var(--usb-tone, var(--bs-primary));
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--usb-tone, #714b67) 18%, transparent);
+        }
+    }
+    .o_usb_kpi_total { --usb-tone: var(--bs-primary, #714b67); }
+    .o_usb_kpi_label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--usb-text-2);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .o_usb_kpi_value {
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--bs-emphasis-color, #101828);
+    }
+    .o_usb_kpi_sub {
+        font-size: 0.8rem;
+        color: var(--usb-text-2);
+    }
+
+    // tone helpers (cards + badges)
+    .o_usb_tone_muted { --usb-tone: #{$usb-muted}; }
+    .o_usb_tone_warning { --usb-tone: #{$usb-warning}; }
+    .o_usb_tone_info { --usb-tone: #{$usb-info}; }
+    .o_usb_tone_success { --usb-tone: #{$usb-success}; }
+
+    // ── stacked progress ───────────────────────────────────
+    .o_usb_progress {
+        display: flex;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--usb-soft);
+        border: 1px solid var(--usb-border);
+    }
+    .o_usb_seg { height: 100%; transition: width 0.3s; }
+    .o_usb_seg_approved { background: $usb-success; }
+    .o_usb_seg_submitted { background: $usb-info; }
+    .o_usb_seg_in_progress { background: $usb-warning; }
+    .o_usb_seg_not_started { background: #d0d5dd; }
+
+    .o_usb_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 8px 0 18px;
+        font-size: 0.8rem;
+        color: var(--usb-text-2);
+
+        .o_usb_dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+    }
+
+    // ── toolbar ────────────────────────────────────────────
+    .o_usb_toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+    .o_usb_search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1 1 320px;
+        max-width: 480px;
+        padding: 6px 12px;
+        border: 1px solid var(--usb-border);
+        border-radius: 8px;
+        background: var(--bs-body-bg, #fff);
+
+        .fa-search { color: var(--usb-text-2); }
+        input.o_input {
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0;
+            background: transparent;
+        }
+    }
+    .o_usb_actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .btn-light { border: 1px solid var(--usb-border); }
+    }
+    .o_usb_pager {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 8px;
+        color: var(--usb-text-2);
+        font-variant-numeric: tabular-nums;
+    }
+
+    // ── table ──────────────────────────────────────────────
+    .o_usb_table_wrap {
+        border: 1px solid var(--usb-border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bs-body-bg, #fff);
+        transition: opacity 0.15s;
+
+        &.o_usb_loading { opacity: 0.55; }
+    }
+    .o_usb_table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+
+        th {
+            position: sticky;
+            top: 0;
+            padding: 10px 14px;
+            background: var(--usb-soft);
+            border-bottom: 1px solid var(--usb-border);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--usb-text-2);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        th.o_usb_col_plan, th.o_usb_col_date { cursor: default; }
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--usb-border);
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td { background: var(--usb-soft); }
+    }
+    .o_usb_col_status { width: 150px; }
+    .o_usb_col_plan { width: 130px; }
+    .o_usb_col_num { width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
+    .o_usb_col_amount { width: 170px; }
+    .o_usb_col_date { width: 120px; }
+
+    .o_usb_unit_name {
+        font-weight: 600;
+        color: var(--bs-emphasis-color, #101828);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .o_usb_unit_meta {
+        font-size: 0.8rem;
+        color: var(--usb-text-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .o_usb_code { font-variant-numeric: tabular-nums; }
+
+    .o_usb_badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--usb-tone);
+        background: color-mix(in srgb, var(--usb-tone) 12%, transparent);
+
+        &::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--usb-tone);
+        }
+    }
+}
+
+// ── reminders ──────────────────────────────────────────────
+.o_usb {
+    .o_usb_col_check { width: 44px; text-align: center; cursor: default !important; }
+    .o_usb_col_act { width: 56px; text-align: center; cursor: default !important; }
+    .o_usb_row_selected td { background: color-mix(in srgb, var(--bs-primary, #714b67) 7%, transparent) !important; }
+
+    .o_usb_bell {
+        color: var(--usb-text-2);
+        padding: 4px 8px;
+        border-radius: 6px;
+        &:hover { color: #f79009; background: color-mix(in srgb, #f79009 12%, transparent); }
+    }
+    .o_usb_reminded {
+        margin-top: 4px;
+        font-size: 0.75rem;
+        color: #b54708;
+        white-space: nowrap;
+    }
+    .o_usb_nohod {
+        margin-top: 4px;
+        font-size: 0.75rem;
+        color: #d92d20;
+        white-space: nowrap;
+    }
+
+    .o_usb_selbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid color-mix(in srgb, var(--bs-primary, #714b67) 30%, transparent);
+        background: color-mix(in srgb, var(--bs-primary, #714b67) 7%, transparent);
+    }
+}
+
+// dropdown content is rendered in an overlay, outside .o_usb
+.o_usb_menu_head {
+    padding: 6px 16px 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--bs-secondary-color, #667085);
+}
+.o_usb_menu_item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-width: 300px;
+}
+.o_usb_menu_count {
+    min-width: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--bs-tertiary-bg, #f2f4f7);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+}
+.o_usb_menu_hint {
+    max-width: 340px;
+    padding: 6px 16px 8px;
+    font-size: 0.75rem;
+    color: var(--bs-secondary-color, #667085);
+}

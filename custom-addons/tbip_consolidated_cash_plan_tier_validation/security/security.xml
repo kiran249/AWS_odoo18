@@ -1,0 +1,5 @@
+<odoo>
+    <record id="group_national_treasury_officer" model="res.groups">
+        <field name="name">National Treasury Officer</field>
+    </record>
+</odoo>

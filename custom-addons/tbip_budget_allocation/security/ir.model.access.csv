@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_allocation,access_budget_allocation,model_budget_allocation,base.group_user,1,1,1,1
+access_budget_allocation_line,access_budget_allocation_line,model_budget_allocation_line,base.group_user,1,1,1,1
+access_allocated_line,access_allocated_line,model_allocated_line,base.group_user,1,1,1,1
+access_consolidated_budget_allocation,consolidated.budget.allocation,model_consolidated_budget_allocation,base.group_user,1,1,1,1
+access_consolidated_budget_allocation_line,consolidated.budget.allocation.line,model_consolidated_budget_allocation_line,base.group_user,1,1,1,1

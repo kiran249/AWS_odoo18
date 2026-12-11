@@ -1,0 +1,32 @@
+{
+    'name': 'ImpactPRO Bill Processing',
+    'version': '18.0.0.0.13',
+    'summary': 'This module manages the processing and verification of approved bills in the system.',
+    'description': """Actions of Bills processing that happens between the creation of a bill and payment processing""",
+    'category': 'Accounting',
+    'author': 'Techno Brain Group',
+    'company': 'Techno Brain Shared Services Private Limited',
+    'maintainer': 'Techno Brain Group',
+    'website': 'https://www.technobraingroup.com',
+    'depends': ['account','mail','tbip_base','tbip_advance_bill_creation'],
+    'data': [
+        'security/ir.model.access.csv',
+        'security/treasury_security.xml',
+        'data/notify_treasury_officers.xml',
+        'views/account_move_views.xml',
+        'views/account_analytic_account_views.xml',
+        'views/views.xml',
+        'views/bill_notification_views.xml',
+        'views/processed_bills_views.xml',
+        'views/processed_bills_menus.xml',
+        'report/account_move_report.xml',
+        'wizard/set_priority_wizard_views.xml',
+        
+    ],
+   
+    'images': 'tbip_bill_processing/static/description/icon.png',
+    'license': 'LGPL-3',
+    'installable': True,
+    'auto_install': False,
+    'application': False,
+}
