@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="k8s_action_view_list" model="ir.ui.view">
+        <field name="name">k8s.remediation.action.list</field>
+        <field name="model">k8s.remediation.action</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'" decoration-danger="state == 'failed'"
+                  decoration-info="state == 'to_approve'" decoration-muted="state == 'rejected'">
+                <field name="create_date"/>
+                <field name="cluster_id" optional="show"/>
+                <field name="name"/>
+                <field name="risk" widget="badge" decoration-success="risk == 'low'"
+                       decoration-warning="risk == 'medium'" decoration-danger="risk == 'high'"/>
+                <field name="proposed_by"/>
+                <field name="dry_run" optional="show"/>
+                <field name="auto_executed" optional="hide"/>
+                <field name="state" widget="badge"/>
+                <field name="result" optional="show"/>
+                <button name="action_execute" type="object" string="Approve &amp; Run" icon="fa-play"
+                        invisible="state not in ('to_approve', 'approved')"
+                        groups="k8s_ai_agent.group_k8s_manager"/>
+                <button name="action_reject" type="object" string="Reject" icon="fa-times"
+                        invisible="state not in ('to_approve', 'approved')"
+                        groups="k8s_ai_agent.group_k8s_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="k8s_action_view_form" model="ir.ui.view">
+        <field name="name">k8s.remediation.action.form</field>
+        <field name="model">k8s.remediation.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_execute" type="object" string="Approve &amp; Execute" class="btn-primary"
+                            invisible="state not in ('to_approve', 'approved')"
+                            groups="k8s_ai_agent.group_k8s_manager"
+                            confirm="This will change the live cluster (unless Dry-run is ticked). Continue?"/>
+                    <button name="action_approve" type="object" string="Approve only"
+                            invisible="state != 'to_approve'" groups="k8s_ai_agent.group_k8s_manager"/>
+                    <button name="action_execute" type="object" string="Retry" invisible="state != 'failed'"
+                            groups="k8s_ai_agent.group_k8s_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('draft', 'to_approve', 'approved')"
+                            groups="k8s_ai_agent.group_k8s_manager"/>
+                    <button name="action_reset" type="object" string="Reset to Draft"
+                            invisible="state not in ('failed', 'rejected')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="What">
+                            <field name="cluster_id" readonly="state != 'draft'"/>
+                            <field name="issue_id" readonly="state != 'draft'"/>
+                            <field name="action_type" readonly="state != 'draft'"/>
+                            <field name="risk" widget="badge" decoration-success="risk == 'low'"
+                                   decoration-warning="risk == 'medium'" decoration-danger="risk == 'high'"/>
+                            <field name="dry_run" readonly="state not in ('draft', 'to_approve', 'approved')"/>
+                        </group>
+                        <group string="Target">
+                            <field name="target_kind" readonly="state != 'draft'"/>
+                            <field name="namespace" readonly="state != 'draft'"/>
+                            <field name="target_name" readonly="state != 'draft'"/>
+                            <field name="container" readonly="state not in ('draft', 'to_approve')"
+                                   invisible="action_type not in ('increase_memory', 'set_resources', 'set_image')"/>
+                            <field name="replicas" readonly="state not in ('draft', 'to_approve')"
+                                   invisible="action_type != 'scale'"/>
+                            <field name="memory_limit" readonly="state not in ('draft', 'to_approve')"
+                                   invisible="action_type not in ('increase_memory', 'set_resources')"/>
+                            <field name="cpu_limit" readonly="state not in ('draft', 'to_approve')"
+                                   invisible="action_type != 'set_resources'"/>
+                            <field name="image" readonly="state not in ('draft', 'to_approve')"
+                                   invisible="action_type != 'set_image'"/>
+                        </group>
+                        <group string="Audit">
+                            <field name="proposed_by" readonly="1"/>
+                            <field name="auto_executed" readonly="1"/>
+                            <field name="approved_by"/>
+                            <field name="executed_by"/>
+                            <field name="executed_at"/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="reason" nolabel="1" colspan="2" readonly="state not in ('draft', 'to_approve')"/>
+                    </group>
+                    <group string="Result" invisible="not result">
+                        <field name="result" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="k8s_action_view_search" model="ir.ui.view">
+        <field name="name">k8s.remediation.action.search</field>
+        <field name="model">k8s.remediation.action</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="target_name"/>
+                <field name="cluster_id"/>
+                <filter name="to_approve" string="Waiting Approval" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="ai" string="Proposed by AI" domain="[('proposed_by', '=', 'ai')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="Action" context="{'group_by': 'action_type'}"/>
+                    <filter name="group_risk" string="Risk" context="{'group_by': 'risk'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="k8s_action_action" model="ir.actions.act_window">
+        <field name="name">Remediations</field>
+        <field name="res_model">k8s.remediation.action</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_approve': 1}</field>
+    </record>
+</odoo>
