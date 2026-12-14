@@ -8,6 +8,7 @@
 #                   odoo-<build>-<ts>-filestore.tar.gz  (optional)
 #                   odoo-<build>-<ts>-image.txt         (image that was running)
 #                   odoo-<build>-<ts>-addons.tar.gz     (addons from that image)
+#                   odoo-<build>-<ts>-database.txt      (database it was taken from)
 #   RESTORE_IMAGE optional: use this image instead of the one in image.txt
 #
 # Order: everything that can fail without harm (finding the image, checking
@@ -35,6 +36,7 @@ dump="$(find_backup '*.dump')"
 filestore="$(find_backup '*-filestore.tar.gz')"
 image_file="$(find_backup '*-image.txt')"
 addons="$(find_backup '*-addons.tar.gz')"
+db_file="$(find_backup '*-database.txt')"
 # Builds made before the image was recorded archived the workspace (that
 # build's NEW code) as their addons backup: not the previous addons, so unusable.
 if [[ -n "${addons}" && -z "${image_file}" ]]; then
@@ -47,6 +49,17 @@ log "Database dump:  ${dump}"
 log "Filestore:      ${filestore:-none}"
 log "Image record:   ${image_file:-none}"
 log "Addons archive: ${addons:-none}"
+
+# The dump and the filestore archive belong to one database: restoring them
+# into another would overwrite it and put the files in the wrong folder.
+if [[ -n "${db_file}" ]]; then
+    backup_db="$(head -n 1 "${db_file}" | tr -d '[:space:]')"
+    [[ "${backup_db}" == "${db}" ]] \
+        || die "These backups are of database '${backup_db}', but '${db}' was selected. Run the restore with DATABASE = ${backup_db}."
+    log "Backup database: ${backup_db}"
+else
+    log "Backup database: not recorded (older build); restoring into ${db}."
+fi
 
 # ---------------------------------------------------------------- image ---
 image="${RESTORE_IMAGE:-}"

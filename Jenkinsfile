@@ -10,6 +10,18 @@ pipeline {
     }
 
     parameters {
+        choice(
+            name: 'DATABASE',
+            choices: ['ifmis-demo-test', 'test-db'],
+            description: 'Odoo database to install/upgrade modules in, back up, or restore'
+        )
+
+        string(
+            name: 'OTHER_DATABASE',
+            defaultValue: '',
+            description: 'Optional: a database not in the list above. When filled in, it is used instead of DATABASE.'
+        )
+
         string(
             name: 'MODULES',
             defaultValue: '',
@@ -47,13 +59,28 @@ pipeline {
         K8S_JOB = 'odoo-module-install'
 
         DB_SERVICE = 'postgres'
-        DB_NAME = 'ifmis-demo-test'
         DB_SECRET = 'odoo-db-secret'
 
         JOB_TIMEOUT_SECONDS = '1800'
     }
 
     stages {
+
+        stage('Select Database') {
+            steps {
+                script {
+                    def other = (params.OTHER_DATABASE ?: '').trim()
+                    def db = other ?: (params.DATABASE ?: '').trim()
+                    // Same rule Odoo uses for database names.
+                    if (!(db ==~ /[A-Za-z0-9][A-Za-z0-9_.-]*/)) {
+                        error "Invalid database name '${db}': use letters, digits, '_', '.' or '-', starting with a letter or digit."
+                    }
+                    env.DB_NAME = db
+                    currentBuild.description = "${params.ACTION} on ${db}"
+                    echo "Database: ${db}"
+                }
+            }
+        }
 
         stage('Checkout') {
             steps {
@@ -200,8 +227,12 @@ pipeline {
                         chmod +x ci/backup-filestore.sh
                         chmod +x ci/backup-addons.sh
 
+                        # Record which database these backups belong to, so a
+                        # RESTORE can refuse to put them into a different one.
+                        printf '%s\n' "${DB_NAME}" > "backups/odoo-${BUILD_NUMBER}-${BACKUP_TIMESTAMP}-database.txt"
+
                         echo ""
-                        echo "Step 1: PostgreSQL Database Backup"
+                        echo "Step 1: PostgreSQL Database Backup (${DB_NAME})"
                         ./ci/backup-db.sh
 
                         echo ""
@@ -294,6 +325,7 @@ pipeline {
             ======================================
             ODOO DEPLOYMENT SUCCESSFUL
             ======================================
+            Database: ${env.DB_NAME}
             Action  : ${params.ACTION}
             Modules : ${params.MODULES}
             Build   : ${BUILD_NUMBER}
@@ -307,6 +339,7 @@ pipeline {
             ODOO DEPLOYMENT FAILED
             ======================================
             Build   : ${BUILD_NUMBER}
+            Database: ${env.DB_NAME}
             Action  : ${params.ACTION}
             Modules : ${params.MODULES}
 

@@ -188,8 +188,8 @@ their databases.
 Odoo is then at `http://<server-ip>:30080`, still running the **stock
 `odoo:18.0` image**: the custom modules arrive with the first pipeline run
 (Step 4). Either create the database `ifmis-demo-test` there now, or let the first
-`INSTALL` run create it. To use another database name, change `DB_NAME` in the
-`Jenkinsfile`.
+`INSTALL` run create it. To use another database, pick it with the pipeline's
+`DATABASE` parameter (or type it in `OTHER_DATABASE`).
 
 ## Step 3: Set up Jenkins
 
@@ -225,6 +225,8 @@ you use your own Docker Hub repository.
 
 | Parameter | Value |
 |-----------|-------|
+| `DATABASE` | Database to work on: `ifmis-demo-test` (default) or `test-db`. Add more to the `choices` list in the `Jenkinsfile` |
+| `OTHER_DATABASE` | Optional: any other database name; when filled in it is used instead of `DATABASE` |
 | `MODULES` | Comma-separated module names, e.g. `just_todo,tbip_one2many_searchable` |
 | `ACTION` | `INSTALL` (first time), `UPGRADE` (after changing a module's code), or `RESTORE` ([roll back](#roll-back-a-build-restore)) |
 | `RESTORE_BUILD`, `RESTORE_IMAGE` | Only for `RESTORE` |
@@ -258,13 +260,16 @@ anything** (archived with the build in Jenkins):
 
 | File | Content |
 |------|---------|
-| `odoo-<build>-<ts>-db.dump` | `pg_dump -Fc` of `ifmis-demo-test` |
-| `odoo-<build>-<ts>-filestore.tar.gz` | Filestore (attachments) of `ifmis-demo-test` |
+| `odoo-<build>-<ts>-database.txt` | Name of the database the backups are of |
+| `odoo-<build>-<ts>-db.dump` | `pg_dump -Fc` of that database |
+| `odoo-<build>-<ts>-filestore.tar.gz` | Filestore (attachments) of that database |
 | `odoo-<build>-<ts>-image.txt` | Image the Odoo Deployment was running |
 | `odoo-<build>-<ts>-addons.tar.gz` | Custom addons inside that image |
 
 **To undo build N**, run the pipeline with **ACTION** = `RESTORE` and
-**RESTORE_BUILD** = `N` (MODULES is ignored). Example: build 12 upgraded a
+**RESTORE_BUILD** = `N`, and **DATABASE** set to the database build N worked on
+(MODULES is ignored). The restore stops without changing anything if the
+selected database is not the one the backups were taken from. Example: build 12 upgraded a
 module and broke something → restore build 12 to get back the database,
 filestore and addons from just before build 12 ran.
 
@@ -275,7 +280,7 @@ The RESTORE run:
    from the addons archive as `...:restore-<this build>`.
 2. Takes a fresh safety backup of the current state, so the restore itself can
    be undone by restoring this run's number.
-3. Stops Odoo, drops and re-creates `ifmis-demo-test` from the dump, replaces the
+3. Stops Odoo, drops and re-creates the selected database from the dump, replaces the
    filestore, then starts Odoo on the recorded image and waits for it.
 
 Nothing changes if a check in step 1 fails. If something fails after the
@@ -293,7 +298,7 @@ addons archive holds that build's *new* code. For those, also set
 Without Jenkins, put one build's backup files in a folder and run on the server:
 
 ```bash
-sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml RESTORE_DIR=/path/to/folder DOCKER_IMAGE=rkiranreddy0296/odoo18-custom-addons ./ci/restore.sh
+sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml RESTORE_DIR=/path/to/folder DB_NAME=ifmis-demo-test DOCKER_IMAGE=rkiranreddy0296/odoo18-custom-addons ./ci/restore.sh
 ```
 
 ---
