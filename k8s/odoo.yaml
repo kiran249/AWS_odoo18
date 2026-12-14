@@ -65,9 +65,14 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 30
+          # Ready = Odoo answers and can reach PostgreSQL. Do not probe
+          # /web/login: with several databases it redirects to the database
+          # selector, which closes Odoo's connections to every database that is
+          # not fully initialised yet, including one being created at that
+          # moment ("Database creation error: 'res.users'").
           readinessProbe:
             httpGet:
-              path: /web/login
+              path: /web/health?db_server_status=1
               port: 8069
             periodSeconds: 15
             timeoutSeconds: 20
