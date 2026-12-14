@@ -45,6 +45,7 @@ on **one Ubuntu server**:
     [Metabase](#metabase) ·
     [Metabase dashboards in Odoo](#metabase-dashboards-inside-odoo-tbip_metabase_api) ·
     [Monitoring](#monitoring-prometheus-and-grafana) ·
+    [Headlamp](#headlamp-kubernetes-web-ui) ·
     [Keycloak](#single-sign-on-keycloak) ·
     [WSO2](#wso2-api-manager) ·
     [Rancher](#rancher-kubernetes-gui)
@@ -89,7 +90,8 @@ custom-addons/   The Odoo modules (see "Custom modules")
 docker/          Dockerfile: odoo:18.0 + custom-addons/ + Python libraries they need
 k8s/             Kubernetes manifests: namespace, Secrets, ConfigMaps, volumes,
                  PostgreSQL primary + replica, Odoo, Metabase, Keycloak (+ realm),
-                 WSO2 API Manager, and the module install Job template
+                 WSO2 API Manager, Headlamp (cluster web UI), and the module
+                 install Job template
 k8s/ingress/     NGINX Ingress Controller settings and one Ingress rule per app
 k8s/monitoring/  Prometheus, Grafana, node-exporter, kube-state-metrics, blackbox;
                  dashboards/ holds the Grafana dashboard
@@ -112,6 +114,7 @@ addresses keep working.
 | Keycloak (single sign-on) | `http://<server-ip>:30180/admin` | `auth.<domain>/admin` | `admin` / password ② |
 | WSO2 API Manager portals | `https://<server-ip>:30943/publisher`, `/devportal`, `/admin`, `/carbon` | `apim.<domain>` (HTTPS only) | `admin` / password ③ |
 | WSO2 API Gateway | `https://<server-ip>:30243`, `http://<server-ip>:30280` | `gateway.<domain>` (HTTPS only) | API keys / tokens |
+| Headlamp (Kubernetes web UI) | `http://<server-ip>:30446` | `headlamp.<domain>` | Token ⑤ |
 | Jenkins | `http://<server-ip>:8080` | – | Created when unlocking Jenkins |
 | Rancher (optional) | `https://<server-ip>:30443` | `rancher.<domain>` | `admin` / bootstrap password ④ |
 
@@ -127,6 +130,8 @@ kubectl -n odoo18 get secret keycloak-secret -o jsonpath='{.data.KC_BOOTSTRAP_AD
 kubectl -n odoo18 get secret wso2-secret -o jsonpath='{.data.WSO2_ADMIN_PASSWORD}' | base64 -d; echo
 # ④ Rancher (first login only)
 kubectl -n cattle-system get secret bootstrap-secret -o go-template='{{.data.bootstrapPassword|base64decode}}{{"\n"}}'
+# ⑤ Headlamp: full control (use headlamp-viewer-token for a read-only login)
+kubectl -n headlamp get secret headlamp-admin-token -o jsonpath='{.data.token}' | base64 -d; echo
 # Metabase's database user, for connecting Metabase to Odoo's data
 kubectl -n odoo18 get secret metabase-secret -o jsonpath='{.data.MB_DB_PASS}' | base64 -d; echo
 ```
@@ -177,10 +182,11 @@ sudo POSTGRES_PASSWORD='choose-a-strong-password' ODOO_ADMIN_PASSWD='choose-a-ma
 - `ODOO_ADMIN_PASSWD` is Odoo's **master password** (database manager).
 
 It creates, in namespace `odoo18`: PostgreSQL primary and replica, Odoo,
-Metabase, Keycloak and WSO2; and in namespace `monitoring`: Prometheus, Grafana
-and the exporters. All other passwords are generated randomly. Skip a component
+Metabase, Keycloak and WSO2; in namespace `monitoring`: Prometheus, Grafana
+and the exporters; and in namespace `headlamp`: the Headlamp web UI. All other
+passwords are generated randomly. Skip a component
 with `DEPLOY_REPLICA=0`, `DEPLOY_METABASE=0`, `DEPLOY_MONITORING=0`,
-`DEPLOY_KEYCLOAK=0` or `DEPLOY_WSO2=0` (all settings:
+`DEPLOY_KEYCLOAK=0`, `DEPLOY_WSO2=0` or `DEPLOY_HEADLAMP=0` (all settings:
 [reference](#deploy-k8ssh-settings-reference)). The first run takes a while:
 the replica copies the primary, and Metabase, Keycloak and WSO2 initialise
 their databases.
@@ -347,6 +353,7 @@ domain, then **DNS settings** (or **Domains → DNS** in older panels), and
 | `auth` | Keycloak |
 | `apim` | WSO2 portals (`https://apim.<domain>` with HTTPS, otherwise `https://apim.<domain>:30943`) |
 | `gateway` | WSO2 API Gateway (only with HTTPS) |
+| `headlamp` | Headlamp (Kubernetes web UI) |
 | `rancher` | Rancher (only if you install it) |
 
 The domain must use DreamHost's name servers. New records usually work within
@@ -371,7 +378,7 @@ settings changed, and updates the Keycloak clients' redirect URLs.
 Other names:
 
 - One app: `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`, `KEYCLOAK_HOST`,
-  `WSO2_HOST`, `GATEWAY_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
+  `HEADLAMP_HOST`, `WSO2_HOST`, `GATEWAY_HOST`, e.g. `ODOO_HOST=erp.example.com` (or
   `ODOO_HOST=example.com` for the bare domain; its DNS record name is then
   empty or `@`).
 - An environment suffix on every name: `HOST_SUFFIX=-uat` gives
@@ -401,7 +408,8 @@ unencrypted: add HTTPS (next section) before using them over the internet.
   (`.cer` from Windows); the script converts them.
 - The certificate must cover every name used: a wildcard `*.example.com`
   covers them all; otherwise each name (`odoo.`, `metabase.`, `grafana.`,
-  `auth.`, and with WSO2 `apim.` and `gateway.`) must be in it.
+  `auth.`, `headlamp.`, and with WSO2 `apim.` and `gateway.`) must be in it.
+  (Skip Headlamp with `DEPLOY_HEADLAMP=0` if your certificate lacks that name.)
 
 The certificate authority's download (e.g. Sectigo: `yourdomain.cer`,
 `OV intermediate.crt`, `OV CA Bundle.crt`, `Root R46.cer`) does **not**
@@ -763,6 +771,59 @@ So that applications get their OAuth tokens from Keycloak:
 3. Give the Keycloak users a matching role in WSO2 (e.g. via a role claim
    mapping in the identity provider), or they can log in but not publish.
 
+## Headlamp (Kubernetes web UI)
+
+[Headlamp](https://headlamp.dev/) is a web UI for the whole cluster, deployed
+into namespace `headlamp` (skip with `DEPLOY_HEADLAMP=0`). It is much lighter
+than Rancher (one small pod, about 64 MB of RAM). With it you can:
+
+- see **nodes, pods, deployments, services**, ingresses, config maps, secrets,
+  volumes, jobs and events in every namespace, with their status;
+- read **pod logs** and open a **shell** inside a pod;
+- **edit any object as YAML** (pencil icon), **delete** it (bin icon), scale or
+  restart a deployment;
+- **create** objects: the **+ Create** button takes any YAML, e.g. a new pod or
+  deployment;
+- see **CPU, memory and network charts** for nodes, pods and deployments,
+  taken from Prometheus ([Monitoring](#monitoring-prometheus-and-grafana)).
+
+Open `http://<server-ip>:30446` (or `https://headlamp.<domain>`, see
+[domain names](#optional-your-own-domain-names)) and log in with a token. There
+are two, both printed at the end of `deploy-k8s.sh`:
+
+| Login | Can do | Token |
+|-------|--------|-------|
+| `headlamp-admin` | Everything (cluster-admin) | `kubectl -n headlamp get secret headlamp-admin-token -o jsonpath='{.data.token}' \| base64 -d` |
+| `headlamp-viewer` | Look only: no changes, no Secrets | `kubectl -n headlamp get secret headlamp-viewer-token -o jsonpath='{.data.token}' \| base64 -d` |
+
+Give the read-only token to people who only need to watch. The admin token
+controls the whole server: keep it private. The login lasts 8 hours.
+
+**Security.** Over plain `http://` the token crosses the network unencrypted,
+so `setup-ubuntu-server.sh` does **not** open port 30446 in the firewall. Use
+Headlamp through `https://headlamp.<domain>` ([HTTPS](#optional-https-with-your-own-certificate)),
+or, on a trusted network only, open the port yourself:
+
+```bash
+sudo ufw allow 30446/tcp
+```
+
+**Replace a token** (e.g. after someone leaves): delete its Secret and run the
+deploy script again, which creates a new one. The old token stops working at once.
+
+```bash
+kubectl -n headlamp delete secret headlamp-admin-token
+```
+
+```bash
+sudo ./scripts/deploy-k8s.sh
+```
+
+**Charts.** Headlamp finds Prometheus by the label `headlamp-prometheus=true`
+on the Service `monitoring/prometheus`. If the charts stay empty, open
+**Settings → Cluster → Prometheus** in Headlamp and set the address to
+`monitoring/prometheus:9090`. Detailed dashboards and alerts stay in Grafana.
+
 ## Rancher (Kubernetes GUI)
 
 [Rancher](https://www.rancher.com/) gives the cluster a web console: browse
@@ -855,11 +916,11 @@ first start.
 | `POSTGRES_USER` | `odoo` | Odoo's database user (first run only) |
 | `ODOO_ADMIN_PASSWD` | value from the previous run, else placeholder | Odoo master password |
 | `METABASE_DB_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD`, `WSO2_ADMIN_PASSWORD` | random | Initial passwords (first run only) |
-| `DEPLOY_REPLICA`, `DEPLOY_METABASE`, `DEPLOY_MONITORING`, `DEPLOY_KEYCLOAK`, `DEPLOY_WSO2` | `1` | `0` skips that component |
+| `DEPLOY_REPLICA`, `DEPLOY_METABASE`, `DEPLOY_MONITORING`, `DEPLOY_KEYCLOAK`, `DEPLOY_WSO2`, `DEPLOY_HEADLAMP` | `1` | `0` skips that component |
 | `PUBLIC_HOST` | server's first IP | Address browsers use, for URLs without a domain |
 | `DOMAIN` | – | Serve apps by name through the NGINX Ingress ([details](#optional-your-own-domain-names)) |
 | `HOST_SUFFIX` | – | e.g. `-uat` → `odoo-uat.<domain>` |
-| `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`, `KEYCLOAK_HOST`, `WSO2_HOST`, `GATEWAY_HOST` | `odoo.<domain>`, … | Override one name |
+| `ODOO_HOST`, `METABASE_HOST`, `GRAFANA_HOST`, `KEYCLOAK_HOST`, `HEADLAMP_HOST`, `WSO2_HOST`, `GATEWAY_HOST` | `odoo.<domain>`, … | Override one name |
 | `TLS_CERT`, `TLS_KEY`, `TLS_CHAIN` | – | Certificate files for HTTPS ([details](#optional-https-with-your-own-certificate)) |
 | `TLS` | auto | `0` turns HTTPS off |
 | `TLS_SECRET` | `site-tls` | Name of the certificate Secret |

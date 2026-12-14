@@ -16,16 +16,19 @@
 # Keycloak (single sign-on for Odoo, Grafana and WSO2) is deployed too (set
 # DEPLOY_KEYCLOAK=0 to skip), and WSO2 API Manager (set DEPLOY_WSO2=0 to skip;
 # it needs about 2 GB of RAM). Their passwords and client secrets are random.
+# Headlamp, a web UI to see and manage the cluster (pods, nodes, deployments,
+# services, logs, YAML editing), is deployed too (set DEPLOY_HEADLAMP=0 to
+# skip); its login tokens are printed at the end.
 # PUBLIC_HOST is the address browsers use to reach this server (default: its
 # first IP address); it goes into the SSO redirect URLs and WSO2's config.
 # DOMAIN (e.g. example.com) serves the apps by name through the NGINX Ingress
 # Controller (install it first with scripts/install-nginx-ingress.sh):
 #   http(s)://odoo.DOMAIN, metabase.DOMAIN, grafana.DOMAIN,
-#   auth.DOMAIN (Keycloak), and WSO2 on apim.DOMAIN (portals) and
+#   auth.DOMAIN (Keycloak), headlamp.DOMAIN, and WSO2 on apim.DOMAIN (portals) and
 #   gateway.DOMAIN (API Gateway); WSO2 moves to those names on port 443 only
 #   with HTTPS (below), otherwise it stays on https://apim.DOMAIN:30943.
 # Override one name with ODOO_HOST, METABASE_HOST, GRAFANA_HOST,
-# KEYCLOAK_HOST, WSO2_HOST or GATEWAY_HOST; HOST_SUFFIX=-uat turns every default name into
+# KEYCLOAK_HOST, HEADLAMP_HOST, WSO2_HOST or GATEWAY_HOST; HOST_SUFFIX=-uat turns every default name into
 # odoo-uat.DOMAIN, metabase-uat.DOMAIN, and so on. Each name needs a DNS A record pointing at this
 # server's public IP. Without DOMAIN, the NodePort URLs on PUBLIC_HOST are used.
 # HTTPS with your own certificate: also give TLS_CERT and TLS_KEY (PEM files;
@@ -51,6 +54,7 @@ kubectl cluster-info >/dev/null
 DEPLOY_KEYCLOAK="${DEPLOY_KEYCLOAK:-1}"
 DEPLOY_WSO2="${DEPLOY_WSO2:-1}"
 DEPLOY_MONITORING="${DEPLOY_MONITORING:-1}"
+DEPLOY_HEADLAMP="${DEPLOY_HEADLAMP:-1}"
 PUBLIC_HOST="${PUBLIC_HOST:-$(hostname -I | awk '{print $1}')}"
 if [[ -z "${PUBLIC_HOST}" ]]; then
     echo "Could not work out this server's address; set PUBLIC_HOST." >&2
@@ -72,6 +76,7 @@ if [[ -n "${DOMAIN}" ]]; then
     METABASE_HOST="${METABASE_HOST:-metabase${HOST_SUFFIX}.${DOMAIN}}"
     GRAFANA_HOST="${GRAFANA_HOST:-grafana${HOST_SUFFIX}.${DOMAIN}}"
     KEYCLOAK_HOST="${KEYCLOAK_HOST:-auth${HOST_SUFFIX}.${DOMAIN}}"
+    HEADLAMP_HOST="${HEADLAMP_HOST:-headlamp${HOST_SUFFIX}.${DOMAIN}}"
     WSO2_HOST="${WSO2_HOST:-apim${HOST_SUFFIX}.${DOMAIN}}"
     GATEWAY_HOST="${GATEWAY_HOST:-gateway${HOST_SUFFIX}.${DOMAIN}}"
     if ! kubectl get ingressclass nginx >/dev/null 2>&1; then
@@ -92,12 +97,14 @@ if [[ -n "${DOMAIN}" ]]; then
     ODOO_PUBLIC_URL="${SCHEME}://${ODOO_HOST}"
     METABASE_PUBLIC_URL="${SCHEME}://${METABASE_HOST}"
     GRAFANA_PUBLIC_URL="${SCHEME}://${GRAFANA_HOST}"
+    HEADLAMP_PUBLIC_URL="${SCHEME}://${HEADLAMP_HOST}"
 else
     WSO2_HOST="${PUBLIC_HOST}"
     KEYCLOAK_URL="http://${PUBLIC_HOST}:30180"
     ODOO_PUBLIC_URL="http://${PUBLIC_HOST}:30080"
     METABASE_PUBLIC_URL="http://${PUBLIC_HOST}:30300"
     GRAFANA_PUBLIC_URL="http://${PUBLIC_HOST}:30030"
+    HEADLAMP_PUBLIC_URL="http://${PUBLIC_HOST}:30446"
 fi
 # WSO2 builds https:// URLs itself, so it goes behind the ingress only with
 # HTTPS; otherwise its portals and gateway stay on their NodePorts.
@@ -224,6 +231,7 @@ prepare_tls_files() {
     fi
     local hosts=("${ODOO_HOST}" "${METABASE_HOST}" "${GRAFANA_HOST}" "${KEYCLOAK_HOST}")
     [[ "${DEPLOY_WSO2}" == "1" ]] && hosts+=("${WSO2_HOST}" "${GATEWAY_HOST}")
+    [[ "${DEPLOY_HEADLAMP}" == "1" ]] && hosts+=("${HEADLAMP_HOST}")
     for host in "${hosts[@]}"; do
         if ! openssl x509 -in "${LEAF}" -noout -checkhost "${host}" | grep -q 'does match'; then
             echo "The certificate does not cover ${host}. It covers:" >&2
@@ -521,6 +529,14 @@ if [[ "${DEPLOY_MONITORING}" == "1" ]]; then
     kubectl get pods -n "${MON}"
 fi
 
+if [[ "${DEPLOY_HEADLAMP}" == "1" ]]; then
+    log "Headlamp (cluster web UI)"
+    kubectl apply -f k8s/headlamp.yaml
+    ensure_tls_secret headlamp
+    apply_ingress HEADLAMP_HOST "${HEADLAMP_HOST:-}" headlamp-ingress.yaml
+    kubectl rollout status deployment/headlamp -n headlamp --timeout=300s
+fi
+
 kubectl get pods,svc,pvc -n "${NS}"
 log "Odoo is available at ${ODOO_PUBLIC_URL}"
 [[ "${DEPLOY_METABASE:-1}" == "1" ]] && log "Metabase is available at ${METABASE_PUBLIC_URL}"
@@ -532,6 +548,15 @@ if [[ "${DEPLOY_KEYCLOAK}" == "1" ]]; then
     log "Keycloak is available at ${KEYCLOAK_URL}/admin (user admin; password:"
     log "  kubectl -n ${NS} get secret keycloak-secret -o jsonpath='{.data.KC_BOOTSTRAP_ADMIN_PASSWORD}' | base64 -d)"
     log "Install the Odoo module tbip_keycloak_sso to get the Keycloak login button in Odoo."
+fi
+if [[ "${DEPLOY_HEADLAMP}" == "1" ]]; then
+    log "Headlamp is available at ${HEADLAMP_PUBLIC_URL}. Log in with a token:"
+    log "  full control: kubectl -n headlamp get secret headlamp-admin-token -o jsonpath='{.data.token}' | base64 -d"
+    log "  read only:    kubectl -n headlamp get secret headlamp-viewer-token -o jsonpath='{.data.token}' | base64 -d"
+    if [[ -z "${DOMAIN}" || "${TLS_ENABLED}" != "1" ]]; then
+        log "  WARNING: Headlamp is served over plain HTTP, so the token crosses the network unencrypted."
+        log "  Use it only on a trusted network, or set DOMAIN with TLS_CERT/TLS_KEY for HTTPS."
+    fi
 fi
 if [[ "${DEPLOY_WSO2}" == "1" ]]; then
     log "WSO2 API Manager is available at ${WSO2_PUBLIC_URL}/publisher and /devportal (user admin; password:"
