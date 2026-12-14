@@ -1,6 +1,6 @@
 {
     'name': 'ImpactPRO Accounting Method',
-    'version': '18.0.0.0.23',
+    'version': '18.0.0.0.24',
     'summary': 'Manage different accounting methods within IFMIS.',
     'description': """
         Customizations in IFMIS to manage different accounting methods such as Cash Basis, Accrual Basis, 
