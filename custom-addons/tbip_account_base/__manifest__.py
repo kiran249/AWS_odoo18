@@ -1,6 +1,6 @@
 {
     'name': 'ImpactPRO Accounting Suite Base',
-    'version': '19.0.0.4',
+    'version': '18.0.0.4',
     'category': 'Accounting/Accounting',
     'summary': 'Shared reporting engine for the accounting suite',
     'description': 'The "ImpactPRO Accounting Suite Base" module is the shared engine used '
