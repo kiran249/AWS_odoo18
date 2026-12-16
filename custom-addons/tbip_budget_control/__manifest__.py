@@ -81,6 +81,7 @@
     "installable": True,
     "auto_install": False,
     "application": True,
+    "external_dependencies": {"python": ["pandas"]},
 }
 
 

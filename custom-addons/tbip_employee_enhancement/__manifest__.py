@@ -26,4 +26,5 @@
     ],
     },    
    
+    'external_dependencies': {'python': ['pandas']},
 }
