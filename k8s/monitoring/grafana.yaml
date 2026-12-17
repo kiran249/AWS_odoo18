@@ -90,23 +90,32 @@ spec:
               value: "false"
             - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
               value: /var/lib/grafana/dashboards/odoo-stack/odoo-stack.json
+          # Opening the home dashboard (24 panels) runs many queries at once;
+          # 512Mi leaves too little room for that.
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 100m
+              memory: 256Mi
             limits:
-              memory: 512Mi
+              memory: 1Gi
+          # Probes allow a slow answer while dashboards load. With the default
+          # 1-second timeout a busy Grafana can fail its liveness probe and
+          # be restarted.
           readinessProbe:
             httpGet:
               path: /api/health
               port: 3000
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /api/health
               port: 3000
             initialDelaySeconds: 60
             periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 6
           volumeMounts:
             - name: data
               mountPath: /var/lib/grafana
