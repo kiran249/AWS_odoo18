@@ -389,7 +389,16 @@ if [[ "${DEPLOY_METABASE:-1}" == "1" ]]; then
 fi
 
 log "Odoo"
-kubectl apply -f k8s/odoo.yaml
+# Keep the image Jenkins deployed (with the custom addons and their Python
+# libraries); k8s/odoo.yaml only names the base image for a first deploy.
+odoo_image="$(kubectl get deployment odoo -n "${NS}" \
+    -o 'jsonpath={.spec.template.spec.containers[?(@.name=="odoo")].image}' 2>/dev/null || true)"
+if [[ -n "${odoo_image}" ]]; then
+    echo "Keeping the running Odoo image ${odoo_image}."
+    sed -e "s|image: odoo:18.0  # app-image:.*|image: ${odoo_image}|" k8s/odoo.yaml | kubectl apply -f -
+else
+    kubectl apply -f k8s/odoo.yaml
+fi
 kubectl apply -f k8s/odoo-service.yaml
 apply_ingress ODOO_HOST "${ODOO_HOST:-}" odoo-ingress.yaml
 restart_if_changed "${OLD_SSO_CONFIG}${OLD_ODOO_CONFIG}" "${NEW_SSO_CONFIG}${NEW_ODOO_CONFIG}" odoo

@@ -12,6 +12,9 @@ spec:
     metadata:
       labels:
         app: odoo
+      annotations:
+        # kubectl exec/logs/cp without -c go to Odoo, not the nginx container.
+        kubectl.kubernetes.io/default-container: odoo
     spec:
       initContainers:
         # hostPath volumes are created root-owned. Run the Odoo image as root
@@ -26,10 +29,11 @@ spec:
               mountPath: /var/lib/odoo
       containers:
         - name: odoo
-          image: odoo:18.0
+          image: odoo:18.0  # app-image: deploy-k8s.sh keeps the image Jenkins deployed
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8069
+            - containerPort: 8072
           envFrom:
             # Keycloak URLs for the tbip_keycloak_sso module (optional).
             - configMapRef:
@@ -84,10 +88,77 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 5
+        # With workers, Odoo serves pages on 8069 and live updates (/websocket)
+        # on 8072. This nginx sends each path to the right port, so the
+        # NodePort (30080) and the ingress keep a single address.
+        - name: odoo-proxy
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: odoo-proxy-config
+              mountPath: /etc/nginx/conf.d
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
       volumes:
+        - name: odoo-proxy-config
+          configMap:
+            name: odoo-proxy-config
         - name: odoo-storage
           persistentVolumeClaim:
             claimName: odoo-pvc
         - name: odoo-config
           configMap:
             name: odoo-config
+---
+# nginx config for the odoo-proxy container. After changing it, restart Odoo:
+#   kubectl -n odoo18 rollout restart deployment/odoo
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: odoo-proxy-config
+  namespace: odoo18
+data:
+  odoo.conf: |
+    map $http_upgrade $connection_upgrade {
+      default upgrade;
+      ''      close;
+    }
+    server {
+      listen 8080;
+      client_max_body_size 200m;
+      proxy_read_timeout 1260s;
+      proxy_send_timeout 1260s;
+      proxy_connect_timeout 10s;
+      proxy_buffering off;
+
+      # Keep the browser's Host (e.g. 192.168.15.87:30080). X-Forwarded-Host
+      # and -Proto set by the ingress are passed through unchanged.
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+      location /websocket {
+        proxy_pass http://127.0.0.1:8072;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      }
+
+      location / {
+        proxy_pass http://127.0.0.1:8069;
+        proxy_redirect off;
+      }
+    }

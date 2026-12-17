@@ -13,3 +13,24 @@ data:
     # Behind the NGINX Ingress Controller: trust its X-Forwarded-Host/Proto/For
     # headers (only used when the request carries X-Forwarded-Host).
     proxy_mode = True
+    # Multi-process mode: each worker is its own process, so Odoo uses every
+    # CPU core instead of one. Roughly 6-10 people working at once per worker.
+    # Live updates (/websocket) go to a separate process on gevent_port 8072;
+    # the nginx container in the Odoo pod (k8s/odoo.yaml) routes them there.
+    # Sized for 4 vCPU / 16 GB shared with PostgreSQL, Metabase and the rest;
+    # raise workers to (2 x vCPU) + 1 on a bigger or dedicated server.
+    workers = 5
+    max_cron_threads = 1
+    gevent_port = 8072
+    # Per worker: recycled after its request once it uses the soft limit,
+    # killed at the hard limit.
+    limit_memory_soft = 1610612736
+    limit_memory_hard = 2147483648
+    # Seconds per request; generous so long reports and imports finish.
+    limit_time_cpu = 600
+    limit_time_real = 1200
+    limit_request = 65536
+    # Connections per process (7 processes x 10 = 70 at most), which leaves
+    # room under PostgreSQL's limit of 100 for Metabase, Keycloak and the
+    # module jobs.
+    db_maxconn = 10

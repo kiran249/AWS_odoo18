@@ -10,6 +10,8 @@ spec:
   ports:
     - name: http
       port: 8069
-      targetPort: 8069
+      # The odoo-proxy (nginx) container, which sends /websocket to Odoo's
+      # port 8072 and everything else to 8069.
+      targetPort: 8080
       nodePort: 30080
       protocol: TCP
