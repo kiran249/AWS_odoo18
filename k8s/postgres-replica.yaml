@@ -154,6 +154,13 @@ spec:
             - name: postgres-config
               mountPath: /etc/postgresql/pg_hba.conf
               subPath: pg_hba.conf
+          # Read-only copy used by Metabase: smaller than the primary.
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
           readinessProbe:
             exec:
               command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432"]

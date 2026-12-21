@@ -4,7 +4,10 @@ metadata:
   name: odoo
   namespace: odoo18
 spec:
-  replicas: 1
+  # Two pods: users keep working while one restarts, and rollouts have no
+  # downtime. Both run on the same node and share the hostPath filestore and
+  # sessions.
+  replicas: 2
   selector:
     matchLabels:
       app: odoo
@@ -60,6 +63,17 @@ spec:
             - name: odoo-config
               mountPath: /etc/odoo/odoo.conf
               subPath: odoo.conf
+          # Requests reserve CPU and memory for Odoo, so it is not the first pod
+          # evicted when the server runs short. The memory limit stops a runaway
+          # pod from starving PostgreSQL; it is above 5 workers at their
+          # per-worker limit in odoo-config. No CPU limit, on purpose: it would
+          # slow Odoo down at the limit even while other cores sit idle.
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1536Mi
+            limits:
+              memory: 4Gi
           # /web/health answers without touching the database, so a slow
           # registry load (first request, busy node) does not get Odoo killed.
           startupProbe:

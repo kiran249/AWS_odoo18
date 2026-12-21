@@ -22,10 +22,13 @@ data:
     workers = 5
     max_cron_threads = 1
     gevent_port = 8072
-    # Per worker: recycled after its request once it uses the soft limit,
-    # killed at the hard limit.
-    limit_memory_soft = 1610612736
-    limit_memory_hard = 2147483648
+    # Per worker: recycled after its request once it uses the soft limit
+    # (1 GB), killed at the hard limit (1.25 GB). Workers normally use
+    # 200-500 MB; these keep 5 workers well inside the pod's 4 GB limit
+    # (k8s/odoo.yaml), so Odoo recycles a worker before Kubernetes kills the
+    # whole pod.
+    limit_memory_soft = 1073741824
+    limit_memory_hard = 1342177280
     # Seconds per request; generous so long reports and imports finish.
     limit_time_cpu = 600
     limit_time_real = 1200

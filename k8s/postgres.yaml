@@ -65,6 +65,16 @@ spec:
             - name: postgres-config
               mountPath: /etc/postgresql/pg_hba.conf
               subPath: pg_hba.conf
+          # Requests reserve CPU and memory so PostgreSQL is never the pod
+          # evicted under memory pressure. The memory limit covers shared
+          # buffers plus per-connection memory; no CPU limit, so queries can use
+          # idle cores.
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 3Gi
           readinessProbe:
             exec:
               command:
