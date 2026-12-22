@@ -1,25 +1,29 @@
 # Odoo 18 UAT environment
 
-Everything needed to build and run the Odoo UAT environment on DigitalOcean:
-12 Droplets, a self-hosted Kubernetes cluster, and the release pipeline for the
-custom modules. Planned for 50 concurrent connections.
+This repository builds and runs the Odoo **UAT** (user acceptance test)
+environment on DigitalOcean: 12 servers, planned for 50 users at the same time.
 
-1. [Architecture](#1-architecture)
-2. [Servers](#2-servers)
-3. [What is in this repository](#3-what-is-in-this-repository)
-4. [Pods and resources](#4-pods-and-resources)
-5. [Installation, step by step](#5-installation-step-by-step)
-6. [Addresses and passwords](#6-addresses-and-passwords)
-7. [Release a custom module](#7-release-a-custom-module)
-8. [Roll back and restore](#8-roll-back-and-restore)
-9. [Backup](#9-backup)
-10. [Daily operation](#10-daily-operation)
-11. [Troubleshooting](#11-troubleshooting)
-12. [Choices made where the design was open](#12-choices-made-where-the-design-was-open)
+## Where do I start?
+
+| I want to… | Go to |
+|---|---|
+| Understand the environment | [1. Overview](#1-overview) |
+| Install it for the first time | [3. Installation](#3-installation) |
+| Open an application or find a password | [4. Addresses and passwords](#4-addresses-and-passwords) |
+| Bring a changed module to UAT | [5. Release a module](#5-release-a-module) |
+| Undo a release or restore data | [6. Roll back and restore](#6-roll-back-and-restore) |
+| Take or check a backup | [7. Backup](#7-backup) |
+| Look at logs, restart, renew the certificate | [8. Daily operation](#8-daily-operation) |
+| Fix a problem | [9. Troubleshooting](#9-troubleshooting) |
+
+For reference: [2. Servers](#2-servers) ·
+[10. Pods and resources](#10-pods-and-resources) ·
+[11. Files in this repository](#11-files-in-this-repository) ·
+[12. Choices made where the design was open](#12-choices-made-where-the-design-was-open)
 
 ---
 
-## 1. Architecture
+## 1. Overview
 
 ```mermaid
 flowchart TB
@@ -50,12 +54,45 @@ flowchart TB
     k8s -->|modules, databases, filestore| backup
 ```
 
-- **Users** reach the applications only through the load balancer. It ends
-  HTTPS and forwards to the NGINX ingress on the three workers.
-- **Administrators** connect to the VPN first. Jenkins, Harbor, Rancher, the
-  backup server, Grafana and the Keycloak and WSO2 consoles answer only there.
-- **All application pods run on the workers.** The control plane nodes run only
-  Kubernetes itself, and the cluster stays manageable with one of them down.
+In short:
+
+- **Users** open Odoo in the browser. They reach it only through the load
+  balancer.
+- **Administrators** connect to the VPN first. Jenkins, Harbor, Rancher, Grafana
+  and the admin consoles open only there.
+- **Applications** run on the three workers. If one worker fails, the other two
+  can carry all of them.
+- **New module code** goes from Azure DevOps to Jenkins, which builds it, takes a
+  backup and releases it.
+
+**What each part does**
+
+| Part | Purpose |
+|---|---|
+| Odoo | The application the users work in |
+| PostgreSQL primary | The database |
+| PostgreSQL replica | A live, read-only copy of the database, so that reports do not slow Odoo down |
+| Metabase | Reports; reads from the replica |
+| Keycloak | Central login |
+| WSO2 API Manager | Connects other systems to Odoo |
+| Prometheus, Grafana | Monitoring: collects figures, shows them on a dashboard |
+| Jenkins | Builds and releases the custom modules |
+| Harbor | Stores the built Odoo images |
+| Rancher | Web console for the cluster |
+
+**Words used in this document**
+
+| Word | Meaning |
+|---|---|
+| Droplet | A server at DigitalOcean |
+| VPC, private address | The internal network of the servers, and a server's address in it (`10.…`) |
+| Cluster | The six Kubernetes servers that together run the applications |
+| Control plane (CP), worker (WK) | CP servers manage the cluster; WK servers run the applications |
+| Pod | One running copy of an application in the cluster |
+| Image | A packaged version of Odoo with the custom modules, e.g. `18.0.42` |
+| Ingress | The entrance of the cluster: sends each address to the right application |
+| Filestore | The files attached in Odoo (documents, pictures) |
+| Secret | Where the cluster keeps a password |
 
 ## 2. Servers
 
@@ -81,7 +118,800 @@ UAT-K8S-CP03 is marked optional in the sizing sheet. Keep it: etcd needs 2 of 3
 members, and with only two control plane nodes the loss of either one stops
 cluster management.
 
-## 3. What is in this repository
+---
+
+## 3. Installation
+
+Do the 14 steps **in this order**. Each step says **where** to run it and how to
+**check** it. If a check fails, stop there and see
+[9. Troubleshooting](#9-troubleshooting).
+
+| Steps | Result |
+|---|---|
+| 1–3 | Servers, firewall and names exist |
+| 4–5 | Settings and certificate are on the servers |
+| 6–7 | VPN and load balancer run |
+| 8–10 | Cluster, backup, Harbor and Jenkins run |
+| 11–13 | Applications run, first modules are installed |
+| 14 | Everything is checked |
+
+**What you need before you start**
+
+- [ ] A DigitalOcean account that may create 12 Droplets of the sizes in
+      [2. Servers](#2-servers)
+- [ ] An SSH key on your computer, added to DigitalOcean
+- [ ] Access to the DNS settings of `technobraingroup.com`
+- [ ] The certificate files `technobraingroup.com.cer`, `OV CA Bundle.crt` and
+      `technobraingroup.com.key`
+- [ ] The certificate is a **wildcard**: in Windows, double-click
+      `technobraingroup.com.cer` → **Details** → **Subject Alternative Name**. It
+      must show `*.technobraingroup.com`. If not, get a wildcard certificate first
+- [ ] An Azure DevOps project for the code
+
+**How to read the commands**
+
+- *Your computer* means PowerShell, in the folder of this repository.
+- A server name means: connect to it with `ssh root@<address>` and run the
+  command in `/root/uat`.
+- Replace everything in `<…>`, including the brackets.
+- Until step 6 use the **public** address of a server; after it the **private**
+  one, with the VPN connected.
+- All `servers/` scripts can be run again. If one stops with `ERROR`, correct
+  what it says and run it again.
+
+### Step 1: Create the servers
+
+**Where:** DigitalOcean website
+
+1. Create a **VPC**, for example `10.110.0.0/20`.
+2. Create the 12 Droplets from [2. Servers](#2-servers): all in the same region
+   and in this VPC, Ubuntu 24.04, with your SSH key.
+3. Create five block storage volumes and attach them. Choose **Manually format
+   and mount**; the scripts do that later.
+
+   | Server | Volume |
+   |---|--:|
+   | UAT-K8S-WK01, WK02, WK03 | 250 GiB each |
+   | UAT-HARBOR-01 | 250 GiB |
+   | UAT-BACKUP-01 | 500 GiB |
+
+**Check:** 12 Droplets are running. Note the public and private address of each.
+
+### Step 2: Firewall
+
+**Where:** DigitalOcean website, **Networking → Firewalls**
+
+Do this before you install anything, because the servers can be reached from the
+internet. Create four firewalls:
+
+| Firewall | Droplets | Allow inbound |
+|---|---|---|
+| `uat-internal` | all 12 | All TCP, all UDP and ICMP, only from the VPC range |
+| `uat-lb` | UAT-LB-01 | TCP 80 and 443 from everywhere |
+| `uat-vpn` | UAT-VPN-01 | UDP 51820 from everywhere |
+| `uat-setup` | all 12 | TCP 22 from your own public address. **Temporary: delete it in step 6** |
+
+Outbound: allow everything.
+
+**Check:** `ssh root@<public address>` works for one of the servers.
+
+### Step 3: DNS names
+
+**Where:** DNS settings of `technobraingroup.com`
+
+Create these nine **A records**:
+
+| Name | Address to enter |
+|---|---|
+| `odoo-uat` | **public** address of UAT-LB-01 |
+| `metabase-uat` | **public** address of UAT-LB-01 |
+| `auth-uat` | **public** address of UAT-LB-01 |
+| `gateway-uat` | **public** address of UAT-LB-01 |
+| `grafana-uat` | **private** address of UAT-LB-01 |
+| `apim-uat` | **private** address of UAT-LB-01 |
+| `harbor-uat` | **private** address of UAT-HARBOR-01 |
+| `jenkins-uat` | **private** address of UAT-JENKINS-01 |
+| `rancher-uat` | **private** address of UAT-RANCHER-01 |
+
+**Check** on your computer. It must show the public address of UAT-LB-01:
+
+```bash
+nslookup odoo-uat.technobraingroup.com
+```
+
+### Step 4: Settings, and copy the repository to the servers
+
+**Where:** your computer
+
+Create the settings file:
+
+```bash
+cp uat.env.example uat.env
+```
+
+Open `uat.env` and fill in:
+
+| Setting | Value |
+|---|---|
+| `VPC_CIDR` | The range of your VPC |
+| `VPN_IP` … `BACKUP_IP` | The **private** address of each server |
+| `VPN_PUBLIC_IP` | The **public** address of UAT-VPN-01 |
+
+Leave the other settings as they are.
+
+Pack the repository together with `uat.env`:
+
+```bash
+tar -czf ../uat.tar.gz --exclude=.git .
+```
+
+Then run the next two commands **once for each of the 12 servers**. The first
+copies the package:
+
+```bash
+scp ../uat.tar.gz root@<public address>:/root/
+```
+
+The second unpacks it to `/root/uat`:
+
+```bash
+ssh root@<public address> "mkdir -p /root/uat && tar -xzf /root/uat.tar.gz -C /root/uat && chmod +x /root/uat/servers/*.sh /root/uat/scripts/*.sh"
+```
+
+**Check:** `ls /root/uat` on a server shows `servers`, `scripts`, `k8s` and more.
+
+If you change `uat.env` or a file later, copy it to the servers again the same way.
+
+### Step 5: Certificate
+
+**Where:** UAT-LB-01, UAT-HARBOR-01 and UAT-RANCHER-01. Do all four parts on
+**each** of the three.
+
+> **The `.key` file is a secret.** Never put it in git, an e-mail or a chat.
+
+1. On the server, create a folder:
+
+   ```bash
+   mkdir -m 700 -p /root/cert-files
+   ```
+
+2. On your computer, in the folder **with the certificate files**, copy the three
+   files. The files *Root R46* and *OV intermediate* are not needed.
+
+   ```bash
+   scp technobraingroup.com.cer "OV CA Bundle.crt" technobraingroup.com.key root@<public address>:/root/cert-files/
+   ```
+
+3. On the server, check and install them:
+
+   ```bash
+   cd /root/uat
+   ```
+
+   ```bash
+   ./servers/certificate.sh /root/cert-files/technobraingroup.com.cer "/root/cert-files/OV CA Bundle.crt" /root/cert-files/technobraingroup.com.key
+   ```
+
+4. When it says `Certificate is ready`, delete the copies:
+
+   ```bash
+   rm -r /root/cert-files
+   ```
+
+**Check:** all three servers said `Certificate is ready`.
+
+### Step 6: VPN
+
+**Where:** UAT-VPN-01, in `/root/uat`
+
+Install the VPN:
+
+```bash
+./servers/vpn.sh
+```
+
+Create access for each administrator, starting with yourself:
+
+```bash
+./servers/vpn.sh add-client <name>
+```
+
+It prints the person's settings. Then, on that person's computer:
+
+1. Install the [WireGuard app](https://www.wireguard.com/install/).
+2. Save the printed settings as `uat.conf`, import the file and choose
+   **Activate**. The file is a secret: one per person, never shared.
+
+**Check:** with the VPN active, `ssh root@<private address>` works for another
+server, for example UAT-LB-01.
+
+**Only when this works, delete the firewall `uat-setup`** from step 2. From now
+on, use the private addresses.
+
+### Step 7: Load balancer
+
+**Where:** UAT-LB-01, in `/root/uat`
+
+```bash
+./servers/load-balancer.sh
+```
+
+**Check:** it ends with `Done`. Odoo does not open yet; that is normal until
+step 11.
+
+### Step 8: Control plane
+
+**Where:** first UAT-K8S-CP01, then CP02, then CP03. Wait until one has finished
+before you start the next.
+
+On UAT-K8S-CP01:
+
+```bash
+./servers/k8s-control-plane.sh CP01
+```
+
+At the end it prints a **token**. Keep it: the other five cluster servers need
+it. It is a secret.
+
+On UAT-K8S-CP02:
+
+```bash
+K3S_TOKEN='<token>' ./servers/k8s-control-plane.sh CP02
+```
+
+On UAT-K8S-CP03:
+
+```bash
+K3S_TOKEN='<token>' ./servers/k8s-control-plane.sh CP03
+```
+
+**Check:** the list at the end shows three servers with `Ready`.
+
+### Step 9: Workers
+
+On UAT-K8S-WK01:
+
+```bash
+K3S_TOKEN='<token>' ./servers/k8s-worker.sh WK01
+```
+
+On UAT-K8S-WK02:
+
+```bash
+K3S_TOKEN='<token>' ./servers/k8s-worker.sh WK02
+```
+
+On UAT-K8S-WK03:
+
+```bash
+K3S_TOKEN='<token>' ./servers/k8s-worker.sh WK03
+```
+
+**Check** on UAT-K8S-CP01. It must show **six** servers with `Ready`:
+
+```bash
+kubectl get nodes
+```
+
+### Step 10: Backup, Harbor and Jenkins
+
+On UAT-BACKUP-01:
+
+```bash
+./servers/backup.sh
+```
+
+On UAT-HARBOR-01:
+
+```bash
+./servers/harbor.sh
+```
+
+On UAT-JENKINS-01:
+
+```bash
+./servers/jenkins.sh
+```
+
+Now give Jenkins access to Harbor:
+
+1. Show Harbor's password on UAT-HARBOR-01:
+
+   ```bash
+   cat /root/harbor-admin-password
+   ```
+
+2. Open `https://harbor-uat.technobraingroup.com` and log in as `admin`.
+3. **Projects → New Project**: name `odoo`, private.
+4. Open the project → **Robot Accounts → New**: name `jenkins`, no expiry,
+   permission to push and pull repositories.
+5. Note its **full name** (like `robot$odoo+jenkins`) and its **secret**. Harbor
+   shows the secret only once; steps 11 and 12 need both.
+
+**Check:** the project `odoo` and its robot account exist.
+
+### Step 11: Install the applications
+
+Jenkins needs the access file of the cluster. On your computer, fetch it from
+CP01:
+
+```bash
+scp root@<private address of CP01>:/root/uat-kubeconfig.yaml .
+```
+
+Copy it to UAT-JENKINS-01:
+
+```bash
+scp uat-kubeconfig.yaml root@<private address of UAT-JENKINS-01>:/root/
+```
+
+Keep the file on your computer until step 12, then delete it: it gives full
+access to the cluster.
+
+**Now on UAT-JENKINS-01**, in `/root/uat`:
+
+```bash
+export KUBECONFIG=/root/uat-kubeconfig.yaml
+```
+
+```bash
+HARBOR_USERNAME='<full name of the robot>' HARBOR_PASSWORD='<secret of the robot>' ./scripts/deploy.sh
+```
+
+Keep the single quotes. This installs storage, the ingress and all applications
+and creates all passwords. The first time takes 10 to 20 minutes or more.
+
+**Check:** it ends with `Done`, and `https://odoo-uat.technobraingroup.com` opens.
+Odoo still runs **without** your custom modules; they come in the next step.
+
+### Step 12: Jenkins and the first release
+
+1. In **Azure DevOps**, create a repository and push this code to it.
+2. Show the first Jenkins password on UAT-JENKINS-01:
+
+   ```bash
+   cat /var/lib/jenkins/secrets/initialAdminPassword
+   ```
+
+3. Open `http://jenkins-uat.technobraingroup.com:8080`, enter the password and
+   install the plugins **Pipeline**, **Git**, **Credentials Binding** and
+   **Timestamper**.
+4. **Manage Jenkins → Credentials**: add these three. The IDs must be exactly as
+   shown.
+
+   | ID | Kind | Content |
+   |---|---|---|
+   | `azure-devops` | Username with password | Azure DevOps user and personal access token (Code: read) |
+   | `harbor-robot` | Username with password | Robot name and secret from step 10 |
+   | `uat-kubeconfig` | Secret file | The file `uat-kubeconfig.yaml` from step 11 |
+
+5. **New Item → Pipeline**. Choose *Pipeline script from SCM* → Git, and enter
+   the Azure DevOps address, the credential `azure-devops`, your branch and the
+   script path `Jenkinsfile`.
+6. Choose **Build Now** once. **This run fails at *Validate modules*, and that is
+   expected**: it only makes Jenkins load the input fields.
+7. Choose **Build with Parameters**:
+
+   | Field | Value |
+   |---|---|
+   | `ACTION` | `INSTALL` |
+   | `MODULES` | The modules you want, separated by commas |
+   | `DATABASE` | Name of the Odoo database. It is created if it does not exist |
+
+**Check:** the run is green, and Odoo shows the modules.
+
+> **Change the Odoo password now.** A new database has the login `admin` with the
+> password `admin`, and Odoo is open to the internet.
+
+### Step 13: Metabase, Keycloak and Rancher
+
+**Metabase: do this first.** Until its setup is finished, anyone on the internet
+can open it.
+
+1. Show the password of its database user on UAT-K8S-CP01:
+
+   ```bash
+   kubectl -n odoo18 get secret metabase-secret -o jsonpath='{.data.MB_DB_PASS}' | base64 -d; echo
+   ```
+
+2. Open `https://metabase-uat.technobraingroup.com`, create the administrator and
+   add the database:
+
+   | Field | Value |
+   |---|---|
+   | Type | PostgreSQL |
+   | Host | `postgres-replica` |
+   | Port | `5432` |
+   | Database name | Your Odoo database |
+   | User | `metabase` |
+   | Password | From point 1 |
+
+**Keycloak**
+
+1. The console opens only from the private network, but `auth-uat` points to the
+   public address. So on **your computer**, add this line to the hosts file. On
+   Windows, open Notepad with **Run as administrator** and open
+   `C:\Windows\System32\drivers\etc\hosts`:
+
+   ```
+   <private address of UAT-LB-01>  auth-uat.technobraingroup.com
+   ```
+
+   Every Keycloak administrator needs this line. With it, the Keycloak login on
+   that computer works only while the VPN is active.
+2. With the VPN active, open `https://auth-uat.technobraingroup.com/admin`. User
+   `admin`; password: see [4. Addresses and passwords](#4-addresses-and-passwords).
+3. Choose the realm `odoo` and create the users.
+4. For the login button in Odoo, release the module `tbip_keycloak_sso` as in
+   step 12, point 7. What a user may do in Odoo is still set in Odoo.
+
+**Rancher**
+
+1. On UAT-RANCHER-01:
+
+   ```bash
+   ./servers/rancher.sh
+   ```
+
+2. At the end it prints a command that shows the first password. Run it.
+3. Open `https://rancher-uat.technobraingroup.com` and log in as `admin`.
+4. **Cluster Management → Import Existing → Generic**, name `uat`. Run the
+   `kubectl apply` command it shows on UAT-K8S-CP01.
+
+**Check:** Rancher shows the cluster `uat` as *Active*.
+
+### Step 14: Final check
+
+Run the commands on UAT-K8S-CP01.
+
+| Check | Expected |
+|---|---|
+| `kubectl get nodes` | 6 servers `Ready` |
+| `kubectl get pods -A -o wide` | All `Running` or `Completed`; the two Odoo pods on different workers |
+| Open `https://odoo-uat.technobraingroup.com` | Login page |
+| Open `https://grafana-uat.technobraingroup.com` **without** VPN | Does not open |
+| The same **with** VPN | Login page. The dashboard *Odoo stack overview* shows the services up and 12 servers |
+| Take a backup ([7. Backup](#7-backup)) | `BACKUP COMPLETE` |
+
+The installation is finished.
+
+---
+
+## 4. Addresses and passwords
+
+All addresses end in `-uat.technobraingroup.com`.
+
+**Open to users**
+
+| Application | Address | Login |
+|---|---|---|
+| Odoo | `https://odoo-uat.technobraingroup.com` | Each user's own |
+| Metabase | `https://metabase-uat.technobraingroup.com` | Created in step 13 |
+| Keycloak login page | `https://auth-uat.technobraingroup.com` | Opened by the applications |
+| WSO2 gateway | `https://gateway-uat.technobraingroup.com` | For connected systems, with a token |
+
+**Only with the VPN.** The user is `admin` everywhere.
+
+| Application | Address | Where the password is |
+|---|---|---|
+| Grafana | `https://grafana-uat.technobraingroup.com` | Command 1 |
+| Keycloak console | `https://auth-uat.technobraingroup.com/admin`. Needs the hosts line of [step 13](#step-13-metabase-keycloak-and-rancher) | Command 2 |
+| WSO2 portals | `https://apim-uat.technobraingroup.com/publisher`, also `/devportal`, `/admin`, `/carbon` | Command 3 |
+| Harbor | `https://harbor-uat.technobraingroup.com` | On UAT-HARBOR-01: `cat /root/harbor-admin-password` |
+| Jenkins | `http://jenkins-uat.technobraingroup.com:8080` | Set at the first login |
+| Rancher | `https://rancher-uat.technobraingroup.com` | Set at the first login |
+
+Run the commands on UAT-K8S-CP01.
+
+1. Grafana:
+
+   ```bash
+   kubectl -n monitoring get secret grafana-secret -o jsonpath='{.data.GF_SECURITY_ADMIN_PASSWORD}' | base64 -d; echo
+   ```
+
+2. Keycloak:
+
+   ```bash
+   kubectl -n odoo18 get secret keycloak-secret -o jsonpath='{.data.KC_BOOTSTRAP_ADMIN_PASSWORD}' | base64 -d; echo
+   ```
+
+3. WSO2:
+
+   ```bash
+   kubectl -n odoo18 get secret wso2-secret -o jsonpath='{.data.WSO2_ADMIN_PASSWORD}' | base64 -d; echo
+   ```
+
+4. Odoo master password (Odoo's database manager):
+
+   ```bash
+   kubectl -n odoo18 get secret odoo-admin-secret -o jsonpath='{.data.ODOO_ADMIN_PASSWD}' | base64 -d; echo
+   ```
+
+No password is stored in this repository.
+
+## 5. Release a module
+
+1. Change the module and raise `version` in its `__manifest__.py`.
+2. Push the change to Azure DevOps.
+3. In Jenkins, open the job and choose **Build with Parameters**:
+
+   | Field | Value |
+   |---|---|
+   | `ACTION` | `UPGRADE` for a changed module, `INSTALL` for a new one |
+   | `MODULES` | Module names, separated by commas |
+   | `DATABASE` | The Odoo database |
+
+4. Wait until the run is green, then test the change in Odoo.
+
+Jenkins does the rest:
+
+| Stage | What happens |
+|---|---|
+| Check, Validate modules | Checks the connections and the modules |
+| Build image, Push to Harbor | Packs Odoo and the modules as version `18.0.<build number>` and stores it |
+| Backup | Saves databases, filestore and modules **before** anything changes |
+| Install / upgrade modules | Updates the database |
+| Deploy | Replaces the Odoo pods one after the other, so Odoo stays available |
+
+**If a stage fails**, the next ones do not run and Odoo keeps the previous
+version. Look at the log of the failed stage. If it was *Install / upgrade
+modules*, the database can be partly changed: restore the backup of that run, as
+in the next section.
+
+## 6. Roll back and restore
+
+**Which one do I need?**
+
+| Situation | Use | Effect on data |
+|---|---|---|
+| The new code has an error, the data is fine | `ROLLBACK` | None |
+| The release changed the database (new fields, changed data), or data is wrong | `RESTORE` | **Everything entered after the backup is lost** |
+
+**Roll back**: in Jenkins, **Build with Parameters**:
+
+| Field | Value |
+|---|---|
+| `ACTION` | `ROLLBACK` |
+| `VERSION` | The earlier version, e.g. `18.0.41` (listed in Harbor) |
+
+**Restore**
+
+1. On UAT-BACKUP-01, list the backups. The one taken before build 42 is called
+   `<date>-<time>-odoo-backup-before-build-42`.
+
+   ```bash
+   ls /backup
+   ```
+
+2. Show the Odoo version that belongs to it:
+
+   ```bash
+   cat /backup/<folder>/version.txt
+   ```
+
+3. In Jenkins, **Build with Parameters**:
+
+   | Field | Value |
+   |---|---|
+   | `ACTION` | `RESTORE` |
+   | `RESTORE_BACKUP` | The folder name from point 1 |
+   | `VERSION` | The version from point 2, e.g. `18.0.41` |
+   | `DATABASE` | The Odoo database to restore |
+
+Jenkins first takes a new backup and then stops Odoo, so **users cannot work
+during a restore**. It replaces the database and its filestore together and
+starts Odoo again. Other databases are not touched.
+
+## 7. Backup
+
+Backups run **by themselves**: every night at 20:00 UTC and at every Jenkins
+release, rollback and restore. They are kept for 7 days.
+
+**Take a backup now**, on UAT-K8S-CP01:
+
+```bash
+kubectl -n odoo18 create job odoo-backup-manual --from=cronjob/odoo-backup
+```
+
+Wait until it is finished:
+
+```bash
+kubectl -n odoo18 wait --for=condition=complete job/odoo-backup-manual --timeout=1h
+```
+
+Check the result. The last lines must show `BACKUP COMPLETE`:
+
+```bash
+kubectl -n odoo18 logs job/odoo-backup-manual
+```
+
+Delete the job, so that the name is free for the next time. The backup stays:
+
+```bash
+kubectl -n odoo18 delete job odoo-backup-manual
+```
+
+**Where they are:** on UAT-BACKUP-01 in `/backup`, one folder per backup:
+
+| File | Content |
+|---|---|
+| `<database>.dump` | One per database: Odoo, Keycloak, Metabase, WSO2 |
+| `globals.sql` | Database users |
+| `filestore.tar.gz` | Files attached in Odoo |
+| `custom-addons.tar.gz` | The custom modules |
+| `version.txt` | The Odoo version that was running |
+
+**How long to keep them:** this still has to be decided. After the first backups,
+look at their size on UAT-BACKUP-01:
+
+```bash
+du -sh /backup/*
+```
+
+Calculate how many fit in 500 GiB; every Jenkins run adds one too. Then set
+`BACKUP_KEEP_DAYS` in `uat.env` and [apply it](#change-a-setting).
+
+## 8. Daily operation
+
+Run the `kubectl` commands on UAT-K8S-CP01.
+
+| I want to… | Do this |
+|---|---|
+| See all pods and their workers | `kubectl get pods -A -o wide`, or open Rancher |
+| Read the Odoo log | `kubectl -n odoo18 logs deploy/odoo -f` (Ctrl+C ends it) |
+| Restart Odoo without downtime | `kubectl -n odoo18 rollout restart deploy/odoo` |
+| See CPU and memory use | `kubectl top nodes`, `kubectl top pods -A` |
+| See alerts | Grafana dashboard. Alerts are **not** sent by e-mail |
+| Give someone VPN access | `./servers/vpn.sh add-client <name>` on UAT-VPN-01 |
+| Remove VPN access | On UAT-VPN-01, delete the person's `[Peer]` block in `/etc/wireguard/wg0.conf`, then `systemctl restart wg-quick@wg0` |
+
+### Change a setting
+
+Edit `uat.env` or a file in `k8s/` in `/root/uat` on UAT-JENKINS-01, and make the
+same change in your own copy. Then on UAT-JENKINS-01:
+
+```bash
+export KUBECONFIG=/root/uat-kubeconfig.yaml
+```
+
+```bash
+./scripts/deploy.sh
+```
+
+Passwords, data and the released Odoo version are kept.
+
+### Renew the certificate
+
+1. Do step 5 again with the new files on the three servers.
+2. Run `./servers/load-balancer.sh` on UAT-LB-01, `./servers/harbor.sh` on
+   UAT-HARBOR-01 and `./servers/rancher.sh` on UAT-RANCHER-01.
+
+### Maintenance on a worker
+
+Move its pods to the other workers, on UAT-K8S-CP01:
+
+```bash
+kubectl drain uat-k8s-wk01 --ignore-daemonsets --delete-emptydir-data
+```
+
+After the maintenance, use it again:
+
+```bash
+kubectl uncordon uat-k8s-wk01
+```
+
+Do one worker at a time. If PostgreSQL runs on it, Odoo is interrupted briefly.
+
+### Open the storage console (Longhorn)
+
+On UAT-K8S-CP01, with its private address:
+
+```bash
+kubectl -n longhorn-system port-forward --address <private address of CP01> svc/longhorn-frontend 8000:80
+```
+
+With the VPN active, open `http://<private address of CP01>:8000`. The console has
+no login, so end the command with Ctrl+C when you are finished.
+
+### What happens when a server fails
+
+| Server | Can users work? | What to expect |
+|---|---|---|
+| One worker | Yes, possibly after an interruption | Its pods start on the other workers after a few minutes. If PostgreSQL was there, Odoo waits for it |
+| One control plane server | Yes | Nothing else changes |
+| UAT-LB-01 | **No** | Until it is back; there is only one by design |
+| UAT-VPN-01 | Yes | Administrators have no access |
+| Jenkins, Rancher, Backup | Yes | No releases, console or backups |
+| Harbor | Yes | No releases, and Odoo cannot start on a worker that does not have its image yet |
+
+## 9. Troubleshooting
+
+**Start here**, on UAT-K8S-CP01. It lists every pod; look for one that is not
+`Running` or `Completed`:
+
+```bash
+kubectl get pods -A
+```
+
+Then ask why, with the namespace and pod name from that list:
+
+```bash
+kubectl -n <namespace> describe pod <pod>
+```
+
+```bash
+kubectl -n <namespace> logs <pod>
+```
+
+| Problem | Cause and solution |
+|---|---|
+| A server script says `Wrong server?` | You are on another server, or its private address in `uat.env` is wrong |
+| A server script says `Expected one attached block storage volume` | The volume of step 1 is not attached to this server |
+| `certificate.sh` says the key does **not** belong to the certificate | The `.key` file is from another request. Find the right one or have the certificate reissued |
+| `deploy.sh` says `kubectl cannot reach the cluster` | Run the `export KUBECONFIG=…` command of step 11 again; it is needed in every new session |
+| Pod is `Pending` | Not enough CPU or memory, or its storage is not ready. The end of `describe` says which |
+| Odoo pod has `ImagePullBackOff` | The cluster cannot log in to Harbor: run the `deploy.sh` command of step 11 again with the robot's name and secret |
+| Another pod has `ImagePullBackOff`, "too many requests" | Docker Hub's download limit. Wait an hour; it retries by itself |
+| The browser shows 503 | The cluster entrance does not answer: `kubectl -n nginx-ingress get pods` |
+| The browser shows 502 | That application is not ready: `kubectl -n odoo18 get pods` |
+| The browser shows 403 for Grafana, the Keycloak console or the WSO2 portals | The VPN is not active, or the address goes to the public address. See below |
+| Backup fails at `mount` | On UAT-BACKUP-01, `exportfs -v` must show the three workers |
+| Reports are out of date | The replica does not follow. See below |
+
+**403 for the Keycloak console with the VPN active:** `auth-uat` points to the
+public address, so your request does not go through the VPN. Add the line of
+[step 13](#step-13-metabase-keycloak-and-rancher), *Keycloak*, to your hosts file.
+
+**The replica does not follow:** look at its log:
+
+```bash
+kubectl -n odoo18 logs deploy/postgres-replica
+```
+
+If it was off for too long, create it again from the primary. This deletes only
+the copy, not the database:
+
+```bash
+kubectl -n odoo18 delete deployment/postgres-replica pvc/postgres-replica
+```
+
+Then run `./scripts/deploy.sh` as in [Change a setting](#change-a-setting), and
+delete the old volume in the [storage console](#open-the-storage-console-longhorn).
+
+---
+
+## 10. Pods and resources
+
+"Request" is reserved for the pod; "limit" is the most memory it may use. There
+are no CPU limits, so a busy pod can use idle cores.
+
+| Pod | Namespace | Number | CPU request | Memory request | Memory limit | Storage |
+|---|---|--:|--:|--:|--:|--:|
+| Odoo (5 workers each) | odoo18 | 2 | 2 | 4 Gi | 12 Gi | 60 Gi shared |
+| PostgreSQL primary | odoo18 | 1 | 2 | 6 Gi | 12 Gi | 60 Gi |
+| PostgreSQL replica | odoo18 | 1 | 1 | 4 Gi | 8 Gi | 60 Gi |
+| WSO2 API Manager | odoo18 | 1 | 1 | 3 Gi | 4 Gi | – |
+| Metabase | odoo18 | 1 | 0.5 | 2 Gi | 3 Gi | – |
+| Keycloak | odoo18 | 1 | 0.5 | 1 Gi | 2 Gi | – |
+| Prometheus | monitoring | 1 | 0.5 | 2 Gi | 4 Gi | 20 Gi |
+| Grafana | monitoring | 1 | 0.2 | 0.5 Gi | 1 Gi | 5 Gi |
+| Exporters | both | 4, and 1 per node | 0.1 | 0.2 Gi | 0.8 Gi | – |
+| **Total on the workers** | | | **9.8** | **26.7 Gi** | **58.8 Gi** | **205 Gi** |
+
+**It fits with one worker down.** Two workers have 16 vCPU and 64 GiB, of which
+15 vCPU and 62 GiB are left after the part kept for the operating system. The
+ingress (0.1 CPU per worker) and Longhorn (about 1 CPU per worker) come on top
+of the table.
+
+**Odoo for 50 users:** 2 pods x 5 workers = 10 worker processes, about 5 users
+per process. The two pods run on different workers.
+
+**Storage:** Longhorn joins the 250 GiB volumes of the workers and keeps two
+copies of everything on two different workers, so 205 GiB of volumes use
+410 GiB of the 750 GiB. The Odoo filestore is a shared volume (ReadWriteMany),
+because Odoo runs on more than one worker.
+
+## 11. Files in this repository
 
 ```
 uat.env.example     Settings: domain, server addresses, versions. Copy to uat.env.
@@ -119,455 +949,6 @@ ci/                 The steps of the pipeline
 docs/previous-single-server/   Documents of the earlier one-server setup.
                                They do not describe this environment.
 ```
-
-## 4. Pods and resources
-
-"Request" is reserved for the pod; "limit" is the most memory it may use. There
-are no CPU limits, so a busy pod can use idle cores.
-
-| Pod | Namespace | Number | CPU request | Memory request | Memory limit | Storage |
-|---|---|--:|--:|--:|--:|--:|
-| Odoo (5 workers each) | odoo18 | 2 | 2 | 4 Gi | 12 Gi | 60 Gi shared |
-| PostgreSQL primary | odoo18 | 1 | 2 | 6 Gi | 12 Gi | 60 Gi |
-| PostgreSQL replica | odoo18 | 1 | 1 | 4 Gi | 8 Gi | 60 Gi |
-| WSO2 API Manager | odoo18 | 1 | 1 | 3 Gi | 4 Gi | – |
-| Metabase | odoo18 | 1 | 0.5 | 2 Gi | 3 Gi | – |
-| Keycloak | odoo18 | 1 | 0.5 | 1 Gi | 2 Gi | – |
-| Prometheus | monitoring | 1 | 0.5 | 2 Gi | 4 Gi | 20 Gi |
-| Grafana | monitoring | 1 | 0.2 | 0.5 Gi | 1 Gi | 5 Gi |
-| Exporters | both | 4, and 1 per node | 0.1 | 0.2 Gi | 0.8 Gi | – |
-| **Total on the workers** | | | **9.8** | **26.7 Gi** | **58.8 Gi** | **205 Gi** |
-
-**It fits with one worker down.** Two workers have 16 vCPU and 64 GiB, of which
-15 vCPU and 62 GiB are left after the part kept for the operating system. The
-ingress (0.1 CPU per worker) and Longhorn (about 1 CPU per worker) come on top
-of the table.
-
-**Odoo for 50 users:** 2 pods x 5 workers = 10 worker processes, about 5 users
-per process. The two pods run on different workers.
-
-**Storage:** Longhorn joins the 250 GiB volumes of the workers and keeps two
-copies of everything on two different workers, so 205 GiB of volumes use
-410 GiB of the 750 GiB. The Odoo filestore is a shared volume (ReadWriteMany),
-because Odoo runs on more than one worker.
-
----
-
-## 5. Installation, step by step
-
-Follow the steps in this order. Commands run as root on the server named in the
-step, inside the folder of this repository.
-
-### Step 1: Create the Droplets
-
-1. In DigitalOcean create a **VPC** (for example `10.110.0.0/20`) and the
-   12 Droplets from [section 2](#2-servers) in it, with Ubuntu 24.04 and your
-   SSH key.
-2. Create the block storage volumes and attach them: 250 GiB to each worker,
-   250 GiB to UAT-HARBOR-01, 500 GiB to UAT-BACKUP-01. Choose **Manually format
-   and mount**; the scripts do both.
-
-### Step 2: Firewall
-
-In DigitalOcean, **Networking → Firewalls**. Do this before installing anything:
-the Droplets also have public addresses.
-
-| Firewall | Droplets | Inbound rules |
-|---|---|---|
-| `uat-internal` | all 12 | All TCP, all UDP and ICMP from the VPC range only |
-| `uat-lb` | UAT-LB-01 | TCP 80 and 443 from everywhere |
-| `uat-vpn` | UAT-VPN-01 | UDP 51820 from everywhere |
-| `uat-setup` | all 12 | TCP 22 from your own public address. **Delete it after step 6**; from then on use SSH over the VPN |
-
-Outbound: allow everything.
-
-### Step 3: DNS
-
-Create these A records for `technobraingroup.com`. The suffix `-uat`
-(`HOST_SUFFIX` in `uat.env`) keeps them apart from other environments.
-
-| Name | Points to | For |
-|---|---|---|
-| `odoo-uat`, `metabase-uat`, `auth-uat`, `gateway-uat` | **public** address of UAT-LB-01 | Users and connected systems |
-| `grafana-uat`, `apim-uat` | **private** address of UAT-LB-01 | Administrators (VPN) |
-| `harbor-uat` | private address of UAT-HARBOR-01 | Administrators, Jenkins, workers |
-| `jenkins-uat` | private address of UAT-JENKINS-01 | Administrators |
-| `rancher-uat` | private address of UAT-RANCHER-01 | Administrators, cluster |
-
-### Step 4: Certificate
-
-The environment uses the existing certificate of `technobraingroup.com`. It must
-be a **wildcard** certificate (`*.technobraingroup.com`). To check on Windows,
-double-click `technobraingroup.com.cer` → **Details** → **Subject Alternative
-Name**.
-
-Three of the files are needed:
-
-| File | Purpose |
-|---|---|
-| `technobraingroup.com.cer` | The certificate |
-| `OV CA Bundle.crt` | Intermediate certificates of the authority |
-| `technobraingroup.com.key` | The private key |
-
-`Root R46` and `OV intermediate` are not needed: browsers and servers have the
-root, and the bundle contains the intermediate.
-
-**The `.key` file is a secret.** Never commit it (this repository is public),
-e-mail it or put it in a chat. Copy it only to the servers in the next step.
-
-### Step 5: Settings, and the repository on every server
-
-On your computer:
-
-```bash
-cp uat.env.example uat.env
-```
-
-Fill in `uat.env`: domain, VPC range, the private address of each server and the
-public address of UAT-VPN-01. Then copy this repository, including `uat.env`, to
-`/root/uat` on every server.
-
-On each server, work in that folder:
-
-```bash
-cd /root/uat
-```
-
-Each server script checks that it runs on the right server and stops if not.
-
-**Certificate**, on UAT-LB-01, UAT-HARBOR-01 and UAT-RANCHER-01. Create the
-folder on the server:
-
-```bash
-mkdir -m 700 -p /root/cert-files
-```
-
-From the certificate folder on your computer, copy the three files (PowerShell,
-once per server):
-
-```bash
-scp technobraingroup.com.cer "OV CA Bundle.crt" technobraingroup.com.key root@<server>:/root/cert-files/
-```
-
-On the server, check them and create `/root/tls/fullchain.pem` and
-`/root/tls/privkey.pem`:
-
-```bash
-./servers/certificate.sh /root/cert-files/technobraingroup.com.cer "/root/cert-files/OV CA Bundle.crt" /root/cert-files/technobraingroup.com.key
-```
-
-When it says `Certificate is ready`, remove the copies:
-
-```bash
-rm -r /root/cert-files
-```
-
-### Step 6: VPN (UAT-VPN-01)
-
-```bash
-./servers/vpn.sh
-```
-
-For each administrator:
-
-```bash
-./servers/vpn.sh add-client firstname
-```
-
-Save the printed settings as a file and import it in the
-[WireGuard app](https://www.wireguard.com/install/). Connect, check that you can
-SSH to a private address, then delete the `uat-setup` firewall.
-
-### Step 7: Load balancer (UAT-LB-01)
-
-```bash
-./servers/load-balancer.sh
-```
-
-### Step 8: Control plane (CP01, then CP02, then CP03)
-
-On UAT-K8S-CP01. At the end it prints the **token** for the other nodes:
-
-```bash
-./servers/k8s-control-plane.sh CP01
-```
-
-On UAT-K8S-CP02, and when that has finished, on UAT-K8S-CP03 with `CP03`:
-
-```bash
-K3S_TOKEN='<token>' ./servers/k8s-control-plane.sh CP02
-```
-
-### Step 9: Workers (WK01, WK02, WK03)
-
-On each worker, with its own name:
-
-```bash
-K3S_TOKEN='<token>' ./servers/k8s-worker.sh WK01
-```
-
-Check on CP01 that all six nodes are `Ready`:
-
-```bash
-kubectl get nodes -o wide
-```
-
-### Step 10: Backup, Harbor and Jenkins servers
-
-On UAT-BACKUP-01:
-
-```bash
-./servers/backup.sh
-```
-
-On UAT-HARBOR-01:
-
-```bash
-./servers/harbor.sh
-```
-
-On UAT-JENKINS-01:
-
-```bash
-./servers/jenkins.sh
-```
-
-In Harbor (`https://harbor-uat.technobraingroup.com`):
-
-1. **Projects → New Project**: name `odoo`, private.
-2. In that project, **Robot Accounts → New**: name `jenkins`, no expiry, with
-   permission to push and pull repositories. Note its full name (it looks like
-   `robot$odoo+jenkins`) and its secret.
-
-### Step 11: Applications (from UAT-JENKINS-01)
-
-Copy `/root/uat-kubeconfig.yaml` from CP01 to the same path on UAT-JENKINS-01.
-Then, on UAT-JENKINS-01:
-
-```bash
-export KUBECONFIG=/root/uat-kubeconfig.yaml
-```
-
-```bash
-HARBOR_USERNAME='robot$odoo+jenkins' HARBOR_PASSWORD='<secret>' ./scripts/deploy.sh
-```
-
-This installs Longhorn, the ingress and every application, creates all passwords
-at random, and waits until everything runs. It is safe to run again: passwords,
-data and the released Odoo version are kept. Use it for every later change in
-`k8s/` or `uat.env`.
-
-Odoo now runs **without** the custom modules. They arrive with the first release.
-
-### Step 12: Jenkins, first release
-
-1. Put this repository in **Azure DevOps**. `IMAGE_NAME` in the
-   `Jenkinsfile` is already set to `harbor-uat.technobraingroup.com`.
-2. Open `http://jenkins-uat.technobraingroup.com:8080`, unlock it, and install the
-   plugins **Pipeline**, **Git**, **Credentials Binding** and **Timestamper**.
-3. **Manage Jenkins → Credentials**, add:
-
-   | ID | Kind | Content |
-   |---|---|---|
-   | `azure-devops` | Username with password | Azure DevOps user and personal access token (Code: read) |
-   | `harbor-robot` | Username with password | The robot account from step 10 |
-   | `uat-kubeconfig` | Secret file | `/root/uat-kubeconfig.yaml` |
-
-4. Create a **Pipeline** job → *Pipeline script from SCM* → Git → the Azure
-   DevOps address, credential `azure-devops`, script path `Jenkinsfile`.
-5. **Build Now** once. This run stops at *Validate modules* because no modules
-   were chosen; it only makes Jenkins load the parameters.
-6. **Build with Parameters**: `ACTION` = `INSTALL`, `MODULES` = the modules you
-   want, `DATABASE` = the database name. A database that does not exist yet is
-   created.
-7. A new database has the login `admin` / `admin`. **Change that password
-   immediately**: Odoo is open to the internet.
-
-### Step 13: Rancher, Keycloak and Metabase
-
-**Rancher.** On UAT-RANCHER-01:
-
-```bash
-./servers/rancher.sh
-```
-
-Log in, then **Cluster Management → Import Existing → Generic**, name it `uat`,
-and run the `kubectl apply` command it shows on UAT-JENKINS-01.
-
-**Keycloak.** At `https://auth-uat.technobraingroup.com/admin`, choose the realm `odoo`
-and create the users. For the login button in Odoo, release the module
-`tbip_keycloak_sso` (`ACTION` = `INSTALL`). What a user may do in Odoo is still
-set in Odoo.
-
-**Metabase.** At `https://metabase-uat.technobraingroup.com`, finish the setup wizard
-right away (it is open to the internet), then add the database **from the
-replica**:
-
-| Field | Value |
-|---|---|
-| Type | PostgreSQL |
-| Host, port | `postgres-replica`, `5432` |
-| Database name | your Odoo database |
-| User | `metabase` |
-| Password | see [section 6](#6-addresses-and-passwords) |
-
-### Step 14: Check
-
-| Check | Expected |
-|---|---|
-| `kubectl get nodes` | 6 nodes `Ready` |
-| `kubectl get pods -A -o wide` | All `Running` or `Completed`; application pods only on `wk01`–`wk03`; the two Odoo pods on different workers |
-| `https://odoo-uat.technobraingroup.com` | Login page |
-| `https://grafana-uat.technobraingroup.com` without VPN | Does not open |
-| Grafana dashboard *Odoo stack overview* | Services up, replica streaming, 12 servers shown |
-| Take a backup ([section 9](#9-backup)) | Ends with `BACKUP COMPLETE` |
-
----
-
-## 6. Addresses and passwords
-
-| Application | Address | Reachable from | User | Password in Secret |
-|---|---|---|---|---|
-| Odoo | `https://odoo-uat.technobraingroup.com` | Internet | your users | – |
-| Metabase | `https://metabase-uat.technobraingroup.com` | Internet | set in the wizard | – |
-| Keycloak login | `https://auth-uat.technobraingroup.com` | Internet | – | – |
-| Keycloak console | `https://auth-uat.technobraingroup.com/admin` | VPN | `admin` | `odoo18/keycloak-secret` `KC_BOOTSTRAP_ADMIN_PASSWORD` |
-| WSO2 API gateway | `https://gateway-uat.technobraingroup.com` | Internet | API tokens | – |
-| WSO2 portals | `https://apim-uat.technobraingroup.com/publisher`, `/devportal`, `/admin`, `/carbon` | VPN | `admin` | `odoo18/wso2-secret` `WSO2_ADMIN_PASSWORD` |
-| Grafana | `https://grafana-uat.technobraingroup.com` | VPN | `admin`, or Keycloak | `monitoring/grafana-secret` `GF_SECURITY_ADMIN_PASSWORD` |
-| Jenkins | `http://jenkins-uat.technobraingroup.com:8080` | VPN | set at first login | – |
-| Harbor | `https://harbor-uat.technobraingroup.com` | VPN | `admin` | file `/root/harbor-admin-password` on UAT-HARBOR-01 |
-| Rancher | `https://rancher-uat.technobraingroup.com` | VPN | `admin` | printed by `servers/rancher.sh` |
-
-Other passwords: Odoo master password in `odoo18/odoo-admin-secret`
-(`ODOO_ADMIN_PASSWD`), Metabase's database user in `odoo18/metabase-secret`
-(`MB_DB_PASS`).
-
-To read a password, give the namespace, Secret and key from the table:
-
-```bash
-kubectl -n odoo18 get secret keycloak-secret -o jsonpath='{.data.KC_BOOTSTRAP_ADMIN_PASSWORD}' | base64 -d; echo
-```
-
-No password is stored in this repository.
-
-## 7. Release a custom module
-
-1. Change the module, raise `version` in its `__manifest__.py`, and push to
-   Azure DevOps.
-2. In Jenkins, **Build with Parameters**:
-
-   | Parameter | Value |
-   |---|---|
-   | `ACTION` | `UPGRADE` for a changed module, `INSTALL` for a new one |
-   | `MODULES` | Module names, separated by commas |
-   | `DATABASE` | The Odoo database |
-
-What the pipeline does:
-
-| Stage | What happens |
-|---|---|
-| Check, Validate modules | Tools and cluster are reachable; the modules exist and their manifests are valid |
-| Build image | Odoo 18 + `custom-addons/`, with its own version number `18.0.<build>` |
-| Push to Harbor | The image is stored in Harbor |
-| Backup | Databases, filestore and modules are saved **before** anything changes |
-| Install / upgrade modules | A Job runs the installation in the database with the new image |
-| Deploy | The Odoo pods are replaced one after the other, without downtime |
-
-If a stage fails, the next ones do not run and Odoo keeps running the previous
-image. If *Install / upgrade modules* failed, the database can be partly
-changed: restore the backup of that build.
-
-## 8. Roll back and restore
-
-| Situation | `ACTION` | Other parameters |
-|---|---|---|
-| The new code is bad, the database is fine | `ROLLBACK` | `VERSION` = the earlier image version, e.g. `18.0.41` |
-| The database must go back too | `RESTORE` | `RESTORE_BACKUP`, `VERSION`, `DATABASE` |
-
-A rollback changes only the image, **not the database**. If the release changed
-the database (new fields, changed data), use `RESTORE`.
-
-For a restore, find the backup and its version on UAT-BACKUP-01:
-
-```bash
-ls /backup
-```
-
-```bash
-cat /backup/<folder>/version.txt
-```
-
-Use the folder name as `RESTORE_BACKUP` and the version as `VERSION`. The backup
-of build 42 is called `<date>-<time>-odoo-backup-before-build-42`.
-
-A restore first takes a new backup, then stops Odoo, replaces the database and
-its filestore **together**, and starts Odoo with that version. Everything entered
-in Odoo after the backup is lost. Other databases are not touched.
-
-## 9. Backup
-
-A backup runs every night at 20:00 UTC and before every pipeline run. Each run is
-one folder in `/backup` on UAT-BACKUP-01:
-
-| File | Content |
-|---|---|
-| `<database>.dump` | One per database: Odoo, Keycloak, Metabase, WSO2 |
-| `globals.sql` | PostgreSQL users |
-| `filestore.tar.gz` | Attachments |
-| `custom-addons.tar.gz` | Custom modules of the running release |
-| `version.txt` | Image version of the running release |
-
-**Retention** has to be decided on the size of the backups. It is set to 7 days
-(`BACKUP_KEEP_DAYS` in `uat.env`). After the first backups, look at the size of
-one folder (`du -sh /backup/*`), calculate the number of days that fit in
-500 GiB (pipeline runs add folders too), change the value and run
-`scripts/deploy.sh`.
-
-Take a backup now:
-
-```bash
-kubectl -n odoo18 create job odoo-backup-manual-$(date +%s) --from=cronjob/odoo-backup
-```
-
-## 10. Daily operation
-
-| Task | How |
-|---|---|
-| Pods and their workers | `kubectl get pods -A -o wide`, or Rancher |
-| Odoo log | `kubectl -n odoo18 logs deploy/odoo -f` |
-| Restart Odoo without downtime | `kubectl -n odoo18 rollout restart deploy/odoo` |
-| CPU and memory now | `kubectl top nodes`, `kubectl top pods -A` |
-| Active alerts | Grafana dashboard. Rules: `k8s/monitoring/alerts.yml`. They are shown there but **not sent** by e-mail |
-| Storage (Longhorn) console | `kubectl -n longhorn-system port-forward svc/longhorn-frontend 8000:80`, then `http://localhost:8000` |
-| Change a setting | Edit `k8s/` or `uat.env`, run `./scripts/deploy.sh` |
-| See the manifests without applying them | `./scripts/deploy.sh --render` |
-| Renew the certificate | Run `certificate.sh` with the new files (step 5), then `load-balancer.sh`, `harbor.sh` and `rancher.sh` again on their servers |
-| Maintenance on a worker | `kubectl drain uat-k8s-wk01 --ignore-daemonsets --delete-emptydir-data`, afterwards `kubectl uncordon uat-k8s-wk01` |
-| Remove a VPN client | Delete its `[Peer]` block in `/etc/wireguard/wg0.conf`, then `systemctl restart wg-quick@wg0` |
-
-**What happens when a server fails**
-
-| Server | Effect |
-|---|---|
-| One worker | The other Odoo pod keeps serving. Pods from the lost worker start on the other two after a few minutes; if PostgreSQL was there, Odoo waits for it |
-| One control plane node | None |
-| UAT-LB-01 | Users cannot reach Odoo until it is back. Single server by design |
-| UAT-VPN-01 | Administrators have no access until it is back. Users are not affected |
-| Jenkins, Harbor, Rancher or Backup | No releases, images, console or backups until it is back. Users are not affected, but without Harbor a pod cannot start on a worker that does not have the image yet |
-
-## 11. Troubleshooting
-
-| Problem | Look at |
-|---|---|
-| Pod stays `Pending` | `kubectl describe pod <pod> -n <namespace>`: not enough CPU or memory, or a volume that is not ready |
-| `ImagePullBackOff` for Odoo | Run `scripts/deploy.sh` again with `HARBOR_USERNAME` and `HARBOR_PASSWORD`; check from a worker that `https://harbor-uat.technobraingroup.com` opens |
-| `ImagePullBackOff` for other images, "too many requests" | Docker Hub limits anonymous downloads. Wait an hour; Kubernetes retries by itself |
-| 503 from the load balancer | No worker answers: `kubectl -n nginx-ingress get pods` |
-| 502 for one application | That pod is not ready: `kubectl -n odoo18 get pods` |
-| 403 for Grafana, `/admin` or the WSO2 portals | You are not on the VPN, or the name points to the public address |
-| Replica does not follow | `kubectl -n odoo18 logs deploy/postgres-replica`. If it was off for too long, delete the Deployment and the PersistentVolumeClaim, both named `postgres-replica`, and run `scripts/deploy.sh`: it copies the primary again. Delete the old volume in the Longhorn console afterwards |
-| Backup fails at `mount` | On UAT-BACKUP-01: `exportfs -v` must show the three workers |
 
 ## 12. Choices made where the design was open
 

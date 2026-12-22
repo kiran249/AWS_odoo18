@@ -2,7 +2,7 @@
 #
 # - Reports read Odoo's data from the REPLICA. Add it once in Metabase as a
 #   data source: host "postgres-replica", port 5432, user "metabase", password
-#   from the Secret metabase-secret (README, step 12).
+#   from the Secret metabase-secret (README, step 13).
 # - Metabase's own settings (users, saved questions) must be written somewhere,
 #   and the replica is read-only, so they are in the small database "metabase"
 #   on the primary. No reporting query runs there.

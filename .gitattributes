@@ -1,0 +1,7 @@
+# These files run on Linux: keep Unix line ends on Windows computers too.
+*.sh text eol=lf
+*.env.example text eol=lf
+Jenkinsfile text eol=lf
+docker/** text eol=lf
+k8s/** text eol=lf
+servers/** text eol=lf
