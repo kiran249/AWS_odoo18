@@ -19,6 +19,7 @@ env_file="${UAT_ENV:-uat.env}"
 [[ -r "${env_file}" ]] || die "${env_file} not found: cp uat.env.example uat.env and fill it in."
 # shellcheck source=uat.env.example
 source "${env_file}"
+HOST_SUFFIX="${HOST_SUFFIX:-}"
 
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
@@ -28,12 +29,13 @@ render() {   # render <Odoo image>
     local name script="" CONFIG_HASH
     export ODOO_IMAGE="$1"
     # shellcheck disable=SC2034  # read below as ${!name}
-    CONFIG_HASH="$(printf '%s' "${DOMAIN}" | sha256sum | cut -c1-16)"
+    CONFIG_HASH="$(printf '%s' "${HOST_SUFFIX}.${DOMAIN}" | sha256sum | cut -c1-16)"
     for name in DOMAIN ODOO_IMAGE CONFIG_HASH BACKUP_SCHEDULE BACKUP_KEEP_DAYS \
                 LB_IP VPN_IP RANCHER_IP JENKINS_IP HARBOR_IP BACKUP_IP; do
         [[ -n "${!name:-}" ]] || die "${name} is empty in ${env_file}."
         script+="s|__${name}__|${!name}|g;"
     done
+    script+="s|__HOST_SUFFIX__|${HOST_SUFFIX}|g;"   # may be empty
     cp -R k8s "${work}/k8s"
     find "${work}/k8s" -type f ! -path '*/jobs/*' -exec sed -i "${script}" {} +
     if grep -rnE '__[A-Z0-9_]+__' "${work}/k8s" --exclude-dir=jobs --exclude=kustomization.yaml; then
@@ -100,7 +102,7 @@ secret monitoring grafana-oauth-secret GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET="$(
 
 if [[ -n "${HARBOR_USERNAME:-}" && -n "${HARBOR_PASSWORD:-}" ]]; then
     kubectl create secret docker-registry harbor-pull -n odoo18 \
-        --docker-server="harbor.${DOMAIN}" --docker-username="${HARBOR_USERNAME}" \
+        --docker-server="harbor${HOST_SUFFIX}.${DOMAIN}" --docker-username="${HARBOR_USERNAME}" \
         --docker-password="${HARBOR_PASSWORD}" --dry-run=client -o yaml | kubectl apply -f -
 elif ! kubectl get secret harbor-pull -n odoo18 >/dev/null 2>&1; then
     echo "WARNING: no Secret harbor-pull: the workers cannot pull images from Harbor."
@@ -119,4 +121,4 @@ done
 kubectl rollout status daemonset/node-exporter -n monitoring --timeout=300s
 
 kubectl get pods -A -o wide
-log "Done. Odoo: https://odoo.${DOMAIN}"
+log "Done. Odoo: https://odoo${HOST_SUFFIX}.${DOMAIN}"

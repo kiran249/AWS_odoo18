@@ -1,4 +1,4 @@
-# https://odoo.<domain>: pages on 8069, live updates (/websocket) on 8072.
+# https://odoo-uat.<domain>: pages on 8069, live updates (/websocket) on 8072.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -13,7 +13,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: "odoo.__DOMAIN__"
+    - host: "odoo__HOST_SUFFIX__.__DOMAIN__"
       http:
         paths:
           - path: /websocket

@@ -1,5 +1,5 @@
-# https://gateway.<domain>  API gateway, open to the systems we integrate with
-# https://apim.<domain>     portals, only over the VPN
+# https://gateway-uat.<domain>  API gateway, open to the systems we integrate with
+# https://apim-uat.<domain>     portals, only over the VPN
 # WSO2 listens only on HTTPS (its own self-signed certificate), so nginx
 # connects to it over HTTPS: nginx.org/ssl-services.
 apiVersion: networking.k8s.io/v1
@@ -17,7 +17,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: "gateway.__DOMAIN__"
+    - host: "gateway__HOST_SUFFIX__.__DOMAIN__"
       http:
         paths:
           - path: /
@@ -27,7 +27,7 @@ spec:
                 name: wso2-apim
                 port:
                   number: 8243
-    - host: "apim.__DOMAIN__"
+    - host: "apim__HOST_SUFFIX__.__DOMAIN__"
       http:
         paths:
           - path: /

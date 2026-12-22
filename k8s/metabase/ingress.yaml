@@ -1,4 +1,4 @@
-# https://metabase.<domain>. Open to users, because Odoo shows Metabase dashboards
+# https://metabase-uat.<domain>. Open to users, because Odoo shows Metabase dashboards
 # inside its own pages (module tbip_metabase_api).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -10,7 +10,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: "metabase.__DOMAIN__"
+    - host: "metabase__HOST_SUFFIX__.__DOMAIN__"
       http:
         paths:
           - path: /

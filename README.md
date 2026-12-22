@@ -87,6 +87,7 @@ cluster management.
 uat.env.example     Settings: domain, server addresses, versions. Copy to uat.env.
 
 servers/            One install script per server
+  certificate.sh      Checks and prepares the certificate files
   vpn.sh              UAT-VPN-01       WireGuard
   load-balancer.sh    UAT-LB-01        HAProxy (settings: haproxy.cfg)
   k8s-control-plane.sh  CP01-CP03      K3s server with etcd
@@ -182,22 +183,37 @@ Outbound: allow everything.
 
 ### Step 3: DNS
 
-Create these A records for your domain (here `uat.example.com`).
+Create these A records for `technobraingroup.com`. The suffix `-uat`
+(`HOST_SUFFIX` in `uat.env`) keeps them apart from other environments.
 
 | Name | Points to | For |
 |---|---|---|
-| `odoo`, `metabase`, `auth`, `gateway` | **public** address of UAT-LB-01 | Users and connected systems |
-| `grafana`, `apim` | **private** address of UAT-LB-01 | Administrators (VPN) |
-| `harbor` | private address of UAT-HARBOR-01 | Administrators, Jenkins, workers |
-| `jenkins` | private address of UAT-JENKINS-01 | Administrators |
-| `rancher` | private address of UAT-RANCHER-01 | Administrators, cluster |
+| `odoo-uat`, `metabase-uat`, `auth-uat`, `gateway-uat` | **public** address of UAT-LB-01 | Users and connected systems |
+| `grafana-uat`, `apim-uat` | **private** address of UAT-LB-01 | Administrators (VPN) |
+| `harbor-uat` | private address of UAT-HARBOR-01 | Administrators, Jenkins, workers |
+| `jenkins-uat` | private address of UAT-JENKINS-01 | Administrators |
+| `rancher-uat` | private address of UAT-RANCHER-01 | Administrators, cluster |
 
 ### Step 4: Certificate
 
-Get a **wildcard certificate** for `*.uat.example.com` from a public
-certificate authority, as two PEM files: `fullchain.pem` (certificate, then
-intermediates) and `privkey.pem` (no passphrase). A self-signed certificate does
-not work: the workers would refuse to pull images from Harbor.
+The environment uses the existing certificate of `technobraingroup.com`. It must
+be a **wildcard** certificate (`*.technobraingroup.com`). To check on Windows,
+double-click `technobraingroup.com.cer` → **Details** → **Subject Alternative
+Name**.
+
+Three of the files are needed:
+
+| File | Purpose |
+|---|---|
+| `technobraingroup.com.cer` | The certificate |
+| `OV CA Bundle.crt` | Intermediate certificates of the authority |
+| `technobraingroup.com.key` | The private key |
+
+`Root R46` and `OV intermediate` are not needed: browsers and servers have the
+root, and the bundle contains the intermediate.
+
+**The `.key` file is a secret.** Never commit it (this repository is public),
+e-mail it or put it in a chat. Copy it only to the servers in the next step.
 
 ### Step 5: Settings, and the repository on every server
 
@@ -209,8 +225,7 @@ cp uat.env.example uat.env
 
 Fill in `uat.env`: domain, VPC range, the private address of each server and the
 public address of UAT-VPN-01. Then copy this repository, including `uat.env`, to
-`/root/uat` on every server. Copy the two certificate files to `/root/tls/` on
-UAT-LB-01, UAT-HARBOR-01 and UAT-RANCHER-01.
+`/root/uat` on every server.
 
 On each server, work in that folder:
 
@@ -218,7 +233,34 @@ On each server, work in that folder:
 cd /root/uat
 ```
 
-Each script checks that it runs on the right server and stops if not.
+Each server script checks that it runs on the right server and stops if not.
+
+**Certificate**, on UAT-LB-01, UAT-HARBOR-01 and UAT-RANCHER-01. Create the
+folder on the server:
+
+```bash
+mkdir -m 700 -p /root/cert-files
+```
+
+From the certificate folder on your computer, copy the three files (PowerShell,
+once per server):
+
+```bash
+scp technobraingroup.com.cer "OV CA Bundle.crt" technobraingroup.com.key root@<server>:/root/cert-files/
+```
+
+On the server, check them and create `/root/tls/fullchain.pem` and
+`/root/tls/privkey.pem`:
+
+```bash
+./servers/certificate.sh /root/cert-files/technobraingroup.com.cer "/root/cert-files/OV CA Bundle.crt" /root/cert-files/technobraingroup.com.key
+```
+
+When it says `Certificate is ready`, remove the copies:
+
+```bash
+rm -r /root/cert-files
+```
 
 ### Step 6: VPN (UAT-VPN-01)
 
@@ -290,7 +332,7 @@ On UAT-JENKINS-01:
 ./servers/jenkins.sh
 ```
 
-In Harbor (`https://harbor.uat.example.com`):
+In Harbor (`https://harbor-uat.technobraingroup.com`):
 
 1. **Projects → New Project**: name `odoo`, private.
 2. In that project, **Robot Accounts → New**: name `jenkins`, no expiry, with
@@ -319,9 +361,9 @@ Odoo now runs **without** the custom modules. They arrive with the first release
 
 ### Step 12: Jenkins, first release
 
-1. Put this repository in **Azure DevOps**. In the `Jenkinsfile`, set
-   `IMAGE_NAME` to your own Harbor name and commit that.
-2. Open `http://jenkins.uat.example.com:8080`, unlock it, and install the
+1. Put this repository in **Azure DevOps**. `IMAGE_NAME` in the
+   `Jenkinsfile` is already set to `harbor-uat.technobraingroup.com`.
+2. Open `http://jenkins-uat.technobraingroup.com:8080`, unlock it, and install the
    plugins **Pipeline**, **Git**, **Credentials Binding** and **Timestamper**.
 3. **Manage Jenkins → Credentials**, add:
 
@@ -352,12 +394,12 @@ Odoo now runs **without** the custom modules. They arrive with the first release
 Log in, then **Cluster Management → Import Existing → Generic**, name it `uat`,
 and run the `kubectl apply` command it shows on UAT-JENKINS-01.
 
-**Keycloak.** At `https://auth.uat.example.com/admin`, choose the realm `odoo`
+**Keycloak.** At `https://auth-uat.technobraingroup.com/admin`, choose the realm `odoo`
 and create the users. For the login button in Odoo, release the module
 `tbip_keycloak_sso` (`ACTION` = `INSTALL`). What a user may do in Odoo is still
 set in Odoo.
 
-**Metabase.** At `https://metabase.uat.example.com`, finish the setup wizard
+**Metabase.** At `https://metabase-uat.technobraingroup.com`, finish the setup wizard
 right away (it is open to the internet), then add the database **from the
 replica**:
 
@@ -375,8 +417,8 @@ replica**:
 |---|---|
 | `kubectl get nodes` | 6 nodes `Ready` |
 | `kubectl get pods -A -o wide` | All `Running` or `Completed`; application pods only on `wk01`–`wk03`; the two Odoo pods on different workers |
-| `https://odoo.uat.example.com` | Login page |
-| `https://grafana.uat.example.com` without VPN | Does not open |
+| `https://odoo-uat.technobraingroup.com` | Login page |
+| `https://grafana-uat.technobraingroup.com` without VPN | Does not open |
 | Grafana dashboard *Odoo stack overview* | Services up, replica streaming, 12 servers shown |
 | Take a backup ([section 9](#9-backup)) | Ends with `BACKUP COMPLETE` |
 
@@ -386,16 +428,16 @@ replica**:
 
 | Application | Address | Reachable from | User | Password in Secret |
 |---|---|---|---|---|
-| Odoo | `https://odoo.<domain>` | Internet | your users | – |
-| Metabase | `https://metabase.<domain>` | Internet | set in the wizard | – |
-| Keycloak login | `https://auth.<domain>` | Internet | – | – |
-| Keycloak console | `https://auth.<domain>/admin` | VPN | `admin` | `odoo18/keycloak-secret` `KC_BOOTSTRAP_ADMIN_PASSWORD` |
-| WSO2 API gateway | `https://gateway.<domain>` | Internet | API tokens | – |
-| WSO2 portals | `https://apim.<domain>/publisher`, `/devportal`, `/admin`, `/carbon` | VPN | `admin` | `odoo18/wso2-secret` `WSO2_ADMIN_PASSWORD` |
-| Grafana | `https://grafana.<domain>` | VPN | `admin`, or Keycloak | `monitoring/grafana-secret` `GF_SECURITY_ADMIN_PASSWORD` |
-| Jenkins | `http://jenkins.<domain>:8080` | VPN | set at first login | – |
-| Harbor | `https://harbor.<domain>` | VPN | `admin` | file `/root/harbor-admin-password` on UAT-HARBOR-01 |
-| Rancher | `https://rancher.<domain>` | VPN | `admin` | printed by `servers/rancher.sh` |
+| Odoo | `https://odoo-uat.technobraingroup.com` | Internet | your users | – |
+| Metabase | `https://metabase-uat.technobraingroup.com` | Internet | set in the wizard | – |
+| Keycloak login | `https://auth-uat.technobraingroup.com` | Internet | – | – |
+| Keycloak console | `https://auth-uat.technobraingroup.com/admin` | VPN | `admin` | `odoo18/keycloak-secret` `KC_BOOTSTRAP_ADMIN_PASSWORD` |
+| WSO2 API gateway | `https://gateway-uat.technobraingroup.com` | Internet | API tokens | – |
+| WSO2 portals | `https://apim-uat.technobraingroup.com/publisher`, `/devportal`, `/admin`, `/carbon` | VPN | `admin` | `odoo18/wso2-secret` `WSO2_ADMIN_PASSWORD` |
+| Grafana | `https://grafana-uat.technobraingroup.com` | VPN | `admin`, or Keycloak | `monitoring/grafana-secret` `GF_SECURITY_ADMIN_PASSWORD` |
+| Jenkins | `http://jenkins-uat.technobraingroup.com:8080` | VPN | set at first login | – |
+| Harbor | `https://harbor-uat.technobraingroup.com` | VPN | `admin` | file `/root/harbor-admin-password` on UAT-HARBOR-01 |
+| Rancher | `https://rancher-uat.technobraingroup.com` | VPN | `admin` | printed by `servers/rancher.sh` |
 
 Other passwords: Odoo master password in `odoo18/odoo-admin-secret`
 (`ODOO_ADMIN_PASSWD`), Metabase's database user in `odoo18/metabase-secret`
@@ -500,7 +542,7 @@ kubectl -n odoo18 create job odoo-backup-manual-$(date +%s) --from=cronjob/odoo-
 | Storage (Longhorn) console | `kubectl -n longhorn-system port-forward svc/longhorn-frontend 8000:80`, then `http://localhost:8000` |
 | Change a setting | Edit `k8s/` or `uat.env`, run `./scripts/deploy.sh` |
 | See the manifests without applying them | `./scripts/deploy.sh --render` |
-| Renew the certificate | Copy the new files to `/root/tls/`, run `load-balancer.sh`, `harbor.sh` and `rancher.sh` again on their servers |
+| Renew the certificate | Run `certificate.sh` with the new files (step 5), then `load-balancer.sh`, `harbor.sh` and `rancher.sh` again on their servers |
 | Maintenance on a worker | `kubectl drain uat-k8s-wk01 --ignore-daemonsets --delete-emptydir-data`, afterwards `kubectl uncordon uat-k8s-wk01` |
 | Remove a VPN client | Delete its `[Peer]` block in `/etc/wireguard/wg0.conf`, then `systemctl restart wg-quick@wg0` |
 
@@ -519,7 +561,7 @@ kubectl -n odoo18 create job odoo-backup-manual-$(date +%s) --from=cronjob/odoo-
 | Problem | Look at |
 |---|---|
 | Pod stays `Pending` | `kubectl describe pod <pod> -n <namespace>`: not enough CPU or memory, or a volume that is not ready |
-| `ImagePullBackOff` for Odoo | Run `scripts/deploy.sh` again with `HARBOR_USERNAME` and `HARBOR_PASSWORD`; check from a worker that `https://harbor.<domain>` opens |
+| `ImagePullBackOff` for Odoo | Run `scripts/deploy.sh` again with `HARBOR_USERNAME` and `HARBOR_PASSWORD`; check from a worker that `https://harbor-uat.technobraingroup.com` opens |
 | `ImagePullBackOff` for other images, "too many requests" | Docker Hub limits anonymous downloads. Wait an hour; Kubernetes retries by itself |
 | 503 from the load balancer | No worker answers: `kubectl -n nginx-ingress get pods` |
 | 502 for one application | That pod is not ready: `kubectl -n odoo18 get pods` |

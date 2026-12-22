@@ -26,5 +26,5 @@ usermod -aG docker jenkins
 systemctl enable jenkins
 systemctl restart jenkins
 node_exporter "${JENKINS_IP}"
-log "Done. http://jenkins.${DOMAIN}:8080"
+log "Done. http://jenkins${HOST_SUFFIX}.${DOMAIN}:8080"
 echo "First login: sudo cat /var/lib/jenkins/secrets/initialAdminPassword"

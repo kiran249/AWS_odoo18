@@ -1,5 +1,5 @@
 # Grafana, with Prometheus as data source and the dashboard in dashboards/
-# already loaded. https://grafana.<domain>, only over the VPN.
+# already loaded. https://grafana-uat.<domain>, only over the VPN.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

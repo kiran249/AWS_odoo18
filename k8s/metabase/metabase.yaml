@@ -90,7 +90,7 @@ spec:
                   name: metabase-secret
                   key: MB_ENCRYPTION_SECRET_KEY
             - name: MB_SITE_URL
-              value: "https://metabase.__DOMAIN__"
+              value: "https://metabase__HOST_SUFFIX__.__DOMAIN__"
             - name: JAVA_OPTS
               value: "-Xmx2g"
           resources:

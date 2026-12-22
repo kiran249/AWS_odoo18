@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UAT-RANCHER-01: Rancher, the cluster web console, https://rancher.<domain>.
+# UAT-RANCHER-01: Rancher, the cluster web console, https://rancher-uat.<domain>.
 # Rancher needs a Kubernetes of its own: a single-node K3s on this server,
 # separate from the UAT cluster it manages.
 source "$(dirname "$0")/lib.sh"
@@ -28,12 +28,12 @@ kubectl -n cattle-system create secret tls tls-rancher-ingress \
 helm repo add rancher-stable https://releases.rancher.com/server-charts/stable --force-update
 helm upgrade --install rancher rancher-stable/rancher --version "${RANCHER_VERSION}" \
     --namespace cattle-system \
-    --set hostname="rancher.${DOMAIN}" \
+    --set hostname="rancher${HOST_SUFFIX}.${DOMAIN}" \
     --set replicas=1 \
     --set ingress.tls.source=secret \
     --set agentTLSMode=system-store \
     --wait --timeout 15m
 node_exporter "${RANCHER_IP}"
-log "Done. https://rancher.${DOMAIN}"
+log "Done. https://rancher${HOST_SUFFIX}.${DOMAIN}"
 echo "First login: user admin, password:"
 echo "  sudo k3s kubectl -n cattle-system get secret bootstrap-secret -o jsonpath='{.data.bootstrapPassword}' | base64 -d"
