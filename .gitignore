@@ -6,3 +6,11 @@ odoo-module-job-generated.yaml
 
 # Local settings of the environment
 uat.env
+
+# Certificates and private keys
+*.key
+*.cer
+*.crt
+*.pem
+*.pfx
+*.p12

@@ -25,8 +25,8 @@ pipeline {
     }
 
     environment {
-        // <-- change to your own domain: harbor.<DOMAIN from uat.env>/<project>/<image>
-        IMAGE_NAME = 'harbor.uat.example.com/odoo/odoo-uat'
+        // harbor<HOST_SUFFIX>.<DOMAIN> from uat.env / Harbor project / image
+        IMAGE_NAME = 'harbor-uat.technobraingroup.com/odoo/odoo-uat'
         KUBECONFIG = credentials('uat-kubeconfig')
         DB_NAME = "${params.DATABASE.trim()}"
         MODULES = "${params.MODULES.trim()}"

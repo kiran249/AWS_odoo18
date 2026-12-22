@@ -1,5 +1,5 @@
 [server]
-hostname = "apim.__DOMAIN__"
+hostname = "apim__HOST_SUFFIX__.__DOMAIN__"
 base_path = "${carbon.protocol}://${carbon.host}:${carbon.management.port}"
 server_role = "default"
 
@@ -57,8 +57,8 @@ password = "${admin.password}"
 ws_endpoint = "ws://localhost:9099"
 wss_endpoint = "wss://localhost:8099"
 # Shown to API consumers in the Developer Portal.
-http_endpoint = "http://gateway.__DOMAIN__"
-https_endpoint = "https://gateway.__DOMAIN__"
+http_endpoint = "http://gateway__HOST_SUFFIX__.__DOMAIN__"
+https_endpoint = "https://gateway__HOST_SUFFIX__.__DOMAIN__"
 websub_event_receiver_http_endpoint = "http://localhost:9021"
 websub_event_receiver_https_endpoint = "https://localhost:8021"
 
@@ -66,7 +66,7 @@ websub_event_receiver_https_endpoint = "https://localhost:8021"
 gateway_labels = ["Default"]
 
 [apim.devportal]
-url = "https://apim.__DOMAIN__/devportal"
+url = "https://apim__HOST_SUFFIX__.__DOMAIN__/devportal"
 
 [[oauth.extensions.token_types]]
 name = "JWT"

@@ -1,7 +1,7 @@
 # WSO2 API Manager 4.7.0, all-in-one: portals (9443) and API gateway (8243).
 #
-# - All API integrations with other systems enter at https://gateway.<domain>.
-# - Portals: https://apim.<domain>/publisher, /devportal, /admin, /carbon,
+# - All API integrations with other systems enter at https://gateway-uat.<domain>.
+# - Portals: https://apim-uat.<domain>/publisher, /devportal, /admin, /carbon,
 #   only over the VPN.
 # - Its data is in the databases wso2am_db and wso2shared_db on the PostgreSQL
 #   primary. The init containers create them and load WSO2's own schema the

@@ -6,7 +6,7 @@ metadata:
   name: sso-config
   namespace: odoo18
 data:
-  KEYCLOAK_URL: "https://auth.__DOMAIN__"
+  KEYCLOAK_URL: "https://auth__HOST_SUFFIX__.__DOMAIN__"
   KEYCLOAK_INTERNAL_URL: "http://keycloak.odoo18.svc.cluster.local:8080"
   KEYCLOAK_REALM: "odoo"
   KEYCLOAK_ODOO_CLIENT_ID: "odoo"

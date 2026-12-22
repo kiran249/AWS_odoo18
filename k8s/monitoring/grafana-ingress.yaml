@@ -8,7 +8,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: "grafana.__DOMAIN__"
+    - host: "grafana__HOST_SUFFIX__.__DOMAIN__"
       http:
         paths:
           - path: /

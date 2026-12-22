@@ -11,6 +11,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [[ -r "${ROOT}/uat.env" ]] || die "uat.env not found: cp uat.env.example uat.env and fill it in."
 # shellcheck source=uat.env.example
 source "${ROOT}/uat.env"
+HOST_SUFFIX="${HOST_SUFFIX:-}"
 
 # Stop when the script runs on the wrong server: compare this server's
 # addresses with the one in uat.env.
@@ -89,8 +90,8 @@ mount_volume() {   # mount_volume <mount point>
 require_certificate() {
     [[ -r "${TLS_CERT}" && -r "${TLS_KEY}" ]] || die "Copy the certificate to TLS_CERT=${TLS_CERT} and TLS_KEY=${TLS_KEY} on this server first."
     openssl x509 -in "${TLS_CERT}" -noout -checkend 0 >/dev/null || die "The certificate ${TLS_CERT} has expired."
-    [[ "$(openssl x509 -in "${TLS_CERT}" -noout -checkhost "odoo.${DOMAIN}")" == *"does match"* ]] \
-        || die "The certificate does not cover odoo.${DOMAIN}: a wildcard certificate for *.${DOMAIN} is needed."
+    [[ "$(openssl x509 -in "${TLS_CERT}" -noout -checkhost "odoo${HOST_SUFFIX}.${DOMAIN}")" == *"does match"* ]] \
+        || die "The certificate does not cover odoo${HOST_SUFFIX}.${DOMAIN}: a wildcard certificate for *.${DOMAIN} is needed."
     [[ "$(openssl x509 -in "${TLS_CERT}" -noout -pubkey)" == "$(openssl pkey -in "${TLS_KEY}" -pubout)" ]] \
         || die "${TLS_KEY} does not belong to ${TLS_CERT}."
 }

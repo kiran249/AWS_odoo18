@@ -3,7 +3,7 @@
 # - Its data is in the separate database "keycloak" on the PostgreSQL primary.
 # - The realm "odoo" (odoo-realm.json) is imported on the first start only;
 #   later changes are made in the admin console.
-# - Admin console: https://auth.<domain>/admin, only over the VPN (the load
+# - Admin console: https://auth-uat.<domain>/admin, only over the VPN (the load
 #   balancer refuses it from the internet).
 apiVersion: apps/v1
 kind: Deployment
@@ -73,13 +73,13 @@ spec:
           env:
             # The realm import refers to these three.
             - name: ODOO_PUBLIC_URL
-              value: "https://odoo.__DOMAIN__"
+              value: "https://odoo__HOST_SUFFIX__.__DOMAIN__"
             - name: GRAFANA_PUBLIC_URL
-              value: "https://grafana.__DOMAIN__"
+              value: "https://grafana__HOST_SUFFIX__.__DOMAIN__"
             - name: WSO2_PUBLIC_URL
-              value: "https://apim.__DOMAIN__"
+              value: "https://apim__HOST_SUFFIX__.__DOMAIN__"
             - name: KC_HOSTNAME
-              value: "https://auth.__DOMAIN__"
+              value: "https://auth__HOST_SUFFIX__.__DOMAIN__"
             # HTTPS ends at the load balancer: read the original scheme and
             # client address from X-Forwarded-*, but only from pods (ingress).
             - name: KC_PROXY_HEADERS
