@@ -1,0 +1,66 @@
+# Installs or upgrades modules with the new image, before Odoo itself is
+# switched to it. Template for ci/run-module-job.sh, which fills in the
+# __PLACEHOLDERS__; do not apply this file directly.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: odoo-module-job
+  namespace: odoo18
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: __TIMEOUT__
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: odoo-module-job
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: harbor-pull
+      containers:
+        - name: odoo-module-job
+          image: __IMAGE__
+          imagePullPolicy: IfNotPresent
+          # Arguments that start with "-" go to odoo; the image's entrypoint
+          # adds the database address and login from the variables below.
+          args:
+            - "-d"
+            - "__DB_NAME__"
+            - "__MODULE_FLAG__"
+            - "__MODULES__"
+            - "--stop-after-init"
+            - "--no-http"
+          envFrom:
+            - configMapRef:
+                name: sso-config
+          env:
+            - name: HOST
+              value: postgres
+            - name: PORT
+              value: "5432"
+            - name: USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+          # The same filestore as the running Odoo, so attachments created
+          # during the installation are where the server looks for them.
+          volumeMounts:
+            - name: filestore
+              mountPath: /var/lib/odoo
+      volumes:
+        - name: filestore
+          persistentVolumeClaim:
+            claimName: odoo-filestore

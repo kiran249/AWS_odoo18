@@ -1,6 +1,5 @@
-.git
-backups
+# The image needs only custom-addons/.
+*
+!custom-addons
 **/__pycache__
 **/*.pyc
-*.dump
-odoo-module-job-generated.yaml

@@ -1,0 +1,149 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: odoo
+  namespace: odoo18
+spec:
+  # Two pods on two different workers: users keep working while one restarts,
+  # and a new release is rolled out without downtime.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: odoo
+  template:
+    metadata:
+      labels:
+        app: odoo
+      annotations:
+        # Restarts the pods when the public addresses change.
+        uat/config-hash: "__CONFIG_HASH__"
+    spec:
+      imagePullSecrets:
+        - name: harbor-pull
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: odoo
+      initContainers:
+        - name: prepare
+          image: __ODOO_IMAGE__
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              # A new volume belongs to root. Only then: with many attachments
+              # a chown on every start would delay the pod by minutes.
+              if [[ "$(stat -c %U /var/lib/odoo)" != "odoo" ]]; then
+                chown -R odoo:odoo /var/lib/odoo
+              fi
+              umask 077
+              cp /config/odoo.conf /etc/odoo/odoo.conf
+              printf '\nadmin_passwd = %s\n' "$ODOO_ADMIN_PASSWD" >> /etc/odoo/odoo.conf
+              chown -R odoo:odoo /etc/odoo
+          env:
+            - name: ODOO_ADMIN_PASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-admin-secret
+                  key: ODOO_ADMIN_PASSWD
+          volumeMounts:
+            - name: filestore
+              mountPath: /var/lib/odoo
+            - name: config
+              mountPath: /config
+            - name: etc-odoo
+              mountPath: /etc/odoo
+      containers:
+        - name: odoo
+          image: __ODOO_IMAGE__
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8069
+            - name: websocket
+              containerPort: 8072
+          envFrom:
+            - configMapRef:
+                name: sso-config
+          env:
+            - name: HOST
+              value: postgres
+            - name: PORT
+              value: "5432"
+            - name: USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: filestore
+              mountPath: /var/lib/odoo
+            - name: etc-odoo
+              mountPath: /etc/odoo
+          # No CPU limit, on purpose: it would slow Odoo down at the limit
+          # even while other cores are idle.
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+            limits:
+              memory: 12Gi
+          # /web/health does not touch the database, so a slow first request
+          # does not get Odoo killed.
+          startupProbe:
+            httpGet:
+              path: /web/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          # Ready = Odoo answers and can reach PostgreSQL.
+          readinessProbe:
+            httpGet:
+              path: /web/health?db_server_status=1
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 20
+            failureThreshold: 4
+          livenessProbe:
+            httpGet:
+              path: /web/health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+      volumes:
+        - name: filestore
+          persistentVolumeClaim:
+            claimName: odoo-filestore
+        - name: config
+          configMap:
+            name: odoo-config
+        - name: etc-odoo
+          emptyDir: {}
+---
+# Draining a worker never takes both Odoo pods away at once.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: odoo
+  namespace: odoo18
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: odoo

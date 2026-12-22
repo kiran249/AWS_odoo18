@@ -1,0 +1,115 @@
+[server]
+hostname = "apim.__DOMAIN__"
+base_path = "${carbon.protocol}://${carbon.host}:${carbon.management.port}"
+server_role = "default"
+
+# Used only when the admin account is first created in wso2shared_db;
+# change it later in the Carbon console (/carbon), not here.
+[super_admin]
+username = "admin"
+password = "$env{WSO2_ADMIN_PASSWORD}"
+create_admin_account = true
+
+[user_store]
+type = "database_unique_id"
+
+[database.apim_db]
+type = "postgre"
+url = "jdbc:postgresql://postgres:5432/wso2am_db"
+username = "wso2am"
+password = "$env{WSO2_DB_PASSWORD}"
+driver = "org.postgresql.Driver"
+validationQuery = "SELECT 1"
+
+[database.shared_db]
+type = "postgre"
+url = "jdbc:postgresql://postgres:5432/wso2shared_db"
+username = "wso2am"
+password = "$env{WSO2_DB_PASSWORD}"
+driver = "org.postgresql.Driver"
+validationQuery = "SELECT 1"
+
+[keystore.tls]
+file_name = "wso2carbon.jks"
+type = "JKS"
+password = "wso2carbon"
+alias = "wso2carbon"
+key_password = "wso2carbon"
+
+# Browsers reach the portals through the load balancer on 443, not on 9443.
+[transport.https.properties]
+proxyPort = 443
+
+[apim]
+gateway_type = "Regular"
+
+[[apim.gateway.environment]]
+name = "Default"
+type = "hybrid"
+gateway_type = "Regular"
+provider = "wso2"
+display_in_api_console = true
+description = "This is a hybrid gateway that handles both production and sandbox token traffic."
+show_as_token_endpoint_url = true
+service_url = "https://localhost:${mgt.transport.https.port}/services/"
+username = "${admin.username}"
+password = "${admin.password}"
+ws_endpoint = "ws://localhost:9099"
+wss_endpoint = "wss://localhost:8099"
+# Shown to API consumers in the Developer Portal.
+http_endpoint = "http://gateway.__DOMAIN__"
+https_endpoint = "https://gateway.__DOMAIN__"
+websub_event_receiver_http_endpoint = "http://localhost:9021"
+websub_event_receiver_https_endpoint = "https://localhost:8021"
+
+[apim.sync_runtime_artifacts.gateway]
+gateway_labels = ["Default"]
+
+[apim.devportal]
+url = "https://apim.__DOMAIN__/devportal"
+
+[[oauth.extensions.token_types]]
+name = "JWT"
+issuer = "org.wso2.is.key.manager.tokenpersistence.issuer.ExtendedJWTTokenIssuer"
+
+[apim.analytics]
+enable = false
+type = "moesif"
+
+[apim.ai]
+enable = false
+
+[apim.key_manager]
+enable_lightweight_apikey_generation = true
+
+[apim.cors]
+allow_origins = "*"
+allow_methods = ["GET","PUT","POST","DELETE","PATCH","OPTIONS"]
+allow_headers = ["authorization","Access-Control-Allow-Origin","Content-Type","SOAPAction","apikey","Internal-Key"]
+allow_credentials = false
+
+[[event_handler]]
+name = "userPostSelfRegistration"
+subscriptions = ["POST_ADD_USER"]
+
+[service_provider]
+sp_name_regex = "^[\\sa-zA-Z0-9._-]*$"
+
+[database.local]
+url = "jdbc:h2:./repository/database/WSO2CARBON_DB;DB_CLOSE_ON_EXIT=FALSE;DB_CLOSE_DELAY=-1"
+
+[[event_listener]]
+id = "token_revocation"
+type = "org.wso2.carbon.identity.core.handler.AbstractIdentityHandler"
+name = "org.wso2.is.notification.ApimOauthEventInterceptor"
+order = 1
+[event_listener.properties]
+notification_endpoint = "https://localhost:${mgt.transport.https.port}/internal/data/v1/notify"
+username = "${admin.username}"
+password = "${admin.password}"
+'header.X-WSO2-KEY-MANAGER' = "default"
+
+[oauth.grant_type.token_exchange]
+enable = true
+allow_refresh_tokens = true
+iat_validity_period = "1h"

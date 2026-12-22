@@ -1,3 +1,4 @@
+# Odoo 18 with the custom modules. Built by Jenkins (ci/build-image.sh).
 FROM odoo:18.0
 
 USER root
@@ -13,5 +14,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --chown=odoo:odoo custom-addons/ /mnt/extra-addons/
+
+# The image version, saved with every backup (k8s/backup/backup-cronjob.yaml).
+ARG APP_VERSION=unknown
+ENV APP_VERSION=${APP_VERSION}
 
 USER odoo

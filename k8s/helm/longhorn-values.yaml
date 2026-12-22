@@ -1,0 +1,22 @@
+# Longhorn turns the 250 GiB block storage volume of each worker into shared
+# cluster storage. Every volume has two copies on two different workers, so a
+# pod can move to another worker, and one lost worker loses no data.
+#
+# Space: 3 x 250 GiB = 750 GiB raw. The volumes in this repository add up to
+# 205 GiB, so 410 GiB with two copies.
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 2
+  # Deleting a PersistentVolumeClaim by mistake does not delete the data.
+  reclaimPolicy: Retain
+defaultSettings:
+  # Mount point of the block storage volume (servers/k8s-worker.sh).
+  defaultDataPath: /var/lib/longhorn
+  defaultReplicaCount: 2
+  # The disk is used for nothing else: reserve 10 %, not the default 30 %.
+  storageReservedPercentageForDefaultDisk: 10
+  storageMinimalAvailablePercentage: 10
+  # When a worker dies, release its volumes so the pods start elsewhere.
+  nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+longhornUI:
+  replicas: 1

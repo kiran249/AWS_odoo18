@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Check that the tools the pipeline needs are present on the Jenkins agent.
+# Check that Jenkins has the tools it needs and reaches the cluster.
 # shellcheck source=ci/lib.sh
 source "$(dirname "$0")/lib.sh"
+require_env KUBECONFIG
 
-for tool in git docker kubectl python3; do
-    command -v "${tool}" >/dev/null 2>&1 || die "${tool} is not installed on this agent."
+for tool in docker kubectl python3; do
+    command -v "${tool}" >/dev/null 2>&1 || die "${tool} is not installed on this server."
 done
-
-git --version
 docker version --format 'Docker client {{.Client.Version}}, server {{.Server.Version}}' \
-    || die "Docker daemon is not reachable. Is the jenkins user in the docker group?"
-kubectl version --client
-
+    || die "Docker is not reachable. Is the jenkins user in the docker group?"
+kubectl get deployment odoo -n "${NS}" || die "No Odoo in the cluster: run scripts/deploy.sh first."
 log "Environment checks passed."

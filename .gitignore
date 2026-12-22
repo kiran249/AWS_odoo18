@@ -3,3 +3,6 @@ __pycache__/
 backups/
 *.dump
 odoo-module-job-generated.yaml
+
+# Local settings of the environment
+uat.env

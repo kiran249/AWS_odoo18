@@ -1,0 +1,106 @@
+# Restores one Odoo database and its filestore from one backup folder on
+# UAT-BACKUP-01. Template for ci/restore.sh, which stops Odoo first and fills
+# in the __PLACEHOLDERS__; do not apply this file directly.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: odoo-restore-job
+  namespace: odoo18
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: odoo-restore-job
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: harbor-pull
+      initContainers:
+        # Check everything before anything is replaced.
+        - name: check
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              ls -l "/backup/$BACKUP"
+              pg_restore --list "/backup/$BACKUP/$DB.dump" > /dev/null
+              gzip -t "/backup/$BACKUP/filestore.tar.gz"
+          env: &env
+            - name: BACKUP
+              value: "__BACKUP__"
+            - name: DB
+              value: "__DB_NAME__"
+            - name: PGHOST
+              value: postgres
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts: &backup
+            - name: backup
+              mountPath: /backup
+              readOnly: true
+        - name: database
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              dropdb --if-exists --force "$DB"
+              createdb "$DB"
+              pg_restore -d "$DB" --no-owner --no-privileges --single-transaction --exit-on-error "/backup/$BACKUP/$DB.dump"
+              echo "Database $DB restored."
+          env: *env
+          volumeMounts: *backup
+      containers:
+        - name: filestore
+          image: __IMAGE__
+          securityContext:
+            runAsUser: 0
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              mkdir -p /var/lib/odoo/filestore
+              rm -rf "/var/lib/odoo/filestore/$DB"
+              tar -tzf "/backup/$BACKUP/filestore.tar.gz" > /tmp/files
+              if grep -qF "filestore/$DB/" /tmp/files; then
+                tar -xzf "/backup/$BACKUP/filestore.tar.gz" -C /var/lib/odoo "filestore/$DB"
+              else
+                echo "The backup has no attachments for $DB."
+              fi
+              chown odoo:odoo /var/lib/odoo/filestore
+              [[ ! -d "/var/lib/odoo/filestore/$DB" ]] || chown -R odoo:odoo "/var/lib/odoo/filestore/$DB"
+              echo "RESTORE COMPLETE: $DB from $BACKUP"
+          env:
+            - name: BACKUP
+              value: "__BACKUP__"
+            - name: DB
+              value: "__DB_NAME__"
+          volumeMounts:
+            - name: backup
+              mountPath: /backup
+              readOnly: true
+            - name: filestore
+              mountPath: /var/lib/odoo
+      volumes:
+        - name: backup
+          nfs:
+            server: "__BACKUP_IP__"
+            path: /backup
+        - name: filestore
+          persistentVolumeClaim:
+            claimName: odoo-filestore

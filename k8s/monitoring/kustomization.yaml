@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# No "namespace:" here: the PostgreSQL exporters live in odoo18, next to the
+# databases and their password; the rest is in monitoring.
+resources:
+  - pvc.yaml
+  - prometheus-rbac.yaml
+  - prometheus.yaml
+  - node-exporter.yaml
+  - kube-state-metrics.yaml
+  - blackbox-exporter.yaml
+  - postgres-exporter.yaml
+  - grafana-sso.yaml
+  - grafana.yaml
+  - grafana-ingress.yaml
+configMapGenerator:
+  - name: prometheus-config
+    namespace: monitoring
+    files: [prometheus.yml, alerts.yml]
+  - name: blackbox-config
+    namespace: monitoring
+    files: [blackbox.yml]
+  - name: grafana-provisioning
+    namespace: monitoring
+    files:
+      - datasources.yaml=grafana-datasources.yaml
+      - dashboards.yaml=grafana-dashboards.yaml
+  - name: grafana-dashboards
+    namespace: monitoring
+    files: [dashboards/odoo-stack.json]

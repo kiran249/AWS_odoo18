@@ -1,0 +1,201 @@
+# WSO2 API Manager 4.7.0, all-in-one: portals (9443) and API gateway (8243).
+#
+# - All API integrations with other systems enter at https://gateway.<domain>.
+# - Portals: https://apim.<domain>/publisher, /devportal, /admin, /carbon,
+#   only over the VPN.
+# - Its data is in the databases wso2am_db and wso2shared_db on the PostgreSQL
+#   primary. The init containers create them and load WSO2's own schema the
+#   first time.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wso2-apim
+  namespace: odoo18
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wso2-apim
+  template:
+    metadata:
+      labels:
+        app: wso2-apim
+      annotations:
+        uat/config-hash: "__CONFIG_HASH__"
+    spec:
+      initContainers:
+        # 1. Role and databases. Safe to re-run.
+        - name: prepare-database
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do sleep 2; done
+              psql -h postgres -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -v pw="$WSO2_DB_PASSWORD" <<'SQL'
+              SELECT 'CREATE ROLE wso2am LOGIN'
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'wso2am')\gexec
+              ALTER ROLE wso2am WITH LOGIN PASSWORD :'pw';
+              SELECT 'CREATE DATABASE wso2am_db OWNER wso2am'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'wso2am_db')\gexec
+              SELECT 'CREATE DATABASE wso2shared_db OWNER wso2am'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'wso2shared_db')\gexec
+              SQL
+              echo "WSO2 role and databases are ready."
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: WSO2_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_DB_PASSWORD
+        # 2. The schema scripts that ship with this exact WSO2 version.
+        - name: copy-dbscripts
+          image: wso2/wso2am:4.7.0
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              cp "$WSO2_SERVER_HOME/dbscripts/apimgt/postgresql.sql" /dbscripts/apim.sql
+              cp "$WSO2_SERVER_HOME/dbscripts/postgresql.sql" /dbscripts/shared.sql
+              ls -l /dbscripts
+          volumeMounts:
+            - name: dbscripts
+              mountPath: /dbscripts
+        # 3. Load them, only into empty databases: the scripts drop and
+        #    re-create tables, so they must never run twice.
+        - name: load-schemas
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$WSO2_DB_PASSWORD"
+              q() { psql -h postgres -U wso2am -d "$1" -v ON_ERROR_STOP=1 -qtAX -c "$2"; }
+              if [[ "$(q wso2shared_db "SELECT to_regclass('um_tenant') IS NOT NULL")" == "t" ]]; then
+                echo "wso2shared_db already has its tables."
+              else
+                echo "Loading the shared (user store and registry) schema into wso2shared_db..."
+                psql -h postgres -U wso2am -d wso2shared_db -v ON_ERROR_STOP=1 -q --single-transaction -f /dbscripts/shared.sql
+              fi
+              if [[ "$(q wso2am_db "SELECT to_regclass('am_api') IS NOT NULL")" == "t" ]]; then
+                echo "wso2am_db already has its tables."
+              else
+                echo "Loading the API Manager schema into wso2am_db..."
+                # The script runs in its own transaction (BEGIN ... COMMIT).
+                psql -h postgres -U wso2am -d wso2am_db -v ON_ERROR_STOP=1 -q -f /dbscripts/apim.sql
+              fi
+          env:
+            - name: WSO2_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_DB_PASSWORD
+          volumeMounts:
+            - name: dbscripts
+              mountPath: /dbscripts
+              readOnly: true
+        # 4. PostgreSQL JDBC driver, copied into repository/components/lib by
+        #    the image's entrypoint (everything under wso2-artifact-volume is).
+        - name: jdbc-driver
+          image: curlimages/curl:8.23.0
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              v=42.7.15
+              url="https://repo1.maven.org/maven2/org/postgresql/postgresql/$v/postgresql-$v.jar"
+              dir=/artifacts/repository/components/lib
+              mkdir -p "$dir"
+              curl -fsSL --retry 5 -o "$dir/postgresql-$v.jar" "$url"
+              echo "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881  $dir/postgresql-$v.jar" | sha256sum -c -
+          volumeMounts:
+            - name: artifacts
+              mountPath: /artifacts
+      containers:
+        - name: wso2-apim
+          image: wso2/wso2am:4.7.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: https
+              containerPort: 9443
+            - name: gateway-https
+              containerPort: 8243
+          env:
+            - name: WSO2_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_DB_PASSWORD
+            - name: WSO2_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wso2-secret
+                  key: WSO2_ADMIN_PASSWORD
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+            limits:
+              memory: 4Gi
+          volumeMounts:
+            - name: config
+              mountPath: /home/wso2carbon/wso2-config-volume/repository/conf/deployment.toml
+              subPath: deployment.toml
+            - name: artifacts
+              mountPath: /home/wso2carbon/wso2-artifact-volume
+          startupProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            tcpSocket:
+              port: gateway-https
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 30
+            failureThreshold: 5
+      volumes:
+        - name: config
+          configMap:
+            name: wso2-apim-config
+        - name: dbscripts
+          emptyDir: {}
+        - name: artifacts
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wso2-apim
+  namespace: odoo18
+spec:
+  selector:
+    app: wso2-apim
+  ports:
+    - name: https
+      port: 9443
+      targetPort: https
+    - name: gateway-https
+      port: 8243
+      targetPort: gateway-https

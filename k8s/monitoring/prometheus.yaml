@@ -14,13 +14,10 @@ spec:
     metadata:
       labels:
         app: prometheus
-      annotations:
-        # Restart when the config changes (deploy-k8s.sh sets this to its hash).
-        config-hash: "initial"
     spec:
       serviceAccountName: prometheus
       initContainers:
-        # hostPath volumes are created root-owned; Prometheus runs as nobody.
+        # A new volume belongs to root; Prometheus runs as nobody.
         - name: fix-permissions
           image: busybox:1.36
           command: ["sh", "-c", "chown -R 65534:65534 /prometheus"]
@@ -33,20 +30,18 @@ spec:
           args:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
-            # Keep 15 days, and never more than 8 GB on this server.
+            # Keep 15 days, and never more than 15 GB (the volume is 20 GiB).
             - --storage.tsdb.retention.time=15d
-            - --storage.tsdb.retention.size=8GB
+            - --storage.tsdb.retention.size=15GB
             - --web.enable-lifecycle
           ports:
             - containerPort: 9090
           resources:
             requests:
-              cpu: 100m
-              memory: 512Mi
-            # Dashboard queries over 6 hours or more need headroom above the
-            # memory used for scraping.
-            limits:
+              cpu: 500m
               memory: 2Gi
+            limits:
+              memory: 4Gi
           readinessProbe:
             httpGet:
               path: /-/ready
@@ -72,7 +67,7 @@ spec:
             name: prometheus-config
         - name: data
           persistentVolumeClaim:
-            claimName: prometheus-pvc
+            claimName: prometheus
 ---
 # Cluster-internal only: Prometheus has no login. Use Grafana, or
 # `kubectl -n monitoring port-forward svc/prometheus 9090` for its own UI.
@@ -81,9 +76,6 @@ kind: Service
 metadata:
   name: prometheus
   namespace: monitoring
-  labels:
-    # Lets Headlamp (k8s/headlamp.yaml) find Prometheus for its charts.
-    headlamp-prometheus: "true"
 spec:
   selector:
     app: prometheus

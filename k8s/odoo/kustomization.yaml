@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: odoo18
+resources:
+  - filestore-pvc.yaml
+  - sso-config.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+# The generated name contains a hash of the file, so the pods restart by
+# themselves when the file changes.
+configMapGenerator:
+  - name: odoo-config
+    files: [odoo.conf]
