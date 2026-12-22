@@ -1,0 +1,137 @@
+# Backup of the custom modules, all PostgreSQL databases and the Odoo
+# filestore to UAT-BACKUP-01. Runs every night, and before every release
+# (ci/backup.sh starts a Job from this CronJob).
+#
+# One folder per run on the backup server, /backup/<date>-<time>-<job>/:
+#   <database>.dump       one per database (pg_dump, custom format)
+#   globals.sql           PostgreSQL users and their password hashes
+#   filestore.tar.gz      attachments of all Odoo databases
+#   custom-addons.tar.gz  custom modules of the running release
+#   version.txt           image version of the running release
+# A folder named .incomplete-* belongs to a run that is busy or failed.
+#
+# The database is dumped before the filestore is copied: Odoo stores the file
+# first, so every attachment the dump mentions is in the filestore copy.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: odoo-backup
+  namespace: odoo18
+spec:
+  schedule: "__BACKUP_SCHEDULE__"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 10800
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app: odoo-backup
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: harbor-pull
+          initContainers:
+            - name: databases
+              image: postgres:16
+              command:
+                - bash
+                - -c
+                - |
+                  set -euo pipefail
+                  name="$(date +%Y%m%d-%H%M%S)-${JOB_NAME}"
+                  dir="/backup/.incomplete-${name}"
+                  mkdir "$dir"
+                  echo "$name" > /work/name
+                  pg_dumpall --globals-only > "$dir/globals.sql"
+                  psql -d postgres -AtXc "SELECT datname FROM pg_database WHERE datallowconn AND NOT datistemplate AND datname <> 'postgres'" > /work/databases
+                  while IFS= read -r db; do
+                    echo "Dumping $db"
+                    pg_dump -Fc -d "$db" -f "$dir/$db.dump"
+                  done < /work/databases
+              env:
+                - name: JOB_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['batch.kubernetes.io/job-name']
+                - name: PGHOST
+                  value: postgres
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: odoo-db-secret
+                      key: POSTGRES_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: odoo-db-secret
+                      key: POSTGRES_PASSWORD
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+                - name: work
+                  mountPath: /work
+          containers:
+            - name: files
+              # The running release: Jenkins updates it with every deployment.
+              image: __ODOO_IMAGE__
+              command:
+                - bash
+                - -c
+                - |
+                  set -euo pipefail
+                  name="$(cat /work/name)"
+                  dir="/backup/.incomplete-${name}"
+                  mkdir -p /tmp/empty/filestore
+                  src=/var/lib/odoo
+                  [[ -d "$src/filestore" ]] || src=/tmp/empty
+                  echo "Saving the filestore"
+                  # Exit code 1 only means a file changed while being read.
+                  tar -czf "$dir/filestore.tar.gz" -C "$src" filestore || [[ $? -eq 1 ]]
+                  echo "Saving the custom modules"
+                  tar -czf "$dir/custom-addons.tar.gz" --exclude=__pycache__ -C /mnt/extra-addons .
+                  echo "${APP_VERSION:-base image without custom modules}" > "$dir/version.txt"
+                  mv "$dir" "/backup/$name"
+                  # Remove runs older than BACKUP_KEEP_DAYS.
+                  find /backup -mindepth 1 -maxdepth 1 -type d \
+                    \( -name '20*-odoo-backup*' -o -name '.incomplete-20*' \) \
+                    -mtime "+${BACKUP_KEEP_DAYS}" -print -exec rm -rf {} +
+                  du -sh "/backup/$name"
+                  echo "BACKUP COMPLETE: $name"
+              env:
+                - name: BACKUP_KEEP_DAYS
+                  value: "__BACKUP_KEEP_DAYS__"
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+                - name: work
+                  mountPath: /work
+                - name: filestore
+                  mountPath: /var/lib/odoo
+                  readOnly: true
+          volumes:
+            - name: backup
+              nfs:
+                server: "__BACKUP_IP__"
+                path: /backup
+            - name: work
+              emptyDir: {}
+            - name: filestore
+              persistentVolumeClaim:
+                claimName: odoo-filestore

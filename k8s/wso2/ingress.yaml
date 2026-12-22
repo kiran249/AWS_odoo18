@@ -1,0 +1,39 @@
+# https://gateway.<domain>  API gateway, open to the systems we integrate with
+# https://apim.<domain>     portals, only over the VPN
+# WSO2 listens only on HTTPS (its own self-signed certificate), so nginx
+# connects to it over HTTPS: nginx.org/ssl-services.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wso2
+  namespace: odoo18
+  annotations:
+    nginx.org/ssl-services: "wso2-apim"
+    nginx.org/client-max-body-size: "100m"
+    nginx.org/proxy-read-timeout: "300s"
+    nginx.org/proxy-buffer-size: "128k"
+    nginx.org/proxy-buffers: "4 256k"
+    nginx.org/proxy-busy-buffers-size: "256k"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "gateway.__DOMAIN__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wso2-apim
+                port:
+                  number: 8243
+    - host: "apim.__DOMAIN__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wso2-apim
+                port:
+                  number: 9443

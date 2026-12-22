@@ -1,0 +1,79 @@
+groups:
+  - name: odoo-stack
+    rules:
+      - alert: OdooDown
+        expr: probe_success{service="odoo"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Odoo is not answering /web/health (or cannot reach PostgreSQL)"
+
+      - alert: ServiceDown
+        expr: probe_success{service!="odoo"} == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service }} is not answering"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "PostgreSQL {{ $labels.role }} is not reachable by its exporter"
+
+      - alert: ReplicaNotStreaming
+        expr: pg_replication_slots_slot_is_active{role="primary", slot_name="replica1"} == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Read replica is not connected to the primary (slot replica1 inactive)"
+
+      - alert: ReplicaLagging
+        expr: pg_replication_lag_seconds{role="replica"} > 300
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Read replica is {{ $value | humanizeDuration }} behind the primary"
+
+      - alert: ReplicationSlotWalNearLimit
+        expr: pg_replication_slots_safe_wal_size_bytes{role="primary", slot_name="replica1"} < 512 * 1024 * 1024
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Replica slot is close to its WAL limit; the replica will need re-seeding if it is exceeded"
+
+      - alert: DiskAlmostFull
+        expr: |
+          node_filesystem_avail_bytes{mountpoint=~"/|/var/lib/longhorn|/data|/backup", fstype!~"tmpfs|overlay"}
+            / node_filesystem_size_bytes{mountpoint=~"/|/var/lib/longhorn|/data|/backup", fstype!~"tmpfs|overlay"} < 0.15
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Less than 15% disk space left on {{ $labels.node }} ({{ $labels.mountpoint }})"
+
+      - alert: MemoryAlmostFull
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Less than 10% memory available on {{ $labels.node }}"
+
+      - alert: BackupFailed
+        expr: kube_job_status_failed{namespace="odoo18", job_name=~"odoo-backup.*"} > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Backup job {{ $labels.job_name }} failed"
+
+      - alert: PodRestarting
+        expr: increase(kube_pod_container_status_restarts_total{namespace=~"odoo18|monitoring"}[30m]) > 2
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) restarted more than twice in 30 minutes"
+
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})"

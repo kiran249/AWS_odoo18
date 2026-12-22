@@ -743,7 +743,7 @@
     },
     {
       "type": "row",
-      "title": "Server",
+      "title": "Servers (6 cluster nodes and 6 other Droplets)",
       "id": 15,
       "collapsed": false,
       "gridPos": {
@@ -756,7 +756,7 @@
     },
     {
       "type": "stat",
-      "title": "CPU used",
+      "title": "CPU used (busiest server)",
       "id": 16,
       "datasource": {
         "type": "prometheus",
@@ -775,7 +775,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
+          "expr": "max(100 * (1 - avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))))",
           "instant": true
         }
       ],
@@ -818,7 +818,7 @@
     },
     {
       "type": "stat",
-      "title": "Memory used",
+      "title": "Memory used (fullest server)",
       "id": 17,
       "datasource": {
         "type": "prometheus",
@@ -837,7 +837,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))",
+          "expr": "max(100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))",
           "instant": true
         }
       ],
@@ -880,7 +880,7 @@
     },
     {
       "type": "stat",
-      "title": "Disk used (/)",
+      "title": "Disk used (fullest disk)",
       "id": 18,
       "datasource": {
         "type": "prometheus",
@@ -899,7 +899,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - sum(node_filesystem_avail_bytes{mountpoint=\"/\", fstype!~\"tmpfs|overlay\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/\", fstype!~\"tmpfs|overlay\"}))",
+          "expr": "max(100 * (1 - node_filesystem_avail_bytes{mountpoint=~\"/|/var/lib/longhorn|/data|/backup\", fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=~\"/|/var/lib/longhorn|/data|/backup\", fstype!~\"tmpfs|overlay\"}))",
           "instant": true
         }
       ],
@@ -942,7 +942,7 @@
     },
     {
       "type": "stat",
-      "title": "Uptime",
+      "title": "Uptime (latest restart)",
       "id": 19,
       "datasource": {
         "type": "prometheus",
@@ -961,7 +961,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(time() - node_boot_time_seconds)",
+          "expr": "min(time() - node_boot_time_seconds)",
           "instant": true
         }
       ],
@@ -996,7 +996,7 @@
     },
     {
       "type": "timeseries",
-      "title": "CPU",
+      "title": "CPU used per server",
       "id": 20,
       "datasource": {
         "type": "prometheus",
@@ -1015,17 +1015,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
-          "legendFormat": "used %"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "node_load1",
-          "legendFormat": "load 1m"
+          "expr": "100 * (1 - avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
+          "legendFormat": "{{node}}"
         }
       ],
       "options": {
@@ -1042,14 +1033,15 @@
         "defaults": {
           "custom": {
             "fillOpacity": 10
-          }
+          },
+          "unit": "percent"
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "title": "Memory",
+      "title": "Memory used per server",
       "id": 21,
       "datasource": {
         "type": "prometheus",
@@ -1068,17 +1060,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(node_memory_MemTotal_bytes) - sum(node_memory_MemAvailable_bytes)",
-          "legendFormat": "used"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(node_memory_MemTotal_bytes)",
-          "legendFormat": "total"
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+          "legendFormat": "{{node}}"
         }
       ],
       "options": {
@@ -1096,14 +1079,14 @@
           "custom": {
             "fillOpacity": 10
           },
-          "unit": "bytes"
+          "unit": "percent"
         },
         "overrides": []
       }
     },
     {
       "type": "timeseries",
-      "title": "Disk I/O",
+      "title": "Disk I/O per server",
       "id": 22,
       "datasource": {
         "type": "prometheus",
@@ -1122,17 +1105,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(node_disk_read_bytes_total[5m]))",
-          "legendFormat": "read"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(node_disk_written_bytes_total[5m]))",
-          "legendFormat": "write"
+          "expr": "sum by (node) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m]))",
+          "legendFormat": "{{node}}"
         }
       ],
       "options": {
@@ -1157,7 +1131,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Network",
+      "title": "Network per server",
       "id": 23,
       "datasource": {
         "type": "prometheus",
@@ -1176,17 +1150,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(node_network_receive_bytes_total{device!~\"lo|veth.*|cni.*|flannel.*\"}[5m]))",
-          "legendFormat": "in"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cni.*|flannel.*\"}[5m]))",
-          "legendFormat": "out"
+          "expr": "sum by (node) (rate(node_network_receive_bytes_total{device!~\"lo|veth.*|cni.*|flannel.*|docker.*|br-.*\"}[5m]) + rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cni.*|flannel.*|docker.*|br-.*\"}[5m]))",
+          "legendFormat": "{{node}}"
         }
       ],
       "options": {

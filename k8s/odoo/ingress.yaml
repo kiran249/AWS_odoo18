@@ -1,0 +1,32 @@
+# https://odoo.<domain>: pages on 8069, live updates (/websocket) on 8072.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: odoo
+  namespace: odoo18
+  annotations:
+    nginx.org/websocket-services: "odoo"
+    nginx.org/client-max-body-size: "200m"
+    # A little longer than limit_time_real in odoo.conf.
+    nginx.org/proxy-read-timeout: "1260s"
+    nginx.org/proxy-send-timeout: "1260s"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "odoo.__DOMAIN__"
+      http:
+        paths:
+          - path: /websocket
+            pathType: Prefix
+            backend:
+              service:
+                name: odoo
+                port:
+                  number: 8072
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: odoo
+                port:
+                  number: 8069

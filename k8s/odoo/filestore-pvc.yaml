@@ -1,0 +1,13 @@
+# Attachments and login sessions, shared by the Odoo pods on different workers:
+# this needs ReadWriteMany (Longhorn serves it over NFS inside the cluster).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: odoo-filestore
+  namespace: odoo18
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 60Gi

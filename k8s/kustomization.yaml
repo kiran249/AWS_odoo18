@@ -1,0 +1,13 @@
+# Everything that runs on the three workers. Applied by scripts/deploy.sh,
+# which first replaces the placeholders (__NAME__) with the values from uat.env.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespaces.yaml
+  - postgres
+  - odoo
+  - metabase
+  - keycloak
+  - wso2
+  - monitoring
+  - backup

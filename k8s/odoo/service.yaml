@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: odoo
+  namespace: odoo18
+spec:
+  selector:
+    app: odoo
+  ports:
+    - name: http
+      port: 8069
+      targetPort: http
+    - name: websocket
+      port: 8072
+      targetPort: websocket

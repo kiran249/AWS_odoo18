@@ -1,0 +1,184 @@
+# Keycloak: user login for Odoo and Grafana, and key manager for WSO2.
+#
+# - Its data is in the separate database "keycloak" on the PostgreSQL primary.
+# - The realm "odoo" (odoo-realm.json) is imported on the first start only;
+#   later changes are made in the admin console.
+# - Admin console: https://auth.<domain>/admin, only over the VPN (the load
+#   balancer refuses it from the internet).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: odoo18
+spec:
+  replicas: 1
+  strategy:
+    # Two Keycloak pods must not run database migrations at the same time.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+      annotations:
+        uat/config-hash: "__CONFIG_HASH__"
+    spec:
+      initContainers:
+        # Create (or update) the keycloak role and database. Safe to re-run.
+        - name: prepare-database
+          image: postgres:16
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              export PGPASSWORD="$POSTGRES_PASSWORD"
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do sleep 2; done
+              psql -h postgres -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -v pw="$KC_DB_PASSWORD" <<'SQL'
+              SELECT 'CREATE ROLE keycloak LOGIN'
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'keycloak')\gexec
+              ALTER ROLE keycloak WITH LOGIN PASSWORD :'pw';
+              SELECT 'CREATE DATABASE keycloak OWNER keycloak'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'keycloak')\gexec
+              SQL
+              echo "Keycloak role and database are ready."
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_DB_PASSWORD
+      containers:
+        - name: keycloak
+          image: keycloak/keycloak:26.8.2
+          imagePullPolicy: IfNotPresent
+          args: ["start", "--import-realm"]
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9000
+          env:
+            # The realm import refers to these three.
+            - name: ODOO_PUBLIC_URL
+              value: "https://odoo.__DOMAIN__"
+            - name: GRAFANA_PUBLIC_URL
+              value: "https://grafana.__DOMAIN__"
+            - name: WSO2_PUBLIC_URL
+              value: "https://apim.__DOMAIN__"
+            - name: KC_HOSTNAME
+              value: "https://auth.__DOMAIN__"
+            # HTTPS ends at the load balancer: read the original scheme and
+            # client address from X-Forwarded-*, but only from pods (ingress).
+            - name: KC_PROXY_HEADERS
+              value: xforwarded
+            - name: KC_PROXY_TRUSTED_ADDRESSES
+              value: "10.42.0.0/16"
+            - name: KC_HTTP_ENABLED
+              value: "true"
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_METRICS_ENABLED
+              value: "true"
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://postgres:5432/keycloak
+            - name: KC_DB_USERNAME
+              value: keycloak
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_DB_PASSWORD
+            # Only used on the first start, while the master realm has no admin.
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: admin
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+            - name: GRAFANA_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: GRAFANA_CLIENT_SECRET
+            - name: WSO2_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: WSO2_CLIENT_SECRET
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: realm
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            timeoutSeconds: 10
+            periodSeconds: 10
+            failureThreshold: 120  # up to 20 minutes on a busy node
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+            timeoutSeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            timeoutSeconds: 10
+            periodSeconds: 20
+            failureThreshold: 5
+      volumes:
+        - name: realm
+          configMap:
+            name: keycloak-realm
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: odoo18
+spec:
+  selector:
+    app: keycloak
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+# Health and metrics, inside the cluster only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak-management
+  namespace: odoo18
+spec:
+  selector:
+    app: keycloak
+  ports:
+    - name: management
+      port: 9000
+      targetPort: management

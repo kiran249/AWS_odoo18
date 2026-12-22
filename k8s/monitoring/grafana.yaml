@@ -1,34 +1,5 @@
-# Grafana with Prometheus pre-configured and the dashboards in
-# k8s/monitoring/dashboards/ loaded automatically (ConfigMap
-# "grafana-dashboards", created from that folder by scripts/deploy-k8s.sh).
-# Admin password: Secret "grafana-secret", random, created by deploy-k8s.sh.
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: grafana-provisioning
-  namespace: monitoring
-data:
-  datasources.yaml: |
-    apiVersion: 1
-    datasources:
-      - name: Prometheus
-        uid: prometheus
-        type: prometheus
-        access: proxy
-        url: http://prometheus.monitoring.svc:9090
-        isDefault: true
-        editable: false
-  dashboards.yaml: |
-    apiVersion: 1
-    providers:
-      - name: odoo-stack
-        folder: Odoo stack
-        type: file
-        disableDeletion: true
-        allowUiUpdates: false
-        options:
-          path: /var/lib/grafana/dashboards/odoo-stack
----
+# Grafana, with Prometheus as data source and the dashboard in dashboards/
+# already loaded. https://grafana.<domain>, only over the VPN.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -45,12 +16,9 @@ spec:
     metadata:
       labels:
         app: grafana
-      annotations:
-        # Restart when the dashboards change (deploy-k8s.sh sets this to their hash).
-        dashboards-hash: "initial"
     spec:
       initContainers:
-        # hostPath volumes are created root-owned; Grafana runs as uid 472.
+        # A new volume belongs to root; Grafana runs as uid 472.
         - name: fix-permissions
           image: busybox:1.36
           command: ["sh", "-c", "chown -R 472:0 /var/lib/grafana"]
@@ -63,15 +31,11 @@ spec:
           ports:
             - containerPort: 3000
           envFrom:
-            # Login through Keycloak. Both exist only when Keycloak is deployed
-            # (scripts/deploy-k8s.sh creates them); without them Grafana keeps
-            # its own login only.
+            # Login through Keycloak (grafana-sso.yaml).
             - configMapRef:
                 name: grafana-sso
-                optional: true
             - secretRef:
                 name: grafana-oauth-secret
-                optional: true
           env:
             - name: GF_SECURITY_ADMIN_USER
               value: admin
@@ -90,12 +54,10 @@ spec:
               value: "false"
             - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
               value: /var/lib/grafana/dashboards/odoo-stack/odoo-stack.json
-          # Opening the home dashboard (24 panels) runs many queries at once;
-          # 512Mi leaves too little room for that.
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 200m
+              memory: 512Mi
             limits:
               memory: 1Gi
           # Probes allow a slow answer while dashboards load. With the default
@@ -130,7 +92,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: grafana-pvc
+            claimName: grafana
         - name: provisioning
           configMap:
             name: grafana-provisioning
@@ -144,11 +106,9 @@ metadata:
   name: grafana
   namespace: monitoring
 spec:
-  type: NodePort
   selector:
     app: grafana
   ports:
     - name: http
       port: 3000
       targetPort: 3000
-      nodePort: 30030

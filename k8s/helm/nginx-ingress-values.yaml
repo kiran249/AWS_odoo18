@@ -1,0 +1,49 @@
+# NGINX Ingress Controller: receives the requests from UAT-LB-01 and sends them
+# to the right application by host name. One pod per worker, on port 30080.
+# HTTPS ends at the load balancer; from there it is HTTP inside the VPC.
+controller:
+  kind: daemonset
+
+  ingressClass:
+    name: nginx
+    create: true
+    setAsDefaultIngress: true
+
+  # Only standard Kubernetes Ingress objects are used.
+  enableCustomResources: false
+  enableSnippets: false
+  telemetryReporting:
+    enable: false
+
+  config:
+    entries:
+      client-max-body-size: "200m"
+      server-tokens: "False"
+      # The visitor's address, as passed on by the load balancer only.
+      real-ip-header: "X-Forwarded-For"
+      set-real-ip-from: "__LB_IP__"
+      real-ip-recursive: "True"
+      # Tells the applications that the visitor uses HTTPS.
+      redirect-to-https: "True"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+  service:
+    create: true
+    type: NodePort
+    # Answer on the worker that got the request, and keep the source address.
+    externalTrafficPolicy: Local
+    httpPort:
+      enable: true
+      port: 80
+      nodePort: 30080
+    httpsPort:
+      enable: false
+
+prometheus:
+  create: true

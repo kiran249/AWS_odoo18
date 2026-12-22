@@ -1,0 +1,22 @@
+# https://metabase.<domain>. Open to users, because Odoo shows Metabase dashboards
+# inside its own pages (module tbip_metabase_api).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: metabase
+  namespace: odoo18
+  annotations:
+    nginx.org/proxy-read-timeout: "300s"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "metabase.__DOMAIN__"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: metabase
+                port:
+                  number: 3000

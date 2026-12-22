@@ -1,4 +1,6 @@
-# Host metrics (CPU, memory, disk, network) from every node.
+# Server metrics (CPU, memory, disk, network) of all six Kubernetes nodes.
+# The other six Droplets run the same exporter as a system service
+# (servers/lib.sh).
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -13,6 +15,10 @@ spec:
       labels:
         app: node-exporter
     spec:
+      # Also on the control plane nodes, which refuse ordinary pods.
+      tolerations:
+        - operator: Exists
+          effect: NoSchedule
       hostNetwork: true
       hostPID: true
       containers:
@@ -22,7 +28,7 @@ spec:
             - --path.rootfs=/host/root
             - --web.listen-address=:9100
             # Skip container and Kubernetes internal mounts.
-            - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/k3s|var/lib/kubelet|var/lib/rancher/k3s/agent/containerd/.+|run/containerd/.+)($|/)
+            - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/k3s|var/lib/kubelet|var/lib/rancher/k3s/agent/containerd/.+|run/containerd/.+|var/lib/kubelet/.+)($|/)
           ports:
             - containerPort: 9100
               hostPort: 9100
