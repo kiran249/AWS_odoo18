@@ -15,7 +15,7 @@ new="$(mktemp)"
 sed -e "s|__DOMAIN__|${DOMAIN}|g" -e "s|__HOST_SUFFIX__|${HOST_SUFFIX}|g" -e "s|__VPC_CIDR__|${VPC_CIDR}|g" -e "s|__LB_IP__|${LB_IP}|g" \
     -e "s|__CP01_IP__|${CP01_IP}|g" -e "s|__CP02_IP__|${CP02_IP}|g" -e "s|__CP03_IP__|${CP03_IP}|g" \
     -e "s|__WK01_IP__|${WK01_IP}|g" -e "s|__WK02_IP__|${WK02_IP}|g" -e "s|__WK03_IP__|${WK03_IP}|g" \
-    "${ROOT}/servers/haproxy.cfg" > "${new}"
+    "${ROOT}/${OVERLAY:-servers}/haproxy.cfg" > "${new}"
 haproxy -c -f "${new}" || die "The HAProxy configuration is not valid; the running one was not changed."
 install -m 0644 "${new}" /etc/haproxy/haproxy.cfg
 rm -f "${new}"

@@ -1,0 +1,59 @@
+# Fixed ports on the workers, used by aws-test/haproxy.cfg.
+apiVersion: v1
+kind: Service
+metadata:
+  name: odoo
+  namespace: odoo18
+spec:
+  type: NodePort
+  ports:
+    - port: 8069
+      nodePort: 30069
+    - port: 8072
+      nodePort: 30072
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: metabase
+  namespace: odoo18
+spec:
+  type: NodePort
+  ports:
+    - port: 3000
+      nodePort: 30300
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: odoo18
+spec:
+  type: NodePort
+  ports:
+    - port: 8080
+      nodePort: 30808
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wso2-apim
+  namespace: odoo18
+spec:
+  type: NodePort
+  ports:
+    - port: 9443
+      nodePort: 30943
+    - port: 8243
+      nodePort: 30843
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  type: NodePort
+  ports:
+    - port: 3000
+      nodePort: 30301

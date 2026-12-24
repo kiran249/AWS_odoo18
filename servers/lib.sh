@@ -65,7 +65,23 @@ k3s_install() {   # k3s_install server|agent   (reads /etc/rancher/k3s/config.ya
     curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${K3S_VERSION}" sh -s - "$1"
 }
 
-# Mount the DigitalOcean block storage volume. It is formatted only when it is
+# The name in a server's certificate and address: harbor-uat.<domain>, or in an
+# environment without a domain (OVERLAY in uat.env) the server's address.
+host_of() {   # host_of <name> <variable name with the address>
+    if [[ -n "${OVERLAY:-}" ]]; then echo "${!2}"; else echo "$1${HOST_SUFFIX}.${DOMAIN}"; fi
+}
+
+# Attached volumes: DigitalOcean by name; AWS as disks without partitions
+# (the system disk has some).
+find_volumes() {
+    find /dev/disk/by-id -name 'scsi-0DO_Volume_*' ! -name '*-part*' 2>/dev/null || true
+    local disk
+    while read -r disk; do
+        if [[ "$(lsblk -nro NAME "${disk}" | wc -l)" -eq 1 ]]; then echo "${disk}"; fi
+    done < <(lsblk -dnpo NAME,MODEL | awk '/Amazon Elastic Block Store/ {print $1}')
+}
+
+# Mount the block storage volume. It is formatted only when it is
 # completely empty; an existing file system is mounted as it is.
 mount_volume() {   # mount_volume <mount point>
     local target="$1" devices uuid
@@ -73,9 +89,9 @@ mount_volume() {   # mount_volume <mount point>
         log "${target} is already mounted"
         return
     fi
-    mapfile -t devices < <(find /dev/disk/by-id -name 'scsi-0DO_Volume_*' ! -name '*-part*' 2>/dev/null)
+    mapfile -t devices < <(find_volumes)
     [[ ${#devices[@]} -eq 1 ]] \
-        || die "Expected one attached block storage volume, found ${#devices[@]}. Attach it in the DigitalOcean console first."
+        || die "Expected one attached block storage volume, found ${#devices[@]}. Attach it in the console of the cloud provider first."
     log "Block storage ${devices[0]} on ${target}"
     if [[ -z "$(wipefs --noheadings "${devices[0]}")" ]]; then
         mkfs.ext4 -m 1 "${devices[0]}"
@@ -90,6 +106,11 @@ mount_volume() {   # mount_volume <mount point>
 require_certificate() {
     [[ -r "${TLS_CERT}" && -r "${TLS_KEY}" ]] || die "Copy the certificate to TLS_CERT=${TLS_CERT} and TLS_KEY=${TLS_KEY} on this server first."
     openssl x509 -in "${TLS_CERT}" -noout -checkend 0 >/dev/null || die "The certificate ${TLS_CERT} has expired."
+    if [[ -n "${OVERLAY:-}" ]]; then
+        [[ "$(openssl x509 -in "${TLS_CERT}" -noout -checkip "${LB_PUBLIC_IP}")" == *"does match"* ]] \
+            || die "The certificate does not cover ${LB_PUBLIC_IP}."
+        return
+    fi
     [[ "$(openssl x509 -in "${TLS_CERT}" -noout -checkhost "odoo${HOST_SUFFIX}.${DOMAIN}")" == *"does match"* ]] \
         || die "The certificate does not cover odoo${HOST_SUFFIX}.${DOMAIN}: a wildcard certificate for *.${DOMAIN} is needed."
     [[ "$(openssl x509 -in "${TLS_CERT}" -noout -pubkey)" == "$(openssl pkey -in "${TLS_KEY}" -pubout)" ]] \

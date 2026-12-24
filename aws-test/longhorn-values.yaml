@@ -1,0 +1,6 @@
+# On top of k8s/helm/longhorn-values.yaml: one helper pod of each kind, not three.
+csi:
+  attacherReplicaCount: 1
+  provisionerReplicaCount: 1
+  resizerReplicaCount: 1
+  snapshotterReplicaCount: 1

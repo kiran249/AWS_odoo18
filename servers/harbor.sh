@@ -17,7 +17,7 @@ if [[ ! -f "${dir}/harbor.yml" ]]; then
     install -d -m 0700 /data/cert
     (umask 077
      openssl rand -hex 12 > /root/harbor-admin-password
-     sed -e "s|^hostname: .*|hostname: harbor${HOST_SUFFIX}.${DOMAIN}|" \
+     sed -e "s|^hostname: .*|hostname: $(host_of harbor HARBOR_IP)|" \
          -e "s|^  certificate: .*|  certificate: /data/cert/server.crt|" \
          -e "s|^  private_key: .*|  private_key: /data/cert/server.key|" \
          -e "s|^harbor_admin_password: .*|harbor_admin_password: $(cat /root/harbor-admin-password)|" \
@@ -50,4 +50,4 @@ UNIT
 systemctl daemon-reload
 systemctl enable --now harbor
 node_exporter "${HARBOR_IP}"
-log "Done. https://harbor${HOST_SUFFIX}.${DOMAIN}  user admin, password: sudo cat /root/harbor-admin-password"
+log "Done. https://$(host_of harbor HARBOR_IP)  user admin, password: sudo cat /root/harbor-admin-password"

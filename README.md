@@ -946,6 +946,9 @@ docker/Dockerfile   Image: Odoo 18 + custom modules
 Jenkinsfile         Release pipeline
 ci/                 The steps of the pipeline
 
+aws-test/           The same 12 servers in a small size on AWS, opened by IP
+                    address, for 2-3 users (see aws-test/README.md)
+
 docs/previous-single-server/   Documents of the earlier one-server setup.
                                They do not describe this environment.
 ```
