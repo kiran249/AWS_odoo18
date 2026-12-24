@@ -20,11 +20,21 @@ env_file="${UAT_ENV:-uat.env}"
 # shellcheck source=uat.env.example
 source "${env_file}"
 HOST_SUFFIX="${HOST_SUFFIX:-}"
+# Another variant of the environment, e.g. aws-test: a folder with render.sed,
+# longhorn-values.yaml and a kustomize overlay on k8s/. Empty = UAT.
+OVERLAY="${OVERLAY:-}"
+harbor_host="harbor${HOST_SUFFIX}.${DOMAIN}"
+odoo_url="https://odoo${HOST_SUFFIX}.${DOMAIN}"
+if [[ -n "${OVERLAY}" ]]; then
+    harbor_host="${HARBOR_IP}"
+    odoo_url="https://${LB_PUBLIC_IP}"
+fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 
 # Copy k8s/ and replace every __NAME__ by the value of NAME.
+manifests="${work}/k8s"
 render() {   # render <Odoo image>
     local name script="" CONFIG_HASH
     export ODOO_IMAGE="$1"
@@ -37,6 +47,14 @@ render() {   # render <Odoo image>
     done
     script+="s|__HOST_SUFFIX__|${HOST_SUFFIX}|g;"   # may be empty
     cp -R k8s "${work}/k8s"
+    if [[ -n "${OVERLAY}" ]]; then
+        cp -R "${OVERLAY}/k8s" "${work}/overlay"
+        sed "s|__LB_PUBLIC_IP__|${LB_PUBLIC_IP}|g" "${OVERLAY}/render.sed" > "${work}/render.sed"
+        find "${work}/k8s" -type f ! -path '*/jobs/*' -exec sed -i -f "${work}/render.sed" {} +
+        script+="s|__LB_PUBLIC_IP__|${LB_PUBLIC_IP}|g;"
+        find "${work}/overlay" -type f -exec sed -i "${script}" {} +
+        manifests="${work}/overlay"
+    fi
     find "${work}/k8s" -type f ! -path '*/jobs/*' -exec sed -i "${script}" {} +
     if grep -rnE '__[A-Z0-9_]+__' "${work}/k8s" --exclude-dir=jobs --exclude=kustomization.yaml; then
         die "The placeholders above have no value."
@@ -45,7 +63,7 @@ render() {   # render <Odoo image>
 
 if [[ "${1:-}" == "--render" ]]; then
     render "${ODOO_IMAGE:-odoo:18.0}"
-    kubectl kustomize "${work}/k8s"
+    kubectl kustomize "${manifests}"
     exit 0
 fi
 [[ $# -eq 0 ]] || die "Unknown option $1"
@@ -65,12 +83,16 @@ log "Odoo image: ${current:-odoo:18.0}"
 log "Longhorn ${LONGHORN_VERSION} (shared storage)"
 helm upgrade --install longhorn longhorn --repo https://charts.longhorn.io \
     --version "${LONGHORN_VERSION}" --namespace longhorn-system --create-namespace \
-    --values "${work}/k8s/helm/longhorn-values.yaml" --wait --timeout 15m
+    --values "${work}/k8s/helm/longhorn-values.yaml" ${OVERLAY:+--values "${OVERLAY}/longhorn-values.yaml"} --wait --timeout 15m
 
+# Without a domain there are no host names to sort by: the load balancer then
+# sends each port straight to its application.
+if [[ -z "${OVERLAY}" ]]; then
 log "NGINX Ingress Controller (chart ${NGINX_INGRESS_CHART_VERSION})"
 helm upgrade --install nginx-ingress oci://ghcr.io/nginx/charts/nginx-ingress \
     --version "${NGINX_INGRESS_CHART_VERSION}" --namespace nginx-ingress --create-namespace \
     --values "${work}/k8s/helm/nginx-ingress-values.yaml" --skip-crds --wait --timeout 10m
+fi
 
 log "Namespaces and Secrets"
 kubectl apply -f k8s/namespaces.yaml
@@ -102,7 +124,7 @@ secret monitoring grafana-oauth-secret GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET="$(
 
 if [[ -n "${HARBOR_USERNAME:-}" && -n "${HARBOR_PASSWORD:-}" ]]; then
     kubectl create secret docker-registry harbor-pull -n odoo18 \
-        --docker-server="harbor${HOST_SUFFIX}.${DOMAIN}" --docker-username="${HARBOR_USERNAME}" \
+        --docker-server="${harbor_host}" --docker-username="${HARBOR_USERNAME}" \
         --docker-password="${HARBOR_PASSWORD}" --dry-run=client -o yaml | kubectl apply -f -
 elif ! kubectl get secret harbor-pull -n odoo18 >/dev/null 2>&1; then
     echo "WARNING: no Secret harbor-pull: the workers cannot pull images from Harbor."
@@ -110,7 +132,7 @@ elif ! kubectl get secret harbor-pull -n odoo18 >/dev/null 2>&1; then
 fi
 
 log "Applications"
-kubectl apply -k "${work}/k8s"
+kubectl apply -k "${manifests}"
 
 log "Waiting until everything runs (the first time: 10 to 20 minutes)"
 for item in odoo18/postgres odoo18/postgres-replica odoo18/odoo odoo18/keycloak \
@@ -121,4 +143,4 @@ done
 kubectl rollout status daemonset/node-exporter -n monitoring --timeout=300s
 
 kubectl get pods -A -o wide
-log "Done. Odoo: https://odoo${HOST_SUFFIX}.${DOMAIN}"
+log "Done. Odoo: ${odoo_url}"

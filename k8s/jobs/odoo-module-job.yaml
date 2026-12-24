@@ -51,7 +51,7 @@ spec:
                   key: POSTGRES_PASSWORD
           resources:
             requests:
-              cpu: "1"
+              cpu: "__CPU_REQUEST__"
               memory: 1Gi
             limits:
               memory: 4Gi

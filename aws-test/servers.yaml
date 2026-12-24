@@ -1,0 +1,368 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: The 12 servers of the Odoo test environment (aws-test/README.md)
+
+Parameters:
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: SSH key pair (EC2 - Key pairs)
+  MyAddress:
+    Type: String
+    Description: Your public IP address with /32, e.g. 203.0.113.7/32 (https://checkip.amazonaws.com). SSH and the applications open only to it.
+    AllowedPattern: ^(\d{1,3}\.){3}\d{1,3}/(2[4-9]|3[0-2])$
+  Tester2Address:
+    Type: String
+    Default: ""
+    Description: Optional - address of a second tester, with /32
+    AllowedPattern: ^$|^(\d{1,3}\.){3}\d{1,3}/(2[4-9]|3[0-2])$
+  Tester3Address:
+    Type: String
+    Default: ""
+    Description: Optional - address of a third tester, with /32
+    AllowedPattern: ^$|^(\d{1,3}\.){3}\d{1,3}/(2[4-9]|3[0-2])$
+  Zone:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Description: Any zone. If the stack fails with "not supported in your requested Availability Zone", choose another.
+  # The defaults are types that the AWS free plan allows.
+  TypeWorker: {Type: String, Default: m7i-flex.large, Description: "3 workers, 8 GiB"}
+  TypeRancher: {Type: String, Default: c7i-flex.large, Description: "Rancher, 4 GiB"}
+  TypeSmall: {Type: String, Default: t3.small, Description: "Control plane, Jenkins and Harbor, 2 GiB"}
+  TypeTiny: {Type: String, Default: t3.micro, Description: "VPN, load balancer and backup, 1 GiB"}
+  Image:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Ubuntu 24.04 LTS. Do not change.
+
+Conditions:
+  HasTester2: !Not [!Equals [!Ref Tester2Address, ""]]
+  HasTester3: !Not [!Equals [!Ref Tester3Address, ""]]
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/20
+      Tags: [{Key: Name, Value: odoo-test}]
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref Gateway}
+
+  # Public: VPN and load balancer. Private: everything else, without a public
+  # address; it reaches the internet through the VPN server.
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.0.0/24
+      AvailabilityZone: !Ref Zone
+      Tags: [{Key: Name, Value: odoo-test-public}]
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.1.0/24
+      AvailabilityZone: !Ref Zone
+      Tags: [{Key: Name, Value: odoo-test-private}]
+  PublicRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  PublicDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties: {RouteTableId: !Ref PublicRoutes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway}
+  PublicSubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnet, RouteTableId: !Ref PublicRoutes}
+  PrivateRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  PrivateDefaultRoute:
+    Type: AWS::EC2::Route
+    Properties: {RouteTableId: !Ref PrivateRoutes, DestinationCidrBlock: 0.0.0.0/0, InstanceId: !Ref Vpn}
+  PrivateSubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnet, RouteTableId: !Ref PrivateRoutes}
+
+  InternalAccess:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: All traffic between the 12 servers
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: "-1", CidrIp: 10.20.0.0/20}
+  VpnAccess:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: SSH and WireGuard on the VPN server
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref MyAddress}
+        - {IpProtocol: udp, FromPort: 51820, ToPort: 51820, CidrIp: !Ref MyAddress}
+  UserAccess:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Odoo, Metabase, Keycloak login and WSO2 gateway for the testers
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: !Ref MyAddress}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: !Ref MyAddress}
+        - {IpProtocol: tcp, FromPort: 3000, ToPort: 3000, CidrIp: !Ref MyAddress}
+        - {IpProtocol: tcp, FromPort: 8443, ToPort: 8443, CidrIp: !Ref MyAddress}
+        - {IpProtocol: tcp, FromPort: 8243, ToPort: 8243, CidrIp: !Ref MyAddress}
+        - !If
+          - HasTester2
+          - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: !Ref Tester2Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester2
+          - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: !Ref Tester2Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester2
+          - {IpProtocol: tcp, FromPort: 3000, ToPort: 3000, CidrIp: !Ref Tester2Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester2
+          - {IpProtocol: tcp, FromPort: 8443, ToPort: 8443, CidrIp: !Ref Tester2Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester2
+          - {IpProtocol: tcp, FromPort: 8243, ToPort: 8243, CidrIp: !Ref Tester2Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester3
+          - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: !Ref Tester3Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester3
+          - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: !Ref Tester3Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester3
+          - {IpProtocol: tcp, FromPort: 3000, ToPort: 3000, CidrIp: !Ref Tester3Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester3
+          - {IpProtocol: tcp, FromPort: 8443, ToPort: 8443, CidrIp: !Ref Tester3Address}
+          - !Ref AWS::NoValue
+        - !If
+          - HasTester3
+          - {IpProtocol: tcp, FromPort: 8243, ToPort: 8243, CidrIp: !Ref Tester3Address}
+          - !Ref AWS::NoValue
+
+  VpnAddress:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties: {Domain: vpc, InstanceId: !Ref Vpn}
+  LoadBalancerAddress:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties: {Domain: vpc, InstanceId: !Ref LoadBalancer}
+
+  Vpn:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeTiny
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PublicSubnet
+      PrivateIpAddress: 10.20.0.10
+      SecurityGroupIds: [!Ref InternalAccess, !Ref VpnAccess]
+      # Forwards the traffic of the private servers to the internet.
+      SourceDestCheck: false
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/80-nat.conf
+          sysctl -p /etc/sysctl.d/80-nat.conf
+          cat > /etc/systemd/system/nat.service <<'UNIT'
+          [Unit]
+          Description=Internet access for the private servers
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/usr/sbin/iptables -t nat -A POSTROUTING -s 10.20.0.0/20 ! -d 10.20.0.0/20 -j MASQUERADE
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now nat.service
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-VPN-01}]
+
+  LoadBalancer:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeTiny
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PublicSubnet
+      PrivateIpAddress: 10.20.0.11
+      SecurityGroupIds: [!Ref InternalAccess, !Ref UserAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-LB-01}]
+
+  ControlPlane1:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeSmall
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.11
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 16, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-K8S-CP01}]
+
+  ControlPlane2:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeSmall
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.12
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 16, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-K8S-CP02}]
+
+  ControlPlane3:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeSmall
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.13
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 16, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-K8S-CP03}]
+
+  Worker1:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeWorker
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.21
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 30, VolumeType: gp3, Encrypted: true}
+        - DeviceName: /dev/sdf
+          Ebs: {VolumeSize: 25, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-K8S-WK01}]
+
+  Worker2:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeWorker
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.22
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 30, VolumeType: gp3, Encrypted: true}
+        - DeviceName: /dev/sdf
+          Ebs: {VolumeSize: 25, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-K8S-WK02}]
+
+  Worker3:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeWorker
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.23
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 30, VolumeType: gp3, Encrypted: true}
+        - DeviceName: /dev/sdf
+          Ebs: {VolumeSize: 25, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-K8S-WK03}]
+
+  Rancher:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeRancher
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.31
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 25, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-RANCHER-01}]
+
+  Jenkins:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeSmall
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.32
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 30, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-JENKINS-01}]
+
+  Harbor:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeSmall
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.33
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 16, VolumeType: gp3, Encrypted: true}
+        - DeviceName: /dev/sdf
+          Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-HARBOR-01}]
+
+  Backup:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref TypeTiny
+      KeyName: !Ref KeyName
+      SubnetId: !Ref PrivateSubnet
+      PrivateIpAddress: 10.20.1.34
+      SecurityGroupIds: [!Ref InternalAccess]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true}
+        - DeviceName: /dev/sdf
+          Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: TEST-BACKUP-01}]
+
+Outputs:
+  Odoo:
+    Value: !Sub https://${LoadBalancerAddress}
+  LoadBalancerPublicIp:
+    Value: !Ref LoadBalancerAddress
+  VpnPublicIp:
+    Value: !Ref VpnAddress

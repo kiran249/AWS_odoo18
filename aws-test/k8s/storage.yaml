@@ -1,0 +1,50 @@
+# 27 GiB; 54 GiB with two copies, on 3 x 25 GiB.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-primary
+  namespace: odoo18
+spec:
+  resources:
+    requests:
+      storage: 8Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-replica
+  namespace: odoo18
+spec:
+  resources:
+    requests:
+      storage: 8Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: odoo-filestore
+  namespace: odoo18
+spec:
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  resources:
+    requests:
+      storage: 1Gi

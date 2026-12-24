@@ -1,0 +1,140 @@
+# Smaller reservations and limits for three 8 GiB workers and 2-3 users.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: odoo
+  namespace: odoo18
+spec:
+  template:
+    spec:
+      containers:
+        - name: odoo
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 2560Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: odoo18
+spec:
+  template:
+    spec:
+      containers:
+        - name: postgres
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-replica
+  namespace: odoo18
+spec:
+  template:
+    spec:
+      containers:
+        - name: postgres
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wso2-apim
+  namespace: odoo18
+spec:
+  template:
+    spec:
+      containers:
+        - name: wso2-apim
+          resources:
+            requests:
+              cpu: 300m
+              memory: 2Gi
+            limits:
+              memory: 3Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metabase
+  namespace: odoo18
+spec:
+  template:
+    spec:
+      containers:
+        - name: metabase
+          resources:
+            requests:
+              cpu: 200m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: odoo18
+spec:
+  template:
+    spec:
+      containers:
+        - name: keycloak
+          env:
+            # The admin console only over the VPN: the private address.
+            - name: KC_HOSTNAME_ADMIN
+              value: "https://__LB_IP__:8443"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 700Mi
+            limits:
+              memory: 1280Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  template:
+    spec:
+      containers:
+        - name: prometheus
+          resources:
+            requests:
+              cpu: 100m
+              memory: 400Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  template:
+    spec:
+      containers:
+        - name: grafana
+          resources:
+            requests:
+              cpu: 50m
+              memory: 200Mi
+            limits:
+              memory: 512Mi

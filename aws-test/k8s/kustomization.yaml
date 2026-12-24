@@ -1,0 +1,16 @@
+# The applications of k8s/ in a small size and without host names.
+# scripts/deploy.sh copies both folders next to each other: ../k8s.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../k8s
+patches:
+  - path: resources.yaml
+  - path: storage.yaml
+  - path: ports.yaml
+  - path: no-ingress.yaml
+configMapGenerator:
+  - name: odoo-config
+    namespace: odoo18
+    behavior: replace
+    files: [odoo.conf]

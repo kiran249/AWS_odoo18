@@ -25,8 +25,9 @@ pipeline {
     }
 
     environment {
-        // harbor<HOST_SUFFIX>.<DOMAIN> from uat.env / Harbor project / image
-        IMAGE_NAME = 'harbor-uat.technobraingroup.com/odoo/odoo-uat'
+        // harbor<HOST_SUFFIX>.<DOMAIN> from uat.env / Harbor project / image.
+        // Another environment sets ODOO_IMAGE_NAME in Jenkins' global properties.
+        IMAGE_NAME = "${env.ODOO_IMAGE_NAME ?: 'harbor-uat.technobraingroup.com/odoo/odoo-uat'}"
         KUBECONFIG = credentials('uat-kubeconfig')
         DB_NAME = "${params.DATABASE.trim()}"
         MODULES = "${params.MODULES.trim()}"
