@@ -3,10 +3,15 @@
 This repository builds and runs the Odoo **UAT** (user acceptance test)
 environment on DigitalOcean: 12 servers, planned for 50 users at the same time.
 
+It also contains a **small test environment on AWS**: the same 12 servers in a
+small size, for 2-3 users, opened by IP address without a domain. See
+[AWS test environment](#aws-test-environment).
+
 ## Where do I start?
 
 | I want to… | Go to |
 |---|---|
+| **Set up the small test environment on AWS** | [AWS test environment](#aws-test-environment) |
 | Understand the environment | [1. Overview](#1-overview) |
 | Install it for the first time | [3. Installation](#3-installation) |
 | Open an application or find a password | [4. Addresses and passwords](#4-addresses-and-passwords) |
@@ -20,6 +25,88 @@ For reference: [2. Servers](#2-servers) ·
 [10. Pods and resources](#10-pods-and-resources) ·
 [11. Files in this repository](#11-files-in-this-repository) ·
 [12. Choices made where the design was open](#12-choices-made-where-the-design-was-open)
+
+---
+
+## AWS test environment
+
+This section is only about AWS. Sections 1 to 12 describe UAT on DigitalOcean.
+
+| Server | Number | AWS type | RAM GiB |
+|---|--:|---|--:|
+| VPN, load balancer, backup | 3 | `t3.micro` | 1 |
+| Kubernetes control plane | 3 | `t3.small` | 2 |
+| Kubernetes workers | 3 | `m7i-flex.large` | 8 |
+| Rancher | 1 | `c7i-flex.large` | 4 |
+| Jenkins, Harbor | 2 | `t3.small` | 2 |
+
+> **Cost:** about 0.51 USD per hour while all 12 servers run (about 405 USD per
+> month non-stop, an estimate for US East). 100 USD of free credits last about a
+> week non-stop. Stop the servers when you do not use them.
+
+**Step 1: Check the limit.** AWS console → **Service Quotas → Amazon EC2 →
+Running On-Demand Standard instances**. You need **24 vCPU** or more; if it is
+less, request 32.
+
+**Step 2: Create the servers.**
+
+1. **EC2 → Key pairs**: create `odoo-test` in the format `.pem`.
+2. **CloudFormation → Create stack**: upload
+   [aws-test/servers.yaml](aws-test/servers.yaml) and name the stack `odoo-test`.
+   Enter the key pair, your own IP address with `/32`
+   (<https://checkip.amazonaws.com>) and any zone.
+3. Wait for `CREATE_COMPLETE`. The tab **Outputs** shows the two public addresses.
+
+**Step 3: Install everything.** On your computer, copy the key to the VPN server:
+
+```bash
+scp -i odoo-test.pem odoo-test.pem ubuntu@<VpnPublicIp>:key.pem
+```
+
+Connect to it:
+
+```bash
+ssh -i odoo-test.pem ubuntu@<VpnPublicIp>
+```
+
+On the VPN server, one after the other:
+
+```bash
+git clone --depth 1 https://github.com/kiran249/AWS_odoo18.git
+```
+
+```bash
+cd AWS_odoo18
+```
+
+```bash
+./aws-test/install.sh ~/key.pem
+```
+
+At the end it prints all addresses and passwords. After an error, correct the
+cause and run the same command again.
+
+**Step 4: Open the applications.** The browser warns once per address, because
+the certificate is self-made.
+
+| Application | Address |
+|---|---|
+| Odoo | `https://<LoadBalancerPublicIp>` |
+| Metabase | `https://<LoadBalancerPublicIp>:3000` |
+| Keycloak login | `https://<LoadBalancerPublicIp>:8443` |
+| WSO2 gateway | `https://<LoadBalancerPublicIp>:8243` |
+| Grafana (VPN) | `https://10.20.0.11:3001` |
+| Keycloak console (VPN) | `https://10.20.0.11:8443/admin` |
+| WSO2 portals (VPN) | `https://10.20.0.11:9443/publisher` |
+| Harbor (VPN) | `https://10.20.1.33` |
+| Rancher (VPN) | `https://10.20.1.31` |
+| Jenkins (VPN) | `http://10.20.1.32:8080` |
+
+**No custom modules are installed.** They are listed in Odoo under **Apps**;
+install the ones you want.
+
+The VPN connection, the first login to Rancher and Jenkins, stopping, starting and
+deleting the servers are in [aws-test/README.md](aws-test/README.md).
 
 ---
 
