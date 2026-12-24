@@ -14,3 +14,6 @@ uat.env
 *.pem
 *.pfx
 *.p12
+
+# Passwords of the AWS test environment
+aws-test/.env

@@ -1,0 +1,43 @@
+# Small test environment: Odoo and PostgreSQL on one server, http://<IP address>.
+# Passwords come from aws-test/.env, which setup.sh creates.
+name: odoo-test
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run setup.sh first}
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # No "ports": the database is reachable only from the Odoo container.
+
+  odoo:
+    image: odoo-test:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${DB_PASSWORD:?run setup.sh first}
+    ports:
+      - "80:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+
+volumes:
+  db-data:
+  odoo-data:
